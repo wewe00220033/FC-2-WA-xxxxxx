@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T16:37:47+02:00",
+  "updated_at": "2026-12-03T16:45:32+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 20,
-    "voices_transcribed": 390,
-    "images_analyzed": 455,
+    "voices_transcribed": 397,
+    "images_analyzed": 476,
     "topics_distribution": {
       "accounts_sharing": 218,
       "bots_subscriptions": 61,
@@ -154,7 +154,10 @@
         "امبريال",
         "بلس",
         "backup",
-        "كود"
+        "كود",
+        "تجاري",
+        "بري اوردر",
+        "pre order"
       ],
       "required_slots": [
         "platform",
@@ -195,7 +198,10 @@
         "مضمون",
         "امنه",
         "ضريبه",
-        "ضريبة"
+        "ضريبة",
+        "ترانسفير ماركت",
+        "transfer market",
+        "ممنوع"
       ],
       "required_slots": [],
       "smart_reply_ar": "أهم حاجة عندنا أمان أكونتك قبل أي خطوة يا صاحبي 🛡️\nالتحويلات بتتم بطرق مدروسة (`Comfort Trade` / `Web App` / `Coins Sender`) بتوزيع مريح ومختبر، مع مراعاة ضريبة سوق `EA 5%` عشان يوصلك صافي الكمية المتفق عليها.\nبس أهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
@@ -245,7 +251,8 @@
         "ليفلات",
         "سيزون",
         "سكواد باتل",
-        "squad battles"
+        "squad battles",
+        "تصفيات"
       ],
       "required_slots": [
         "platform"

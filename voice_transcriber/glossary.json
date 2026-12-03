@@ -2001,7 +2001,7 @@
         "التو ستيب",
         "تو ستيب"
       ],
-      "replacement": "2-Step Verification",
+      "replacement": "Two-Step Verification",
       "kind": "spelling",
       "scope": "both",
       "status": "confirmed",
@@ -2093,6 +2093,37 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T16:33:00Z"
+    },
+    {
+      "id": "g_124",
+      "patterns": [
+        "البري اوردر",
+        "البري أوردر",
+        "بري اوردر",
+        "بري أوردر"
+      ],
+      "replacement": "Pre-Order",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:45:00Z"
+    },
+    {
+      "id": "g_125",
+      "patterns": [
+        "الترانسفير ماركت",
+        "ترانسفير ماركت",
+        "ترانسفيرماركت"
+      ],
+      "replacement": "Transfer Market",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:45:00Z"
     }
   ]
 }

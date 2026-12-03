@@ -67,7 +67,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "accounts_sharing",
         "title": "حسابات وتضمين (Full / Primary / Secondary / PS Plus / Backup Codes)",
-        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال", "بلس", "backup", "كود"],
+        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال", "بلس", "backup", "كود", "تجاري", "بري اوردر", "pre order"],
         "required_slots": ["platform", "account_tier"],
         "smart_reply_ar": (
             "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n"
@@ -89,7 +89,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "safety_assurance",
         "title": "الأمان وضمان الحساب وضريبة EA 5%",
-        "keywords": ["امان", "أمان", "بان", "حظر", "تصفير", "ضمان", "مضمون", "امنه", "ضريبه", "ضريبة"],
+        "keywords": ["امان", "أمان", "بان", "حظر", "تصفير", "ضمان", "مضمون", "امنه", "ضريبه", "ضريبة", "ترانسفير ماركت", "transfer market", "ممنوع"],
         "required_slots": [],
         "smart_reply_ar": (
             "أهم حاجة عندنا أمان أكونتك قبل أي خطوة يا صاحبي 🛡️\n"
@@ -110,7 +110,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "fut_boosting_challenges",
         "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Squad Battles / Season Leveling / SBC)",
-        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins", "ديفيجن", "ليفلات", "سيزون", "سكواد باتل", "squad battles"],
+        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins", "ديفيجن", "ليفلات", "سيزون", "سكواد باتل", "squad battles", "تصفيات"],
         "required_slots": ["platform"],
         "smart_reply_ar": (
             "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` و`Squad Battles` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\n"
