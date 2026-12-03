@@ -171,6 +171,9 @@
     "forbid_manual_bulk_export": true,
     "forbid_unofficial_wa_clients": true,
     "secret_patterns_check": true,
+    "required_voice_role": "fc_business",
+    "enforce_public_archive_sanitized": true,
+    "closed_legacy_archive_allowlist": ["archive/contacts", "archive/groups", "archive/registry.json", "CONVERSATION_QA.md", "state/qa_history.json"],
     "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber", "queue_reports"],
     "max_entity_file_bytes": 5242880,
     "max_git_file_mb": 50,
@@ -208,6 +211,13 @@
       "bots_subscriptions": ["بوت", "تليجرام", "telegram", "اشتراك", "شاهد", "netflix", "gpt"],
       "fut_boosting": ["فوت تشامبيونز", "تحدي", "sbc", "futbin", "رافلز", "30 ماتش", "ويك اند ليج", "rivals", "razer gold", "mtcgame"]
     },
-    "old_accounts_note": "جميع الأرقام والحسابات والإيميلات وكلمات المرور القديمة في أرشيف الشاتات مغلقة ومتوقفة تماماً ولا يوجد فيها حساب نشط."
+    "old_accounts_note": "سياسة مؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك القديمة في الأرشيف التاريخي مغلقة ومتوقفة تماماً وليست حسابات نشطة أو حساسة؛ ويُمنع رفع أي مفاتيح API حية أو توكنات أو أرقام قومي أو أسعار نقدية حالية."
+  },
+  "voice_vad_gate": {
+    "enabled": true,
+    "model_path": "voice_transcriber/models/silero_vad.onnx",
+    "threshold": 0.35,
+    "min_speech_ms": 450.0,
+    "fail_open": true
   }
 }

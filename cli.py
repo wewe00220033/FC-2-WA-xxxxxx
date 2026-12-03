@@ -145,6 +145,24 @@ def main(argv: list[str] | None = None) -> int:
     p_bs.add_argument("--text", required=True)
     p_bs.add_argument("--live-llm", action="store_true")
 
+    p_pp = sub.add_parser("prompts-pack", help="Verify or sync PROMPTS_PACK.md manifest & thresholds")
+    p_pp.add_argument("--sync", action="store_true", help="Refresh manifest and threshold numbers from settings.json")
+
+    p_wg = sub.add_parser("whapa-groups", help="Read-only WhatsApp groups & traders inventory via msgstore.db + wa.db")
+    p_wg.add_argument("--limit", type=int, default=25)
+    p_wg.add_argument("--all", action="store_true", help="Include non-trader groups as well")
+
+    p_ml = sub.add_parser("memory-lint", help="Archive stale uncorroborated temporal facts (>60 days) without deleting")
+    p_ml.add_argument("--days", type=int, default=60)
+    p_ml.add_argument("--apply", action="store_true", help="Persist archive transitions (default dry-run)")
+
+    p_bo = sub.add_parser("backfill-organizer", help="Organize completed chats missing ai_organized_json (dry-run default)")
+    p_bo.add_argument("--limit", type=int, default=20)
+    p_bo.add_argument("--apply", action="store_true")
+    p_bo.add_argument("--live", action="store_true", help="Use live Doko/Shelby providers when --apply is set")
+
+    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 10 intents, memory lint)")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "verify":
@@ -152,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "sync":
+        from engines.prompts_pack import sync_prompts_pack
+        sync_prompts_pack(ROOT)
         print(json.dumps(sync_index_and_handoff(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "init-archive":
@@ -330,6 +350,34 @@ def main(argv: list[str] | None = None) -> int:
         res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.text, use_llm=args.live_llm)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "prompts-pack":
+        from engines.prompts_pack import inspect_prompts_pack, sync_prompts_pack
+        from guards.prompts_pack_guard import validate_prompts_pack
+        if args.sync:
+            sync_prompts_pack(ROOT)
+        out_pp = {"inspect": inspect_prompts_pack(ROOT), "guard": validate_prompts_pack(ROOT)}
+        print(json.dumps(out_pp, ensure_ascii=False, indent=2))
+        return 0 if out_pp["guard"]["ok"] else 1
+    if args.cmd == "whapa-groups":
+        from engines.store import load_settings, resolve_cfg_path
+        from engines.whapa_readonly import extract_groups_and_traders
+        ext = resolve_cfg_path(ROOT, load_settings(ROOT), "extracted_dir") / "w4b" / "decrypted"
+        res = extract_groups_and_traders(ext / "msgstore.db", ext / "wa.db", trader_only=not args.all, limit=args.limit, mask_phones=True)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "memory-lint":
+        from engines.bitemporal_memory import run_memory_lint
+        print(json.dumps(run_memory_lint(ROOT, stale_days=args.days, dry_run=not args.apply), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "backfill-organizer":
+        from engines.backfill_organizer import backfill_completed_chats
+        print(json.dumps(backfill_completed_chats(ROOT, limit=args.limit, apply=args.apply, allow_api_calls=args.live), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "evals":
+        from evals.run_evals import run_all_evals
+        res = run_all_evals(ROOT)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
     return 1
 
 

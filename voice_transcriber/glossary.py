@@ -384,7 +384,27 @@ class Glossary:
     def _skip_by_context(norm, start, end, rules):
         before = norm[:start].split()[-_NEAR_WORDS:]
         after = norm[end:].split()[:_NEAR_WORDS]
-        window = " " + " ".join(before + after) + " "
+        words = before + after
+        window = " " + " ".join(words) + " "
+        apply_rules = [r for r in rules if r.get("then") == "apply"]
+        if apply_rules:
+            matched_apply = False
+            for r in apply_rules:
+                for w in r.get("if_near_any") or []:
+                    nw = normalize(w).strip()
+                    if not nw:
+                        continue
+                    if len(nw) <= 3:
+                        if any(tok == nw or tok == f"ال{nw}" or tok == f"و{nw}" for tok in words):
+                            matched_apply = True
+                            break
+                    elif nw in window:
+                        matched_apply = True
+                        break
+                if matched_apply:
+                    break
+            if not matched_apply:
+                return True
         for r in rules:
             if (r.get("then") or "skip") != "skip":
                 continue

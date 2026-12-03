@@ -7,7 +7,7 @@
 
 ## 💬 ملخص النصوص المنظّم
 
-[أنا] https://www.facebook.com/osama.saber.58511?mibextid=LQQJ4d
+[أنا] [REDACTED_SOCIAL_LINK]
 [الطرف] مش فاهم اي ده
 [الطرف] ده الاكونت بتاعي
 [أنا] علشان اكون عارفه مين
@@ -74,7 +74,6 @@ Screenshot محادثة + FIFA 23
   - Nicknames
 
 ### رابعاً: كارت FIFA الظاهر
-
 
   
   <box flex="1" gap={1}>
@@ -227,7 +226,6 @@ Screenshot محادثة + FIFA 23
   - Nicknames
 
 ### رابعاً: كارت FIFA الظاهر
-
 
   
   <box flex="1" gap={1}>

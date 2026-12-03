@@ -1355,7 +1355,11 @@
         "ريزر جولد",
         "ريزر قولد",
         "رزر جولد",
-        "رازر جولد"
+        "رازر جولد",
+        "لوزا جولد",
+        "ريزا وجولد",
+        "كوتل ريزا وجولد",
+        "يوزر جولد"
       ],
       "replacement": "Razer Gold",
       "kind": "spelling",
@@ -1983,7 +1987,10 @@
         "الريكفر فون",
         "ريكفر فون",
         "ريكفري فون",
-        "ريكافري فون"
+        "ريكافري فون",
+        "الريكفر نمبر",
+        "ريكفر نمبر",
+        "ريكفري نمبر"
       ],
       "replacement": "Recovery Phone",
       "kind": "spelling",
@@ -1996,6 +2003,10 @@
     {
       "id": "g_117",
       "patterns": [
+        "التو ستيبس فيريفيكاشن",
+        "تو ستيبس فيريفيكاشن",
+        "التو ستيب فيريفيكاشن",
+        "تو ستيب فيريفيكاشن",
         "التو ستيبس",
         "تو ستيبس",
         "التو ستيب",
@@ -2068,6 +2079,12 @@
     {
       "id": "g_122",
       "patterns": [
+        "أوت لوك",
+        "اوت لوك",
+        "للأوت لوك",
+        "للاوت لوك",
+        "الاوت لوك",
+        "الأوت لوك",
         "الاوتلوك",
         "الأوتلوك",
         "اوتلوك",
@@ -2124,6 +2141,198 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T16:45:00Z"
+    },
+    {
+      "id": "g_126",
+      "patterns": [
+        "الويب اب",
+        "الويب أب",
+        "ويب اب",
+        "ويب أب"
+      ],
+      "replacement": "Web App",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_127",
+      "patterns": [
+        "تراستد ديفايسز",
+        "تراستد ديفايس",
+        "التراستد ديفايس"
+      ],
+      "replacement": "Trusted Device",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "note": "تسبق g_123 (تراستد) لأن النمط أطول فلا تترك كلمة ديفايس معلقة بالعربي",
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_128",
+      "patterns": [
+        "ريفوك أول",
+        "ريفوك اول",
+        "ريفوك اول ديفايسز"
+      ],
+      "replacement": "Revoke All",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_129",
+      "patterns": [
+        "الكونيكشنز",
+        "كونيكشنز",
+        "الكونكشنز",
+        "كونكشنز"
+      ],
+      "replacement": "Connections",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_130",
+      "patterns": [
+        "ان لينك",
+        "أن لينك",
+        "انلينك"
+      ],
+      "replacement": "Unlink",
+      "kind": "spelling",
+      "scope": "polished_only",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "EA",
+            "الاي ايه",
+            "اكونت",
+            "أكونت",
+            "ميل",
+            "اوتلوك",
+            "Outlook",
+            "PSN",
+            "Xbox",
+            "Steam",
+            "Connections"
+          ],
+          "then": "apply"
+        }
+      ],
+      "note": "محمية بـ context_rules حتى لا تمس التركيب العربي (إن لينك الموقع...)",
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_131",
+      "patterns": [
+        "الفيرست ميل",
+        "فيرست ميل",
+        "فيرست ايميل"
+      ],
+      "replacement": "First Email",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_132",
+      "patterns": [
+        "الاوريجين",
+        "الأوريجين",
+        "اوريجين",
+        "أوريجين",
+        "اوريجن",
+        "أوريجن"
+      ],
+      "replacement": "Origin",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_133",
+      "patterns": [
+        "الديسكورد",
+        "ديسكورد"
+      ],
+      "replacement": "Discord",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_134",
+      "patterns": [
+        "الاي ايه",
+        "الأي إيه",
+        "الاي اي",
+        "الأي أي"
+      ],
+      "replacement": "الـ EA",
+      "kind": "spelling",
+      "scope": "polished_only",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "اكونت",
+            "أكونت",
+            "باسورد",
+            "PSN",
+            "Xbox",
+            "Steam",
+            "Origin",
+            "ميل",
+            "ربط",
+            "لينك",
+            "كوين",
+            "Connections"
+          ],
+          "then": "apply"
+        }
+      ],
+      "note": "محمية بسياق الحسابات والمنصات لمنع أي التباس صوتي",
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
+    },
+    {
+      "id": "g_135",
+      "patterns": [
+        "ويلكم تو يور اي ايه اكونت",
+        "ويلكم تو يور اي اي اكونت"
+      ],
+      "replacement": "Welcome to your EA Account",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T19:00:00Z"
     }
   ]
 }

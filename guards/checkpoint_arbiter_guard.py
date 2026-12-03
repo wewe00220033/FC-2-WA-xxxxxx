@@ -126,15 +126,20 @@ def verify_topic_consensus_gate(
     jev_choice: str,
     jev_prob: float,
     jev_conf: float,
+    gemini_probabilities: dict[str, float] | None = None,
+    jev_probabilities: dict[str, float] | None = None,
+    high_stakes: bool = False,
 ) -> dict[str, Any]:
     """Run Gate 3 dual-judge arbitration before committing high-stakes classifications."""
     res = evaluate_consensus(
         root,
-        vote_a=JudgeVote("gemini_decision_1", gemini_choice, gemini_prob, gemini_conf),
-        vote_b=JudgeVote("jev_ai", jev_choice, jev_prob, jev_conf),
+        vote_a=JudgeVote("gemini_decision_1", gemini_choice, gemini_prob, gemini_conf, dict(gemini_probabilities or {})),
+        vote_b=JudgeVote("jev_ai", jev_choice, jev_prob, jev_conf, dict(jev_probabilities or {})),
+        require_distribution=high_stakes,
     )
+    status = str(res.get("status") or "ESCALATE_ARBITER")
     return {
-        "gate_3_decision": res.get("decision"),
-        "needs_third_arbiter": res.get("decision") == "ESCALATE",
+        "gate_3_decision": status,
+        "needs_third_arbiter": status != "AUTO_APPROVED",
         "details": json.loads(json.dumps(res)),
     }

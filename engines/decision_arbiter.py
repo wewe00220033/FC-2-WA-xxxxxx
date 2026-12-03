@@ -33,6 +33,7 @@ def evaluate_consensus(
     *,
     vote_a: JudgeVote,
     vote_b: JudgeVote,
+    require_distribution: bool = False,
 ) -> dict[str, Any]:
     """Compare Judge A (gemini-decision-1) and Judge B (jev-ai.pro) against config thresholds."""
     settings = load_settings(root)
@@ -45,6 +46,7 @@ def evaluate_consensus(
     max_delta = float(cons.get("max_probability_delta", 0.05))
     min_margin = float(cons.get("min_top2_margin", 0.15))
     escalate_target = str(cons.get("escalate_target", "arbiter_llm_or_fixed_rule"))
+    need_dist = bool(require_distribution or cons.get("require_top2_distribution", False))
 
     reasons: list[str] = []
     if require_match and vote_a.choice != vote_b.choice:
@@ -66,7 +68,10 @@ def evaluate_consensus(
 
     for v in (vote_a, vote_b):
         margin = _top2_margin(v.probabilities)
-        if margin is not None and margin < min_margin:
+        if margin is None:
+            if need_dist and str(v.choice).lower() != "noul":
+                reasons.append(f"missing_top2_distribution:{v.judge_id}")
+        elif margin < min_margin:
             reasons.append(f"narrow_top2_margin:{v.judge_id}={margin:.4f}<{min_margin}")
 
     approved = len(reasons) == 0
@@ -83,15 +88,36 @@ def evaluate_consensus(
 
 
 def probe_configured_judges(root: str | pathlib.Path) -> dict[str, Any]:
-    """Check readiness metadata for configured decision providers without spending quota."""
-    settings = load_settings(root)
+    """Check readiness metadata for configured decision providers without spending quota or printing secrets."""
+    import json
+    from engines.store import read_json, resolve_cfg_path
+
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
     arb = settings.get("decision_arbiter", {})
     ja = arb.get("judge_a", {})
     jb = arb.get("judge_b", {})
+    vt_dir = resolve_cfg_path(root_path, settings, "voice_transcriber_dir")
+    keys_json = vt_dir / "keys.json"
+    keys_txt = vt_dir / "keys.txt"
+    ja_keys_count = 0
+    if keys_json.is_file():
+        kdata = read_json(keys_json, default={})
+        ja_keys_count = len(kdata.get("keys", []) or [])
+    elif keys_txt.is_file():
+        ja_keys_count = sum(1 for ln in keys_txt.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip() and not ln.strip().startswith("#"))
+
     jev_dir = pathlib.Path(str(jb.get("provider_dir", "")))
     jev_client = jev_dir / str(jb.get("client_script", "01_jev_client.py"))
     return {
-        "judge_a": {"id": ja.get("id"), "model": ja.get("model"), "api_version": ja.get("api_version")},
+        "judge_a": {
+            "id": ja.get("id"),
+            "model": ja.get("model"),
+            "api_version": ja.get("api_version"),
+            "keys_file_present": keys_json.is_file() or keys_txt.is_file(),
+            "keys_configured_count": ja_keys_count,
+            "ready_offline_config": bool(ja.get("model") and (keys_json.is_file() or keys_txt.is_file())),
+        },
         "judge_b": {
             "id": jb.get("id"),
             "provider_dir_exists": jev_dir.is_dir(),

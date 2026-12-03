@@ -11,12 +11,14 @@ from typing import Any
 
 from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
+from guards.public_repo_sanitizer import sanitize_public_text
 
 BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "sell_coins",
         "title": "بيع كوينز لينا (العميل بيبيع)",
-        "keywords": ["ابيع", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "بكام", "المليون"],
+        "keywords": ["ابيع", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "ابيعهم", "عاوز ابيع", "عايز ابيع"],
+        "strong_keywords": ["ابيع", "عاوز ابيع", "عايز ابيع", "معايا كوينز", "عندي كوينز", "عندى كوينز", "تشتري", "بتاخدوا"],
         "required_slots": ["platform", "amount", "transfer_type", "payment_method"],
         "smart_reply_ar": (
             "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\n"
@@ -30,7 +32,8 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "buy_coins",
         "title": "شراء كوينز مننا (العميل بيشتري)",
-        "keywords": ["اشتري", "شراء", "عايز كوينز", "محتاج كوينز", "كوينز", "عاوز كوين"],
+        "keywords": ["اشتري", "شراء", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "عاوز اشتري", "عايز اشتري", "كوينز", "عاوز كوين"],
+        "strong_keywords": ["اشتري", "أشتري", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "شراء كوينز"],
         "required_slots": ["platform", "amount", "transfer_type"],
         "smart_reply_ar": (
             "تحت أمرك يا كبير! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
@@ -178,7 +181,8 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             for mtype, txt in con.execute(
                 "SELECT media_type, polished_text FROM media_items WHERE status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 60"
             ).fetchall():
-                clean = str(txt).strip().replace("\n", " ")[:220]
+                clean_raw = str(txt).strip().replace("\n", " ")[:220]
+                clean, _ = sanitize_public_text(clean_raw)
                 if mtype == "voice":
                     voices_done += 1
                     if len(sample_voice_insights) < 12:
@@ -194,8 +198,12 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             for s_txt in con.execute(
                 "SELECT summary_text FROM chat_memories WHERE primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') ORDER BY updated_at DESC LIMIT 20"
             ).fetchall():
-                line = str(s_txt[0] or "").splitlines()[0:2]
-                joined = " / ".join(line).strip()[:200]
+                raw_lines = [
+                    re.sub(r"https?://\S+", "[REDACTED_LINK]", ln).strip()
+                    for ln in str(s_txt[0] or "").splitlines()[0:3]
+                    if ln.strip() and "http" not in ln.lower() and not ln.strip().startswith("#")
+                ]
+                joined = " / ".join(raw_lines[:2]).strip()[:200]
                 if joined and len(sample_chat_cues) < 10:
                     sample_chat_cues.append(joined)
 

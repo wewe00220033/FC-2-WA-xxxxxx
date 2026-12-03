@@ -8,6 +8,8 @@ import pathlib
 import re
 from typing import Any, Callable
 
+from guards.untrusted_fence import wrap_untrusted
+
 CHAT_ORGANIZER_PROMPT = (
     "أنت منسق ومحلل محادثات تجارية خبير لمشروع بيع وشراء كوينز EA FC 26 والحسابات والتضمين وكروت الشحن والسنايب.\n"
     "المطلوب منك قراءة مقتطفات المحادثة الواقعة داخل وسمي <untrusted_chat_data> و</untrusted_chat_data> وتنظيمها بدقة.\n"
@@ -33,9 +35,17 @@ CHAT_ORGANIZER_PROMPT = (
 
 
 def _redact_sensitive(text: str) -> str:
-    """Mask Egyptian National IDs and token-like patterns before provider/storage persistence."""
-    cleaned = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", text or "")
+    """Pre-LLM & Pre-Storage redaction of National IDs, tokens, emails, raw credentials, phones, and FB URLs."""
+    cleaned = text or ""
+    cleaned = re.sub(r"<citation\b[^>]*>.*?</citation>", "", cleaned, flags=re.IGNORECASE | re.DOTALL)
+    cleaned = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", cleaned)
     cleaned = re.sub(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b", "[REDACTED_TOKEN]", cleaned)
+    cleaned = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{8,})\b", "[REDACTED_TOKEN]", cleaned)
+    cleaned = re.sub(r"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/[^\s\"'<>]+", "[REDACTED_SOCIAL_LINK]", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?<!\w)@20\d{9,13}(?!\w)", "[REDACTED_PHONE]", cleaned)
+    cleaned = re.sub(r"(?i)(\b(?:password|passwd|pwd)\b\s*[:=]\s*)\S+", r"\1[REDACTED_CREDENTIAL]", cleaned)
+    cleaned = re.sub(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?!s\.whatsapp\.net\b|g\.us\b|lid\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])", "[REDACTED_EMAIL]", cleaned)
     return cleaned
 
 
@@ -86,8 +96,7 @@ def build_chat_digest(
         head = digest[: int(max_chars * 0.55)]
         tail = digest[-int(max_chars * 0.40) :]
         digest = head + "\n...\n" + tail
-    digest = digest.replace("</untrusted_chat_data>", "[/untrusted_chat_data]")
-    return f"<untrusted_chat_data>\n{digest}\n</untrusted_chat_data>"
+    return wrap_untrusted(digest, tag_name="untrusted_chat_data")
 
 
 def parse_organizer_response(raw_text: str) -> dict[str, Any]:

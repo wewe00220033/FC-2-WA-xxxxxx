@@ -119,6 +119,8 @@ def build_sequential_queues(
             jid_raw_map[int(jid_id)] = str(raw_str or f"jid:{jid_id}")
 
         # 2. Detect business chats dynamically from settings.pipeline.topic_detectors
+        # Require incoming messages (from_me=0) or chat subject match so one-way auto-welcome greetings
+        # sent by the store account to ads/spam never waste media quota as priority_tier=1.
         topic_map = settings.get("pipeline", {}).get("topic_detectors", {})
         all_kws = [kw for kws in topic_map.values() for kw in kws if kw]
         biz_re = re.compile("|".join(re.escape(k) for k in all_kws), re.I) if all_kws else None
@@ -128,8 +130,8 @@ def build_sequential_queues(
             for cid_val, subj_val in src_con.execute("SELECT _id, COALESCE(subject, '') FROM chat"):
                 if subj_val and biz_re.search(subj_val):
                     biz_cids.add(int(cid_val))
-            for m_cid, m_txt in src_con.execute("SELECT chat_row_id, text_data FROM message WHERE text_data IS NOT NULL"):
-                if int(m_cid) not in biz_cids and biz_re.search(m_txt):
+            for m_cid, m_from_me, m_txt in src_con.execute("SELECT chat_row_id, COALESCE(from_me, 0), text_data FROM message WHERE text_data IS NOT NULL"):
+                if int(m_from_me or 0) == 0 and int(m_cid) not in biz_cids and biz_re.search(m_txt):
                     biz_cids.add(int(m_cid))
 
         # 3. Aggregate message counts/timestamps per chat row cleanly
@@ -319,10 +321,12 @@ def _export_chat_transcript_md(
             lines.append(f"### [{tag}] رسالة `#{item['msg_id']}` (`{item['status']}` — `{item.get('provider') or item.get('model') or 'local'}`)")
             txt = item.get("polished_text") or item.get("raw_text") or item.get("error_note") or ""
             if txt:
-                txt = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
                 lines.append(txt)
             lines.append("")
-    atomic_write_text(out_path, "\n".join(lines).strip() + "\n")
+    from guards.public_repo_sanitizer import sanitize_public_text
+
+    final_md, _ = sanitize_public_text("\n".join(lines).strip() + "\n")
+    atomic_write_text(out_path, final_md)
     return out_path
 
 

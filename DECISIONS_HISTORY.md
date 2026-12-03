@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **11** | آخر تحديث: `2026-12-03T18:32:24+02:00`
+> عدد القرارات: **12** | آخر تحديث: `2026-12-03T21:51:51+02:00`
 
 ---
 
@@ -57,6 +57,11 @@
   - تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path
   - تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)
   - إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md
+- **`DEC-012` — إغلاق ثغرات المراجعة المزدوجة + تطهير الريبو العام + حزمة المرحلة الثانية (VAD بدون PyTorch / WHAPA Read-Only / الذاكرة ثنائية الزمن / Evals)** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py
+  - إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter
+  - فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)
+  - إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)
 
 ---
 
@@ -222,5 +227,18 @@
     - تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path
     - تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)
     - إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md
+
+---
+
+### `DEC-012` — إغلاق ثغرات المراجعة المزدوجة + تطهير الريبو العام + حزمة المرحلة الثانية (VAD بدون PyTorch / WHAPA Read-Only / الذاكرة ثنائية الزمن / Evals)
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-03T21:51:51+02:00` (`created`)
+  - السبب/التوضيح: اعتماد زيزو لتنفيذ مخرجات الوكلاء الخارجيين وتأكيد سياسة أن الأرقام والإيميلات والباسوردات والأكواد وروابط فيسبوك التاريخية مغلقة ومتوقفة تماماً
+  - ➕ تمت إضافة: تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py, إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter, فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py), إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)
+  - البنود المعتمدة في `v1`:
+    - تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py
+    - إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter
+    - فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)
+    - إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)
 
 ---

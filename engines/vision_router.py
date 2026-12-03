@@ -15,10 +15,10 @@ from engines.store import load_settings, read_json, resolve_cfg_path
 
 VISION_EXTRACT_PROMPT = (
     "أنت محلل صور دقيق لمحادثات التجارة الرقمية والألعاب (كوينز EA FC، بطاقات شحن مثل Razer Gold وPSN وXbox وiTunes، حسابات وتضمين، وإيصالات تحويل مالية).\n"
-    "افحص الصورة المرفقة بدقة واستخرج بالعامية المصرية الواضحة مع الحفاظ على المصطلحات الإنجليزية:\n"
-    "1) نوع الصورة: (إيصال InstaPay / فودافون كاش / Telda / تحويل بنكي / USDT / كارت شحن أو Razer Gold أو PSN / شاشة لعبة PS5-Xbox-PC / حساب Full-Primary-Secondary / ويب أب Web App / غير ذلك).\n"
+    "افحص الصورة المرفقة فقط بدقة واستخرج بالعامية المصرية الواضحة في 3 نقاط مختصرة مع الحفاظ على المصطلحات الإنجليزية:\n"
+    "1) نوع الصورة: (إيصال InstaPay / فودافون كاش / Telda / تحويل بنكي / USDT / كارت شحن أو Razer Gold أو PSN / شاشة لعبة PS5-Xbox-PC / حساب Full-Primary-Secondary / ويب أب Web App / إعلان عام غير تجاري).\n"
     "2) كل النصوص والأرقام والفئات والتواريخ والمنصات الظاهرة في الصورة بدقة بدون اختراع أي رقم غير مرئي؛ وإذا كانت الصورة بطاقة هوية/رقم قومي فاكتفِ بذكر: «بطاقة هوية شخصية للتحقق (بيانات حساسة محجوبة)» ولا تنسخ أرقام البطاقة أو العنوان.\n"
-    "3) الملخص التجاري المفيد لصاحب الشغل في سطرين."
+    "3) الملخص التجاري المفيد لصاحب الشغل في سطرين فقط (ممنوع البحث على الويب، وممنوع وسوم <citation> أو خطب قوانين EA أو جداول Markdown)."
 )
 
 
@@ -97,8 +97,10 @@ class VisionRouter:
 
     @staticmethod
     def _clean_provider_text(raw_text: str) -> str:
-        """Strip provider UI/JSX tags and redact 14-digit Egyptian National IDs."""
-        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric)\b[^>]*>", "", raw_text or "").strip()
+        """Strip provider UI/JSX/citation tags and redact 14-digit Egyptian National IDs."""
+        txt = re.sub(r"<citation\b[^>]*>.*?</citation>", "", raw_text or "", flags=re.IGNORECASE | re.DOTALL)
+        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", "", txt, flags=re.IGNORECASE).strip()
+        txt = re.sub(r"\n{3,}", "\n\n", txt)
         return re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
 
     def _apply_doko_pacing(self, prov: str) -> None:

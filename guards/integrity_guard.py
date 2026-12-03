@@ -176,6 +176,35 @@ def _check_architecture_boundaries(root: pathlib.Path, settings: dict[str, Any],
             seen_sk.add(sid)
 
 
+def _check_voice_business_role(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    """Verify fc_business voice role & active settings exist in tracked voice_transcriber (prevents clean-clone break)."""
+    required_role = str(settings.get("guards", {}).get("required_voice_role", "")).strip()
+    if not required_role:
+        return
+    vt_dir = root / settings.get("paths", {}).get("voice_transcriber_dir", "voice_transcriber")
+    if not (vt_dir.is_dir() and ((vt_dir / "prompts.py").is_file() or (vt_dir / "bridge_worker.py").is_file())):
+        return
+    roles_p = vt_dir / "roles.json"
+    vt_set_p = vt_dir / "settings.json"
+    if not roles_p.is_file():
+        errors.append(f"Missing voice_transcriber/roles.json required for '{required_role}' clean clone")
+    else:
+        rdata = read_json(roles_p, default={})
+        role_obj = (rdata.get("roles") or {}).get(required_role)
+        if not isinstance(role_obj, dict):
+            errors.append(f"Missing role '{required_role}' inside voice_transcriber/roles.json")
+        else:
+            layer_a = str(role_obj.get("layer_a") or "")
+            if len(layer_a.splitlines()) > 2 or len(layer_a) > 600:
+                errors.append(f"Role '{required_role}' layer_a exceeds 2 lines / 600 chars cap")
+    if not vt_set_p.is_file():
+        errors.append("Missing voice_transcriber/settings.json required for clean clone")
+    else:
+        sdata = read_json(vt_set_p, default={})
+        if sdata.get("role") != required_role:
+            errors.append(f"voice_transcriber/settings.json active role '{sdata.get('role')}' != '{required_role}'")
+
+
 def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     """Run all deterministic project integrity checks and return structured status."""
     root_path = pathlib.Path(root).resolve()
@@ -189,6 +218,13 @@ def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     _check_arbiter_and_tools(root_path, settings, errors)
     _check_prohibitions_and_secrets(root_path, settings, errors)
     _check_architecture_boundaries(root_path, settings, errors)
+    _check_voice_business_role(root_path, settings, errors)
+
+    from guards.prompts_pack_guard import validate_prompts_pack
+
+    pp_res = validate_prompts_pack(root_path)
+    if not pp_res.get("ok"):
+        errors.extend(pp_res.get("errors", []))
 
     return {
         "ok": len(errors) == 0,
@@ -269,6 +305,14 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
             txt = p.read_text(encoding="utf-8", errors="ignore")
             if SECRET_RE.search(txt):
                 errors.append(f"Secret pattern in voice_transcriber/{p.relative_to(vt_dir).as_posix()}")
+
+    # Check sanitized public archive transcripts & knowledge files (citations/emails/prices/FB noise)
+    if guards_cfg.get("enforce_public_archive_sanitized", True):
+        from guards.public_repo_sanitizer import sanitize_public_archive_files
+
+        arch_scan = sanitize_public_archive_files(root_path, apply=False)
+        for item in arch_scan.get("findings", []):
+            errors.append(f"Public archive hygiene violation in {item['file']}: rules={item['rules']} (count={item['hits']})")
 
     return {
         "ok": len(errors) == 0,

@@ -8,7 +8,7 @@
 ## 💬 ملخص النصوص المنظّم
 
 [أنا] اوكي
-[أنا] https://www.facebook.com/profile.php?id=100006551118322&mibextid=LQQJ4d
+[أنا] [REDACTED_SOCIAL_LINK]
 [أنا] صحيح
 [أنا] عاوزه حاجة
 [الطرف] اتفضلي
@@ -213,8 +213,6 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 - STORE
 - CLUB
 
-
-
 ## 3) الملخص التجاري لصاحب الشغل
 
 الصورة بتعرض حساب EA FC Ultimate Team فيه تشكيلة قوية بتقييم إجمالي 93، بنظام 4-3-3، وChemistry 27/33، مع 11 لاعب وبطاقات Special وICON.
@@ -305,7 +303,7 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 [أنا] هوه متأهل
 [الطرف] 250
 [الطرف] قليل
-[الطرف] انا لاعب لواحد والله 4 ب 150 و3 ب 300
+[الطرف] انا لاعب لواحد والله 4 ب [REDACTED_PRICE] و3 ب [REDACTED_PRICE]
 [أنا] انا منزلها الاسعار
 [أنا] علشان
 [أنا] ناس تعرفني
@@ -510,8 +508,6 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 - STORE
 - CLUB
 
-
-
 ## 3) الملخص التجاري لصاحب الشغل
 
 الصورة بتعرض حساب EA FC Ultimate Team فيه تشكيلة قوية بتقييم إجمالي 93، بنظام 4-3-3، وChemistry 27/33، مع 11 لاعب وبطاقات Special وICON.
@@ -689,8 +685,8 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 <box border radius="lg" padding={3} gap={2}>
   <text color="secondary" size="xs">رقم الهاتف المرسل في المحادثة</text>
   
-    <title size="xl" color="success" tabularNums>01115613257</title>
-    <button size="sm" variant="outline" onClick={() => GenUI.copy("01115613257")}>
+    <title size="xl" color="success" tabularNums>[REDACTED_PHONE]</title>
+    <button size="sm" variant="outline" onClick={() => GenUI.copy("[REDACTED_PHONE]")}>
       <icon name="copy" size="xs"/> نسخ
     </button>
   
@@ -702,7 +698,7 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 |---|---|
 | الطرف الأول | ابعت |
 | الطرف الأول | رقمك من غير كود |
-| الطرف الثاني | 01115613257 |
+| الطرف الثاني | [REDACTED_PHONE]|
 | الطرف الثاني | لما يوصل قولي |
 | الطرف الأول | جواز ... (النص غير واضح بالكامل) |
 | الطرف الثاني | انتا اللي يطلع حاجة ف الأزرق |
@@ -734,7 +730,7 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
 ## 4) التقييم النهائي
 
-- مؤكد رقم الهاتف ظاهر: `01115613257`.
+- مؤكد رقم الهاتف ظاهر: `[REDACTED_PHONE]`.
 - مؤكد توجد شاشة EA FC.
 - غير مؤكد طبيعة العملية التجارية بالتحديد.
 - غير موجود إثبات دفع أو إيصال تحويل واضح.
@@ -789,7 +785,7 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
 **بيانات التواصل:**
 
-- رقم واتساب فقط: `01094591331`
+- رقم واتساب فقط: `[REDACTED_PHONE]`
 - اسم الحساب الظاهر في أسفل الصورة: `شـهد محمد ابراهيم` (قراءة الاسم غير مؤكدة بالكامل).
 - اسم القائمة المذكور: `Trusted_List#`
 
@@ -822,8 +818,6 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 لا يوجد توضيح مقروء للعملة أو المقابل التجاري المرتبط بكل رقم، لذلك لا أعتبرها أسعاراً مؤكدة.
 
 **محتوى صورة اللعبة أسفل المنشور:**
-
-
 
 - Lewandowski
 - Putellas

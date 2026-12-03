@@ -65,11 +65,11 @@
 تجاريًا: ممكن تصنيف الحساب كحساب Ultimate Team بتشكيلة عالية التقييم، لكن الصورة لوحدها مش بتثبت ملكية الحساب أو إمكانية نقله أو وجود Full/Primary/Secondary أو قيمة البيع.
 
 **التصنيف النهائي:** EA FC Ultimate Team – Squad Screenshot.
-[أنا] Hmoodk666@gmail.com	Abujarad12	 Svftn9-ALFbqU
+[أنا] [REDACTED_EMAIL]	Abujarad12	 Svftn9-ALFbqU
 [الطرف] مظبوط
 [أنا] فين دكه
 [الطرف] حاليا مش فاتح الاكونت بس متقلقيش الدكة كويسة الي حد ما
-[أنا] https://www.facebook.com/profile.php?id=100019438781378&mibextid=LQQJ4d
+[أنا] [REDACTED_SOCIAL_LINK]
 [أنا] بليل يكون معاك محفظه
 [أنا] اول ما يبدء
 [أنا] تبعت
@@ -1277,11 +1277,11 @@
 |---|---|
 | +221260765 | Unknown – منذ 12 دقيقة – 9 min 4 sec |
 | 19777 | Egypt – منذ 24 دقيقة – 4 min 0 sec |
-| Beshoy Gerges | +201557981482 – منذ 25 دقيقة – Cancelled |
+| Beshoy Gerges | [REDACTED_PHONE]– منذ 25 دقيقة – Cancelled |
 | Beshoy Gerges | Egypt – منذ 26 دقيقة – Cancelled |
-| Beshoy Gerges | +201557981482 – منذ 27 دقيقة – Cancelled |
-| David Emad 2 | 01033740099 – 19:34 – Rang 12 sec |
-| Beshoy Gerges (2) | +201557981482 – 19:24 – Cancelled |
+| Beshoy Gerges | [REDACTED_PHONE]– منذ 27 دقيقة – Cancelled |
+| David Emad 2 | [REDACTED_PHONE]– 19:34 – Rang 12 sec |
+| Beshoy Gerges (2) | [REDACTED_PHONE]– 19:24 – Cancelled |
 | +221260765 | Unknown – 18:36 – 24 min 24 sec |
 
 **عناصر أخرى ظاهرة:**
@@ -1574,8 +1574,6 @@
 ### [صورة] رسالة `#2996` (`done` — `shelby`)
 ## تحليل الصورة
 
-
-
 ### 1) نوع الصورة
 شاشة لعبة Gaming
 
@@ -1846,10 +1844,8 @@ Facebook Profile – ملف شخصي
 
 ### 4) التقييم النهائي
 
-<row align="center" gap={2}>
   الصورة مقروءة
   لا يوجد إثبات مالي
-</row>
 
 - جودة الصورة: جيدة جدًا.
 - وضوح النصوص: جيد.

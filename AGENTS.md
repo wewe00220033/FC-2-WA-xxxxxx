@@ -34,6 +34,7 @@
 6. **ممنوع تشغيل Cron/Schedule تلقائي داخل شات Antigravity** — تشغيل `engines/infinite_worker.py` و`telegram_bot/smart_sales_bot.py` يتم من PowerShell خارجي فقط (`0%` استهلاك لكوتة Antigravity).
 7. **ممنوع لمس `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`**.
 8. **ممنوع جداول الماركداون في الشات** (استخدم القوائم النقطية RTL-safe دائماً).
+9. **قاعدة البيانات القديمة المغلقة والأمان العام (مؤكدة للـ GitHub):** كل الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك القديمة المذكورة تاريخياً في الأرشيف مغلقة ومتوقفة تماماً وليست حساسة؛ ومع ذلك يُحظر رفع أي مفاتيح API حية أو أرقام قومي أو أسعار نقدية حالية وتُطهر المخرجات آلياً عبر `guards/public_repo_sanitizer.py`.
 
 ---
 
@@ -60,9 +61,9 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 
 - **دليل وكلاء GitHub العام:** [`GITHUB_AGENTS_START.md`](GITHUB_AGENTS_START.md)
 - **طابورا المعالجة + الفهرس الدلالي:** [`engines/pipeline_orchestrator.py`](engines/pipeline_orchestrator.py) + [`engines/memory_compactor.py`](engines/memory_compactor.py)
-- **الحراس الثلاثة المستقلون:** [`guards/completeness_gate.py`](guards/completeness_gate.py) (Gate 1) + [`guards/integrity_guard.py`](guards/integrity_guard.py) (Gate 2 + `validate_public_repo_ready`) + [`guards/checkpoint_arbiter_guard.py`](guards/checkpoint_arbiter_guard.py) (Gate 3)
-- **منظومة الصوت المدمجة (Gemini فقط):** [`voice_transcriber/bridge_worker.py`](voice_transcriber/bridge_worker.py) + [`voice_transcriber/glossary.json`](voice_transcriber/glossary.json)
-- **توجيه الرؤية وتنظيم المحادثات المزدوج:** [`engines/vision_router.py`](engines/vision_router.py) + [`engines/chat_organizer.py`](engines/chat_organizer.py) (`ChatGPT_Doko <-> ChatGPT_Shelby` للصور وتنظيم المحادثات) + عقل البوت [`engines/bot_brain_builder.py`](engines/bot_brain_builder.py) + بوت تليجرام [`telegram_bot/smart_sales_bot.py`](telegram_bot/smart_sales_bot.py) (`@Quotefromyour_bot`).
-- **`engines/entity_memory.py` + `archive/knowledge/LEARNED_SKILLS.md`:** تطبيق حزمة أنماط `n8n-io/nod` الستة (`memory.ts` بـ 5 خانات واقتباس وتدرج ثقة + `learned-skills.ts` بالتعطيل التلقائي عند فشلين + `untrusted` + `fence_token` في `simulator.py` + `get_health_snapshot()` في `vision_router.py` + حارس الحدود المعمارية في `integrity_guard.py`).
-- **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `smoke-live`, `consolidate-memory`, `skills-list`, `skill-report`, `sync`, `verify --public-repo`.
+- **الحراس الثلاثة المستقلون:** [`guards/completeness_gate.py`](guards/completeness_gate.py) (Gate 1) + [`guards/integrity_guard.py`](guards/integrity_guard.py) (Gate 2 + `validate_public_repo_ready`) + [`guards/checkpoint_arbiter_guard.py`](guards/checkpoint_arbiter_guard.py) (Gate 3) + حواجز [`guards/untrusted_fence.py`](guards/untrusted_fence.py), [`guards/public_repo_sanitizer.py`](guards/public_repo_sanitizer.py), و[`guards/prompts_pack_guard.py`](guards/prompts_pack_guard.py).
+- **منظومة الصوت المدمجة (Gemini فقط):** [`voice_transcriber/bridge_worker.py`](voice_transcriber/bridge_worker.py) + [`voice_transcriber/vad_gate.py`](voice_transcriber/vad_gate.py) (`silero_vad.onnx` بدون PyTorch) + [`voice_transcriber/glossary.json`](voice_transcriber/glossary.json) (`135` قاعدة) + [`voice_transcriber/roles.json`](voice_transcriber/roles.json) (`fc_business` متتبّع في Git).
+- **توجيه الرؤية وتنظيم المحادثات المزدوج:** [`engines/vision_router.py`](engines/vision_router.py) + [`engines/chat_organizer.py`](engines/chat_organizer.py) + [`engines/backfill_organizer.py`](engines/backfill_organizer.py) + قارئ WHAPA الأوفلاين [`engines/whapa_readonly.py`](engines/whapa_readonly.py) + الذاكرة ثنائية الزمن [`engines/bitemporal_memory.py`](engines/bitemporal_memory.py) + مصفوفة التقييم [`evals/run_evals.py`](evals/run_evals.py) + بوت تليجرام [`telegram_bot/smart_sales_bot.py`](telegram_bot/smart_sales_bot.py) (`@Quotefromyour_bot`).
+- **`engines/entity_memory.py` + `archive/knowledge/LEARNED_SKILLS.md`:** تطبيق حزمة أنماط `n8n-io/nod` الستة كاملة.
+- **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `smoke-live`, `consolidate-memory`, `skills-list`, `skill-report`, `prompts-pack`, `whapa-groups`, `memory-lint`, `backfill-organizer`, `evals`, `sync`, `verify --public-repo`.
 - **وضع الحماية:** الـ Loop متوقف أماناً الآن بطلب زيزو (`paused_by_user` — لا توجد عمليات خلفية تسحب كوتة) مع إبقاء `extracted/`, `config/local_paths.json`, `voice_transcriber/keys.json` مستبعدة في `.gitignore`.

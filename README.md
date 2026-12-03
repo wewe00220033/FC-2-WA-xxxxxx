@@ -2,10 +2,11 @@
 
 > مشروع تنظيم واستعادة وترابط محادثات وفويسات وصور واتساب لبيزنس بيع وشراء كوينز FC 26، بنظام ذاكرة حية وتصنيفات وID مستقل لكل عميل وتاجر وجروب.
 
-<!-- آخر رقم مشكلة مستخدم: 7 -->
+<!-- آخر رقم مشكلة مستخدم: 14 -->
 
 ## 📊 الحالة العامة
-- **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) وتوسيع القاموس إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات وبوت `@Quotefromyour_bot`. حالياً في وضع توقف آمن بطلب زيزو (`paused_by_user` بلا عمليات خلفية وبلا Cron) مع تجهيز بطاقة الاستكمال الشاملة `NEW_CHAT_HANDOFF.md` لأي شات جديد.
+- **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) + توسيع القاموس إلى `135` قاعدة مع دعم `context_rules` (`skip` و`apply`) + إغلاق ثغرات المراجعة المزدوجة (Gate 3، بوت التليجرام، منع تلوث `<citation>`، فصل نية الشراء عن البيع، تتبع `fc_business` في Git، بوابة الصوت المحلية `vad_gate.py` بدون PyTorch، قارئ `WHAPA` الآمن، الذاكرة ثنائية الزمن، تطهير الأرشيف العام، وحارس `PROMPTS_PACK v2.1`).
+- **تنبيه السياسة المؤكدة للـ GitHub العام:** جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك القديمة المذكورة تاريخياً في الأرشيف **مغلقة ومتوقفة تماماً وليست حساسة**، وممنوع رفع أي مفاتيح أو أسعار نقدية حية.
 - **المصدر الوحيد للإعدادات:** `config/settings.json`
 
 ## 🏆 سجل الإنجازات
@@ -27,6 +28,7 @@
 - اتمام طابور النصوص `17,477 / 17,477` بنسبة `100%` (`5,250` سجل FTS5) وإنهاء `20` شات ميديا كاملة (`397` فويس + `483` صورة) وفك تعليق الشات `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً)، وتوسيع `voice_transcriber/glossary.json` إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات، ثم إيقاف الـ Cron والخلفيات بالكامل بناءً على طلب زيزو لمنع سحب كوتة Antigravity وترقية `engines/dossier_sync.py` وتجهيز `NEW_CHAT_HANDOFF.md`.
 - تسليم تنظيم وهيكلة المحادثات بالكامل لـ `ChatGPT_Doko <-> ChatGPT_Shelby` (`engines/chat_organizer.py` + عمود `ai_organized_json` في `FTS5` + تصدير التنظيم الذكي في `archive/transcripts/*.md`)، وإصلاح استدعاء `Doko.ask` الافتراضي، وتفعيل دور `fc_business` الفعلي في `voice_transcriber/settings.json` و`bridge_worker.py`.
 - استيراد وتطبيق حزمة أنماط `n8n-io/nod` الستة كاملة في Python (`engines/entity_memory.py`: ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة + المهارات المتعلمة ذاتية التعطيل `SK-001..SK-005` + حاجز `<untrusted_chat_data>` / `<untrusted_customer_message>` + قفل الدور `fence_token` في `simulator.py` + فحص قدرات وصحة المزودين في `vision_router.py` + حارس الحدود المعمارية في `integrity_guard.py`)، وإطلاق دليل التشغيل اليدوي `RUN_GUIDE.md` وسكربتات `scripts/*.ps1` و`AGENT_REVIEW_PLAN.md` و`PROMPTS_PACK.md` (`v2.0`) وملف الجرد الشامل `TOOLS_AUDIT_AND_TARGETS.md` (`28` أداة مجانية ومدفوعة).
+- تنفيذ إصلاحات التدقيق المزدوج وحزمة المرحلة الثانية (`DEC-012`): إصلاح تعارض مفتاح البوابة الثالثة `checkpoint_arbiter_guard.py`، تشديد `decision_arbiter.py` و`probe_configured_judges`، قفل صلاحيات الأوامر الإدارية في `smart_sales_bot.py`، عزل رسائل الترحيب التلقائية `from_me=1` في `pipeline_orchestrator.py`، تنقية وسوم `<citation>` والروابط في `vision_router.py` و`chat_organizer.py`، إصلاح تضارب نية البيع والشراء في `simulator.py` و`bot_brain_builder.py`، فك حجب `voice_transcriber/roles.json` و`settings.json` في `.gitignore` مع حارس `_check_voice_business_role`، ترقية `glossary.json` لـ `135` قاعدة مع دعم `then: apply` في `glossary.py`، تقوية `untrusted_fence.py`، إضافة `vad_gate.py` (`silero_vad.onnx` بدون `PyTorch`)، قارئ `whapa_readonly.py` الآمن، الذاكرة ثنائية الزمن `bitemporal_memory.py` + `memory-lint`، تطهير `archive/transcripts/*.md` و`archive/knowledge/` عبر `public_repo_sanitizer.py`، وترقية `PROMPTS_PACK.md` (`v2.1`) مع `prompts_pack.py` و`prompts_pack_guard.py` ومصفوفة `evals/run_evals.py`.
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -81,6 +83,10 @@
 - `TOOLS_AUDIT_AND_TARGETS.md`
 - `archive/knowledge/LEARNED_SKILLS.md`
 - `scripts/start_worker.ps1`, `scripts/start_bot.ps1`, `scripts/check_status.ps1`, `scripts/run_smoke_test.ps1`
+- `voice_transcriber/settings.json`, `voice_transcriber/vad_gate.py`, `voice_transcriber/models/silero_vad.onnx`
+- `guards/untrusted_fence.py`, `guards/public_repo_sanitizer.py`, `guards/prompts_pack_guard.py`
+- `engines/whapa_readonly.py`, `engines/bitemporal_memory.py`, `engines/prompts_pack.py`, `engines/backfill_organizer.py`
+- `evals/run_evals.py`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |
@@ -92,6 +98,13 @@
 | #5 | [API] | فشل استدعاء `ChatGPT_Doko` النصي (`ask_text_with_failover`) وتحويل كل الطلبات إلى `Shelby` رغم نجاحه في الصور | ظهور `DokoError HTTP 400 ERR_BAD_REQUEST` عند استدعاء `doko.ask` نصياً | تمرير `web_search=False, reasoning=False` صراحةً في `engines/vision_router.py` بينما موديل `Doko` يرفض هذا الضبط | استدعاء `mod.ask(prompt_text)` بالإعدادات الافتراضية لـ `Doko` مثل `analyze_vision` وتوثيقه كمهارة `SK-002` | محلولة |
 | #6 | [Config] | عدم تفعيل دور `fc_business` فعلياً أثناء تفريغ الفويسات رغم وجوده في `voice_transcriber/roles.json` | استمرار التفريغ بدور `general` العام عند الفحص | بقاء `"role": "general"` داخل `voice_transcriber/settings.json` وعدم فرض الدور في `bridge_worker.py` | تفعيل `"role": "fc_business"` في `voice_transcriber/settings.json` وضبطه تلقائياً داخل `bridge_worker.py` مع توسيع مصطلحات البيزنس تحت سقف `600` حرف | محلولة |
 | #7 | [Debug] | تصادم استيراد `telegram_bot` بين حزمة المشروع (`telegram_bot/simulator.py`) وملف `voice_transcriber/telegram_bot.py` | خطأ `ModuleNotFoundError: No module named 'telegram_bot.simulator'; 'telegram_bot' is not a package` بعد استيراد `voice_transcriber` | وضع مسار `voice_transcriber` في `sys.path[0]` قبل جذر المشروع داخل `_ensure_vt_env` والاختبارات | ضمان إبقاء جذر المشروع قبل `voice_transcriber` في `sys.path` مع تحميل `voice_transcriber/config.py` صراحةً عبر `spec_from_file_location` | محلولة |
+| #8 | [Config] | اختفاء `voice_transcriber/roles.json` و`settings.json` في أي Clone جديد من GitHub | تعطل اختبار الاستنساخ النظيف وعمل الصوت بدور `general` بدل `fc_business` | حجب الملفين داخل `voice_transcriber/.gitignore` (الأسطر 25-26) | استثناء `!roles.json` و`!settings.json` في `.gitignore` وإضافة حارس `_check_voice_business_role` في `integrity_guard.py` | محلولة |
+| #9 | [API] | تعطّل التصعيد التلقائي في Gate 3 (`checkpoint_arbiter_guard.py`) عند اختلاف القاضيين | رجوع `needs_third_arbiter=False` دائماً حتى عند الاختلاف | مقارنة `res.get("decision") == "ESCALATE"` بينما `evaluate_consensus` ترجع `"status": "AUTO_APPROVED" / "ESCALATE_ARBITER"` | تصحيح القراءة إلى `res.get("status") != "AUTO_APPROVED"` وتشديد `require_distribution` وفحص جاهزية `judge_a` | محلولة |
+| #10 | [Security] | قبول أوامر إدارة بوت التليجرام (`/status`, `/brain`, `/loop`) عندما يكون `owner_id == 0` | مرور الأوامر لأي مستخدم عند فراغ `allowed_chat_id` | كتابة الشرط `(not owner_id or chat_id == owner_id)` في `smart_sales_bot.py` | تقييد الأوامر الحساسة بـ `owner_id > 0 and chat_id == owner_id` صراحةً | محلولة |
+| #11 | [Performance] | تصنيف شاتات دعائية كـ `coins_fc` واستهلاك Vision بدون داعي + وسوم `<citation>` في المخرجات | دخول شات ترحيب أحادي (`chat_00003`) كأولوية بيزنس وظهور `<citation>` في `14` ملفاً | فحص كلمات البيزنس على رسائل `from_me=1` أيضاً وعدم إزالة `<citation>` في `_clean_provider_text` | اشتراط `from_me=0` أو عنوان الشات لـ `biz_cids` وتنقية `<citation>` ومنع الويب سيرش في `vision_router.py` | محلولة |
+| #12 | [Backend] | عكس نية الشراء إلى `sell_coins` عند سؤال عميل `"عايز اشتري مليون كوينز بكام"` | ترجيح `sell_coins` رغم وجود كلمة `"اشتري"` | تساوي النقاط وظهور `sell_coins` أولاً في `BASE_SCENARIOS` مع شمول `"بكام/المليون"` | بناء `_match_playbook_scenario` بأوزان الأفعال الصريحة والتفريق بين الشراء والبيع والاستفسار والحسابات | محلولة |
+| #13 | [Prompt] | تجاهل `glossary.py` لقواعد السياق المكتوبة بصيغة `"then": "apply"` + تشوه مركبات القاموس | إمكانية استبدال كلمات عربية قريبة بدون تحقق من شرط السياق | اقتصار `_skip_by_context` على `then == "skip"` وتأخر أنماط مثل `Trusted Device` و`Web App` | دعم `then == "apply"` في `glossary.py` وترقية `glossary.json` إلى `135` قاعدة مع اختبار `15` جملة سلبية | محلولة |
+| #14 | [Security] | غياب فحص آلي لصلاحية `PROMPTS_PACK.md` وعزل وسوم `<untrusted>` بحالات الحروف والمسافات | إمكانية انحراف عتبات البرومبتات أو كسر الوسم بـ `</UNTRUSTED_CHAT_DATA>` | الاعتماد على `.replace()` حرفي وعدم وجود `prompts_pack_guard.py` | بناء `untrusted_fence.py` و`prompts_pack_guard.py` و`public_repo_sanitizer.py` وربطها في `verify --public-repo` | محلولة |
 
 ## 💡 دروس مستفادة
 | #رقم | [TAG] | الدرس | السياق |
@@ -104,3 +117,6 @@
 | #6 | [API] | اختبار كل مزود (`Doko` و`Shelby`) منفرداً عبر `preferred_provider` يكشف الأعطال الصامتة التي يخفيها الـ Failover التلقائي | إصلاح `Doko.ask` في `vision_router.py` |
 | #7 | [Security] | عزل مدخلات الشاتات والعملاء داخل `<untrusted_chat_data>` وربط حقائق الذاكرة باقتباس ومصدر + قفل `fence_token` يمنع تلوث الذاكرة وتداخل الردود | تطبيق أنماط `n8n-io/nod` في `entity_memory.py` و`simulator.py` |
 | #8 | [Debug] | عند دمج حزمة فرعية تحتوي ملفات بنفس أسماء حزم الجذر (`telegram_bot.py` vs `telegram_bot/`)، يجب بقاء جذر المشروع متقدماً في `sys.path` | عزل `voice_transcriber` داخل `bridge_worker.py` و`tests/` |
+| #9 | [Config] | وجود `.gitignore` فرعي داخل مجلد مستنسخ قد يحجب ملفات ضبط حيوية عن GitHub العام رغم استثنائها بالجذر؛ لابد من `!roles.json` وحارس صريح + اختبارات clean-clone | تثبيت دور `fc_business` في `voice_transcriber/` |
+| #10 | [Debug] | عند كتابة قواعد `context_rules` بصيغة جديدة مثل `then: apply`، يجب التأكد أن المحرك (`glossary.py`) يدعمها فعلياً ولا يتجاهلها بصمت مع اختبار جمل سلبية مصرية | ترقية `glossary.json` لـ `135` قاعدة |
+| #11 | [Database] | فحص قاعدة `WhatsApp Business` الحقيقية بـ `PRAGMA table_info` يكشف الفروق الفعلية فوراً (مثل فراغ `wa.wa_contacts` وتوفر `group_participant_user.rank` و`jid_map`) ويجنب سحب `PyTorch` 700MB | بناء `whapa_readonly.py` و`vad_gate.py` |

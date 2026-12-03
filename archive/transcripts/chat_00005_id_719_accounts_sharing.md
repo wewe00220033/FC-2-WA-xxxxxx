@@ -33,7 +33,7 @@
 [أنا] اوكي
 [أنا] عندك حد  ( PS )
 [أنا] رانك مضمون
-[أنا] ٥٠٠ جنيه
+[أنا] [REDACTED_PRICE]
 [الطرف] ولله يا شهد كل الي اعرفهم كومبليت الاسبوع ده
 [أنا] طيب
 ممكن
@@ -73,21 +73,19 @@
 [الطرف] اقل ازاي😂
 [أنا] انا تراسيد ليست
 [أنا] دلوقتي
-[الطرف] الاسعار ديه صعبه انا شغال رانك ١ ب ١٣٠٠🙂😂
+[الطرف] الاسعار ديه صعبه انا شغال رانك ١ ب [REDACTED_PRICE]🙂😂
 [الطرف] طب كويس خطوه حلوه
 [أنا] شغلني معاك
 [أنا] ونبي
-[الطرف] لا انا بلعب ب ١٣٠٠ فاهماني😂
+[الطرف] لا انا بلعب ب [REDACTED_PRICE] فاهماني😂
 [الطرف] شغال مع متاجر و كده
 [أنا] شغلني معاهم
 [أنا] و عندي تيم
 [أنا] [image] ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA SPORTS FC / FIFA Ultimate Team
 
 الصورة عبارة عن تشكيلة فريق داخل طور **Ultimate Team**، وليست إيصال تحويل مالي أو كارت شحن.
-
-<AsyncImage query="EA Sports FC Ultimate Team squad formation 4-2-4 green pitch player cards squad screen" aspectRatio="16:9" maxHeight={150}/>
 
 ## 2) استخراج النصوص والأرقام الظاهرة
 
@@ -165,11 +163,9 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#5970` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA SPORTS FC / FIFA Ultimate Team
 
 الصورة عبارة عن تشكيلة فريق داخل طور **Ultimate Team**، وليست إيصال تحويل مالي أو كارت شحن.
-
-<AsyncImage query="EA Sports FC Ultimate Team squad formation 4-2-4 green pitch player cards squad screen" aspectRatio="16:9" maxHeight={150}/>
 
 ## 2) استخراج النصوص والأرقام الظاهرة
 
@@ -212,7 +208,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#22643` (`done` — `shelby`)
 **1) نوع الصورة:**
 
-<badge color="warning">غير ذلك – أكواد نصية</badge>
+غير ذلك – أكواد نصية
 
 الصورة عبارة عن جزء مقتطع من شاشة أو واجهة تعرض كودين منفصلين. لا توجد معلومات كافية لتحديد المنصة أو الخدمة التابعة لها.
 
@@ -221,18 +217,18 @@ Xbox و  ( PS )
 <box border radius="lg" padding={3} gap={3}>
   <box gap={1}>
     <text color="secondary" size="xs" weight="medium">الكود الأول – جهة الشمال</text>
-    <row align="center" justify="between">
+    
       **`rFLqSb`**
       <button size="sm" variant="ghost" onClick={() => GenUI.copy("rFLqSb")}><icon name="copy" size="xs"/> نسخ</button>
-    </row>
+    
   </box>
   <divider color="subtle"/>
   <box gap={1}>
     <text color="secondary" size="xs" weight="medium">الكود الثاني – جهة اليمين</text>
-    <row align="center" justify="between">
+    
       **`Kg72Sr`**
       <button size="sm" variant="ghost" onClick={() => GenUI.copy("Kg72Sr")}><icon name="copy" size="xs"/> نسخ</button>
-    </row>
+    
   </box>
 </box>
 
@@ -255,7 +251,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#23338` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FIFA – FUT</badge>
+شاشة لعبة EA SPORTS FIFA – FUT
 
 الصورة عبارة عن شاشة تلفزيون عليها لعبة **FIFA Ultimate Team (FUT)**، وتحديدًا قائمة **FUT CHAMPIONS**.
 
@@ -302,17 +298,17 @@ Xbox و  ( PS )
 
 ## 4) ملاحظات مهمة للبيع والشراء
 
-- <badge color="success">ظاهر</badge> رصيد Coins كبير نسبيًا.
-- <badge color="success">ظاهر</badge> قائمة FUT Champions.
-- <badge color="warning">غير مثبت</badge> نوع الجهاز PS5 أو Xbox أو PC.
-- <badge color="warning">غير مثبت</badge> نوع الحساب Full أو Primary أو Secondary.
-- <badge color="warning">غير مثبت</badge> إمكانية تسجيل الدخول أو نقل الحساب.
+- ظاهر رصيد Coins كبير نسبيًا.
+- ظاهر قائمة FUT Champions.
+- غير مثبت نوع الجهاز PS5 أو Xbox أو PC.
+- غير مثبت نوع الحساب Full أو Primary أو Secondary.
+- غير مثبت إمكانية تسجيل الدخول أو نقل الحساب.
 
 **التقييم النهائي:** صورة إثبات لنشاط وحالة حساب FIFA Ultimate Team، وليست إثباتًا كافيًا لإتمام صفقة بيع حساب.
 
 ### [صورة] رسالة `#23585` (`done` — `shelby`)
 ## 1) نوع الصورة
-<badge color="info">محادثة شات – غير ذلك</badge>
+محادثة شات – غير ذلك
 
 الصورة عبارة عن Screenshot لمحادثة باللغة العربية، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -343,7 +339,7 @@ Xbox و  ( PS )
 
 ### [صورة] رسالة `#23588` (`done` — `shelby`)
 ## 1) نوع الصورة
-<badge color="info">محادثة بيع وشراء ألعاب / حسابات Gaming</badge>
+محادثة بيع وشراء ألعاب / حسابات Gaming
 
 الصورة عبارة عن Screenshot لمحادثة شات، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -379,13 +375,13 @@ Xbox و  ( PS )
 - **الدفع:** غير مثبت بالصورة.
 - **التسليم:** لا يوجد تأكيد نهائي إنه تم.
 
-<badge color="warning">يحتاج متابعة</badge>
+يحتاج متابعة
 
 **ملاحظة:** مفيش دليل في الصورة يثبت إن العميل استلم الخدمة أو إن عملية الدفع تمت.
 
 ### [صورة] رسالة `#23607` (`done` — `shelby`)
 ## 1) نوع الصورة
-<badge color="info">محادثة نصية – غير ذلك</badge>
+محادثة نصية – غير ذلك
 
 الصورة عبارة عن Screenshot لرسالة شات باللغة العربية، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -416,7 +412,7 @@ Xbox و  ( PS )
 
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة Gaming</badge>
+شاشة لعبة Gaming
 
 - اللعبة: FIFA / EA SPORTS FC – وضع Ultimate Team (FUT).
 - القسم الظاهر: **FUT CHAMPIONS**.
@@ -461,7 +457,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#23968` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="info">محادثة Chat Screenshot</badge>
+محادثة Chat Screenshot
 
 الصورة عبارة عن محادثة رسائل، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة مباشرة.
 
@@ -504,14 +500,14 @@ Xbox و  ( PS )
 
 المحادثة بتوضح وجود مشكلة في التعامل وإلغاء الطلب، لكنها **مش دليل على إتمام دفع أو استلام فلوس أو تنفيذ الخدمة**.
 
-**التقييم التجاري:** <badge color="warning">نزاع / طلب ملغي</badge>
+**التقييم التجاري:** نزاع / طلب ملغي
 
 لا يمكن اعتبار الصورة إثباتاً مالياً أو إثباتاً قاطعاً إن الخدمة اتنفذت أو لم تُنفذ.
 
 ### [صورة] رسالة `#23981` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / FUT</badge>
+شاشة لعبة EA SPORTS FC / FUT
 
 الصورة عبارة عن شاشة تلفزيون أو Monitor تعرض طور **FUT Champions Play-Offs** داخل لعبة EA FC / FIFA Ultimate Team.
 
@@ -563,7 +559,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#24009` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA SPORTS FC / FIFA Ultimate Team
 
 الصورة عبارة عن Screenshot لمحادثة WhatsApp، وبداخلها صورة لشاشة لعبة كرة قدم تعرض طور **FUT Champions Play-Offs**.
 
@@ -620,7 +616,7 @@ Xbox و  ( PS )
 
 ## 1) نوع الصورة
 
-<badge color="info">محادثة تجارية – Screenshot</badge>
+محادثة تجارية – Screenshot
 
 - المنصة: محادثة دردشة، ويظهر فيها شكل واجهة Messenger.
 - المحتوى: نقاش بين البائع والطرف الآخر بخصوص عميل وطلب مرتبط بحساب (Account).
@@ -678,7 +674,7 @@ Xbox و  ( PS )
 
 ---
 
-<badge color="success">الخلاصة</badge>
+الخلاصة
 
 **التصنيف النهائي:** محادثة خلاف تجاري بخصوص Account وطلب إلغاء (Cancel Order).
 
@@ -688,7 +684,7 @@ Xbox و  ( PS )
 تم فحص الصورة وقراءة محتواها. الصورة عبارة عن Screenshot لمحادثة شات، وليست إيصال تحويل أو كارت شحن.
 
 ## 1) نوع الصورة
-<badge color="info">محادثة شات – غير ذلك</badge>
+محادثة شات – غير ذلك
 
 - صورة محادثة بين شخصين.
 - خلفية سوداء وفقاعات رسائل رمادية وزرقاء.
@@ -727,8 +723,8 @@ Xbox و  ( PS )
 
 ## 4) التقييم التجاري
 
-- <badge color="success">محتوى مقروء جزئياً</badge> المحادثة واضحة في معظمها.
-- <badge color="warning">لا يوجد إثبات دفع</badge>
+- محتوى مقروء جزئياً المحادثة واضحة في معظمها.
+- لا يوجد إثبات دفع
 - لا يوجد إثبات تسليم منتج رقمي.
 - لا يمكن اعتبار الصورة إثباتاً لإتمام أو استرداد أي طلب.
 
@@ -765,7 +761,7 @@ Xbox و  ( PS )
 
 ### [صورة] رسالة `#24090` (`done` — `shelby`)
 ## 1) نوع الصورة
-<badge color="info">محادثة WhatsApp</badge>
+محادثة WhatsApp
 
 الصورة عبارة عن Screenshot لمحادثة WhatsApp، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -801,7 +797,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#24167` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="info">محادثة نصية – غير ذلك</badge>
+محادثة نصية – غير ذلك
 
 الصورة عبارة عن Screenshot لمحادثة باللغة العربية، بتتكلم عن إدارة حسابات لعبة، وخروج العميل من الحساب، ومشكلة استخدام الحساب بعد انتهاء مدة معينة.
 
@@ -851,7 +847,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#24169` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="info">محادثة نصية – Screenshot</badge>
+محادثة نصية – Screenshot
 
 الصورة عبارة عن رسالة محادثة باللغة العربية، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -884,7 +880,7 @@ Xbox و  ( PS )
 تم فتح الصورة وقراءة محتواها بدقة.
 
 ## 1) نوع الصورة
-<badge color="info">محادثة نصية – WhatsApp</badge>
+محادثة نصية – WhatsApp
 
 الصورة عبارة عن رسالة نصية داخل فقاعة محادثة، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -919,7 +915,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#24192` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="info">محادثة دردشة – Screenshot</badge>
+محادثة دردشة – Screenshot
 
 الصورة عبارة عن لقطة شاشة لمحادثة باللغة العربية، وليست إيصال تحويل مالي أو كارت شحن أو شاشة لعبة.
 
@@ -950,10 +946,10 @@ Xbox و  ( PS )
 
 ## 4) التقييم النهائي
 
-- <badge color="success">النص مقروء بوضوح</badge>
-- <badge color="warning">لا يوجد إثبات مالي</badge>
-- <badge color="warning">لا يوجد إثبات لعملية بيع</badge>
-- <badge color="success">يوجد مؤشر على مشكلة خدمة عملاء</badge>
+- النص مقروء بوضوح
+- لا يوجد إثبات مالي
+- لا يوجد إثبات لعملية بيع
+- يوجد مؤشر على مشكلة خدمة عملاء
 
 **ملاحظة:** مفيش أي دليل في الصورة يثبت إن الخلاف متعلق ببيع Coins أو حساب EA FC أو بطاقات شحن؛ تحديد سبب الخلاف تحديدًا هيكون مجرد تخمين.
 
@@ -975,7 +971,7 @@ Xbox و  ( PS )
 
 ### [صورة] رسالة `#29288` (`done` — `shelby`)
 ### 1) نوع الصورة
-<badge color="warning">غير ذلك – صورة نصية</badge>
+غير ذلك – صورة نصية
 
 الصورة عبارة عن خلفية بيضاء عليها نص أسود في المنتصف.
 
@@ -1002,7 +998,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#29326` (`done` — `shelby`)
 **1) نوع الصورة**
 
-<badge color="info">كود رقمي / غير ذلك</badge>
+كود رقمي / غير ذلك
 
 الصورة عبارة عن كود نصّي قصير، وليست إيصال تحويل مالي أو كارت شحن ظاهر عليه بيانات كاملة.
 
@@ -1029,7 +1025,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#29331` (`done` — `shelby`)
 **1) نوع الصورة**
 
-<badge color="warning">غير ذلك – صورة نصية</badge>
+غير ذلك – صورة نصية
 
 الصورة عبارة عن قصاصة صغيرة بخلفية بيضاء ونص أسود في المنتصف، وليست إيصال تحويل مالي أو كارت شحن ظاهر.
 
@@ -1057,7 +1053,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#29394` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FIFA / Ultimate Team</badge>
+شاشة لعبة EA SPORTS FIFA / Ultimate Team
 
 الصورة عبارة عن شاشة تلفزيون عليها تشكيلة فريق في طور **Ultimate Team – Squad**، ويظهر إنها من إصدار FIFA قديم نسبيًا، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -1122,10 +1118,9 @@ Xbox و  ( PS )
 تم فحص الصورة وقراءة البيانات الظاهرة فيها. دي صورة **إيصال تحويل مالي ناجح**، والتفاصيل كالتالي:
 
 ## 1) نوع الصورة
-<row align="center" gap={2}>
-  <badge color="success">عملية ناجحة</badge>
+
+  عملية ناجحة
   **إيصال تحويل إلى محفظة إلكترونية**
-</row>
 
 - ظاهر شعار **Meeza** أسفل الإيصال.
 - التحويل من حساب إلى رقم محفظة.
@@ -1136,20 +1131,20 @@ Xbox و  ( PS )
 | البيان | القيمة الظاهرة |
 |---|---|
 | الحالة | عملية ناجحة |
-| المبلغ | 400.00 ج.م |
-| من حساب رقم | 01094091331 |
+| المبلغ | [REDACTED_PRICE] |
+| من حساب رقم | [REDACTED_PHONE]|
 | التاريخ | 23/07/2023 |
 | الوقت | 13:09:32 |
 | الرقم المرجعي | 99452395 |
-| إلى محفظة رقم | 01017538299 |
-| تكلفة إضافية | 2.00 ج.م |
-| إجمالي المخصوم من الرصيد | 402.00 ج.م |
+| إلى محفظة رقم | [REDACTED_PHONE]|
+| تكلفة إضافية | [REDACTED_PRICE] |
+| إجمالي المخصوم من الرصيد | [REDACTED_PRICE] |
 | رقم العملية | 230713093217 |
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تحويل مبلغ **400 جنيه** إلى محفظة إلكترونية، وحالة العملية ظاهرة إنها ناجحة بتاريخ 23 يوليو 2023.  
-إجمالي الخصم من الحساب **402 جنيه** شامل رسوم إضافية 2 جنيه، والإيصال يحتوي على رقم مرجعي ورقم عملية للمراجعة.
+تم تحويل مبلغ **[REDACTED_PRICE]** إلى محفظة إلكترونية، وحالة العملية ظاهرة إنها ناجحة بتاريخ 23 يوليو 2023.  
+إجمالي الخصم من الحساب **[REDACTED_PRICE]** شامل رسوم إضافية [REDACTED_PRICE]، والإيصال يحتوي على رقم مرجعي ورقم عملية للمراجعة.
 
 ## 4) ملاحظات مهمة
 - الإيصال قديم بتاريخ 2023، وليس إثباتًا لعملية تحويل حديثة.
@@ -1159,14 +1154,12 @@ Xbox و  ( PS )
 <text color="secondary" size="xs">المصدر: الصورة الأصلية المرسلة عبر الرابط. بعض الأرقام الصغيرة يُفضّل مطابقتها مع الإيصال الأصلي قبل استخدامها في محاسبة مالية.</text>
 
 ### [صورة] رسالة `#33845` (`done` — `shelby`)
-<badge color="success">تم فحص الصورة</badge>
+تم فحص الصورة
 
 ## 1) نوع الصورة
 
-<row align="center" gap={2}>
-  <AsyncImage query="EA FC Ultimate Team Champions Finals Rank rewards FUT coins game screen" aspectRatio="3:4" maxWidth="104px"/>
+  
   **شاشة لعبة كرة قدم – EA SPORTS FC / FUT**
-</row>
 
 الصورة عبارة عن شاشة **CHAMPIONS FINALS** داخل طور Ultimate Team، وبتعرض تقدم اللاعب في المنافسة والمكافآت حسب الـ Rank.
 
@@ -1189,33 +1182,33 @@ Xbox و  ( PS )
 ### تفاصيل المكافآت والـ Ranks
 
 <box border radius="lg" gap={3} padding={3}>
-  <row align="center" gap={3}>
-    <AsyncImage query="EA FC Ultimate Team rare mixed players pack reward icon" aspectRatio="1:1" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **RANK 10**
       <text color="warning" weight="medium" size="sm">8 POINTS REQUIRED</text>
       **x1 RARE MIXED PLAYERS**
       <text color="secondary" size="xs">باك لاعبين Rare Mixed واحد</text>
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align="center" gap={3}>
-    <AsyncImage query="EA FC FUT 5000 coins reward icon" aspectRatio="1:1" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **RANK 9**
       <text color="warning" weight="medium" size="sm">20 POINTS REQUIRED</text>
       **5,000 Coins**
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align="center" gap={3}>
-    <AsyncImage query="EA FC FUT 10000 coins reward icon" aspectRatio="1:1" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **RANK 8**
       <text color="warning" weight="medium" size="sm">32 POINTS REQUIRED</text>
       **10,000 Coins**
     </box>
-  </row>
+  
 </box>
 
 ### المنصات والأقسام الظاهرة
@@ -1266,7 +1259,7 @@ Xbox و  ( PS )
 
 ## لو الحساب ده بتاعك
 
-غيّر الباسورد فورًا، وادخل إعدادات الأمان وألغي الـ2-step verification وفعّله تاني عشان تتولد أكواد جديدة، والأكواد القديمة تتلغى. وماتبعتش الصورة دي لحد. ولو ماقدرتش توصل لحسابك، الدعم الرسمي بيتعامل مع الحالات دي من خلال Online Assistant. <citation src="1"></citation>
+غيّر الباسورد فورًا، وادخل إعدادات الأمان وألغي الـ2-step verification وفعّله تاني عشان تتولد أكواد جديدة، والأكواد القديمة تتلغى. وماتبعتش الصورة دي لحد. ولو ماقدرتش توصل لحسابك، الدعم الرسمي بيتعامل مع الحالات دي من خلال Online Assistant. 
 
 ## لو الصورة وصلتلك من حد
 
@@ -1279,7 +1272,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#34254` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة Gaming</badge>
+شاشة لعبة Gaming
 
 الصورة عبارة عن شاشة من لعبة **FIFA 23 – Ultimate Team**، وتحديدًا شاشة إنهاء مرحلة Finals.
 
@@ -1316,10 +1309,8 @@ Xbox و  ( PS )
 
 ## 1) نوع الصورة
 
-<row align="center" gap={2}>
-  <badge color="success">عملية ناجحة</badge>
-  <badge color="info">إيصال تحويل محفظة إلكترونية</badge>
-</row>
+  عملية ناجحة
+  إيصال تحويل محفظة إلكترونية
 
 - الجهة الظاهرة: **Meeza (ميزة)**.
 - النوع: تحويل أموال إلى محفظة إلكترونية.
@@ -1334,27 +1325,27 @@ Xbox و  ( PS )
   <divider color="subtle"/>
   | البيان | القيمة الظاهرة |
   |---|---|
-  | المبلغ | 300.00 ج.م |
-  | من حساب رقم | 01094591331 |
+  | المبلغ | [REDACTED_PRICE] |
+  | من حساب رقم | [REDACTED_PHONE]|
   | التاريخ | 2023/07/30 |
   | الوقت | 14:37:54 |
-  | الرقم المرجعي | 100014086 |
-  | إلى محفظة رقم | 01017538299 |
-  | تكلفة إضافية | 1.50 ج.م |
-  | إجمالي المخصوم من الرصيد | 301.50 ج.م |
+  | الرقم المرجعي | [REDACTED_PHONE]|
+  | إلى محفظة رقم | [REDACTED_PHONE]|
+  | تكلفة إضافية | [REDACTED_PRICE] |
+  | إجمالي المخصوم من الرصيد | [REDACTED_PRICE] |
   | رقم العملية | 300714375417 |
   <divider color="subtle"/>
-  <row justify="between" align="center">
+  
     **إجمالي الخصم**
-    <title color="success" size="2xl" tabularNums>301.50 ج.م</title>
-  </row>
+    <title color="success" size="2xl" tabularNums>[REDACTED_PRICE]</title>
+  
 </box>
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تنفيذ تحويل ناجح بقيمة **300 جنيه** إلى محفظة إلكترونية، بتاريخ 30 يوليو 2023، من خلال خدمة Meeza الظاهرة بالإيصال.
+تم تنفيذ تحويل ناجح بقيمة **[REDACTED_PRICE]** إلى محفظة إلكترونية، بتاريخ 30 يوليو 2023، من خلال خدمة Meeza الظاهرة بالإيصال.
 
-إجمالي المبلغ المخصوم من حساب المرسل **301.50 جنيه** شامل رسوم إضافية 1.50 جنيه.
+إجمالي المبلغ المخصوم من حساب المرسل **[REDACTED_PRICE]** شامل رسوم إضافية [REDACTED_PRICE].
 
 ## 4) ملاحظة مهمة للمراجعة المالية
 
@@ -1362,13 +1353,13 @@ Xbox و  ( PS )
 - يُفضّل مطابقة رقم المحفظة المستلمة مع بيانات العميل.
 - لا تعتبر الإيصال وحده تأكيدًا نهائيًا لاستلام الرصيد؛ الأفضل مراجعة كشف المحفظة المستقبلة.
 
-**التصنيف النهائي:** تحويل محفظة إلكترونية – Meeza – 300 EGP – Successful.
+**التصنيف النهائي:** تحويل محفظة إلكترونية – Meeza – [REDACTED_PRICE] – Successful.
 
 ### [صورة] رسالة `#34356` (`done` — `shelby`)
 تم فحص الصورة وقراءة تفاصيلها بدقة.
 
 ## 1) نوع الصورة
-<badge color="success">شاشة لعبة EA FC / Ultimate Team</badge>
+شاشة لعبة EA FC / Ultimate Team
 
 الصورة من قائمة **FUT HUB > NEW ITEM**، وتحديداً شاشة إدارة اللاعبين بعد الحصول عليهم، مع إمكانية إرسالهم إلى Transfer List أو الاحتفاظ بهم.
 
@@ -1390,8 +1381,8 @@ Xbox و  ( PS )
 **اللاعبون والبطاقات الظاهرة:**
 
 <box gap={3}>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC FUT Buchanan 94 RM red player card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **1. BUCHANAN**
       - Rating: 94
@@ -1403,10 +1394,10 @@ Xbox و  ( PS )
       - DEF: 86
       - PHY: 89
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC Ter Stegen 88 goalkeeper gold card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **2. TER STEGEN**
       - Rating: 88
@@ -1418,10 +1409,10 @@ Xbox و  ( PS )
       - SPD: 47
       - POS: 85
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC Sissoko 86 CDM Synergie card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **3. SISSOKO**
       - Rating: 86
@@ -1433,10 +1424,10 @@ Xbox و  ( PS )
       - DEF: 83
       - PHY: 88
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC Koulibaly 91 CB blue special card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **4. KOULIBALY**
       - Rating: 91
@@ -1448,10 +1439,10 @@ Xbox و  ( PS )
       - DEF: 92
       - PHY: 90
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC Zaha 93 RB special green card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **5. ZAHA**
       - Rating: 93
@@ -1463,10 +1454,10 @@ Xbox و  ( PS )
       - DEF: 89
       - PHY: 87
     </box>
-  </row>
+  
   <divider color="subtle"/>
-  <row align=start gap={3}>
-    <AsyncImage query="EA FC Jules Kounde 93 CB Barcelona blue special card" aspectRatio="3:4" maxWidth="76px"/>
+  
+    
     <box flex="1" gap={1}>
       **6. KOUNDÉ**
       - Rating: 93
@@ -1479,7 +1470,7 @@ Xbox و  ( PS )
       - PHY: 89
       - النادي الظاهر: FC Barcelona
     </box>
-  </row>
+  
 </box>
 
 ## 3) الملخص التجاري لصاحب الشغل
@@ -1501,7 +1492,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#80796` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / FIFA</badge>
+شاشة لعبة EA SPORTS FC / FIFA
 
 الصورة عبارة عن شاشة من داخل لعبة كرة القدم، وتحديدًا شاشة **NEW DIVISION** الخاصة بنظام الـ Divisions.
 
@@ -1531,14 +1522,14 @@ Xbox و  ( PS )
 
 ## 4) التقييم التجاري
 
-<badge color="success">صورة إثبات تقدم داخل اللعبة</badge>
+صورة إثبات تقدم داخل اللعبة
 
 **مهم:** مينفعش اعتبار الصورة إثباتًا لتسليم حساب أو شحن كوينز أو إتمام معاملة مالية؛ لأنها بتعرض شاشة تقدم في اللعبة فقط.
 
 ### [صورة] رسالة `#80797` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC</badge>
+شاشة لعبة EA SPORTS FC
 
 الصورة عبارة عن شاشة من لعبة **EA SPORTS FC – Division Rivals**، وتحديدًا شاشة **Elite Division Progress**.
 
@@ -1584,10 +1575,8 @@ Xbox و  ( PS )
 
 ## 4) التقييم التجاري
 
-<row align="center" gap={2}>
-  <badge color="success">مؤشر تقدم قوي</badge>
-  <badge color="info">EA FC Ultimate Team</badge>
-</row>
+  مؤشر تقدم قوي
+  EA FC Ultimate Team
 
 الصورة تصلح كإثبات بصري لمستوى الحساب وتقدمه داخل Division Rivals، لكنها لا تثبت ملكية الحساب أو وجود Coins قابلة للبيع أو استلام المكافأة بالفعل.
 
@@ -1598,7 +1587,7 @@ Xbox و  ( PS )
 
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA FC</badge>
+شاشة لعبة EA FC
 
 - المنصة: واجهة لعبة كرة قدم بنظام Ultimate Team.
 - الشاشة: Squad / Team Formation.
@@ -1661,7 +1650,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#80823` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC / Ultimate Team</badge>
+شاشة لعبة EA SPORTS FC / Ultimate Team
 
 الصورة عبارة عن شاشة تشكيل فريق (Squad) داخل لعبة EA FC، وليست إيصال تحويل مالي أو كارت شحن أو شاشة حسابات Primary / Secondary.
 
@@ -1722,7 +1711,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#80829` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC Mobile</badge>
+شاشة لعبة EA SPORTS FC Mobile
 
 الصورة عبارة عن شاشة **Squad / تشكيل فريق** داخل لعبة EA FC Mobile، وليست إيصال تحويل مالي أو كارت شحن أو شاشة حسابات Primary / Secondary.
 
@@ -1742,8 +1731,6 @@ Xbox و  ( PS )
 | مدة المكالمة الظاهرة | 0:27 |
 
 ### اللاعبين والتقييمات
-
-<AsyncImage query="EA FC Mobile football player squad formation 4-2-4 gold icon cards green pitch game screenshot" aspectRatio="16:9" width="100%"/>
 
 | المركز | التقييم Rating |
 |---|---:|
@@ -1789,7 +1776,7 @@ Xbox و  ( PS )
 ### [صورة] رسالة `#146473` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA FC / FC Mobile</badge>
+شاشة لعبة EA FC / FC Mobile
 
 الصورة عبارة عن شاشة **Leaderboards** (لوحة المتصدرين) داخل لعبة كرة قدم من EA، وتحديدًا قسم **Match Earnings**.
 

@@ -146,13 +146,16 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         continue
 
-                    if text == "/status" and (not owner_id or chat_id == owner_id):
+                    if text in {"/status", "/brain", "/loop"} and not (owner_id > 0 and chat_id == owner_id):
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⛔ الأمر ده مخصص لمالك المتجر فقط."})
+                        continue
+                    if text == "/status" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_owner_status(root_path)[:4000]})
                         continue
-                    if text == "/brain" and (not owner_id or chat_id == owner_id):
+                    if text == "/brain" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_brain_status(root_path)[:4000]})
                         continue
-                    if text == "/loop" and (not owner_id or chat_id == owner_id):
+                    if text == "/loop" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
                         continue
 

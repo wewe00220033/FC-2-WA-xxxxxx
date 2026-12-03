@@ -95,6 +95,23 @@ def process_voice_item_guarded(
         }
 
     _ensure_vt_env(VT_DIR)
+    # Optional Zero-PyTorch Pre-API Silero VAD check: fail-open unless decoded audio strictly confirms no speech
+    try:
+        import vad_gate  # type: ignore
+
+        vad_res = vad_gate.check_voice_file(audio_path)
+        if vad_res.get("status") == "ok" and not vad_res.get("has_speech", True):
+            return {
+                "status": "untranscribable_empty",
+                "raw": "",
+                "polished": "[فويس صامت / ضوضاء بدون كلام بشري (Silero VAD)]",
+                "model": "silero_vad_onnx",
+                "key_label": "",
+                "error": str(vad_res.get("reason") or "vad_no_speech"),
+            }
+    except Exception:
+        pass
+
     import key_manager as km_mod  # type: ignore
     import settings as vt_settings  # type: ignore
     from transcriber import DeferredError, transcribe_audio_file  # type: ignore

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "delivery_mode": "dual",
+  "role": "fc_business",
+  "header_target": "both",
+  "compare_mode": "synthesizer"
+}

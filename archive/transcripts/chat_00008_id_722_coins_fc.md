@@ -12,7 +12,7 @@
 [أنا] اوكي
 [أنا] [image] ## 1) نوع الصورة
 
-<badge color="success">تم تحديد النوع</badge>
+تم تحديد النوع
 
 الصورة عبارة عن **شاشة تشكيل فريق داخل لعبة EA SPORTS FC Mobile**، وتحديداً شاشة Squad / تشكيل اللاعبين.
 
@@ -69,7 +69,7 @@
 الصورة تعرض فريق EA FC Mobile بتقييم إجمالي **93**، وخطة 4-2-4، وتناغم 33/30، ويضم 11 لاعباً بتقييمات تتراوح بين 89 و96.
 
 **ملاحظة تجارية:** الصورة ممكن تُستخدم كدليل على مستوى التشكيلة عند عرض حساب للبيع، لكن لا تثبت ملكية الحساب أو بيانات تسجيل الدخول أو إمكانية نقله للمشتري.
-[أنا] [image] <badge color="success">تم فحص الصورة</badge>
+[أنا] [image] تم فحص الصورة
 
 ## 1) نوع الصورة
 
@@ -141,7 +141,7 @@
 **التصنيف النهائي:** EA FC Mobile – Squad Screenshot – OVR 93 – Formation 4-2-4.
 [أنا] [image] ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC Mobile</badge>
+شاشة لعبة EA SPORTS FC Mobile
 
 الصورة عبارة عن شاشة **Squad / تشكيل الفريق** داخل لعبة EA FC Mobile، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -236,14 +236,14 @@
 [أنا] بعتلي ده
 [الطرف] لا لا هو الي بيفتح طبعا
 [الطرف] ده كده كده
-[أنا] mahmoudelnwsany61@gmail.com
-[أنا] الباسورد :O1011200661rr1010
+[أنا] [REDACTED_EMAIL]
+[أنا] الباسورد :[REDACTED_CREDENTIAL]
 [أنا] اول حرف ده O كابتال مش زيرو
 [أنا] شوف كده
 [الطرف] [image] تم فحص الصورة وقراءة محتواها بصرياً بدقة.
 
 ## 1) نوع الصورة
-<badge color="info">شاشة PlayStation 4</badge>
+شاشة PlayStation 4
 
 الصورة عبارة عن شاشة ترحيب بحساب مستخدم على جهاز **PlayStation 4 (PS4)**، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -281,7 +281,7 @@
 يبقي افضل كمان
 [الطرف] [image] ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة FIFA / FUT</badge>
+شاشة لعبة FIFA / FUT
 
 الصورة عبارة عن شاشة نهاية مباراة في طور **FUT (FIFA Ultimate Team)**، وبتوضح نتيجة المباراة والـ Match Coins Awarded.
 
@@ -336,7 +336,7 @@
 [الطرف] انا فكرت بتقولي متعملش تكتيك
 [الطرف] [image] ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA FC / FIFA Ultimate Team
 
 الصورة عبارة عن شاشة تلفزيون للعبة كرة القدم، وتحديدًا طور **Ultimate Team – FUT Champions Finals**، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -410,7 +410,7 @@
 ### [صورة] رسالة `#830` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">تم تحديد النوع</badge>
+تم تحديد النوع
 
 الصورة عبارة عن **شاشة تشكيل فريق داخل لعبة EA SPORTS FC Mobile**، وتحديداً شاشة Squad / تشكيل اللاعبين.
 
@@ -469,7 +469,7 @@
 **ملاحظة تجارية:** الصورة ممكن تُستخدم كدليل على مستوى التشكيلة عند عرض حساب للبيع، لكن لا تثبت ملكية الحساب أو بيانات تسجيل الدخول أو إمكانية نقله للمشتري.
 
 ### [صورة] رسالة `#831` (`done` — `shelby`)
-<badge color="success">تم فحص الصورة</badge>
+تم فحص الصورة
 
 ## 1) نوع الصورة
 
@@ -543,7 +543,7 @@
 ### [صورة] رسالة `#832` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC Mobile</badge>
+شاشة لعبة EA SPORTS FC Mobile
 
 الصورة عبارة عن شاشة **Squad / تشكيل الفريق** داخل لعبة EA FC Mobile، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -606,7 +606,7 @@
 تم فحص الصورة وقراءة محتواها بصرياً بدقة.
 
 ## 1) نوع الصورة
-<badge color="info">شاشة PlayStation 4</badge>
+شاشة PlayStation 4
 
 الصورة عبارة عن شاشة ترحيب بحساب مستخدم على جهاز **PlayStation 4 (PS4)**، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -637,7 +637,7 @@
 ### [صورة] رسالة `#929` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة FIFA / FUT</badge>
+شاشة لعبة FIFA / FUT
 
 الصورة عبارة عن شاشة نهاية مباراة في طور **FUT (FIFA Ultimate Team)**، وبتوضح نتيجة المباراة والـ Match Coins Awarded.
 
@@ -671,7 +671,7 @@
 ### [صورة] رسالة `#1530` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA FC / FIFA Ultimate Team
 
 الصورة عبارة عن شاشة تلفزيون للعبة كرة القدم، وتحديدًا طور **Ultimate Team – FUT Champions Finals**، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -723,7 +723,7 @@
 ### [صورة] رسالة `#1574` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة Gaming</badge>
+شاشة لعبة Gaming
 
 الصورة عبارة عن شاشة لعبة كرة قدم على جهاز Xbox، وتبدو من نمط **FIFA / EA SPORTS FC – Ultimate Team Champions Finals**.
 
@@ -752,9 +752,7 @@
 ### [صورة] رسالة `#1580` (`done` — `shelby`)
 ## نتيجة فحص الصورة
 
-<badge color="success">تم فتح الصورة وفحصها</badge>
-
-<AsyncImage query="FIFA Ultimate Team FUT Champions Finals menu football game screen" aspectRatio="16:9" maxHeight={150}/>
+تم فتح الصورة وفحصها
 
 ### 1) نوع الصورة
 
@@ -796,25 +794,21 @@
 
 ### التقييم النهائي
 
-<row align="center" justify="between">
   **تصنيف الصورة**
-  <badge color="success">FUT Champions</badge>
-</row>
-<row align="center" justify="between">
+  FUT Champions
+
   **وضوح البيانات**
-  <badge color="warning">متوسط إلى ضعيف</badge>
-</row>
-<row align="center" justify="between">
+  متوسط إلى ضعيف
+
   **إثبات عملية دفع**
-  <badge color="danger">لا يوجد</badge>
-</row>
+  لا يوجد
 
 المرجع: <Link ref="turn551445view0" title="الصورة الأصلية"/>.
 
 ### [صورة] رسالة `#1594` (`done` — `shelby`)
 ## تحليل الصورة
 
-<badge color="success">تم فحص الصورة</badge> <badge color="info">EA FC / شاشة لعبة</badge>
+تم فحص الصورة EA FC / شاشة لعبة
 
 ### 1) نوع الصورة
 الصورة عبارة عن **شاشة لعبة كرة قدم EA FC / Ultimate Team**، وتحديدًا شاشة عرض تشكيلة لاعبين (Player Squad) على أرضية الملعب.
@@ -858,11 +852,9 @@
 ### [صورة] رسالة `#1663` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة Gaming</badge>
+شاشة لعبة Gaming
 
 الصورة عبارة عن شاشة إحصائيات مباراة كرة قدم من لعبة **EA SPORTS FC / FIFA**، ظاهرة على شاشة تلفزيون، ومتصورة بالموبايل في إضاءة منخفضة.
-
-<AsyncImage query="EA Sports FC FIFA post match statistics summary screen football game" aspectRatio="16:9" width="100%" />
 
 ## 2) النصوص والأرقام الظاهرة
 
@@ -913,7 +905,7 @@
 ### [صورة] رسالة `#1691` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA FC / FIFA Ultimate Team</badge>
+شاشة لعبة EA FC / FIFA Ultimate Team
 
 الصورة عبارة عن تشكيلة لاعبين داخل لعبة كرة القدم، بنظام **Ultimate Team**، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -958,7 +950,7 @@
 ### [صورة] رسالة `#716578` (`done` — `shelby`)
 ## تحليل الصورة
 
-<badge color="success">تم فحص الصورة</badge> <badge color="info">شاشة لعبة EA SPORTS FC</badge>
+تم فحص الصورة شاشة لعبة EA SPORTS FC
 
 ### 1) نوع الصورة
 الصورة عبارة عن Screenshot من لعبة **EA SPORTS FC Ultimate Team** على الموبايل، وتحديدًا شاشة **Home**.
@@ -1027,7 +1019,7 @@
 ### [صورة] رسالة `#719627` (`done` — `shelby`)
 ## 1) نوع الصورة
 
-<badge color="success">شاشة لعبة EA SPORTS FC Mobile</badge>
+شاشة لعبة EA SPORTS FC Mobile
 
 الصورة عبارة عن شاشة **Home** للعبة EA FC Mobile على موبايل، وليست إيصال تحويل مالي أو كارت شحن.
 
@@ -1089,16 +1081,16 @@
 
 ## 4) ملاحظات التحقق
 
-- <badge color="success">مؤكد بصرياً</badge> شاشة EA FC Mobile.
-- <badge color="success">مؤكد بصرياً</badge> وجود 6 Items في Transfer List.
-- <badge color="warning">غير متاح</badge> بيانات صاحب الحساب وكلمة المرور والربط.
-- <badge color="warning">غير متاح</badge> إثبات شراء Coins أو تحويل مالي.
+- مؤكد بصرياً شاشة EA FC Mobile.
+- مؤكد بصرياً وجود 6 Items في Transfer List.
+- غير متاح بيانات صاحب الحساب وكلمة المرور والربط.
+- غير متاح إثبات شراء Coins أو تحويل مالي.
 
 **التصنيف النهائي:** Gaming Screenshot – EA FC Mobile – Home Screen.
 
 ### [صورة] رسالة `#719734` (`done` — `shelby`)
 ## 1) نوع الصورة
-<badge color="warning">إشعار تحويل أموال</badge>
+إشعار تحويل أموال
 
 الصورة عبارة عن إشعار تحويل مبلغ بالجنيه المصري إلى رقم موبايل. الصياغة ممكن تكون خاصة بتحويل محفظة إلكترونية مثل Vodafone Cash، لكن مفيش شعار ظاهر يؤكد الخدمة بشكل قاطع.
 
@@ -1106,16 +1098,16 @@
 
 النص الظاهر في الصورة:
 
-> تم تحويل 380.0 جنيه لرقم  
-> 01145856428  
+> تم تحويل [REDACTED_PRICE] لرقم  
+> [REDACTED_PHONE]
 > مصاريف الخ...
 
 **البيانات المستخرجة:**
 
 | البيان | القيمة |
 |---|---|
-| المبلغ المحوّل | 380.0 جنيه مصري |
-| رقم المستلم | 01145856428 |
+| المبلغ المحوّل | [REDACTED_PRICE] مصري |
+| رقم المستلم | [REDACTED_PHONE]|
 | العملة | EGP |
 | نوع العملية | تحويل أموال |
 | مصاريف التحويل | جزء من النص ظاهر فقط |
@@ -1125,7 +1117,7 @@
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم رصد إشعار تحويل بمبلغ **380 جنيه مصري** إلى الرقم **01145856428**، مع ظهور إشارة لمصاريف التحويل.
+تم رصد إشعار تحويل بمبلغ **[REDACTED_PRICE] مصري** إلى الرقم **[REDACTED_PHONE]**، مع ظهور إشارة لمصاريف التحويل.
 
 **تنبيه محاسبي:** الصورة تثبت ظهور رسالة تحويل، لكنها وحدها لا تكفي لتأكيد وصول المبلغ فعلياً أو اعتباره إيصالاً مالياً موثقاً.
 

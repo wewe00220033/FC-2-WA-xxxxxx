@@ -56,13 +56,10 @@
 - **✅ إيه اللي خدناه منها فعلاً:** صدّرنا عبرها `20,520` ملف HTML و`20,501` ملف JSON داخل `extracted/w4b/exported/` عبر [decrypt_w4b.ps1](decrypt_w4b.ps1).
 - **🔎 إيه اللي لسه ما خدناهوش:** ربط أسماء العرض (`display_name`) من `wa.db` داخل تقاريرنا عند دمج أرشيف الكيانات `archive/contacts/`.
 
-### 4. `WHAPA (WhatsApp Parser)` — 🎯 أداة مستهدفة للفحص الأعمق
-- **الرابط والترخيص:** `https://github.com/B16f00t/whapa` | `GPL-3.0` | **الحالة:** `🎯 غير مثبّتة — مستهدفة لاستخلاص استعلامات SQLite`
-- **الملفات الأساسية داخل الأداة:** `libs/whapa.py` (استعلامات الرسائل والمجموعات)، `libs/whagodri.py` (مقارنة نسخ Google Drive)، `libs/whacipher.py`، `libs/whamerge.py` (دمج قاعدتي بيانات واتساب).
-- **✅ إيه اللي خدناه:** فكرة استعلامات ربط `chat` + `jid` + `message_media` في [engines/pipeline_orchestrator.py](engines/pipeline_orchestrator.py).
-- **🔎 إيه اللي لسه ما خدناهوش ويفيدنا:**
-  - `whamerge.py`: أسلوب دمج النسخ لو اكتشفنا مستقبلاً نسخة قديمة أخرى غير الحالية.
-  - استعلامات `whapa.py` لجداول `chat_view`، `group_participant_user`، وتحديد من خرج من الجروب ومتى (مفيد لـ "استعادة الجروبات" اللي زيزو سأل عنها في أول فويس!).
+### 4. `WHAPA (WhatsApp Parser)` — ✅ تم استلهام استعلامات القراءة فقط الآمنة (`Read-Only SQL`)
+- **الرابط والترخيص:** `https://github.com/B16f00t/whapa` | `GPL-3.0` | **الحالة:** `✅ مطبّقة استعلامات Read-Only في engines/whapa_readonly.py (بدون whamerge.py)`
+- **تحذير Issue #251 الموثّق:** أداة `whamerge.py` مكسورة على هيكل واتساب الحديث (`UNIQUE constraint failed`) — مستبعدة نهائياً.
+- **✅ إيه اللي خدناه منه فعلاً:** ربط `jid_map` + أولوية `wa_contacts` + قراءة `group_participant_user` (`rank=0/1/2`) و`message_system` (`whacodes.py`) وأنشط التجار عبر `PRAGMA table_info` الآمن داخل [engines/whapa_readonly.py](engines/whapa_readonly.py) (`cli.py whapa-groups`).
 
 ### 5. `absadiki/whatsapp-msgstore-viewer` و`CryptX` (`whatsapp-db-extractor`) — 🎯 أدوات عرض أوفلاين
 - **الروابط:** `https://github.com/absadiki/whatsapp-msgstore-viewer` | `https://github.com/topcatai/whatsapp-db-extractor` | **الحالة:** `🎯 مستهدفة للمعاينة والتصدير السريع`
@@ -87,11 +84,10 @@
 - **🔎 إيه اللي لسه جوه `voice_transcriber/` ما استغليناهوش بالكامل في الجسر:**
   - ميزة **السبك الثلاثي (`Synthesizer` / `Shelby` polish layer)** في `voice_transcriber/prompts.py` (`compose_synthesis_prompt`): حالياً `bridge_worker.py` بياخد التفريغ الخام من Gemini ويعدّي عليه `glossary.apply(target="polished")` محلياً بدون جولة `polish` ثانية؛ ده ممتاز للسرعة (7 ثواني للفويس)، خصوصاً بعد ما خلّينا `Doko/Shelby` ينظموا الشات كله في `chat_organizer.py`.
 
-### 8. `Silero VAD` — 🎯 أداة مستهدفة لتوفير كوتة الـ 12,834 فويس
-- **الرابط والترخيص:** `https://github.com/snakers4/silero-vad` | `MIT` | **الحالة:** `🎯 غير مثبّتة بعد — أولوية عالية عند زيادة الصمت`
-- **الملفات الأساسية:** `src/silero_vad/model.py`, `utils_vad.py` (كشف الكلام الحقيقي vs الصمت والهواء في الصوت عبر ONNX/PyTorch قبل استهلاك API).
-- **✅ اللي عاملينه بديله مؤقتاً:** فحص حجم الملف (`< 3.5 KB` / `< 6.5 KB` + `untranscribable_empty`) في [bridge_worker.py](voice_transcriber/bridge_worker.py) و[pipeline_orchestrator.py](engines/pipeline_orchestrator.py) — حل مشكلة `seq 38`.
-- **🔎 اللي لسه ما خدناهوش ويفيدنا:** لو ظهرت فويسات طويلة حجمها كبير (`> 10 KB`) بس كلها هواء/موسيقى/ضوضاء بدون كلام، تركيب `silero-vad` (بصيغة `onnxruntime` الخفيفة) هيوفر طلبات Gemini من الـ `28` مفتاح قبل الإرسال!
+### 8. `Silero VAD` — ✅ تم بناء البوابة المحلية الخفيفة (`ONNX` بدون `PyTorch`)
+- **الرابط والترخيص:** `https://github.com/snakers4/silero-vad` | `MIT` | **الحالة:** `✅ تم سحب نموذج silero_vad.onnx + بناء voice_transcriber/vad_gate.py (صفر PyTorch)`
+- **تنبيه الاعتماديات:** تثبيت `pip install silero-vad[onnx-cpu]` الرسمي يسحب `torch>=1.12.0` (`~700 MB`)؛ لذا عزلنا وزن `silero_vad.onnx` (`2.2 MB`) وشغّلناه بـ `onnxruntime` + `numpy` + `ffmpeg` في الذاكرة مع `fail-open` كامل إذا غابت مكتبات التشغيل.
+- **✅ اللي مطبّق الآن:** بوابة [vad_gate.py](voice_transcriber/vad_gate.py) (`input[1,576]` + `state[2,1,128]` + `sr=16000`، عتبة `speech_ms < 450ms` أو `max_prob < 0.35`) مربوطة قبل استدعاء Gemini داخل [bridge_worker.py](voice_transcriber/bridge_worker.py).
 - **💰 البدائل المدفوعة للمقارنة:** `Deepgram Nova-2`, `AssemblyAI`, `OpenAI Whisper API` (بتوفر VAD + Diarization مدمج بتكلفة بالدقيقة — وممنوع عندنا `Whisper` المحلي/الخارجي طبقاً للقرار `DEC-002`).
 
 ### 9. مزودو `ChatGPT_Doko` و`ChatGPT_Shelby` — ✅ مطبّقان في الصور وتنظيم المحادثات والـ Bot
@@ -113,11 +109,9 @@
 - **✅ اللي خدناه:** فكرة تحديث بروفايل لكل `WA-xxxxxx` وفهرسة `FTS5` في `pipeline.db`.
 - **🔎 اللي لسه ما خدناهوش:** آلية `ADD / UPDATE / DELETE` التلقائية للحقائق: يعني لو عميل غيّر منصته من `PS4` لـ `PS5` أو وسيلته من `Vodafone Cash` لـ `InstaPay`، تتحدث الحقيقة في `archive/contacts/WA-xxxxxx.json` تلقائياً بدل التراكم المتضارب!
 
-### 12. `Graphiti` (`Zep`, `Apache-2.0`) — 🟡 مستهدف لتتبع الأسعار والزمن
+### 12. `Graphiti` (`Zep`, `Apache-2.0`) — ✅ مطبّق نمطها ثنائي الزمن + `memory-lint` محلياً
 - **الرابط:** `https://github.com/getzep/graphiti` | **المدفوع:** `Zep Enterprise`
-- **الملفات الأساسية:** `graphiti_core/edges.py` (علاقات بزمن بداية ونهاية `valid_at / invalid_at`), `graphiti_core/nodes.py`.
-- **✅ اللي خدناه:** جدول/مخطط [archive/knowledge/pricing_history.json](archive/knowledge/pricing_history.json) وأولوية الأقدم فالأحدث.
-- **🔎 اللي لسه ما خدناهوش:** الرسم المعرفي ثنائي الزمن (`Bi-temporal`): ربط تغيّر السعر والوسيط والسمعة لكل تاجر/مورد على خط زمني عشان تعرف سعر المورد ده زمان vs قبل ما يقفل!
+- **✅ اللي خدناه وطبقناه محلياً (`0` اشتراك، على SQLite):** جدول `temporal_facts` ثنائي الزمن (`valid_at`, `invalid_at`, `recorded_at`, `superseded_by`) + استعلام نقطة الزمن `get_fact_as_of` + أرشفة الحقائق القديمة غير المؤكدة بعد 60 يوماً (`run_memory_lint`) بدون حذف تاريخي داخل [engines/bitemporal_memory.py](engines/bitemporal_memory.py).
 
 ### 13. `Cognee` (`Apache-2.0`) & `Letta` (`MemGPT`, `Apache-2.0`)
 - **الروابط:** `https://github.com/topoteretes/cognee` | `https://github.com/letta-ai/letta`
