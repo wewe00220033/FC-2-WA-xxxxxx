@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T10:14:14+02:00",
+  "updated_at": "2026-12-03T10:43:05+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
-    "media_chats_completed": 4,
-    "voices_transcribed": 252,
-    "images_analyzed": 169,
+    "media_chats_completed": 6,
+    "voices_transcribed": 260,
+    "images_analyzed": 250,
     "topics_distribution": {
-      "accounts_sharing": 208,
+      "accounts_sharing": 209,
       "bots_subscriptions": 61,
-      "coins_fc": 4485,
+      "coins_fc": 4486,
       "empty": 23,
       "general_or_new_topic": 280,
       "snipe_trade": 177
@@ -75,7 +75,7 @@
         "payment_method"
       ],
       "smart_reply_ar": "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\nعشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n🔹 المنصة: (`PS` / `Xbox` / `PC`)\n🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)",
-      "live_voice_examples_count": 3
+      "live_voice_examples_count": 5
     },
     {
       "intent": "buy_coins",
@@ -225,7 +225,7 @@
     },
     {
       "intent": "fut_boosting_challenges",
-      "title": "لعب ماتشات FUT Champions والتحديات (SBC / Rivals / Raffles)",
+      "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Rivals 8 Wins / SBC)",
       "keywords": [
         "فوت تشامبيونز",
         "ماتشات",
@@ -236,15 +236,19 @@
         "رايفلز",
         "رافلز",
         "بوستنج",
-        "رانك"
+        "رانك",
+        "rank",
+        "wins"
       ],
       "required_slots": [
         "platform"
       ],
-      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` وتقفيل التحديات (`SBC`) والـ `Rivals` بأعلى رانكات وبمتابعة مستمرة 🎮🔥\nقولي منصتك (`PS` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
+      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Rivals 8 Wins` والتحديات (`SBC`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
     }
   ],
   "recent_business_cues": [
+    "[الطرف] بلال / [الطرف] لسه مكلمك دلوقتي",
+    "[الطرف] انا اصلا بكلمك علشان الفوت / [الطرف] هتبعتي الاكونتات امتي",
     "[أنا] اوكي / [أنا] https://www.facebook.com/profile.php?id=100011770925570&mibextid=LQQJ4d",
     "[الطرف] السلام عليكم😂 / [أنا] عليكم السلام",
     "[أنا] كلمك عني عمر / [الطرف] شهد مين؟",
@@ -252,8 +256,6 @@
     "[أنا] السلام عليكم /",
     "[أنا] السلام عليكم /",
     "[أنا] السلام عليكم /",
-    "[الطرف] بكام المليون ps / [أنا] السلام عليكم",
-    "[الطرف] السلام عليكم ورحمة الله وبركاته / [أنا] السلام عليكم",
-    "[الطرف] شغالين fc 26 / [أنا] السلام عليكم"
+    "[الطرف] بكام المليون ps / [أنا] السلام عليكم"
   ]
 }

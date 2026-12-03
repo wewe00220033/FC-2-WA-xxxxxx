@@ -1597,6 +1597,65 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T10:14:00Z"
+    },
+    {
+      "id": "g_095",
+      "patterns": [
+        "رانك وان",
+        "رانك ون",
+        "رانك 1"
+      ],
+      "replacement": "Rank 1",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:43:00Z"
+    },
+    {
+      "id": "g_096",
+      "patterns": [
+        "التمانية وان",
+        "تمانية وان",
+        "التمانية وين",
+        "تمانية وين",
+        "8 وان"
+      ],
+      "replacement": "8 Wins",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:43:00Z"
+    },
+    {
+      "id": "g_097",
+      "patterns": [
+        "الفايف",
+        "على الفايف"
+      ],
+      "replacement": "PS5",
+      "kind": "spelling",
+      "scope": "polished_only",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "كوين",
+            "بلاي",
+            "أكونت",
+            "اكونت",
+            "بلعب",
+            "فور",
+            "جهاز"
+          ],
+          "then": "apply"
+        }
+      ],
+      "hits": 0,
+      "created": "2026-12-03T10:43:00Z"
     }
   ]
 }

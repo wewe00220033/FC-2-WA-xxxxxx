@@ -109,12 +109,12 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     },
     {
         "intent": "fut_boosting_challenges",
-        "title": "لعب ماتشات FUT Champions والتحديات (SBC / Rivals / Raffles)",
-        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك"],
+        "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Rivals 8 Wins / SBC)",
+        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins"],
         "required_slots": ["platform"],
         "smart_reply_ar": (
-            "متاح معانا كمان شغل `FUT Champions` وتقفيل التحديات (`SBC`) والـ `Rivals` بأعلى رانكات وبمتابعة مستمرة 🎮🔥\n"
-            "قولي منصتك (`PS` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
+            "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Rivals 8 Wins` والتحديات (`SBC`) بأعلى مستوى 🎮🔥\n"
+            "قولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
         ),
     },
 ]
