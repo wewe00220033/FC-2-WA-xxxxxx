@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T10:43:05+02:00",
+  "updated_at": "2026-12-03T10:51:14+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
-    "media_chats_completed": 6,
-    "voices_transcribed": 260,
-    "images_analyzed": 250,
+    "media_chats_completed": 7,
+    "voices_transcribed": 261,
+    "images_analyzed": 284,
     "topics_distribution": {
-      "accounts_sharing": 209,
+      "accounts_sharing": 210,
       "bots_subscriptions": 61,
       "coins_fc": 4486,
       "empty": 23,
@@ -75,7 +75,7 @@
         "payment_method"
       ],
       "smart_reply_ar": "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\nعشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n🔹 المنصة: (`PS` / `Xbox` / `PC`)\n🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)",
-      "live_voice_examples_count": 5
+      "live_voice_examples_count": 2
     },
     {
       "intent": "buy_coins",
@@ -247,6 +247,7 @@
     }
   ],
   "recent_business_cues": [
+    "[أنا] اوكي / [أنا] زياد",
     "[الطرف] بلال / [الطرف] لسه مكلمك دلوقتي",
     "[الطرف] انا اصلا بكلمك علشان الفوت / [الطرف] هتبعتي الاكونتات امتي",
     "[أنا] اوكي / [أنا] https://www.facebook.com/profile.php?id=100011770925570&mibextid=LQQJ4d",
@@ -255,7 +256,6 @@
     "[الطرف] [image] **نوع الصورة:** **غير ذلك**. دي **كارت تهنئة برمضان** (**Ramadan Kareem**) فيه فوانيس ذهبي وجامع، ومش إيصال ولا تحويل ولا شاشة لعبة ولا حساب EA FC. /",
     "[أنا] السلام عليكم /",
     "[أنا] السلام عليكم /",
-    "[أنا] السلام عليكم /",
-    "[الطرف] بكام المليون ps / [أنا] السلام عليكم"
+    "[أنا] السلام عليكم /"
   ]
 }
