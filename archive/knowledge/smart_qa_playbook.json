@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T09:37:36+02:00",
+  "updated_at": "2026-12-03T09:47:50+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 1,
-    "voices_transcribed": 165,
-    "images_analyzed": 76,
+    "voices_transcribed": 226,
+    "images_analyzed": 95,
     "topics_distribution": {
       "accounts_sharing": 208,
       "bots_subscriptions": 61,
@@ -181,7 +181,7 @@
     },
     {
       "intent": "safety_assurance",
-      "title": "الأمان وضمان الحساب من البان",
+      "title": "الأمان وضمان الحساب وضريبة EA 5%",
       "keywords": [
         "امان",
         "أمان",
@@ -190,10 +190,12 @@
         "تصفير",
         "ضمان",
         "مضمون",
-        "امنه"
+        "امنه",
+        "ضريبه",
+        "ضريبة"
       ],
       "required_slots": [],
-      "smart_reply_ar": "أهم حاجة عندنا أمان أكونتك قبل أي جنيه يا صاحبي 🛡️\nالتحويلات بتتم بطرق مدروسة على `Web App` ومنصات `PS/Xbox/PC` بتوزيع مريح ومختبر عشان نتفادى أي ريسك على الحساب.\nبس اهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
+      "smart_reply_ar": "أهم حاجة عندنا أمان أكونتك قبل أي خطوة يا صاحبي 🛡️\nالتحويلات بتتم بطرق مدروسة (`Comfort Trade` / `Web App` / `Coins Sender`) بتوزيع مريح ومختبر، مع مراعاة ضريبة سوق `EA 5%` عشان يوصلك صافي الكمية المتفق عليها.\nبس أهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
     },
     {
       "intent": "digital_cards_store",

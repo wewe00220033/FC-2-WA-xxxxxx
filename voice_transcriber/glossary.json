@@ -1482,6 +1482,63 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_087",
+      "patterns": [
+        "التوتس",
+        "توتس"
+      ],
+      "replacement": "TOTS",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:47:00Z"
+    },
+    {
+      "id": "g_088",
+      "patterns": [
+        "التوتي",
+        "توتي"
+      ],
+      "replacement": "TOTY",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:47:00Z"
+    },
+    {
+      "id": "g_089",
+      "patterns": [
+        "كومفورت تريد",
+        "كمفورت تريد",
+        "كومفورت"
+      ],
+      "replacement": "Comfort Trade",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:47:00Z"
+    },
+    {
+      "id": "g_090",
+      "patterns": [
+        "كوينز سيندر",
+        "كوين سيندر"
+      ],
+      "replacement": "Coins Sender",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:47:00Z"
     }
   ]
 }

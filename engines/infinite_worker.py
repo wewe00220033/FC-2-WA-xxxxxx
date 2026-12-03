@@ -10,6 +10,9 @@ import sys
 import time
 from typing import Any
 
+# Put gemini-3.5-transcribe first when healthy (2-3s vs 503 overload on 3.6-flash), keeping 3.6-flash as fallback
+os.environ.setdefault("MODELS_ORDER", "gemini-3.5-transcribe,gemini-3.6-flash")
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
