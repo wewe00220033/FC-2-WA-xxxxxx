@@ -1812,6 +1812,36 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T11:35:00Z"
+    },
+    {
+      "id": "g_107",
+      "patterns": [
+        "سكواد باتل",
+        "سكواد باتلز",
+        "السكواد باتلز",
+        "السكواد باتل"
+      ],
+      "replacement": "Squad Battles",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T15:58:00Z"
+    },
+    {
+      "id": "g_108",
+      "patterns": [
+        "السبيسيهات",
+        "اس بي سيهات"
+      ],
+      "replacement": "SBCs",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T15:58:00Z"
     }
   ]
 }
