@@ -109,11 +109,11 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     },
     {
         "intent": "fut_boosting_challenges",
-        "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Season Leveling / SBC)",
-        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins", "ديفيجن", "ليفلات", "سيزون"],
+        "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Squad Battles / Season Leveling / SBC)",
+        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins", "ديفيجن", "ليفلات", "سيزون", "سكواد باتل", "squad battles"],
         "required_slots": ["platform"],
         "smart_reply_ar": (
-            "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\n"
+            "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` و`Squad Battles` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\n"
             "قولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
         ),
     },

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T15:57:32+02:00",
+  "updated_at": "2026-12-03T15:58:16+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 17,
@@ -227,7 +227,7 @@
     },
     {
       "intent": "fut_boosting_challenges",
-      "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Season Leveling / SBC)",
+      "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Squad Battles / Season Leveling / SBC)",
       "keywords": [
         "فوت تشامبيونز",
         "ماتشات",
@@ -243,12 +243,14 @@
         "wins",
         "ديفيجن",
         "ليفلات",
-        "سيزون"
+        "سيزون",
+        "سكواد باتل",
+        "squad battles"
       ],
       "required_slots": [
         "platform"
       ],
-      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
+      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` و`Squad Battles` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
     }
   ],
   "recent_business_cues": [

@@ -1,9 +1,9 @@
 {
-  "pid": 6992,
+  "pid": 23836,
   "state": "processing_media_queue",
   "current_seq_num": 0,
   "last_error": "",
-  "updated_at": "2026-12-03T15:56:25+02:00",
+  "updated_at": "2026-12-03T15:58:01+02:00",
   "text_done": 17477,
   "text_pending": 0,
   "media_done": 17,
