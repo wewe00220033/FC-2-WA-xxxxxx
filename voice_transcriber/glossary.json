@@ -1748,6 +1748,8 @@
         "الديفيجين ريرر",
         "ديفيجين رايفلز",
         "ديفيجن رايفلز",
+        "ديفجين رايفلز",
+        "الديفيجن ريفلز",
         "الديفيجن رايفلز"
       ],
       "replacement": "Division Rivals",
@@ -1803,7 +1805,9 @@
       "id": "g_106",
       "patterns": [
         "الديفيجن",
-        "الديفيجين"
+        "الديفيجين",
+        "ديفجن",
+        "ديفجين"
       ],
       "replacement": "Division",
       "kind": "spelling",
@@ -1925,6 +1929,37 @@
       ],
       "hits": 0,
       "created": "2026-12-03T16:04:00Z"
+    },
+    {
+      "id": "g_113",
+      "patterns": [
+        "لوج ان",
+        "لوج إن",
+        "لوجين"
+      ],
+      "replacement": "Login",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:05:00Z"
+    },
+    {
+      "id": "g_114",
+      "patterns": [
+        "رايفلز",
+        "ريفلز",
+        "الرايفلز",
+        "الريفلز"
+      ],
+      "replacement": "Rivals",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:05:00Z"
     }
   ]
 }
