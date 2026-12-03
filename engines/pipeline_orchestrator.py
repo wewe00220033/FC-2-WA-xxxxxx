@@ -323,9 +323,9 @@ def _export_chat_transcript_md(
             if txt:
                 lines.append(txt)
             lines.append("")
-    from guards.public_repo_sanitizer import sanitize_public_text
+    from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 
-    final_md, _ = sanitize_public_text("\n".join(lines).strip() + "\n")
+    final_md, _ = sanitize_public_text("\n".join(lines).strip() + "\n", rules=active_public_rules(root_path))
     atomic_write_text(out_path, final_md)
     return out_path
 

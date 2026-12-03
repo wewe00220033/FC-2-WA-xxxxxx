@@ -23,6 +23,7 @@
 4. تحذير حتمي: ارفض أي أداة واتساب تسبب حظر الرقم (مثل Baileys أو whatsapp-web.js أو النسخ المعدلة)؛ البديل المعتمد هو المعالجة المحلية أوفلاين لنسخ `ADB` المصرح بها + فك `Crypt15` محلياً بدون أتمتة واتساب غير رسمية.
 5. ممنوع استخدام Whisper أو `PyTorch` الثقيل للفلترة — فلترة الصمت محلياً عبر `voice_transcriber/vad_gate.py` (`onnxruntime` + `silero_vad.onnx`) والتفريغ عبر `voice_transcriber/` (`Gemini`) فقط، وقراءة الصور وتنظيم المحادثات عبر `ChatGPT_Doko <-> ChatGPT_Shelby` (`engines/vision_router.py` + `engines/chat_organizer.py`).
 6. تكلم بالمصري الواضح مع وضع المصطلحات التقنية بين backticks، وتجنب جداول الماركداون في الشات.
+7. إجباري بعد فحص أو إضافة أي أداة أو شواهد جديدة: حدّث `state/tools_catalog.json` (`evidence_links` و`last_reviewed_at`) ثم شغّل `python -X utf8 cli.py tools-audit --sync`.
 ```
 
 ---
@@ -64,6 +65,7 @@
 1. يُمرّر السؤال المهيكل مع السياق (أو الصوت/الصورة) للقاضيين بالتوازي، ويتحقق `checkpoint_arbiter_guard.py` من مفتاح `"status"` (`AUTO_APPROVED` مقابل `ESCALATE_ARBITER`).
 2. حالة `AUTO_APPROVED`: فقط إذا تطابق اختيار القاضيين (`choice` أو `noul`)، وتجاوز كلاهما حد الثقة (`min_confidence >= 0.90`) والاحتمالية (`min_probability >= 0.85`)، وكان الفرق بينهما `<= max_probability_delta (0.05)`، وهامش التفوق على الاختيار الثاني `>= min_top2_margin (0.15)`، مع إلزام توزيع الاحتمالات عند التقييمات المالية الحرجة (`require_distribution=True`).
 3. حالة `ESCALATE_ARBITER`: عند أي اختلاف في الاختيار، أو تقارب مريب بين أعلى خيارين (مثل 99.5% مقابل 99.4%)، تتوقف الأتمتة فوراً ويتدخل محكم ثالث (أو مراجعة بشرية + تسجيل القرار في `DECISIONS_HISTORY.md` بترتيب الأقدم فوق مع Snapshot) قبل إرسال أي رد نهائي للعميل.
+4. التزم بتحديث شواهد أدوات التحكيم المؤجلة (`evidence_links` و`last_reviewed_at`) في `state/tools_catalog.json` وتشغيل `python -X utf8 cli.py tools-audit --sync` عند أي تعديل في حالة القاضيين.
 ```
 
 ---
@@ -84,6 +86,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 3) هل تنظيم المحادثات بالذكاء الاصطناعي (`engines/chat_organizer.py`) وتحليل الصور (`engines/vision_router.py`) بيطلعوا ملخصات دقيقة ومفيدة بدون وسوم `<citation>`؟
 4) هل سيناريوهات وردود البوت (`smart_qa_playbook.json` + `telegram_bot/simulator.py`) طبيعية ومقنعة بلهجة مصرية تجارية صح وتميز شراء الكوينز عن بيعها بدون اختراع أسعار؟
 5) راجع `TOOLS_AUDIT_AND_TARGETS.md`: أي ميزة إضافية من `n8n-io/nod` أو `WHAPA` أو `Silero VAD` أو `Graphiti` تنصح بسحبها في المرحلة الجاية، وليه؟
+6) تأكد من سلامة `state/tools_catalog.json` (`evidence_links` و`last_reviewed_at`) وتشغيل `python -X utf8 cli.py tools-audit --sync` قبل إغلاق أي دورة مراجعة.
 
 قواعد الرد: اكتب بالعامية المصرية المختصرة، استخدم قوائم نقطية (بدون جداول Markdown)، ولا تفترض وجود أي ملف مش قدامك.
 ```
@@ -116,6 +119,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 4. ما لم نأخذه بعد (فجوات وفرص قيد الفحص): ما هي الملفات أو الأفكار المتبقية داخل الأداة والتي ستحل مشكلة حقيقية عندنا؟
 5. المقابل المدفوع وأدوات مشابهة: ما البديل التجاري المدفوع في السوق، وما الميزة التي ينافس بها، وكيف نحاكيها محلياً بـ 0 اشتراك؟
 6. قرار التنفيذ الموصى به: `[سحب كود/مكتبة الآن]` أم `[استلهام نمط برمجي فقط]` أم `[مؤجل لمرحلة لاحقة]` أم `[مستبعد لمخاطر حظر/أمان]`.
+7. التحديث الإلزامي بعد أي تشريح أداة: سجّل `evidence_links` و`last_reviewed_at` داخل `state/tools_catalog.json` ثم نفّذ `python -X utf8 cli.py tools-audit --sync`.
 ```
 
 ---
@@ -130,12 +134,14 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 ```
 
 <!-- PROMPTS_PACK_MANIFEST_START -->
+---
+
 ## 📦 بيان التزامن الآلي لحزمة البرومبتات (`PROMPTS_PACK Manifest`)
 
 ```json
 {
   "version": "2.1",
-  "content_fingerprint": "3b12c7577d93c52822a238e1",
+  "content_fingerprint": "4647c201bf25b3cee89d63ad",
   "prompt_count": 7,
   "checked_references": 20,
   "missing_references": [],
@@ -146,7 +152,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
     "min_top2_margin": 0.15
   },
   "fc_business_active_role": "fc_business",
-  "synced_at": "2026-12-03T21:51:51+02:00"
+  "synced_at": "2026-12-03T23:19:57+02:00"
 }
 ```
 <!-- PROMPTS_PACK_MANIFEST_END -->

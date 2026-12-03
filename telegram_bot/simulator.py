@@ -137,17 +137,48 @@ def _safe_fts_query(text: str) -> str:
 
 
 _BUY_STRONG_KW = ("اشتري", "أشتري", "شراء", "بشتري", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز")
-_SELL_STRONG_KW = ("ابيع", "أبيع", "ببيع", "ابيعهم", "بيع كوينز", "للبيع", "عايز ابيع", "عاوز ابيع", "عندي كوينز", "عندى كوينز", "معايا كوينز", "تشتري", "بتاخدوا")
-_PRICE_INQUIRY_KW = ("بكام", "كام السعر", "سعر", "اسعار", "الاسعار")
+_SELL_STRONG_KW = ("ابيع", "أبيع", "ببيع", "ابيعهم", "بيع كوينز", "للبيع", "عايز ابيع", "عاوز ابيع", "عندي كوينز", "عندى كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "تاخدهم", "تاخدوهم", "اصرفهم", "اخلص فيهم")
+_PRICE_INQUIRY_KW = ("بكام", "كام السعر", "سعر", "اسعار", "الاسعار", "عامل كام", "عامله كام", "يعمل كام", "يعملوا كام", "تمن", "ثمن")
 _ACCOUNT_STRONG_KW = ("حساب", "اكونت", "أكونت", "مشترك", "برايمري", "سكندري", "فول", "primary", "secondary", "full account", "تضمين", "بلس")
+
+_NEGATED_BUY_SELL_RE = re.compile(
+    r"\b(?:مش|ما|لا|بلاش|بطلت)\s+(?:عايز\s+|عاوز\s+|محتاج\s+|بفكر\s+|ناوي\s+)?(?:اشتري|شراء|بشتري|ابيع|ببيع|ابيعهم|بيع)\b"
+)
+_SELL_COINS_CONTEXT_RE = re.compile(
+    r"(?:\b(?:معايا|عندي|قدامي)\s+[\w\s]{0,28}?(?:كوين|مليون)|\bتخلص\s+في\s+[\w\s]{0,20}?(?:كوين|مليون))"
+)
+_NON_COIN_DOMAIN_CUES: dict[str, tuple[str, ...]] = {
+    "digital_cards_store": ("razer", "ريزر", "psn", "ايتونز", "itunes", "جوجل بلاي", "google play", "كارت", "كروت", "بطاقه", "جيفت", "gift", "mtcgame"),
+    "snipe_wholesale": ("سنايب", "snipe", "استوك", "ويب اب", "web app", "جمله"),
+    "fut_boosting_challenges": ("فوت تشامبيونز", "رانك", "rank", "رايفلز", "رافلز", "rivals", "سكواد باتل", "squad battles", "ماتشات", "تلعبلي", "تصفيات", "sbc"),
+    "account_security_recovery": ("اتسحب", "سحب", "ريكفر", "ريكفري", "recovery", "جيميل", "gmail", "اوتلوك", "outlook", "تامين", "تو ستيبس", "sign out"),
+    "safety_assurance": ("بان", "تصفير", "حظر", "امان", "ضمان", "مضمون", "ضريبه", "خطر"),
+    "transfer_speed": ("بياخد وقت", "قد ايه", "امتي", "مده", "الفرق بين"),
+}
 
 
 def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Disambiguate buy/sell/accounts/price_inquiry accurately instead of first-list-order bias."""
-    has_buy_verb = any(k in norm_u for k in _BUY_STRONG_KW)
-    has_sell_verb = any(k in norm_u for k in _SELL_STRONG_KW)
+    """Disambiguate buy/sell/accounts/price_inquiry/cards/security/boosting/snipe accurately."""
+    active_u = _NEGATED_BUY_SELL_RE.sub(" ", norm_u)
+    has_coin_mention = any(k in norm_u for k in ("كوين", "مليون")) or bool(re.search(r"\b\d+(?:\.\d+)?\s*[km]\b", norm_u))
 
-    if has_buy_verb and has_sell_verb:
+    domain_hits = {
+        dom: sum(1 for cue in cues if cue in norm_u)
+        for dom, cues in _NON_COIN_DOMAIN_CUES.items()
+    }
+    specialized_non_coin = (
+        domain_hits["digital_cards_store"] > 0
+        or domain_hits["snipe_wholesale"] >= 2
+        or domain_hits["fut_boosting_challenges"] > 0
+        or domain_hits["account_security_recovery"] > 0
+        or domain_hits["safety_assurance"] > 0
+        or domain_hits["transfer_speed"] > 0
+    )
+
+    has_buy_verb = any(_normalize_ar(k) in active_u for k in _BUY_STRONG_KW)
+    has_sell_verb = any(_normalize_ar(k) in active_u for k in _SELL_STRONG_KW) or bool(_SELL_COINS_CONTEXT_RE.search(active_u))
+
+    if has_buy_verb and has_sell_verb and has_coin_mention and not specialized_non_coin:
         return {
             "intent": "needs_clarification",
             "title": "توضيح اتجاه الطلب (بيع أم شراء)",
@@ -158,9 +189,9 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
             ),
         }
 
-    # Explicit price question without buy/sell verb or account/snipe focus
-    if (not has_buy_verb) and (not has_sell_verb) and any(k in norm_u for k in _PRICE_INQUIRY_KW):
-        if ("كوين" in norm_u or "مليون" in norm_u) and not any(k in norm_u for k in ("سنايب", "snipe")):
+    # Explicit price question without buy/sell verb or specialized non-coin focus
+    if (not has_buy_verb) and (not has_sell_verb) and not specialized_non_coin and any(_normalize_ar(k) in norm_u for k in _PRICE_INQUIRY_KW):
+        if has_coin_mention and not any(k in norm_u for k in ("سنايب", "snipe")):
             return {
                 "intent": "price_inquiry",
                 "title": "استفسار عن السعر الحالي",
@@ -178,7 +209,6 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         intent = str(sc.get("intent") or "")
         kws = [k for k in sc.get("keywords", []) if k]
         strong = [k for k in sc.get("strong_keywords", []) if k]
-        # Ignore ambiguous generic words in sell_coins so buying queries like 'عايز اشتري مليون بكام' don't tie-break to sell_coins
         if intent == "sell_coins":
             kws = [k for k in kws if k not in {"بكام", "المليون"}]
             strong = strong or list(_SELL_STRONG_KW)
@@ -187,15 +217,33 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         elif intent == "accounts_sharing":
             strong = strong or list(_ACCOUNT_STRONG_KW)
 
-        score = sum(1 for kw in kws if _normalize_ar(kw) in norm_u)
-        score += sum(3 for kw in strong if _normalize_ar(kw) in norm_u)
-        if intent == "buy_coins" and has_buy_verb:
-            score += 4
-        if intent == "sell_coins" and has_sell_verb:
-            score += 4
-        # Do not route pure account queries like 'اشتريت اكونت' to buy_coins just because 'اشتري' is a substring
-        if intent == "buy_coins" and ("اكونت" in norm_u or "حساب" in norm_u) and "كوين" not in norm_u:
-            score = max(0, score - 5)
+        target_text = active_u if intent in {"buy_coins", "sell_coins"} else norm_u
+        score = sum(1 for kw in kws if _normalize_ar(kw) in target_text)
+        score += sum(3 for kw in strong if _normalize_ar(kw) in target_text)
+
+        # Boost specialized intents when their domain-specific Egyptian cues appear
+        if intent in domain_hits and domain_hits[intent] > 0:
+            score += domain_hits[intent] * 4
+
+        if intent == "buy_coins":
+            if has_buy_verb and has_coin_mention and not specialized_non_coin:
+                score += 4
+            elif not has_coin_mention or specialized_non_coin:
+                score = max(0, score - 6)
+        elif intent == "sell_coins":
+            if has_sell_verb and has_coin_mention and domain_hits["snipe_wholesale"] < 2 and not domain_hits["digital_cards_store"]:
+                score += 4
+            elif not has_coin_mention or domain_hits["snipe_wholesale"] >= 2 or domain_hits["digital_cards_store"] > 0:
+                score = max(0, score - 6)
+        elif intent == "accounts_sharing":
+            # Prevent bare 'اكونت / حساب' from stealing boosting, account recovery, safety, or gift card queries
+            if (
+                domain_hits["fut_boosting_challenges"] > 0
+                or domain_hits["account_security_recovery"] > 0
+                or domain_hits["safety_assurance"] > 0
+                or domain_hits["digital_cards_store"] > 0
+            ) and not any(t in norm_u for t in ("برايمري", "سكندري", "فول", "primary", "secondary", "full", "تضمين")):
+                score = max(0, score - 4)
 
         if score > best_score:
             best_score = score

@@ -97,18 +97,48 @@ def process_voice_item_guarded(
     _ensure_vt_env(VT_DIR)
     # Optional Zero-PyTorch Pre-API Silero VAD check: fail-open unless decoded audio strictly confirms no speech
     try:
+        from engines.store import load_settings
         import vad_gate  # type: ignore
 
-        vad_res = vad_gate.check_voice_file(audio_path)
-        if vad_res.get("status") == "ok" and not vad_res.get("has_speech", True):
-            return {
-                "status": "untranscribable_empty",
-                "raw": "",
-                "polished": "[فويس صامت / ضوضاء بدون كلام بشري (Silero VAD)]",
-                "model": "silero_vad_onnx",
-                "key_label": "",
-                "error": str(vad_res.get("reason") or "vad_no_speech"),
-            }
+        vad_cfg = load_settings(VT_DIR.parent).get("voice_vad_gate", {})
+        if bool(vad_cfg.get("enabled", True)):
+            raw_model_path = vad_cfg.get("model_path")
+            model_path = (
+                (VT_DIR.parent / str(raw_model_path)).resolve()
+                if raw_model_path
+                else None
+            )
+            threshold = float(vad_cfg.get("threshold", 0.35))
+            min_speech_ms = float(vad_cfg.get("min_speech_ms", 450.0))
+            runtime = str(vad_cfg.get("runtime", "auto")).strip().lower()
+            has_ort = importlib.util.find_spec("onnxruntime") is not None
+            if runtime == "inprocess" or (runtime == "auto" and has_ort):
+                vad_res = vad_gate.check_voice_file(
+                    audio_path,
+                    model_path=model_path,
+                    threshold=threshold,
+                    min_speech_ms=min_speech_ms,
+                )
+            else:
+                launcher = [str(part) for part in (vad_cfg.get("subprocess_launcher") or ["py", "-3.12"])]
+                timeout_sec = float(vad_cfg.get("subprocess_timeout_sec", 60))
+                vad_res = vad_gate.check_voice_file_via_subprocess(
+                    audio_path,
+                    launcher=launcher,
+                    model_path=model_path,
+                    threshold=threshold,
+                    min_speech_ms=min_speech_ms,
+                    timeout_sec=timeout_sec,
+                )
+            if vad_res.get("status") == "ok" and not vad_res.get("has_speech", True):
+                return {
+                    "status": "untranscribable_empty",
+                    "raw": "",
+                    "polished": "[فويس صامت / ضوضاء بدون كلام بشري (Silero VAD)]",
+                    "model": "silero_vad_onnx",
+                    "key_label": "",
+                    "error": str(vad_res.get("reason") or "vad_no_speech"),
+                }
     except Exception:
         pass
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 from typing import NamedTuple
@@ -27,6 +28,23 @@ _FB_PUBLIC_SECTIONS = (
     "permalink|story\\.php|marketplace|login|help|p/|biz/|search"
 )
 
+_DIGIT = r"[0-9\u0660-\u0669]"
+_PRICE_NUM = rf"(?:{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+|{_DIGIT}{{3,5}})"
+
+_NON_PRICE_SUFFIX = (
+    r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين|"
+    r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|"
+    r"ساع[ةه]\b|ساعات\b|دقيق[ةه]\b|ثاني[ةه]\b|درج[ةه]\b|يوم\b|ايام\b|أيام\b|شهر\b|سن[ةه]\b|"
+    r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلبات\b|"
+    r"رسا(?:ل[ةه]|ئل)\b|متابع\b|لاعب|(?:اكونت|أكونت|حساب)(?:ات)?\b)"
+)
+_NON_PRICE_BEFORE_RE = re.compile(
+    r"(?:\d+\s*(?:في|ف|×|\*|[xX])\s*\d+\s*|"
+    r"(?:ريت|اوفر|أوفر|rating)\s*\d{2}\s*|"
+    r"(?:يبدأ|يبدا|ينتهي|اخره|آخره|كود|سيريال)\s*)$",
+    re.IGNORECASE,
+)
+
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("citation_tag", re.compile(r"<citation\b[^>]*>.*?</citation>|</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", re.IGNORECASE | re.DOTALL), ""),
     ("facebook_link", re.compile(rf"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/(?!(?:{_FB_PUBLIC_SECTIONS}))[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_SOCIAL_LINK]"),
@@ -36,10 +54,44 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("credential", re.compile(r"(\b(?:password|passwd|pwd|pass)\b\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}|((?:باسورد|الباسورد|كلمة\s*السر)\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}", re.IGNORECASE), "[REDACTED_CREDENTIAL]"),
     ("phone_mention", re.compile(r"(?<!\w)@20\d{9,13}(?!\w)"), "[REDACTED_PHONE]"),
     ("egy_mobile", re.compile(r"(?<!\w)(?:\+?20[\s\-]?)?0?1[0125][\d\-\s]{8,10}(?!\w)"), "[REDACTED_PHONE]"),
-    ("cash_price", re.compile(r"(?<![\w.])\d[\d,.\u066b\u066c]*\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|\$|£|€)\b", re.IGNORECASE), "[REDACTED_PRICE]"),
-    ("cash_price_prefix", re.compile(r"\b(?:EGP|USD|LE|جنيه)\s*[:=]?\s*\d[\d,]*(?:\.\d+)?(?!\s*[KkMm]\b)", re.IGNORECASE), "[REDACTED_PRICE]"),
-    ("colloquial_cash_price", re.compile(r"(\bب\s+)\d{3,5}\b(?!\s*[KkMm]\b)"), "[REDACTED_PRICE]"),
+    ("cash_price", re.compile(rf"(?<![A-Za-z0-9_.\d]){_DIGIT}[0-9\u0660-\u0669,.\u066b\u066c]*\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|\$|£|€)\b", re.IGNORECASE), "[REDACTED_PRICE]"),
+    ("cash_price_prefix", re.compile(rf"\b(?:EGP|USD|LE|جنيه)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?(?!\s*[KkMm]\b)", re.IGNORECASE), "[REDACTED_PRICE]"),
+    ("colloquial_cash_price", re.compile(rf"(?<![\w\u0621-\u064A])(و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+){_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"), "[REDACTED_PRICE]"),
 ]
+
+DEFAULT_CLOSED_LEGACY_ALLOWED_RULES: frozenset[str] = frozenset(
+    {
+        "email",
+        "phone_mention",
+        "egy_mobile",
+        "credential",
+        "facebook_link",
+    }
+)
+DEFAULT_PUBLIC_REDACTION_RULES: frozenset[str] = frozenset(
+    rule_id for rule_id, _, _ in REDACT_RULES if rule_id not in DEFAULT_CLOSED_LEGACY_ALLOWED_RULES
+)
+
+
+def active_public_rules(root: str | pathlib.Path | None = None) -> set[str]:
+    """Resolve active public repo redaction rule IDs from `config/settings.json -> guards`."""
+    if root is None:
+        return set(DEFAULT_PUBLIC_REDACTION_RULES)
+    cfg_path = pathlib.Path(root).resolve() / "config" / "settings.json"
+    if not cfg_path.is_file():
+        return set(DEFAULT_PUBLIC_REDACTION_RULES)
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        guards = data.get("guards", {}) if isinstance(data, dict) else {}
+    except Exception:
+        return set(DEFAULT_PUBLIC_REDACTION_RULES)
+    configured = guards.get("public_redaction_rules")
+    allowed = set(str(x) for x in (guards.get("closed_legacy_allowed_rules") or DEFAULT_CLOSED_LEGACY_ALLOWED_RULES))
+    if isinstance(configured, list) and configured:
+        base = {str(x) for x in configured}
+    else:
+        base = {rule_id for rule_id, _, _ in REDACT_RULES}
+    return {r for r in base if r not in allowed}
 
 
 class SanitizeHit(NamedTuple):
@@ -65,33 +117,42 @@ def _unshield(text: str, held: list[str]) -> str:
     return re.sub(r"\x00SH(\d+)LD\x00", lambda m: held[int(m.group(1))] if int(m.group(1)) < len(held) else m.group(0), text)
 
 
-def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tuple[str, int]:
+def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tuple[str, list[SanitizeHit]]:
+    hits: list[SanitizeHit] = []
     if rule_id in {"credential", "colloquial_cash_price"}:
-        cnt = 0
 
         def _crepl(m: re.Match[str]) -> str:
-            nonlocal cnt
-            cnt += 1
             if rule_id == "colloquial_cash_price":
+                before_ctx = text[max(0, m.start() - 28) : m.start()]
+                if _NON_PRICE_BEFORE_RE.search(before_ctx):
+                    return m.group(0)
+                hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
                 return (m.group(1) or "") + "[REDACTED_PRICE]"
+            hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
             prefix = m.group(1) or m.group(2) or ""
             return prefix + "[REDACTED_CREDENTIAL]"
 
-        return rx.sub(_crepl, text), cnt
-    return rx.subn(repl, text)
+        return rx.sub(_crepl, text), hits
+
+    for m in rx.finditer(text):
+        hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl or "[STRIPPED]"))
+    out, _ = rx.subn(repl, text)
+    return out, hits
 
 
-def sanitize_public_text(text: str) -> tuple[str, list[SanitizeHit]]:
-    """Shield operational identifiers first, then redact PII/prices/citations cleanly, then restore."""
+def sanitize_public_text(text: str, *, rules: set[str] | frozenset[str] | None = None) -> tuple[str, list[SanitizeHit]]:
+    """Shield operational identifiers first, then redact selected rules (default: all), then restore."""
     if not text:
         return "", []
+    active = None if rules is None else set(rules)
     shielded, held = _shield(text)
     hits: list[SanitizeHit] = []
     cur = shielded
     for rule_id, rx, repl in REDACT_RULES:
-        for m in rx.finditer(cur):
-            hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl or "[STRIPPED]"))
-        cur, _ = _apply_rule(rule_id, rx, repl, cur)
+        if active is not None and rule_id not in active:
+            continue
+        cur, rule_hits = _apply_rule(rule_id, rx, repl, cur)
+        hits.extend(rule_hits)
     cur = re.sub(r"\n{3,}", "\n\n", cur)
     return _unshield(cur, held), hits
 
@@ -99,6 +160,7 @@ def sanitize_public_text(text: str) -> tuple[str, list[SanitizeHit]]:
 def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = False) -> dict[str, object]:
     """Scan (and optionally sanitize) `archive/transcripts/*.md` and `archive/knowledge/*.json` safely."""
     root_path = pathlib.Path(root).resolve()
+    rules = active_public_rules(root_path)
     targets: list[pathlib.Path] = []
     t_dir = root_path / "archive" / "transcripts"
     k_dir = root_path / "archive" / "knowledge"
@@ -113,7 +175,7 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
     modified_files: list[str] = []
     for fp in targets:
         raw = fp.read_text(encoding="utf-8")
-        cleaned, hits = sanitize_public_text(raw)
+        cleaned, hits = sanitize_public_text(raw, rules=rules)
         if hits or cleaned != raw:
             rel = fp.relative_to(root_path).as_posix()
             findings.append({"file": rel, "hits": len(hits), "rules": sorted({h.rule_id for h in hits})})
@@ -125,5 +187,5 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
         "checked_files": len(targets),
         "files_with_findings": len(findings),
         "modified_files": modified_files,
-        "findings": findings,
+        "findings": findings[:50],
     }

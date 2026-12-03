@@ -2,10 +2,10 @@
 
 > مشروع تنظيم واستعادة وترابط محادثات وفويسات وصور واتساب لبيزنس بيع وشراء كوينز FC 26، بنظام ذاكرة حية وتصنيفات وID مستقل لكل عميل وتاجر وجروب.
 
-<!-- آخر رقم مشكلة مستخدم: 14 -->
+<!-- آخر رقم مشكلة مستخدم: 16 -->
 
 ## 📊 الحالة العامة
-- **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) + توسيع القاموس إلى `135` قاعدة مع دعم `context_rules` (`skip` و`apply`) + إغلاق ثغرات المراجعة المزدوجة (Gate 3، بوت التليجرام، منع تلوث `<citation>`، فصل نية الشراء عن البيع، تتبع `fc_business` في Git، بوابة الصوت المحلية `vad_gate.py` بدون PyTorch، قارئ `WHAPA` الآمن، الذاكرة ثنائية الزمن، تطهير الأرشيف العام، وحارس `PROMPTS_PACK v2.1`).
+- **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) + توسيع القاموس إلى `135` قاعدة مع دعم `context_rules` (`skip` و`apply`) + إغلاق ثغرات المراجعة المزدوجة (Gate 3، بوت التليجرام، منع تلوث `<citation>`، فصل نية الشراء عن البيع، تتبع `fc_business` في Git، بوابة الصوت المحلية `vad_gate.py` بدون PyTorch، قارئ `WHAPA` الآمن، الذاكرة ثنائية الزمن، تطهير الأرشيف العام، وحارس `PROMPTS_PACK v2.1`) + تنفيذ حزمة الأولويات `DEC-013` (جسر Silero VAD على `py -3.12` بوضع `fail-open`، استعادة الـ 20 شات تاريخي بسياسة الحسابات المقفولة وترقية تنقية الأسعار `200,000` والأرقام الهندية، ترقية `backfill_organizer` لقراءة `msgstore.db` `mode=ro` وتنظيم `20/20` شات، مطابقة نوايا البوت `20/20`، ومنظومة تدقيق الأدوات الديناميكية لـ `30` أداة).
 - **تنبيه السياسة المؤكدة للـ GitHub العام:** جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك القديمة المذكورة تاريخياً في الأرشيف **مغلقة ومتوقفة تماماً وليست حساسة**، وممنوع رفع أي مفاتيح أو أسعار نقدية حية.
 - **المصدر الوحيد للإعدادات:** `config/settings.json`
 
@@ -29,6 +29,7 @@
 - تسليم تنظيم وهيكلة المحادثات بالكامل لـ `ChatGPT_Doko <-> ChatGPT_Shelby` (`engines/chat_organizer.py` + عمود `ai_organized_json` في `FTS5` + تصدير التنظيم الذكي في `archive/transcripts/*.md`)، وإصلاح استدعاء `Doko.ask` الافتراضي، وتفعيل دور `fc_business` الفعلي في `voice_transcriber/settings.json` و`bridge_worker.py`.
 - استيراد وتطبيق حزمة أنماط `n8n-io/nod` الستة كاملة في Python (`engines/entity_memory.py`: ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة + المهارات المتعلمة ذاتية التعطيل `SK-001..SK-005` + حاجز `<untrusted_chat_data>` / `<untrusted_customer_message>` + قفل الدور `fence_token` في `simulator.py` + فحص قدرات وصحة المزودين في `vision_router.py` + حارس الحدود المعمارية في `integrity_guard.py`)، وإطلاق دليل التشغيل اليدوي `RUN_GUIDE.md` وسكربتات `scripts/*.ps1` و`AGENT_REVIEW_PLAN.md` و`PROMPTS_PACK.md` (`v2.0`) وملف الجرد الشامل `TOOLS_AUDIT_AND_TARGETS.md` (`28` أداة مجانية ومدفوعة).
 - تنفيذ إصلاحات التدقيق المزدوج وحزمة المرحلة الثانية (`DEC-012`): إصلاح تعارض مفتاح البوابة الثالثة `checkpoint_arbiter_guard.py`، تشديد `decision_arbiter.py` و`probe_configured_judges`، قفل صلاحيات الأوامر الإدارية في `smart_sales_bot.py`، عزل رسائل الترحيب التلقائية `from_me=1` في `pipeline_orchestrator.py`، تنقية وسوم `<citation>` والروابط في `vision_router.py` و`chat_organizer.py`، إصلاح تضارب نية البيع والشراء في `simulator.py` و`bot_brain_builder.py`، فك حجب `voice_transcriber/roles.json` و`settings.json` في `.gitignore` مع حارس `_check_voice_business_role`، ترقية `glossary.json` لـ `135` قاعدة مع دعم `then: apply` في `glossary.py`، تقوية `untrusted_fence.py`، إضافة `vad_gate.py` (`silero_vad.onnx` بدون `PyTorch`)، قارئ `whapa_readonly.py` الآمن، الذاكرة ثنائية الزمن `bitemporal_memory.py` + `memory-lint`، تطهير `archive/transcripts/*.md` و`archive/knowledge/` عبر `public_repo_sanitizer.py`، وترقية `PROMPTS_PACK.md` (`v2.1`) مع `prompts_pack.py` و`prompts_pack_guard.py` ومصفوفة `evals/run_evals.py`.
+- تنفيذ حزمة الأولويات الخمسة (`DEC-013`): ربط Silero VAD عبر subprocess `py -3.12` (`onnxruntime 1.32.0` + `imageio-ffmpeg` بوضع `fail-open` مع بقاء العامل على `Python 3.15` وتجربة حية على الفويسات)، استعادة 20 ملف `archive/transcripts/*.md` بسياسة الأرشيف المقفول وتنقية الأسعار والرقم القومي والتوكنات و`<citation>` فقط (مع ترقية `colloquial_cash_price` لفواصل الآلاف `200,000` والأرقام الهندية وسياق الوحدات)، ترقية `backfill_organizer.py` لقراءة `msgstore.db` (`mode=ro`) وكاش `media_items` وتنظيم `20/20` شات بنجاح كامل بـ `Doko` وتحديث `bot-brain`، ترقية مطابقة النوايا المصرية في `simulator.py` لـ `20/20` في `evals/run_evals.py`، وبناء منظومة تدقيق الأدوات الديناميكية (`engines/tools_audit.py`, `guards/tools_audit_guard.py`, `cli.py tools-audit --sync` مع ترقية `state/tools_catalog.json` إلى `v2.0` بإجمالي `30` أداة وإبقاء `gemini-decision-1` و`jev-ai-pro` بحالة `deferred`).
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -87,6 +88,8 @@
 - `guards/untrusted_fence.py`, `guards/public_repo_sanitizer.py`, `guards/prompts_pack_guard.py`
 - `engines/whapa_readonly.py`, `engines/bitemporal_memory.py`, `engines/prompts_pack.py`, `engines/backfill_organizer.py`
 - `evals/run_evals.py`
+- `engines/tools_audit.py`, `guards/tools_audit_guard.py`
+- `tests/test_vad_bridge.py`, `tests/test_public_redaction_policy.py`, `tests/test_backfill_full_messages.py`, `tests/test_tools_audit.py`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |
@@ -105,6 +108,8 @@
 | #12 | [Backend] | عكس نية الشراء إلى `sell_coins` عند سؤال عميل `"عايز اشتري مليون كوينز بكام"` | ترجيح `sell_coins` رغم وجود كلمة `"اشتري"` | تساوي النقاط وظهور `sell_coins` أولاً في `BASE_SCENARIOS` مع شمول `"بكام/المليون"` | بناء `_match_playbook_scenario` بأوزان الأفعال الصريحة والتفريق بين الشراء والبيع والاستفسار والحسابات | محلولة |
 | #13 | [Prompt] | تجاهل `glossary.py` لقواعد السياق المكتوبة بصيغة `"then": "apply"` + تشوه مركبات القاموس | إمكانية استبدال كلمات عربية قريبة بدون تحقق من شرط السياق | اقتصار `_skip_by_context` على `then == "skip"` وتأخر أنماط مثل `Trusted Device` و`Web App` | دعم `then == "apply"` في `glossary.py` وترقية `glossary.json` إلى `135` قاعدة مع اختبار `15` جملة سلبية | محلولة |
 | #14 | [Security] | غياب فحص آلي لصلاحية `PROMPTS_PACK.md` وعزل وسوم `<untrusted>` بحالات الحروف والمسافات | إمكانية انحراف عتبات البرومبتات أو كسر الوسم بـ `</UNTRUSTED_CHAT_DATA>` | الاعتماد على `.replace()` حرفي وعدم وجود `prompts_pack_guard.py` | بناء `untrusted_fence.py` و`prompts_pack_guard.py` و`public_repo_sanitizer.py` وربطها في `verify --public-repo` | محلولة |
+| #15 | [Config] | غياب عجلة تثبيت رسمية لمكتبة `onnxruntime` على `Python 3.15` | فشل `pip install onnxruntime` على المترجم الافتراضي `C:\Python315\python.exe` بسبب قيد `Requires-Python <3.13` | عدم صدور wheel رسمية لـ `cp315` على ويندوز مع رغبة الإبقاء على عامل المشروع على `Python 3.15` | عزل فحص `silero_vad.onnx` داخل subprocess قصير العمر على `py -3.12` (`onnxruntime 1.32.0` + `imageio-ffmpeg`) عبر `vad_gate.py` مع آلية `fail-open` كاملة وتكوين `voice_vad_gate` | محلولة |
+| #16 | [Security] | إفراط تنقية الأرشيف العام في حجب إيميلات وأرقام وروابط الحسابات التاريخية المقفولة + بتر `200,000` عند الفاصلة | قناع غير مطلوب لبيانات حسابات مقفولة في `archive/transcripts/*.md` وظهور تسريب جزئي `,000` بعد تنقية أول 3 أرقام | تطبيق كل قواعد `REDACT_RULES` بدون تصفية لسياسة الأرشيف المقفول وحصر regex السعر العامي في 3-5 أرقام بلا فواصل آلاف أو أرقام هندية أو سياق قبل/بعد | استعادة 20 ملفاً من `495266b` بقاعدة `public_redaction_rules` و`closed_legacy_allowed_rules` وترقية `colloquial_cash_price` لفواصل الآلاف `[0-9٠-٩]` وسياق الوحدات غير السعرية | محلولة |
 
 ## 💡 دروس مستفادة
 | #رقم | [TAG] | الدرس | السياق |
@@ -120,3 +125,4 @@
 | #9 | [Config] | وجود `.gitignore` فرعي داخل مجلد مستنسخ قد يحجب ملفات ضبط حيوية عن GitHub العام رغم استثنائها بالجذر؛ لابد من `!roles.json` وحارس صريح + اختبارات clean-clone | تثبيت دور `fc_business` في `voice_transcriber/` |
 | #10 | [Debug] | عند كتابة قواعد `context_rules` بصيغة جديدة مثل `then: apply`، يجب التأكد أن المحرك (`glossary.py`) يدعمها فعلياً ولا يتجاهلها بصمت مع اختبار جمل سلبية مصرية | ترقية `glossary.json` لـ `135` قاعدة |
 | #11 | [Database] | فحص قاعدة `WhatsApp Business` الحقيقية بـ `PRAGMA table_info` يكشف الفروق الفعلية فوراً (مثل فراغ `wa.wa_contacts` وتوفر `group_participant_user.rank` و`jid_map`) ويجنب سحب `PyTorch` 700MB | بناء `whapa_readonly.py` و`vad_gate.py` |
+| #12 | [Config] | افحص توافر عجلات (`wheels`) الاعتماديات الأصلية على إصدار Python المستهدف مبكراً، وعند تعذر `cp315` اعزل المكتبة خلف subprocess معزول على بيئة مدعومة مع `fail-open` كامل | تشغيل Silero VAD ONNX من عامل Python 3.15 عبر Python 3.12 |

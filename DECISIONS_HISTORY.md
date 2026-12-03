@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **12** | آخر تحديث: `2026-12-03T21:51:51+02:00`
+> عدد القرارات: **13** | آخر تحديث: `2026-12-03T23:22:53+02:00`
 
 ---
 
@@ -62,6 +62,12 @@
   - إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter
   - فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)
   - إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)
+- **`DEC-013` — جسر Silero VAD على Python 3.12 مع استعادة الأرشيف التاريخي وتنظيم الشاتات الكاملة وحوكمة جرد الأدوات** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py
+  - استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية)
+  - ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج
+  - دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20
+  - إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync
 
 ---
 
@@ -240,5 +246,19 @@
     - إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter
     - فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)
     - إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)
+
+---
+
+### `DEC-013` — جسر Silero VAD على Python 3.12 مع استعادة الأرشيف التاريخي وتنظيم الشاتات الكاملة وحوكمة جرد الأدوات
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-03T23:22:53+02:00` (`created`)
+  - السبب/التوضيح: تلافي غياب wheel لـ onnxruntime على Python 3.15 وتنفيذ سياسة زيزو للأرشيف التاريخي وإكمال التنظيم الكامل للمحادثات وفرض شواهد الأدوات
+  - ➕ تمت إضافة: عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py, استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية), ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج, دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20, إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync
+  - البنود المعتمدة في `v1`:
+    - عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py
+    - استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية)
+    - ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج
+    - دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20
+    - إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync
 
 ---

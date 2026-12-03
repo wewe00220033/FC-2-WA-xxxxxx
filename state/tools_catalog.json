@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "updated_at": "2026-12-03T18:32:24+02:00",
+  "schema_version": "2.0",
+  "updated_at": "2026-12-03T23:20:23+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -12,7 +12,37 @@
       "role_in_project": "المرجع المعماري الأساسي: عزل البيانات غير الموثوقة (untrusted.ts) + ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة (memory.ts) + المهارات المتعلمة ذاتية التعطيل (learned-skills.ts) + قفل الدور fence_token + تصفية قدرات المزودين والـ Circuit Breaker (models.ts) + حارس الحدود المعمارية (check-architecture).",
       "adopt_or_replicate": "تم تطبيق 6 أنماط كاملة في engines/entity_memory.py وengines/vision_router.py وengines/chat_organizer.py وtelegram_bot/simulator.py وguards/integrity_guard.py بـ 0 Docker/WSL.",
       "risk_note": "التطبيق الكامل لـ Nod يستهلك 3-6GB RAM (Docker/WSL2) ولا يربط بموديل <64K سياق؛ لذلك أخذنا هندسته كاملة في Python بدون تنزيله.",
-      "updated_at": "2026-12-03T18:32:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة في engines/entity_memory.py",
+        "المهارات المتعلمة ذاتية التعطيل SK-001..SK-005 في LEARNED_SKILLS.md",
+        "عزل البيانات غير الموثوقة <untrusted_*> وقفل الدور fence_token",
+        "حارس الحدود المعمارية وتصفية قدرات وصحة المزودين"
+      ],
+      "not_taken_yet": [
+        "تشغيل Docker/Chromium الكامل (مستبعد عمداً لحماية الرام)",
+        "مخرجات الـ 3 رسائل التفاعلية في البوت"
+      ],
+      "similar_tools": [
+        "sim-studio",
+        "activepieces",
+        "windmill",
+        "happycapy"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/n8n-io/nod",
+          "source": "GitHub",
+          "note": "المستودع المرجعي والملفات: memory.ts, learned-skills.ts, untrusted.ts, models.ts"
+        },
+        {
+          "url": "https://github.com/n8n-io/nod/blob/main/AGENTS.md",
+          "source": "GitHub Docs",
+          "note": "دليل الوكلاء وبنية الذاكرة وقفل الدور turn-cancellation"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "sim-studio",
@@ -24,7 +54,24 @@
       "role_in_project": "منصة بناء سير عمل وكلاء محلية تدعم Telegram وWhatsApp وموديلات محلية/مخصصة.",
       "adopt_or_replicate": "يمكن استنساخها ومراقبة كيف تربط قنوات المراسلة بالوكلاء.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "دراسة موصلات Webhook لواتساب وتليجرام لاحقاً"
+      ],
+      "similar_tools": [
+        "n8n-nod",
+        "activepieces"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/simstudioai/sim",
+          "source": "GitHub",
+          "note": "بناء تدفقات وكلاء مع Telegram وWhatsApp"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "activepieces",
@@ -36,7 +83,25 @@
       "role_in_project": "بديل مفتوح المصدر بالكامل لـ n8n بترخيص MIT لبناء أتمتة وربط webhooks.",
       "adopt_or_replicate": "مناسب لو احتجنا واجهة بصرية مجانية بلا قيود ترخيص تجارية.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "واجهة ربط webhooks بصرية لو احتجناها مستقبلاً"
+      ],
+      "similar_tools": [
+        "n8n-nod",
+        "sim-studio",
+        "windmill"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/activepieces/activepieces",
+          "source": "GitHub",
+          "note": "أتمتة مفتوحة المصدر بترخيص MIT"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "windmill",
@@ -48,7 +113,27 @@
       "role_in_project": "منصة تشغيل سكريبتات Python/TS مع إدارة حالة وموافقات بشرية ومراقبة.",
       "adopt_or_replicate": "نستفيد من نمط إدارة المهام والموافقات عند تصعيد القرارات.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "partial",
+      "taken": [
+        "استلهام منطق بوابة الموافقات البشرية ESCALATE_ARBITER"
+      ],
+      "not_taken_yet": [
+        "واجهة موافقات بشرية فورية قبل الردود المالية الحرجة"
+      ],
+      "similar_tools": [
+        "n8n-nod",
+        "activepieces",
+        "hatchet"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/windmill-labs/windmill",
+          "source": "GitHub",
+          "note": "تشغيل سكريبتات بايثون وبوابات الموافقة البشرية"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "happycapy",
@@ -60,7 +145,24 @@
       "role_in_project": "يعتمد على ملفات Markdown دائمة (SOUL.md / MEMORY.md) بدل الكتل الجامدة.",
       "adopt_or_replicate": "يشبه مباشرة نظام الدوسيهات وAGENTS.md الذي بنيناه.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "نمط الذاكرة الدائمة في Markdown (AGENTS.md, DECISIONS_HISTORY.md, Dossiers)"
+      ],
+      "not_taken_yet": [],
+      "similar_tools": [
+        "n8n-nod",
+        "letta"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://happycapy.ai",
+          "source": "Web",
+          "note": "ملفات Markdown دائمة للسياق"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "whatsapp-chat-exporter",
@@ -72,7 +174,27 @@
       "role_in_project": "أقوى أداة Python مفتوحة المصدر تفك crypt12/14/15 مع wa.db وتصدر الآلاف لـ JSON وHTML.",
       "adopt_or_replicate": "نقدر نسحب كودها أو نستخدمها مباشرة فوق النسخة المسحوبة أوفلاين، ونستخرج كل شات وفويس وصورة بالترتيب.",
       "risk_note": "تجنب أي أداة تعتمد على محاكاة WhatsApp Web غير الرسمية (Baileys / whatsapp-web.js) لأنها تعرض الرقم للحظر.",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "استخدام whatsapp-chat-exporter==0.13.1 لتصدير 20,520 HTML و20,501 JSON أوفلاين"
+      ],
+      "not_taken_yet": [
+        "دمج أسماء العرض من wa.db داخل ملفات archive/contacts"
+      ],
+      "similar_tools": [
+        "wa-crypt-tools",
+        "whapa",
+        "cryptx-extractor"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/KnugiHK/WhatsApp-Chat-Exporter",
+          "source": "GitHub",
+          "note": "تصدير crypt12/14/15 أوفلاين"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "wa-crypt-tools",
@@ -84,7 +206,33 @@
       "role_in_project": "تفك تشفير msgstore.db.crypt15 بمفتاح 64-digit key لقاعدة SQLite صافية msgstore.db.",
       "adopt_or_replicate": "نستعملها أوفلاين 100% بعد سحب النسخة الرسمية عبر ADB (0% خطر حظر).",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "فك تشفير msgstore.db.crypt15 بالمفتاح الـ 64 خانة أوفلاين عبر decrypt_w4b.ps1 وw4b_decrypt.py"
+      ],
+      "not_taken_yet": [
+        "فك قواعد ثانوية مثل wa.db أو chatsettingsbackup.db.crypt15 عند الحاجة",
+        "خيارات الذاكرة المنخفضة -nm/--buffer-size"
+      ],
+      "similar_tools": [
+        "whatsapp-chat-exporter",
+        "whapa",
+        "cryptx-extractor"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/ElDavoo/wa-crypt-tools",
+          "source": "GitHub",
+          "note": "wadecrypt/waencrypt ودعم Crypt15 وتوصيات -nm لقواعد البيانات الضخمة"
+        },
+        {
+          "url": "https://pypi.org/project/wa-crypt-tools/",
+          "source": "PyPI",
+          "note": "الحزمة الرسمية المثبتة محلياً بدون تسريب المفتاح للقرص"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "whapa",
@@ -96,7 +244,32 @@
       "role_in_project": "مجموعة سكريبتات تحليل جنائي شاملة لـ msgstore.db واستخراج الإحصائيات والوسائط.",
       "adopt_or_replicate": "نسحب منها أفكار استعلامات SQLite لربط رسائل المجموعات والأفراد والوسائط.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "استعلامات القراءة فقط Read-Only في engines/whapa_readonly.py (jid_map, wa_contacts, group_participant_user)"
+      ],
+      "not_taken_yet": [
+        "استخراج تقارير شاملة عن أنماط system messages حسب الحاجة (whamerge.py مستبعد نهائياً)"
+      ],
+      "similar_tools": [
+        "wa-crypt-tools",
+        "whatsapp-chat-exporter",
+        "whatsapp-msgstore-viewer"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/B16f00t/whapa",
+          "source": "GitHub",
+          "note": "استعلامات تحليل msgstore.db وإدارة المجموعات والوسائط"
+        },
+        {
+          "url": "https://github.com/B16f00t/whapa/issues/251",
+          "source": "GitHub Issue #251",
+          "note": "تأكيد تعطل whamerge.py مع UNIQUE constraint failed واعتماد SQLite RO بدلاً منه"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "cryptx-extractor",
@@ -108,7 +281,24 @@
       "role_in_project": "تطبيق سطح مكتب أوفلاين يفك crypt15 بمفتاح 64 خانة ويصدر لملفات CSV وجداول.",
       "adopt_or_replicate": "بديل واجهة رسومية جاهز لو احتجنا تصدير سريع لـ CSV.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "التصدير البصري السريع للجداول CSV عند المراجعة اليدوية"
+      ],
+      "similar_tools": [
+        "wa-crypt-tools",
+        "whatsapp-msgstore-viewer"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/topcatai/whatsapp-db-extractor",
+          "source": "GitHub",
+          "note": "عارض/مستخرج Crypt15 أوفلاين"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "paid-extractors-benchmark",
@@ -120,7 +310,26 @@
       "role_in_project": "أدوات مدفوعة تقدم واجهة عرض مريحة وتصدير HTML/PDF/CSV مع دمج الميديا.",
       "adopt_or_replicate": "نقلد مميزات العرض والتصفية وربط الفويسات بالصور داخل واجهتنا فوق msgstore.db مجاناً بدون شراء أو كسر حماية.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "benchmark",
+      "taken": [
+        "محاكاة عرض المحادثة موحدة النص+الصوت+الصورة في archive/transcripts/*.md + SQLite FTS5"
+      ],
+      "not_taken_yet": [
+        "واجهة بحث تفاعلية بصرية مكافئة في التيرمينال أو ويب محلي"
+      ],
+      "similar_tools": [
+        "whatsapp-chat-exporter",
+        "whatsapp-msgstore-viewer"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://www.elcomsoft.com",
+          "source": "Vendor Docs",
+          "note": "معيار مقارنة مدفوع لتجربة تصفية الشاتات والميديا"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "mem0",
@@ -132,7 +341,27 @@
       "role_in_project": "استخراج حقائق وتفضيلات العملاء تلقائياً من تاريخ المحادثات لبناء بروفايل لكل عميل.",
       "adopt_or_replicate": "نأخذ منه فكرة استخلاص الحقائق وتحديث بروفايل كل ID.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "partial",
+      "taken": [
+        "بنية ملفات الكيانات WA-xxxxxx وفهرسة ملخصاتها في FTS5"
+      ],
+      "not_taken_yet": [
+        "آلية ADD/UPDATE/DELETE التلقائية لحقائق العملاء المتغيرة مع الزمن"
+      ],
+      "similar_tools": [
+        "graphiti",
+        "letta",
+        "langmem"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/mem0ai/mem0",
+          "source": "GitHub",
+          "note": "تحديث الحقائق المستخرج آلياً من المحادثات"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "graphiti",
@@ -144,7 +373,32 @@
       "role_in_project": "رسوم معرفية زمنية (Bi-temporal) تتبع تغير الأسعار وحالة العميل بمرور الوقت.",
       "adopt_or_replicate": "مثالي لتتبع تغير أسعار الكوينز والاتفاقات لكل عميل وتاجر عبر الشهور.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "الذاكرة ثنائية الزمن temporal_facts (valid_at/invalid_at/recorded_at/superseded_by) وrun_memory_lint في engines/bitemporal_memory.py"
+      ],
+      "not_taken_yet": [
+        "استخلاص رسوم العلاقات التلقائية بين التجار والمجموعات على نطاق أوسع"
+      ],
+      "similar_tools": [
+        "mem0",
+        "cognee",
+        "letta"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/getzep/graphiti",
+          "source": "GitHub",
+          "note": "بناء رسوم معرفية زمنية تتعقب الإبطال وتغير الحقائق عبر الوقت"
+        },
+        {
+          "url": "https://help.getzep.com/graphiti",
+          "source": "Zep Docs",
+          "note": "نموذج البحث الهجين (نصي + تاريخي) بدون حذف التواريخ السابقة"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "cognee",
@@ -156,7 +410,24 @@
       "role_in_project": "بناء GraphRAG محلي يربط المحادثات والوثائق مع دعم MCP.",
       "adopt_or_replicate": "مرجع ممتاز لربط آلاف الشاتات المفرغة بقاعدة معرفة قابلة للبحث.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "بناء GraphRAG محلي لربط شبكات التجار والموردين عبر المجموعات"
+      ],
+      "similar_tools": [
+        "graphiti",
+        "mem0"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/topoteretes/cognee",
+          "source": "GitHub",
+          "note": "ربط الكيانات والوثائق بالرسم المعرفي المحلي"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "letta",
@@ -168,7 +439,27 @@
       "role_in_project": "يقسم الذاكرة إلى Core Memory وArchival Memory لاستيعاب آلاف الجلسات.",
       "adopt_or_replicate": "نطبق نفس الفصل بين ملخص الكيان النشط وأرشيف محادثاته الكامل.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "partial",
+      "taken": [
+        "فصل الذاكرة النشطة (smart_qa_playbook.json) عن الأرشيف التاريخي (archive/transcripts/*.md + FTS5)"
+      ],
+      "not_taken_yet": [
+        "تحديث ذاتي موجه للذاكرة الأساسية أثناء المحادثة الحية"
+      ],
+      "similar_tools": [
+        "n8n-nod",
+        "mem0",
+        "langmem"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/letta-ai/letta",
+          "source": "GitHub",
+          "note": "معمارية Core Memory vs Archival Memory"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "chatwoot",
@@ -180,7 +471,23 @@
       "role_in_project": "منصة CRM مفتوحة المصدر لإدارة المحادثات والملاحظات وتقييم الردود.",
       "adopt_or_replicate": "نستخدمه كمرجع لتصميم مراجعة الردود والعلامات عبر API الرسمي فقط (تجنب الجسور غير الرسمية المسببة للحظر).",
       "risk_note": "تجنب أي أداة تعتمد على محاكاة WhatsApp Web غير الرسمية (Baileys / whatsapp-web.js) لأنها تعرض الرقم للحظر.",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تصميم العلامات والردود المراجعة والعنونة في owner_reply_audit.json"
+      ],
+      "similar_tools": [
+        "paid-crm-memory-benchmarks"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/chatwoot/chatwoot",
+          "source": "GitHub",
+          "note": "مرجع تصنيف الرسائل والملاحظات بدون جسور حظر"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "gemini-decision-1",
@@ -192,7 +499,25 @@
       "role_in_project": "موديل متخصص بدون Output Tokens يقيّم حتى 1000 سؤال (noul / choice / score) على نص وصور وصوت باحتمالات معايرة.",
       "adopt_or_replicate": "القاضي الأول في engines/decision_arbiter.py.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "deferred",
+      "taken": [
+        "تصميم بوابة الإجماع المزدوج والحدود العددية في engines/decision_arbiter.py (بدون تفعيل على الداتا الحية حالياً)"
+      ],
+      "not_taken_yet": [
+        "مؤجل لنهاية مرحلة التفريغ الكامل وتدقيق الأسعار وردود المالك"
+      ],
+      "similar_tools": [
+        "jev-ai-pro"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://ai.google.dev",
+          "source": "Google AI Studio",
+          "note": "مؤجل بطلب زيزو حتى انتهاء تفريغ طابور الميديا"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "jev-ai-pro",
@@ -204,7 +529,25 @@
       "role_in_project": "محرك قرارات مهيكل (noul / choice / score) بدعم صور (clef-flash) وصوت (clef-omni) وبحث ويب حي.",
       "adopt_or_replicate": "القاضي الثاني في engines/decision_arbiter.py لمطابقة القرارات مع Gemini Decision 1.",
       "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "deferred",
+      "taken": [
+        "تصميم القاضي الثاني وتكوين probe في config/settings.json (مؤجل التشغيل الحي الآن)"
+      ],
+      "not_taken_yet": [
+        "مؤجل لنهاية المشروع عند تفعيل تحكيم الأسعار وردود المالك"
+      ],
+      "similar_tools": [
+        "gemini-decision-1"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://jev-ai.pro",
+          "source": "Local Client",
+          "note": "مؤجل بطلب زيزو حتى إتمام التفريغ والتنظيم"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "litequeue",
@@ -216,7 +559,25 @@
       "role_in_project": "طوابير مهام دائمة مدمجة فوق SQLite WAL بدون خادم إضافي.",
       "adopt_or_replicate": "مطبقة روحياً وفنياً في table طابوري text_queue وmedia_queue بـ state/pipeline.db.",
       "risk_note": "مناسب لأحجام 20 ألف شات؛ يحتاج ترحيلاً لو زاد التوازي لمئات الخوادم.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "نمط الطوابير الدائمة text_queue وmedia_queue على SQLite WAL في engines/pipeline_orchestrator.py"
+      ],
+      "not_taken_yet": [],
+      "similar_tools": [
+        "prefect",
+        "dbos-transact",
+        "hatchet"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/litements/litequeue",
+          "source": "GitHub",
+          "note": "طوابير SQLite خفيفة ومستقرة"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "prefect",
@@ -228,7 +589,27 @@
       "role_in_project": "مراقبة تدفقات بايثون وإدارة المحاولات وحفظ الحالات عند التوقف.",
       "adopt_or_replicate": "استلهمنا منها منطق Checkpointing واستئناف الدفعات دون إعادة الحساب.",
       "risk_note": "تشغيل الخادم الكامل ثقيل مقارنة بـ SQLite محلي.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "منطق حفظ حالة كل عنصر واستئناف الدفعات من غير إعادة في checkpoint_arbiter_guard.py"
+      ],
+      "not_taken_yet": [
+        "تشغيل خادم مراقبة ويب (غير مطلوب لـ SQLite محلي)"
+      ],
+      "similar_tools": [
+        "dbos-transact",
+        "litequeue",
+        "hatchet"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/PrefectHQ/prefect",
+          "source": "GitHub",
+          "note": "أنماط استئناف التدفقات والـ retries"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "dbos-transact",
@@ -240,7 +621,24 @@
       "role_in_project": "خطوات متينة (Durable Execution) تستأنف من نفس الخطوة بعد الانقطاع.",
       "adopt_or_replicate": "مرجع بوابة Gate 3 (checkpoint_arbiter_guard) لاستئناف التوقف عند نفاد الكوتة.",
       "risk_note": "يعتمد أساساً على Postgres في النسخة الموزعة.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "حماية الاستئناف عند نفاد الكوتة (Gate 3) وحفظ media_items بعد كل فويس وصورة"
+      ],
+      "not_taken_yet": [],
+      "similar_tools": [
+        "prefect",
+        "litequeue"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/dbos-inc/dbos-transact-py",
+          "source": "GitHub",
+          "note": "Durable Execution workflow pattern"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "hatchet",
@@ -252,7 +650,27 @@
       "role_in_project": "محرك توزيع طوابير متوازي يدعم حدود السرعة Rate-Limit Per Worker.",
       "adopt_or_replicate": "مرجع هندسي لتنسيق Rate-Limit وتوزيع مفاتيح Gemini لاحقاً.",
       "risk_note": "يتطلب تشغيل خادم لو استُخدم مباشرة بدل التنفيذ المحلي.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "partial",
+      "taken": [
+        "تصميم توزيع المحاولات وحدود المعدل على المفاتيح"
+      ],
+      "not_taken_yet": [
+        "جدول Rate-Limit per-provider / per-key للتوازي الآمن مستقبلاً"
+      ],
+      "similar_tools": [
+        "litequeue",
+        "prefect",
+        "windmill"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/hatchet-dev/hatchet",
+          "source": "GitHub",
+          "note": "توزيع الطوابير والتحكم في Rate-Limit"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "langmem",
@@ -264,7 +682,27 @@
       "role_in_project": "ضغط الذاكرة الدلالية وتحديث حقائق المحادثات الطويلة تلقائياً.",
       "adopt_or_replicate": "مطبقة في engines/memory_compactor.py لحذف السلامات المتكررة والاحتفاظ بالخام والمضغوط.",
       "risk_note": "تحويل القواعد لـ Python محلي يمنع اعتماد مكتبات خارجية ثقيلة.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "فصل النصوص الخام عن المضغوط وإسقاط السلامات المتكررة في engines/memory_compactor.py"
+      ],
+      "not_taken_yet": [
+        "التلخيص الدلالي التراكمي لعدة شهور لنفس العميل"
+      ],
+      "similar_tools": [
+        "mem0",
+        "letta",
+        "graphiti"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/langchain-ai/langmem",
+          "source": "GitHub",
+          "note": "أنماط ضغط وتحديث ذاكرة الحوارات"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "silero-vad",
@@ -276,7 +714,31 @@
       "role_in_project": "اكتشاف الصوت الحقيقي vs الصمت في الفويسات لتوفير الكوتة قبل إرسالها لـ Gemini.",
       "adopt_or_replicate": "مرشح اختياري لتسريع معالجة 12,834 فويس .opus عند بدء التشغيل الفعلي.",
       "risk_note": "يتطلب torch/onnx محلي لو استُخدم بالوضع الثقيل.",
-      "updated_at": "2026-12-03T08:00:24+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "استخراج silero_vad.onnx وتشغيل بوابة الصمت عبر subprocess بايثون 3.12 داخل vad_gate.py + bridge_worker.py بدون PyTorch"
+      ],
+      "not_taken_yet": [
+        "ضبط دقيق إضافي بعد قياس نسب رفض الفويسات الصامتة خلال التشغيل الكامل"
+      ],
+      "similar_tools": [
+        "onnxruntime",
+        "imageio-ffmpeg"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/snakers4/silero-vad",
+          "source": "GitHub",
+          "note": "تحديد عقود ONNX v5/v6: tensor(int64) لـ sr وCPUExecutionProvider وخيط واحد وتطبيع float32"
+        },
+        {
+          "url": "https://github.com/snakers4/silero-vad/wiki",
+          "source": "GitHub Wiki",
+          "note": "أمثلة الاستدلال الخفيفة بـ onnxruntime وتقليل استهلاك المعالج"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "lazygit",
@@ -288,7 +750,29 @@
       "role_in_project": "واجهة TUI تفاعلية في التيرمينال لاستعراض فروق تفريغات archive/transcripts وglossary.json وعمل stage/squash وحل merge conflicts بسرعة بدون IDE تقيل.",
       "adopt_or_replicate": "يثبت بأمر winget install JesseDuffield.lazygit ويشتغل بكتابة lazygit في مجلد المشروع؛ يكمل معمارية التشغيل الخارجي 0% كوتة IDE.",
       "risk_note": "لا يعالج محادثات واتساب؛ أداة Git بصرية فقط في التيرمينال.",
-      "updated_at": "2026-12-03T18:05:34+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تثبيت وتشغيل lazygit للمراجعة البصرية لفروق التفريغ (config.yml customCommands + space line-stage)"
+      ],
+      "similar_tools": [
+        "gitui",
+        "textual-tui"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/jesseduffield/lazygit",
+          "source": "GitHub",
+          "note": "TUI سريع للـ staging بالسطر وrebase/squash وحل merge conflicts"
+        },
+        {
+          "url": "https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings",
+          "source": "GitHub Docs",
+          "note": "اختصارات لوحات 1-4 وSpace للسطر وw لتجاوز الـ hooks وconfig.yml"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "gitui",
@@ -300,7 +784,24 @@
       "role_in_project": "بديل LazyGit بلغة Rust بأداء لحظي واستهلاك رام منخفض جداً في الريبوهات الكبيرة اللي فيها آلاف ملفات التفريغ.",
       "adopt_or_replicate": "خيار بديل خفيف بالكامل في التيرمينال (winget / release binary) لو كبر عدد ملفات archive/transcripts لآلاف.",
       "risk_note": "اعتماد أكبر على اختصارات الكيبورد بدون بعض تكاملات GitHub الجاهزة في LazyGit.",
-      "updated_at": "2026-12-03T18:05:34+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "خيار بديل خفيف بـ Rust لو وصل الأرشيف لعشرات الآلاف من الملفات"
+      ],
+      "similar_tools": [
+        "lazygit",
+        "textual-tui"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/extrawurst/gitui",
+          "source": "GitHub",
+          "note": "بديل Rust منخفض استهلاك الذاكرة"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "textual-tui",
@@ -312,7 +813,24 @@
       "role_in_project": "مكتبة Python TUI لبناء لوحة مراقبة حية لـ infinite_worker.py وpipeline.db (عداد الفويسات والصور والشاتات) داخل التيرمينال.",
       "adopt_or_replicate": "نقدر نركب فوقها شاشة متابعة حية في التيرمينال لو زيزو حابب لوحة تفاعلية بدل لوجات النص العادية.",
       "risk_note": "مكتبة اختيارية؛ السكربتات الحالية بتشتغل بـ Python القياسي بدون dependencies إضافية.",
-      "updated_at": "2026-12-03T18:05:34+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "لوحة متابعة تفاعلية في التيرمينال لحالة worker_status.json وطوابير pipeline.db"
+      ],
+      "similar_tools": [
+        "lazygit",
+        "gitui"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/Textualize/textual",
+          "source": "GitHub",
+          "note": "مكتبة Python لبناء لوحات مراقبة TUI"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "whatsapp-msgstore-viewer",
@@ -324,7 +842,24 @@
       "role_in_project": "عارض محلي أوفلاين لقواعد msgstore.db وملفات crypt14/15 لمعاينة الشاتات والميديا بدون حظر.",
       "adopt_or_replicate": "أداة فحص بصرية أوفلاين عند الحاجة لمراجعة أي محادثة خام بجانب تقارير archive/transcripts.",
       "risk_note": "للمعاينة فقط؛ التصنيف والذكاء الاصطناعي يتم عبر محركات مشروعنا.",
-      "updated_at": "2026-12-03T18:23:45+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "المعاينة البصرية أوفلاين عند تدقيق محادثات خام محددة"
+      ],
+      "similar_tools": [
+        "whapa",
+        "cryptx-extractor"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/absadiki/whatsapp-msgstore-viewer",
+          "source": "GitHub",
+          "note": "عارض msgstore.db وcrypt14/15 أوفلاين"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     },
     {
       "tool_id": "paid-crm-memory-benchmarks",
@@ -336,7 +871,79 @@
       "role_in_project": "منافسون تجاريون لـ CRM واتساب الرسمي، الأرشفة القانونية، الذاكرة الزمنية (Zep/Mem0 Cloud)، وتفريغ الصوت بالـ VAD (Deepgram/AssemblyAI).",
       "adopt_or_replicate": "نحاكي مزاياهم مجاناً ومحلياً عبر smart_sales_bot.py وFTS5 وchat_organizer.py وSilero VAD مستقبلاً بـ 0 اشتراك.",
       "risk_note": "اشتراكات عالية وتكلفة بالدقيقة؛ مشروعنا يغنينا عنها بالكامل.",
-      "updated_at": "2026-12-03T18:23:45+02:00"
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "benchmark",
+      "taken": [
+        "محاكاة مزايا الأرشفة والذاكرة والردود الذكية محلياً في bot_brain_builder.py وsimulator.py وbitemporal_memory.py بدون اشتراك"
+      ],
+      "not_taken_yet": [
+        "ربط واجهة تقارير موحدة بمستوى لوحات الـ SaaS"
+      ],
+      "similar_tools": [
+        "chatwoot",
+        "mem0",
+        "graphiti"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://respond.io",
+          "source": "Vendor Docs",
+          "note": "معيار تجاري مقارنة لبناء بديل مجاني 100% محلياً"
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+    },
+    {
+      "tool_id": "onnxruntime",
+      "name": "ONNX Runtime",
+      "category": "استخراج وفك تشفير محادثات واتساب للآلاف",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / PyPI",
+      "url": "https://github.com/microsoft/onnxruntime",
+      "role_in_project": "يشغّل نموذج silero_vad.onnx عبر Python 3.12 subprocess (py -3.12) لأن حزمة onnxruntime لا تملك عجلة wheel متاحة على Python 3.15.",
+      "adopt_or_replicate": "مثبتة (1.32.0) في بيئة Python 3.12 ويتم استدعاؤها معزولة بوضع fail-open من bridge_worker.py (Python 3.15).",
+      "risk_note": "عدم توفر wheel لـ cp315 يحتم عزله في subprocess Python 3.12 دون نقل العامل الرئيسي عن Python 3.15.",
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "يشغّل نموذج silero_vad.onnx عبر Python 3.12 subprocess (py -3.12) لأن حزمة onnxruntime لا تملك عجلة wheel متاحة على Python 3.15."
+      ],
+      "not_taken_yet": [],
+      "similar_tools": [],
+      "evidence_links": [
+        {
+          "url": "https://github.com/microsoft/onnxruntime",
+          "source": "GitHub / PyPI",
+          "note": "يشغّل نموذج silero_vad.onnx عبر Python 3.12 subprocess (py -3.12) لأن حزمة onnxruntime لا تملك عجلة wheel متاحة على Python 3.15."
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+    },
+    {
+      "tool_id": "imageio-ffmpeg",
+      "name": "imageio-ffmpeg",
+      "category": "استخراج وفك تشفير محادثات واتساب للآلاف",
+      "pricing_model": "مفتوح المصدر (BSD-2-Clause)",
+      "source_platform": "GitHub / PyPI",
+      "url": "https://github.com/imageio/imageio-ffmpeg",
+      "role_in_project": "يوفر ملف ffmpeg التنفيذي لفك ترميز فويسات .opus إلى 16kHz PCM في الذاكرة داخل subprocess Python 3.12 لـ vad_gate.py.",
+      "adopt_or_replicate": "مثبتة (0.6.0) في Python 3.12 بجانب onnxruntime 1.32.0 و numpy 2.5.4.",
+      "risk_note": "يعمل حصرياً داخل المسار المعزول Python 3.12 لتجنب تعارض اعتماديات Python 3.15.",
+      "updated_at": "2026-12-03T23:20:23+02:00",
+      "status": "adopted",
+      "taken": [
+        "يوفر ملف ffmpeg التنفيذي لفك ترميز فويسات .opus إلى 16kHz PCM في الذاكرة داخل subprocess Python 3.12 لـ vad_gate.py."
+      ],
+      "not_taken_yet": [],
+      "similar_tools": [],
+      "evidence_links": [
+        {
+          "url": "https://github.com/imageio/imageio-ffmpeg",
+          "source": "GitHub / PyPI",
+          "note": "يوفر ملف ffmpeg التنفيذي لفك ترميز فويسات .opus إلى 16kHz PCM في الذاكرة داخل subprocess Python 3.12 لـ vad_gate.py."
+        }
+      ],
+      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
     }
   ]
 }

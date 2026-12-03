@@ -103,3 +103,11 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```text
 اقرأ الملف D:\WhatsApp_Bridge_Concept\NEW_CHAT_HANDOFF.md وD:\WhatsApp_Bridge_Concept\RESUME.md فقط الأول عشان تفهم كل اللي خلص واللي فاضل في المشروع من غير ما تحرق كوتة في قراءة الملفات كلها، وبعدين رد عليا بالمصري المختصر وأكدلي إنك جاهز نكمل من نفس النقطة. (ممنوع تشغيل أي Cron في الخلفية هنا).
 ```
+
+---
+
+## 7️⃣ مستجدات `DEC-013` التشغيلية والحوكمة
+
+- **تدقيق الأدوات الدوري (`cli.py tools-audit --sync`):** أداة تدقيق ديناميكية تتحقق من `state/tools_catalog.json` (`30` أداة)، الشواهد (`>=2` للأدوات المحورية)، بقاء `gemini-decision-1` و`jev-ai-pro` بحالة `deferred`، ومزامنة `TOOLS_AUDIT_AND_TARGETS.md` آلياً (`cli.py sync` يشغّلها تلقائياً).
+- **تشغيل Silero VAD عبر subprocess `Python 3.12`:** العامل الأساسي يبقى على `Python 3.15` بينما يستدعي `vad_gate.py` بيئة `py -3.12` (`onnxruntime 1.32.0` + `imageio-ffmpeg`) بوضع `fail-open` كامل.
+- **سياسة تنقية الأرشيف المقفول (`guards/public_repo_sanitizer.py`):** تُترك الإيميلات والأرقام والباسوردات وروابط الفيسبوك التاريخية المقفولة واضحة في `archive/transcripts/*.md` بينما تُزال وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط (شاملةً `200,000` والأرقام الهندية `[0-9٠-٩]`).

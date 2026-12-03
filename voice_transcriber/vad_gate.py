@@ -19,9 +19,11 @@ Decision contract:
 
 from __future__ import annotations
 
+import json
 import pathlib
 import shutil
 import subprocess
+import sys
 import threading
 import wave
 from typing import Any
@@ -261,3 +263,103 @@ def check_voice_file(
         return res
     except Exception as exc:
         return {"status": "fail_open", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"vad_fail_open:{type(exc).__name__}"}
+
+
+def check_voice_file_via_subprocess(
+    audio_path: str | pathlib.Path,
+    *,
+    launcher: list[str],
+    model_path: str | pathlib.Path | None = None,
+    threshold: float = DEFAULT_SPEECH_THRESHOLD,
+    min_speech_ms: float = DEFAULT_MIN_SPEECH_MS,
+    timeout_sec: float = 60.0,
+) -> dict[str, Any]:
+    """Run Silero VAD check in an isolated Python subprocess (fail-open on any runtime error)."""
+    if not launcher:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": "empty_launcher", "runtime": "subprocess"}
+
+    cmd: list[str] = [
+        *[str(x) for x in launcher],
+        "-X",
+        "utf8",
+        str(pathlib.Path(__file__).resolve()),
+        str(audio_path),
+        "--threshold",
+        str(float(threshold)),
+        "--min-speech-ms",
+        str(float(min_speech_ms)),
+    ]
+    if model_path is not None and str(model_path).strip():
+        cmd.extend(["--model-path", str(model_path)])
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=float(timeout_sec),
+        )
+    except subprocess.TimeoutExpired:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": "subprocess_timeout", "runtime": "subprocess"}
+    except Exception as exc:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"subprocess_launch_err:{type(exc).__name__}", "runtime": "subprocess"}
+
+    if proc.returncode != 0:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"subprocess_exit_{proc.returncode}", "runtime": "subprocess"}
+
+    lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+    if not lines:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": "subprocess_empty_stdout", "runtime": "subprocess"}
+
+    try:
+        parsed = json.loads(lines[-1])
+    except Exception as exc:
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"subprocess_bad_json:{type(exc).__name__}", "runtime": "subprocess"}
+
+    if not isinstance(parsed, dict):
+        return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": "subprocess_non_dict", "runtime": "subprocess"}
+
+    parsed.setdefault("has_speech", True)
+    parsed["runtime"] = "subprocess"
+    return parsed
+
+
+def _json_default(val: Any) -> Any:
+    if hasattr(val, "__float__"):
+        return float(val)
+    return str(val)
+
+
+def _cli_main() -> int:
+    import argparse
+
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
+    parser = argparse.ArgumentParser(description="Run Silero VAD gate on a single audio file.")
+    parser.add_argument("audio", help="Path to audio file (.opus/.ogg/.wav/.mp3)")
+    parser.add_argument("--model-path", default=None, help="Optional path to silero_vad.onnx")
+    parser.add_argument("--threshold", type=float, default=DEFAULT_SPEECH_THRESHOLD)
+    parser.add_argument("--min-speech-ms", type=float, default=DEFAULT_MIN_SPEECH_MS)
+    args = parser.parse_args()
+
+    try:
+        res = check_voice_file(
+            args.audio,
+            model_path=args.model_path,
+            threshold=args.threshold,
+            min_speech_ms=args.min_speech_ms,
+        )
+    except Exception as exc:
+        res = {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"cli_error:{type(exc).__name__}"}
+    print(json.dumps(res, ensure_ascii=False, default=_json_default))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli_main())

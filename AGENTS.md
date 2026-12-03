@@ -67,3 +67,11 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 - **`engines/entity_memory.py` + `archive/knowledge/LEARNED_SKILLS.md`:** تطبيق حزمة أنماط `n8n-io/nod` الستة كاملة.
 - **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `smoke-live`, `consolidate-memory`, `skills-list`, `skill-report`, `prompts-pack`, `whapa-groups`, `memory-lint`, `backfill-organizer`, `evals`, `sync`, `verify --public-repo`.
 - **وضع الحماية:** الـ Loop متوقف أماناً الآن بطلب زيزو (`paused_by_user` — لا توجد عمليات خلفية تسحب كوتة) مع إبقاء `extracted/`, `config/local_paths.json`, `voice_transcriber/keys.json` مستبعدة في `.gitignore`.
+
+---
+
+## 🛠️ تحديثات الحوكمة والتدقيق (`DEC-013`)
+
+- **تدقيق الأدوات الديناميكي الإلزامي:** شغّل `python -X utf8 cli.py tools-audit --sync` (ومعه `--mark-reviewed` بعد أي فحص/تحديث جديد) للتأكد من استيفاء `state/tools_catalog.json` (`30` أداة) للشواهد ومزامنة الملخص الآلي داخل `TOOLS_AUDIT_AND_TARGETS.md`.
+- **جسر Silero VAD الآمن (`Python 3.15` <-> `Python 3.12`):** العامل الرئيسي يعمل على `Python 3.15`، وتُمرر فحوصات `silero_vad.onnx` في `voice_transcriber/vad_gate.py` عبر subprocess معزول (`py -3.12`) مع `fail-open` كامل لأن `onnxruntime` لا يملك wheel على `3.15`.
+- **سياسة تنقية الأرشيف التاريخي (`guards.public_redaction_rules`):** تحافظ `archive/transcripts/*.md` على إيميلات وهواتف وباسوردات وروابط فيسبوك الحسابات المقفولة القديمة غير مقنّعة، وتنحصر التنقية في وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط.

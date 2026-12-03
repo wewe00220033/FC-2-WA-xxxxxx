@@ -15,12 +15,12 @@ MANIFEST_START = "<!-- PROMPTS_PACK_MANIFEST_START -->"
 MANIFEST_END = "<!-- PROMPTS_PACK_MANIFEST_END -->"
 
 REQUIRED_PROMPT_TOKENS: dict[int, tuple[str, ...]] = {
-    1: ("n8n-io/nod", "TOOLS_AUDIT_AND_TARGETS.md", "Whisper", "Baileys"),
+    1: ("n8n-io/nod", "TOOLS_AUDIT_AND_TARGETS.md", "Whisper", "Baileys", "tools-audit"),
     2: ("untrusted_chat_data", "pricing_history.json", "owner_reply_audit.json"),
     3: ("decision_arbiter.py", "AUTO_APPROVED", "ESCALATE_ARBITER", "noul"),
-    4: ("wewe00220033/FC-2-WA-xxxxxx", "AGENTS.md", "TOOLS_AUDIT_AND_TARGETS.md"),
+    4: ("wewe00220033/FC-2-WA-xxxxxx", "AGENTS.md", "TOOLS_AUDIT_AND_TARGETS.md", "tools-audit"),
     5: ("voice_transcriber/", "fc_business", "ensure_voice_glossary_applied"),
-    6: ("TOOLS_AUDIT_AND_TARGETS.md", "PyTorch"),
+    6: ("TOOLS_AUDIT_AND_TARGETS.md", "PyTorch", "tools-audit"),
     7: ("verify --public-repo", "backfill-organizer"),
 }
 

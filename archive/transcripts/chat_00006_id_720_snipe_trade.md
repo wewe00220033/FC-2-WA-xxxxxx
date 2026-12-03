@@ -5,17 +5,36 @@
 - **إجمالي الرسائل النصية:** `598` (المضغوط: `440`)
 - **ملفات الميديا المستخرجة:** `28`
 
+## 🧠 التنظيم والتحليل الذكي للمحادثة (`doko` / `gpt-6-luna`)
+
+- **الحالة:** `done`
+- **الملخص التنفيذي:** المحادثة بتدور حوالين تنسيق لعب FUT ومواعيده، مع متابعة تحويلات مرتبطة بحق لعب سابق، وبعض التأخير في السداد. كمان ظهر نقاش عن توفر FUT في إصدار لاحق، ومواد متعلقة بأمان حساب PlayStation من غير تفاصيل دخول.
+- **تصنيف الطرف:** `customer_seller`
+- **طرق التحويل:** `Vodafone Cash`
+- **مراجعة الردود:** الردود مختصرة وبتتابع اللعب والتحويل، لكن بعض التوضيحات عن المواعيد وطريقة التنسيق ممكن تكون أوضح.
+- **أسئلة / نقاط متكررة:**
+  - موعد بدء لعب FUT
+  - هل FUT متاح في إصدار قادم
+  - هل وصل التحويل أو تم؟
+  - متى يتم تحويل المستحقات؟
+- **التسلسل المنظم للمحادثة:**
+  - التنسيق: متابعة موعد لعب FUT وإبلاغ الطرف الآخر عند بدء اللعب.
+  - السداد: ذُكرت تحويلات عبر Vodafone Cash ومتابعة مستحقات سابقة؛ تفاصيل المبالغ والأرقام مستبعدة.
+  - اللعبة: نقاش عن استمرار FUT في إصدار لاحق، من دون تأكيد رسمي داخل المحادثة.
+  - الأمان والسوق: ظهرت صور لإعدادات أمان PSN ومنشورات تداول على فيسبوك، من دون دليل واضح على مورد خارجي.
+- **مصطلحات مقترحة للقاموس:** `FUT, FUT Champions, Ultimate Team, PSN, 2-step verification, Vodafone Cash`
+
 ## 💬 ملخص النصوص المنظّم
 
 [أنا] اوكي
-[أنا] [REDACTED_SOCIAL_LINK]
+[أنا] https://www.facebook.com/profile.php?id=100011770925570&mibextid=LQQJ4d
 [أنا] فيسبوك 
 فيس بوك
 ماسنجر
 [الطرف] مش فاهم حضرتك
 [أنا] لي دي بسجله عندي
 [الطرف] انا مستني حضرتك لما تقولي احول
-[الطرف] الفوت هيتلعب بكره ؟
+[الطرف] FUT هيتلعب بكره ؟
 [أنا] انهارده ان شاء الله
 [الطرف] الساعه كام ؟
 [أنا] لسه اول ما يبدا هاقولك
@@ -54,7 +73,7 @@
 <box border radius="lg" padding={3} gap={3}>
   **النص الإنجليزي الظاهر بالصورة:**
 
-  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to [REDACTED_PHONE]. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: [REDACTED_PHONE]:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
+  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
   <divider color="subtle"/>
   **البيانات المستخرجة بدقة:**
 
@@ -63,7 +82,7 @@
   | نوع العملية | Vodafone Cash Transfer |
   | حالة التحويل | Successfully transferred |
   | مبلغ التحويل | [REDACTED_PRICE] |
-  | رقم المستلم | [REDACTED_PHONE]|
+  | رقم المستلم | 01094591331 |
   | رسوم التحويل | [REDACTED_PRICE] |
   | رصيد المحفظة الحالي | [REDACTED_PRICE] |
   | تاريخ العملية | 11-06-23 |
@@ -82,7 +101,7 @@
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تحويل مبلغ **[REDACTED_PRICE]** بنجاح إلى الرقم **[REDACTED_PHONE]** عبر Vodafone Cash، بتاريخ 11-06-2023 الساعة 00:57، ورسوم العملية [REDACTED_PRICE].
+تم تحويل مبلغ **[REDACTED_PRICE]** بنجاح إلى الرقم **01094591331** عبر Vodafone Cash، بتاريخ 11-06-2023 الساعة 00:57، ورسوم العملية [REDACTED_PRICE].
 
 الإيصال يحتوي على Trx ID رقم **003650933946**، ويمكن استخدامه كمرجع لمراجعة العملية، مع ملاحظة إن الصورة وحدها لا تثبت هوية صاحب الرقم المستلم.
 
@@ -102,7 +121,7 @@
 [الطرف] والراجل لسه بيلعب ولا لا حضرتك ؟
 [الطرف] ولله هحول بكره الصبح الساعه ١٢ كده ١
 [أنا] بيلعب
-[الطرف] ياريت بس لما يخلص لعب الفوت ميفتحش الجوايز
+[الطرف] ياريت بس لما يخلص لعب FUT ميفتحش الجوايز
 [أنا] حاضر
 [الطرف] [image] ## 1) نوع الصورة
 
@@ -115,9 +134,9 @@
 
 النص الإنجليزي الظاهر بالصورة:
 
-> [REDACTED_PRICE] was successfully transferred to [REDACTED_PHONE].  
+> [REDACTED_PRICE] was successfully transferred to 01094591331.  
 > transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE].  
-> Trx date: [REDACTED_PHONE]:57  
+> Trx date: 11-06-23 12:57  
 > Trx ID 003652658707.  
 > View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash
 
@@ -128,7 +147,7 @@
 | نوع العملية | تحويل Vodafone Cash |
 | حالة التحويل | Successful – ناجح |
 | مبلغ التحويل | [REDACTED_PRICE] |
-| رقم المستلم | [REDACTED_PHONE]|
+| رقم المستلم | 01094591331 |
 | رسوم التحويل | [REDACTED_PRICE] |
 | رصيد المحفظة الحالي | [REDACTED_PRICE] |
 | تاريخ العملية | 11-06-2023 |
@@ -139,7 +158,7 @@
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تحويل مبلغ **[REDACTED_PRICE] بنجاح** إلى الرقم [REDACTED_PHONE] عبر Vodafone Cash، مع رسوم تحويل [REDACTED_PRICE].
+تم تحويل مبلغ **[REDACTED_PRICE] بنجاح** إلى الرقم 01094591331 عبر Vodafone Cash، مع رسوم تحويل [REDACTED_PRICE].
 
 الرصيد المتبقي بالمحفظة [REDACTED_PRICE]، ورقم مرجع العملية `003652658707`، بتاريخ 11 يونيو 2023 الساعة 12:57.
 
@@ -172,7 +191,7 @@
 [الطرف] بدأ يلعب ؟
 [الطرف] الراجل دخل يلعب ؟
 [أنا] هايفتح
-[الطرف] يعني هيخلص الفوت انهارده ان شاء الله ؟
+[الطرف] يعني هيخلص FUT انهارده ان شاء الله ؟
 [أنا] هوه كسب ٥
 [أنا] بيقولي اكمل بكره لما يخلص شغل
 [أنا] علشان يبقي مركز كويس
@@ -239,7 +258,7 @@
 [الطرف] الراجل هيلعب امتى ؟؟؟؟
 [الطرف] ياريت تفكري الراجل انه ميفتحش الجوايز
 [أنا] رانك ٢
-[أنا] [image] **نوع الصورة:** شاشة لعبة من **EA FC** (PS5 أو Xbox أو PC، والمنصة غير ظاهرة)، وتحديدًا قسم **CHAMPIONS FINALS**. مش إيصال تحويل ولا كارت شحن ولا ويب أب.
+[أنا] [image] **نوع الصورة:** شاشة لعبة من **EA FC** (PS5 أو Xbox أو PC، والمنصة غير ظاهرة)، وتحديدًا قسم **CHAMPIONS FINALS**. مش إيصال تحويل ولا كارت شحن ولا Web App.
 
 ### النصوص والأرقام الظاهرة
 
@@ -311,7 +330,7 @@
 [أنا] ينباع
 [الطرف] جالي شتيجن وكلاوس وفريمبونج
 [أنا] مبروك
-[الطرف] عايز حد يلعبلي الفوت لو ينفع
+[الطرف] عايز حد يلعبلي FUT لو ينفع
 [الطرف] بس عايز اللي هيلعب يخلص بسرعه
 [أنا] مفيش حل من صحابك
 [الطرف] ازاي ؟
@@ -333,7 +352,7 @@
 <box border radius="lg" padding={3} gap={3}>
   **النص الإنجليزي الظاهر بالصورة:**
 
-  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to [REDACTED_PHONE]. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: [REDACTED_PHONE]:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
+  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
   <divider color="subtle"/>
   **البيانات المستخرجة بدقة:**
 
@@ -342,7 +361,7 @@
   | نوع العملية | Vodafone Cash Transfer |
   | حالة التحويل | Successfully transferred |
   | مبلغ التحويل | [REDACTED_PRICE] |
-  | رقم المستلم | [REDACTED_PHONE]|
+  | رقم المستلم | 01094591331 |
   | رسوم التحويل | [REDACTED_PRICE] |
   | رصيد المحفظة الحالي | [REDACTED_PRICE] |
   | تاريخ العملية | 11-06-23 |
@@ -361,7 +380,7 @@
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تحويل مبلغ **[REDACTED_PRICE]** بنجاح إلى الرقم **[REDACTED_PHONE]** عبر Vodafone Cash، بتاريخ 11-06-2023 الساعة 00:57، ورسوم العملية [REDACTED_PRICE].
+تم تحويل مبلغ **[REDACTED_PRICE]** بنجاح إلى الرقم **01094591331** عبر Vodafone Cash، بتاريخ 11-06-2023 الساعة 00:57، ورسوم العملية [REDACTED_PRICE].
 
 الإيصال يحتوي على Trx ID رقم **003650933946**، ويمكن استخدامه كمرجع لمراجعة العملية، مع ملاحظة إن الصورة وحدها لا تثبت هوية صاحب الرقم المستلم.
 
@@ -386,9 +405,9 @@
 
 النص الإنجليزي الظاهر بالصورة:
 
-> [REDACTED_PRICE] was successfully transferred to [REDACTED_PHONE].  
+> [REDACTED_PRICE] was successfully transferred to 01094591331.  
 > transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE].  
-> Trx date: [REDACTED_PHONE]:57  
+> Trx date: 11-06-23 12:57  
 > Trx ID 003652658707.  
 > View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash
 
@@ -399,7 +418,7 @@
 | نوع العملية | تحويل Vodafone Cash |
 | حالة التحويل | Successful – ناجح |
 | مبلغ التحويل | [REDACTED_PRICE] |
-| رقم المستلم | [REDACTED_PHONE]|
+| رقم المستلم | 01094591331 |
 | رسوم التحويل | [REDACTED_PRICE] |
 | رصيد المحفظة الحالي | [REDACTED_PRICE] |
 | تاريخ العملية | 11-06-2023 |
@@ -410,7 +429,7 @@
 
 ## 3) الملخص التجاري لصاحب الشغل
 
-تم تحويل مبلغ **[REDACTED_PRICE] بنجاح** إلى الرقم [REDACTED_PHONE] عبر Vodafone Cash، مع رسوم تحويل [REDACTED_PRICE].
+تم تحويل مبلغ **[REDACTED_PRICE] بنجاح** إلى الرقم 01094591331 عبر Vodafone Cash، مع رسوم تحويل [REDACTED_PRICE].
 
 الرصيد المتبقي بالمحفظة [REDACTED_PRICE]، ورقم مرجع العملية `003652658707`، بتاريخ 11 يونيو 2023 الساعة 12:57.
 
@@ -716,7 +735,7 @@
 |---|---|
 | نوع الرسالة | تأكيد تحويل ناجح من محفظة Vodafone Cash |
 | المبلغ المحول | [REDACTED_PRICE] |
-| رقم المستلم | [REDACTED_PHONE]|
+| رقم المستلم | 01094591331 |
 | عمولة التحويل | [REDACTED_PRICE] |
 | الرصيد الحالي للمحفظة | [REDACTED_PRICE] |
 | تاريخ ووقت العملية | 19-06-23 الساعة 00:40 |
@@ -736,7 +755,7 @@
 
 ## الملخص التجاري
 
-**تحويل ناجح بقيمة [REDACTED_PRICE] لرقم [REDACTED_PHONE] بعمولة [REDACTED_PRICE]، ورصيد المحفظة بعده [REDACTED_PRICE].**
+**تحويل ناجح بقيمة [REDACTED_PRICE] لرقم 01094591331 بعمولة [REDACTED_PRICE]، ورصيد المحفظة بعده [REDACTED_PRICE].**
 **الإيصال قديم (يونيو 2023)، فلو بيتقدم كدليل دفع لازم يتأكد من سجل المحفظة الحقيقي قبل ما تعتمد عليه.**
 
 ### [صورة] رسالة `#4787` (`done` — `doko`)
@@ -940,7 +959,7 @@
 
 الخدمات المكتوبة في البوست:
 - **جميع المنصات متوفرة:** PS4 / PS5 / PC / Xbox.
-- **Division Rivals:** من div10 لـ div5 بـ 125، ومن div5 لـ div1 بـ 475، ومن رانك div1 لـ Elite بـ 250.
+- **Division Rivals:** من div10 لـ div5 بـ [REDACTED_PRICE]، ومن div5 لـ div1 بـ [REDACTED_PRICE]، ومن رانك div1 لـ Elite بـ [REDACTED_PRICE].
 - **التأهل للفوت (FUT):** متاح بسعر 50.
 - **"وبالتحاد مع Ahmed Frag"**: اسم بروفايل متوّج (مكتوب باللون الأزرق).
 - **"اسعى أن نقدم أفضل خدمة ممكنه"**: جملة ختامية.

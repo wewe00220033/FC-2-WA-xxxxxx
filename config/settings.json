@@ -173,6 +173,21 @@
     "secret_patterns_check": true,
     "required_voice_role": "fc_business",
     "enforce_public_archive_sanitized": true,
+    "public_redaction_rules": [
+      "citation_tag",
+      "national_id",
+      "token",
+      "cash_price",
+      "cash_price_prefix",
+      "colloquial_cash_price"
+    ],
+    "closed_legacy_allowed_rules": [
+      "email",
+      "phone_mention",
+      "egy_mobile",
+      "credential",
+      "facebook_link"
+    ],
     "closed_legacy_archive_allowlist": ["archive/contacts", "archive/groups", "archive/registry.json", "CONVERSATION_QA.md", "state/qa_history.json"],
     "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber", "queue_reports"],
     "max_entity_file_bytes": 5242880,
@@ -215,9 +230,50 @@
   },
   "voice_vad_gate": {
     "enabled": true,
+    "runtime": "auto",
+    "subprocess_launcher": [
+      "py",
+      "-3.12"
+    ],
+    "subprocess_timeout_sec": 60,
     "model_path": "voice_transcriber/models/silero_vad.onnx",
     "threshold": 0.35,
     "min_speech_ms": 450.0,
     "fail_open": true
+  },
+  "tools_audit": {
+    "enabled": true,
+    "catalog_file": "state/tools_catalog.json",
+    "audit_md": "TOOLS_AUDIT_AND_TARGETS.md",
+    "max_review_age_days": 30,
+    "required_fields": [
+      "tool_id",
+      "name",
+      "status",
+      "taken",
+      "not_taken_yet",
+      "similar_tools",
+      "evidence_links",
+      "last_reviewed_at"
+    ],
+    "key_tools": [
+      "silero-vad",
+      "whapa",
+      "graphiti",
+      "n8n-nod",
+      "wa-crypt-tools",
+      "lazygit"
+    ],
+    "deferred_tools": [
+      "gemini-decision-1",
+      "jev-ai-pro"
+    ],
+    "allowed_status": [
+      "adopted",
+      "partial",
+      "target",
+      "deferred",
+      "benchmark"
+    ]
   }
 }

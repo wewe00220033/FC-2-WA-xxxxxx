@@ -148,6 +148,10 @@ def main(argv: list[str] | None = None) -> int:
     p_pp = sub.add_parser("prompts-pack", help="Verify or sync PROMPTS_PACK.md manifest & thresholds")
     p_pp.add_argument("--sync", action="store_true", help="Refresh manifest and threshold numbers from settings.json")
 
+    p_ta = sub.add_parser("tools-audit", help="Validate tools_catalog.json evidence and sync TOOLS_AUDIT_AND_TARGETS.md")
+    p_ta.add_argument("--mark-reviewed", action="store_true", help="Stamp last_reviewed_at for all tools in catalog")
+    p_ta.add_argument("--sync", action="store_true", help="Rewrite auto-summary block inside TOOLS_AUDIT_AND_TARGETS.md")
+
     p_wg = sub.add_parser("whapa-groups", help="Read-only WhatsApp groups & traders inventory via msgstore.db + wa.db")
     p_wg.add_argument("--limit", type=int, default=25)
     p_wg.add_argument("--all", action="store_true", help="Include non-trader groups as well")
@@ -161,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     p_bo.add_argument("--apply", action="store_true")
     p_bo.add_argument("--live", action="store_true", help="Use live Doko/Shelby providers when --apply is set")
 
-    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 10 intents, memory lint)")
+    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 20 intents, memory lint)")
 
     args = parser.parse_args(argv)
 
@@ -171,7 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["ok"] else 1
     if args.cmd == "sync":
         from engines.prompts_pack import sync_prompts_pack
+        from engines.tools_audit import run_tools_audit
+
         sync_prompts_pack(ROOT)
+        run_tools_audit(ROOT, sync=True)
         print(json.dumps(sync_index_and_handoff(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "init-archive":
@@ -358,6 +365,11 @@ def main(argv: list[str] | None = None) -> int:
         out_pp = {"inspect": inspect_prompts_pack(ROOT), "guard": validate_prompts_pack(ROOT)}
         print(json.dumps(out_pp, ensure_ascii=False, indent=2))
         return 0 if out_pp["guard"]["ok"] else 1
+    if args.cmd == "tools-audit":
+        from engines.tools_audit import run_tools_audit
+        ta_res = run_tools_audit(ROOT, mark_reviewed=args.mark_reviewed, sync=args.sync)
+        print(json.dumps(ta_res, ensure_ascii=False, indent=2))
+        return 0 if ta_res["ok"] else 1
     if args.cmd == "whapa-groups":
         from engines.store import load_settings, resolve_cfg_path
         from engines.whapa_readonly import extract_groups_and_traders

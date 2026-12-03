@@ -61,6 +61,17 @@ BOT_INTENT_CASES: tuple[dict[str, str], ...] = (
     {"id": "INT-08", "text": "سعر المليون كوينز PS5 بكام النهارده؟", "expected": "price_inquiry"},
     {"id": "INT-09", "text": "عايز اشتري 1M كوينز وببيع 500K في نفس الوقت", "expected": "needs_clarification"},
     {"id": "INT-10", "text": "كم اسعار الكوينز على Xbox؟", "expected": "price_inquiry"},
+    # Round 3: 10 real Egyptian edge-case sentences that previously confused _match_playbook_scenario
+    {"id": "INT-11", "text": "مش عايز ابيع كوينز لا انا عايز اشتري مليون على PS5", "expected": "buy_coins"},
+    {"id": "INT-12", "text": "معايا 3 مليون كوينز على الاكس بوكس تاخدهم؟", "expected": "sell_coins"},
+    {"id": "INT-13", "text": "عندي مليون ونص كوينز PS5 عايز اصرفهم فودافون كاش", "expected": "sell_coins"},
+    {"id": "INT-14", "text": "تخلص في 4 مليون كوينز سوني جاهزين دلوقتي؟", "expected": "sell_coins"},
+    {"id": "INT-15", "text": "المليون على السوني عامل كام النهارده؟", "expected": "price_inquiry"},
+    {"id": "INT-16", "text": "الـ 500 الف كوينز على البي سي يعملوا كام دلوقتي؟", "expected": "price_inquiry"},
+    {"id": "INT-17", "text": "تلعبلي الفوت تشامبيونز على الاكونت بتاعي تجيب رانك 1 بكام؟", "expected": "fut_boosting_challenges"},
+    {"id": "INT-18", "text": "الحقني الاكونت الجيميل اتسحب مني وعايز ارجعه بالريكفري", "expected": "account_security_recovery"},
+    {"id": "INT-19", "text": "انا تاجر ومعايا استوك سنايب ويب اب يومي بتاخدوا الجملة؟", "expected": "snipe_wholesale"},
+    {"id": "INT-20", "text": "عايز اشتري كارت ريزر جولد 50 دولار", "expected": "digital_cards_store"},
 )
 
 _INVENTED_PRICE_RE = re.compile(r"\b\d+\s*(?:جنيه|EGP|L\.?E\.?|دولار)\b", re.IGNORECASE)

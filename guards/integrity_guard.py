@@ -226,6 +226,10 @@ def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     if not pp_res.get("ok"):
         errors.extend(pp_res.get("errors", []))
 
+    from guards.tools_audit_guard import validate_tools_audit
+
+    errors.extend(validate_tools_audit(root_path))
+
     return {
         "ok": len(errors) == 0,
         "error_count": len(errors),

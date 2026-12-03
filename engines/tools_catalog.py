@@ -86,7 +86,7 @@ def upsert_tool_entry(
     replaced = False
     for idx, existing in enumerate(tools):
         if existing.get("tool_id") == record["tool_id"]:
-            tools[idx] = record
+            tools[idx] = {**existing, **record}
             replaced = True
             break
     if not replaced:

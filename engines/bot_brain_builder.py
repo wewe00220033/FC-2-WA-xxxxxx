@@ -11,7 +11,7 @@ from typing import Any
 
 from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
-from guards.public_repo_sanitizer import sanitize_public_text
+from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 
 BASE_SCENARIOS: list[dict[str, Any]] = [
     {
@@ -169,6 +169,23 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     ai_faq_cues: list[str] = []
     ai_reply_audits: list[str] = []
 
+    pub_rules = active_public_rules(root_path)
+
+    def _clean_pub_str(val: Any) -> str:
+        if not val:
+            return ""
+        cleaned, _ = sanitize_public_text(str(val), rules=pub_rules)
+        return cleaned
+
+    def _sanitize_nested(obj: Any) -> Any:
+        if isinstance(obj, str):
+            return _clean_pub_str(obj)
+        if isinstance(obj, list):
+            return [_sanitize_nested(item) for item in obj]
+        if isinstance(obj, dict):
+            return {k: _sanitize_nested(v) for k, v in obj.items()}
+        return obj
+
     if pipe_db.is_file():
         con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
         try:
@@ -182,7 +199,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                 "SELECT media_type, polished_text FROM media_items WHERE status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 60"
             ).fetchall():
                 clean_raw = str(txt).strip().replace("\n", " ")[:220]
-                clean, _ = sanitize_public_text(clean_raw)
+                clean = _clean_pub_str(clean_raw)
                 if mtype == "voice":
                     voices_done += 1
                     if len(sample_voice_insights) < 12:
@@ -203,7 +220,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                     for ln in str(s_txt[0] or "").splitlines()[0:3]
                     if ln.strip() and "http" not in ln.lower() and not ln.strip().startswith("#")
                 ]
-                joined = " / ".join(raw_lines[:2]).strip()[:200]
+                joined = _clean_pub_str(" / ".join(raw_lines[:2]).strip()[:200])
                 if joined and len(sample_chat_cues) < 10:
                     sample_chat_cues.append(joined)
 
@@ -223,10 +240,10 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                         ai_organized_count += 1
                     org_inner = parsed_ai.get("organized") or {}
                     for fq in org_inner.get("faq_cues") or []:
-                        fq_s = str(fq).strip()[:180]
+                        fq_s = _clean_pub_str(str(fq).strip()[:180])
                         if fq_s and fq_s not in ai_faq_cues and len(ai_faq_cues) < 15:
                             ai_faq_cues.append(fq_s)
-                    ra = str(org_inner.get("reply_audit") or "").strip()[:200]
+                    ra = _clean_pub_str(str(org_inner.get("reply_audit") or "").strip()[:200])
                     if ra and ra not in ai_reply_audits and len(ai_reply_audits) < 12:
                         ai_reply_audits.append(ra)
         finally:
@@ -251,11 +268,11 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             "images_analyzed": images_done,
             "topics_distribution": topic_counts,
         },
-        "faq_top_patterns": faq_data.get("patterns", []),
-        "ai_discovered_faq_cues": ai_faq_cues,
-        "ai_reply_audits": ai_reply_audits,
+        "faq_top_patterns": _sanitize_nested(faq_data.get("patterns", [])),
+        "ai_discovered_faq_cues": _sanitize_nested(ai_faq_cues),
+        "ai_reply_audits": _sanitize_nested(ai_reply_audits),
         "scenarios": playbook_scenarios,
-        "recent_business_cues": sample_chat_cues,
+        "recent_business_cues": _sanitize_nested(sample_chat_cues),
     }
     atomic_write_json(playbook_path, playbook)
 
@@ -272,9 +289,9 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         ],
         "owner_reply_stats": {
             "total_owner_messages": owner_audit.get("total_owner_messages", 0),
-            "top_signature_phrases": owner_audit.get("top_phrases", [])[:15],
+            "top_signature_phrases": _sanitize_nested(owner_audit.get("top_phrases", [])[:15]),
         },
-        "recent_voice_style_samples": sample_voice_insights[:8],
+        "recent_voice_style_samples": _sanitize_nested(sample_voice_insights[:8]),
     }
     atomic_write_json(persona_path, persona)
 

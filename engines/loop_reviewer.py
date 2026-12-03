@@ -17,6 +17,7 @@ from typing import Any
 from engines.bot_brain_builder import rebuild_bot_brain
 from engines.dossier_sync import sync_index_and_handoff
 from engines.prompts_pack import sync_prompts_pack
+from engines.tools_audit import run_tools_audit
 from engines.store import atomic_write_text, load_settings, now_iso, read_json, resolve_cfg_path
 from guards.integrity_guard import validate_public_repo_ready
 
@@ -176,6 +177,10 @@ def run_review_cycle(root: str | pathlib.Path, *, auto_push: bool = True) -> dic
 
     insights = rebuild_bot_brain(root_path)
     sync_prompts_pack(root_path)
+    try:
+        run_tools_audit(root_path, sync=True)
+    except Exception:
+        pass
     sync_index_and_handoff(root_path)
 
     # Append cycle record cleanly to state/loop_journal.md before commit/push

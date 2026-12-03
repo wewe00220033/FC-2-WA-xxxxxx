@@ -144,3 +144,18 @@
 ### 17. `LazyGit` + `GitUI` + `Textual`
 - **`LazyGit`** (`https://github.com/jesseduffield/lazygit`, `MIT`) و**`GitUI`** (`https://github.com/extrawurst/gitui`, `MIT`): غير مثبّتين بعد على الجهاز (`winget install JesseDuffield.lazygit`) — أداة مراجعة فروق التفريغات والـ Git من التيرمينال بدون IDE تقيل (`0%` كوتة Antigravity).
 - **`Textual`** (`https://github.com/Textualize/textual`, `MIT`): مكتبة Python TUI (غير مثبّتة بعد) — مستهدفة لبناء لوحة مراقبة تفاعلية في التيرمينال تقرأ `state/worker_status.json` و`pipeline.db` حياً إذا أردت بديلاً تفاعلياً لـ `check_status.ps1`.
+
+<!-- TOOLS_AUDIT_AUTO_START -->
+## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
+
+- **إجمالي الأدوات المسجلة:** `30` | **آخر تحديث للكتالوج:** `2026-12-03T23:20:23+02:00`
+- **التوزيع حسب الحالة:** `adopted=13` | `partial=4` | `target=9` | `deferred=2` | `benchmark=2`
+- **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
+- **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
+  - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki
+  - `whapa` (`adopted` | `2` روابط موثقة): https://github.com/B16f00t/whapa, https://github.com/B16f00t/whapa/issues/251
+  - `graphiti` (`adopted` | `2` روابط موثقة): https://github.com/getzep/graphiti, https://help.getzep.com/graphiti
+  - `n8n-nod` (`adopted` | `2` روابط موثقة): https://github.com/n8n-io/nod, https://github.com/n8n-io/nod/blob/main/AGENTS.md
+  - `wa-crypt-tools` (`adopted` | `2` روابط موثقة): https://github.com/ElDavoo/wa-crypt-tools, https://pypi.org/project/wa-crypt-tools/
+  - `lazygit` (`target` | `2` روابط موثقة): https://github.com/jesseduffield/lazygit, https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings
+<!-- TOOLS_AUDIT_AUTO_END -->
