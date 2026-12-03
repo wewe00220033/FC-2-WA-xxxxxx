@@ -194,7 +194,8 @@
       "coins_fc": ["كوينز", "كوين", "fifa", "fc 26", "fc26", "fc 25", "fc25", "fc 24", "fc24", "فيفا", "ea fc"],
       "accounts_sharing": ["فول", "برايمري", "سكندري", "primary", "secondary", "تضمين", "حسابات", "اكونت", "ستور", "emails", "full account"],
       "snipe_trade": ["سنايب", "snipe", "استوك", "تجار", "تاجر", "مورد", "جملة", "ويب اب", "web app"],
-      "bots_subscriptions": ["بوت", "تليجرام", "telegram", "اشتراك", "شاهد", "netflix", "gpt"]
+      "bots_subscriptions": ["بوت", "تليجرام", "telegram", "اشتراك", "شاهد", "netflix", "gpt"],
+      "fut_boosting": ["فوت تشامبيونز", "تحدي", "sbc", "futbin", "رافلز", "30 ماتش", "ويك اند ليج", "rivals", "razer gold", "mtcgame"]
     },
     "old_accounts_note": "جميع الأرقام والحسابات والإيميلات وكلمات المرور القديمة في أرشيف الشاتات مغلقة ومتوقفة تماماً ولا يوجد فيها حساب نشط."
   }

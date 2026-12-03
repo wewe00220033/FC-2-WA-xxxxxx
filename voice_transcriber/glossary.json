@@ -1395,6 +1395,93 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T09:10:00Z"
+    },
+    {
+      "id": "g_081",
+      "patterns": [
+        "دي بروينا",
+        "ديبوينا",
+        "دي بروين"
+      ],
+      "replacement": "De Bruyne",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_082",
+      "patterns": [
+        "استيرلينج",
+        "ستيرلينج"
+      ],
+      "replacement": "Sterling",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_083",
+      "patterns": [
+        "فوتبين",
+        "فوت بين",
+        "فوت بن"
+      ],
+      "replacement": "FUTBIN",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_084",
+      "patterns": [
+        "ام تي سي جيم",
+        "إم تي سي جيم"
+      ],
+      "replacement": "MTCGAME",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_085",
+      "patterns": [
+        "اس بي سي",
+        "إس بي سي"
+      ],
+      "replacement": "SBC",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
+    },
+    {
+      "id": "g_086",
+      "patterns": [
+        "الويك اند ليج",
+        "ويك اند ليج",
+        "فوت تشامبيونز"
+      ],
+      "replacement": "FUT Champions",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:37:00Z"
     }
   ]
 }

@@ -10,7 +10,7 @@
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-03T09:10:46+02:00`
+- **آخر مزامنة:** `2026-12-03T09:37:36+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 

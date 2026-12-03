@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T09:10:46+02:00",
+  "updated_at": "2026-12-03T09:37:36+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 1,
-    "voices_transcribed": 39,
-    "images_analyzed": 41,
+    "voices_transcribed": 165,
+    "images_analyzed": 76,
     "topics_distribution": {
       "accounts_sharing": 208,
       "bots_subscriptions": 61,
@@ -210,12 +210,33 @@
         "gift",
         "جيفت",
         "بطاقه",
-        "بطاقة"
+        "بطاقة",
+        "mtcgame"
       ],
       "required_slots": [
         "payment_method"
       ],
       "smart_reply_ar": "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `iTunes`) بسعر الدولار والسوق الحي 💳\nابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
+    },
+    {
+      "intent": "fut_boosting_challenges",
+      "title": "لعب ماتشات FUT Champions والتحديات (SBC / Rivals / Raffles)",
+      "keywords": [
+        "فوت تشامبيونز",
+        "ماتشات",
+        "ماتش",
+        "تحدي",
+        "sbc",
+        "rivals",
+        "رايفلز",
+        "رافلز",
+        "بوستنج",
+        "رانك"
+      ],
+      "required_slots": [
+        "platform"
+      ],
+      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` وتقفيل التحديات (`SBC`) والـ `Rivals` بأعلى رانكات وبمتابعة مستمرة 🎮🔥\nقولي منصتك (`PS` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
     }
   ],
   "recent_business_cues": [

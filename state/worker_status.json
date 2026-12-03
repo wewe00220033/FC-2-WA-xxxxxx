@@ -1,13 +1,13 @@
 {
-  "pid": 10348,
+  "pid": 1720,
   "state": "processing_media_queue",
   "current_seq_num": 0,
   "last_error": "",
-  "updated_at": "2026-12-03T08:52:51+02:00",
+  "updated_at": "2026-12-03T09:11:16+02:00",
   "text_done": 17477,
   "text_pending": 0,
   "media_done": 1,
   "media_pending": 3681,
-  "voices_done": 0,
-  "images_done": 6
+  "voices_done": 39,
+  "images_done": 41
 }

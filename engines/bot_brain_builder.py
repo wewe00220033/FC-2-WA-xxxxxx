@@ -100,11 +100,21 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "digital_cards_store",
         "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox)",
-        "keywords": ["razer", "ريزر", "ستور", "كارت", "كروت", "psn", "itunes", "ايتونز", "gift", "جيفت", "بطاقه", "بطاقة"],
+        "keywords": ["razer", "ريزر", "ستور", "كارت", "كروت", "psn", "itunes", "ايتونز", "gift", "جيفت", "بطاقه", "بطاقة", "mtcgame"],
         "required_slots": ["payment_method"],
         "smart_reply_ar": (
             "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `iTunes`) بسعر الدولار والسوق الحي 💳\n"
             "ابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
+        ),
+    },
+    {
+        "intent": "fut_boosting_challenges",
+        "title": "لعب ماتشات FUT Champions والتحديات (SBC / Rivals / Raffles)",
+        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك"],
+        "required_slots": ["platform"],
+        "smart_reply_ar": (
+            "متاح معانا كمان شغل `FUT Champions` وتقفيل التحديات (`SBC`) والـ `Rivals` بأعلى رانكات وبمتابعة مستمرة 🎮🔥\n"
+            "قولي منصتك (`PS` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
         ),
     },
 ]
