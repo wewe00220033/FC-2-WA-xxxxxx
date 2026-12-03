@@ -40,6 +40,7 @@
 ## 🔗 4. المراجع الخارجية المعتمدة على الجهاز والويب
 - **المرجع المعماري الرئيسي:** `n8n-io/nod` (محادثة `Evaluating n8n Nod Project Utility`) + بدائله المفتوحة (`Sim Studio`, `Activepieces`, `Windmill`, `Happycapy`).
 - **الأصل المعزول:** `C:/Users/USER/Downloads/111/منظومة_التفريغ_الصوتي_الذكي_Gemini/` -> استُنسخت بأمان داخل [`voice_transcriber/`](voice_transcriber/) بدون لمس الأصل.
+- [TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) و [TOOLS_AUDIT_AND_TARGETS.md](TOOLS_AUDIT_AND_TARGETS.md) — كتالوج الأدوات والملف التفصيلي لما أُخذ وما تبقّى داخل كل أداة مستهدفة (مجانية ومدفوعة).
 - [RUN_GUIDE.md](RUN_GUIDE.md) — دليل التشغيل اليدوي من التيرمينال (`scripts/start_worker.ps1`, `scripts/start_bot.ps1`, `scripts/run_smoke_test.ps1`, `LazyGit`).
 - [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) و [PROMPTS_PACK.md](PROMPTS_PACK.md) — خطة وبرومبت مراجعة الوكلاء الخارجيين للنظام والتفريغ.
 - **بطاقة الاستكمال للجلسات الجديدة:** [`NEW_CHAT_HANDOFF.md`](NEW_CHAT_HANDOFF.md) — اقرأها أولاً عند فتح أي محادثة جديدة.

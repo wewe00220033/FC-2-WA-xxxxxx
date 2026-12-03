@@ -31,5 +31,6 @@
 - [engines/pipeline_orchestrator.py](engines/pipeline_orchestrator.py) و [engines/chat_organizer.py](engines/chat_organizer.py) — خط المعالجة وتنظيم المحادثات بـ `Doko/Shelby`.
 - [engines/vision_router.py](engines/vision_router.py) و [voice_transcriber/bridge_worker.py](voice_transcriber/bridge_worker.py) — جسر الصوت والصور.
 - [guards/completeness_gate.py](guards/completeness_gate.py) و [guards/integrity_guard.py](guards/integrity_guard.py) — بوابات السلامة والاكتمال.
+- [TOOLS_AUDIT_AND_TARGETS.md](TOOLS_AUDIT_AND_TARGETS.md) و [TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) — جرد الأدوات المستهدفة (ما أُخذ وما تبقّى والبدائل المدفوعة).
 - [archive/transcripts/](archive/transcripts/) و [archive/knowledge/smart_qa_playbook.json](archive/knowledge/smart_qa_playbook.json) — عينات التفريغ الفعلية وعقل البوت.
 - [CONVERSATION_QA.md](CONVERSATION_QA.md) — سجل «رايح جاي» الكامل.

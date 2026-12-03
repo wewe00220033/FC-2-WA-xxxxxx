@@ -227,7 +227,7 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         "## 📊 نبض المشروع الآن",
         f"- **جولات رايح جاي الحرفية الكاملة:** `{turns_count}` ([CONVERSATION_QA.md](CONVERSATION_QA.md))",
         f"- **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `{decs_count}` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))",
-        f"- **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `{tools_count}` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md))",
+        f"- **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `{tools_count}` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))",
         f"- **الحسابات والجروبات المصنفة بـ ID:** `{ents_count}` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))",
         f"- **الدوسيهات الموضوعية الحية:** `{len(dossier_cards)}` في `dossiers/`",
         f"- **تقدم الطوابير الحي:** نصوص `{live['text_done']}/{text_total}` | ميديا `{live['media_done']}/{media_total}` | فويسات `{live['voices_done']}` | صور `{live['images_done']}` | ذاكرة FTS5 `{live['fts_memories']}`",

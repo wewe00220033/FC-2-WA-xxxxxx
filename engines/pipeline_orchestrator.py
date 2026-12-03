@@ -655,7 +655,13 @@ def run_queue_batch(
     }
 
 
-def search_memory_fts(root: str | pathlib.Path, query: str, limit: int = 10) -> list[dict[str, Any]]:
+def search_memory_fts(
+    root: str | pathlib.Path,
+    query: str,
+    limit: int = 10,
+    *,
+    include_snippets: bool = False,
+) -> list[dict[str, Any]]:
     """Query compacted conversation memories instantaneously using SQLite FTS5."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
@@ -666,7 +672,7 @@ def search_memory_fts(root: str | pathlib.Path, query: str, limit: int = 10) -> 
     try:
         rows = con.execute(
             """
-            SELECT m.seq_num, m.chat_row_id, m.primary_topic, m.raw_count, m.compacted_count
+            SELECT m.seq_num, m.chat_row_id, m.primary_topic, m.raw_count, m.compacted_count, m.summary_text
             FROM chat_memories_fts f
             JOIN chat_memories m ON f.rowid = m.seq_num
             WHERE chat_memories_fts MATCH ?
@@ -674,15 +680,18 @@ def search_memory_fts(root: str | pathlib.Path, query: str, limit: int = 10) -> 
             """,
             (query, int(limit)),
         ).fetchall()
-        return [
-            {
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            item: dict[str, Any] = {
                 "seq_num": int(r[0]),
                 "chat_row_id": int(r[1]),
                 "primary_topic": str(r[2]),
                 "raw_count": int(r[3]),
                 "compacted_count": int(r[4]),
             }
-            for r in rows
-        ]
+            if include_snippets:
+                item["snippet"] = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", str(r[5] or "")[:240])
+            out.append(item)
+        return out
     finally:
         con.close()

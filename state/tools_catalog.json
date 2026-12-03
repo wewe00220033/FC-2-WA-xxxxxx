@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T18:05:34+02:00",
+  "updated_at": "2026-12-03T18:23:45+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -313,6 +313,30 @@
       "adopt_or_replicate": "نقدر نركب فوقها شاشة متابعة حية في التيرمينال لو زيزو حابب لوحة تفاعلية بدل لوجات النص العادية.",
       "risk_note": "مكتبة اختيارية؛ السكربتات الحالية بتشتغل بـ Python القياسي بدون dependencies إضافية.",
       "updated_at": "2026-12-03T18:05:34+02:00"
+    },
+    {
+      "tool_id": "whatsapp-msgstore-viewer",
+      "name": "WhatsApp Msgstore Viewer (absadiki)",
+      "category": "استخراج وفك تشفير محادثات واتساب للآلاف",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Reddit",
+      "url": "https://github.com/absadiki/whatsapp-msgstore-viewer",
+      "role_in_project": "عارض محلي أوفلاين لقواعد msgstore.db وملفات crypt14/15 لمعاينة الشاتات والميديا بدون حظر.",
+      "adopt_or_replicate": "أداة فحص بصرية أوفلاين عند الحاجة لمراجعة أي محادثة خام بجانب تقارير archive/transcripts.",
+      "risk_note": "للمعاينة فقط؛ التصنيف والذكاء الاصطناعي يتم عبر محركات مشروعنا.",
+      "updated_at": "2026-12-03T18:23:45+02:00"
+    },
+    {
+      "tool_id": "paid-crm-memory-benchmarks",
+      "name": "Respond.io / WATI / TeleMessage / Zep / Deepgram",
+      "category": "الذاكرة والسياق وتحليل الشاتات والـ CRM",
+      "pricing_model": "مدفوعة (مغلقة / اشتراكات شهرية)",
+      "source_platform": "Reddit / Hacker News / السوق",
+      "url": "https://respond.io",
+      "role_in_project": "منافسون تجاريون لـ CRM واتساب الرسمي، الأرشفة القانونية، الذاكرة الزمنية (Zep/Mem0 Cloud)، وتفريغ الصوت بالـ VAD (Deepgram/AssemblyAI).",
+      "adopt_or_replicate": "نحاكي مزاياهم مجاناً ومحلياً عبر smart_sales_bot.py وFTS5 وchat_organizer.py وSilero VAD مستقبلاً بـ 0 اشتراك.",
+      "risk_note": "اشتراكات عالية وتكلفة بالدقيقة؛ مشروعنا يغنينا عنها بالكامل.",
+      "updated_at": "2026-12-03T18:23:45+02:00"
     }
   ]
 }

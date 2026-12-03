@@ -13,13 +13,18 @@ VT_DIR = pathlib.Path(__file__).resolve().parent
 
 
 def _ensure_vt_env(vt_dir: pathlib.Path = VT_DIR) -> None:
-    """Guarantee voice_transcriber/config.py is loaded even if root workspace has a config/ dir."""
+    """Guarantee voice_transcriber/config.py is loaded while keeping project root packages shadowed-safe."""
     os.environ.setdefault("MODELS_ORDER", "gemini-3.5-transcribe,gemini-3.6-flash")
     vt_resolved = vt_dir.resolve()
+    proj_resolved = vt_resolved.parent.resolve()
     vt_str = str(vt_resolved)
+    proj_str = str(proj_resolved)
     if vt_str in sys.path:
         sys.path.remove(vt_str)
+    if proj_str in sys.path:
+        sys.path.remove(proj_str)
     sys.path.insert(0, vt_str)
+    sys.path.insert(0, proj_str)
 
     cfg_path = vt_resolved / "config.py"
     cfg_mod = sys.modules.get("config")
@@ -91,7 +96,16 @@ def process_voice_item_guarded(
 
     _ensure_vt_env(VT_DIR)
     import key_manager as km_mod  # type: ignore
+    import settings as vt_settings  # type: ignore
     from transcriber import DeferredError, transcribe_audio_file  # type: ignore
+
+    if vt_settings.effective_role() == "general":
+        try:
+            import prompts as vt_prompts  # type: ignore
+            if "fc_business" in vt_prompts.all_roles():
+                vt_settings.set_value("role", "fc_business")
+        except Exception:
+            pass
 
     km_instance = getattr(km_mod, "key_manager", None)
     if km_instance is None:
