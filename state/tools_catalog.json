@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-03T23:20:23+02:00",
+  "updated_at": "2026-12-04T01:49:05+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -42,7 +42,7 @@
           "note": "دليل الوكلاء وبنية الذاكرة وقفل الدور turn-cancellation"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "sim-studio",
@@ -71,7 +71,7 @@
           "note": "بناء تدفقات وكلاء مع Telegram وWhatsApp"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "activepieces",
@@ -101,7 +101,7 @@
           "note": "أتمتة مفتوحة المصدر بترخيص MIT"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "windmill",
@@ -133,7 +133,7 @@
           "note": "تشغيل سكريبتات بايثون وبوابات الموافقة البشرية"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "happycapy",
@@ -162,7 +162,7 @@
           "note": "ملفات Markdown دائمة للسياق"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "whatsapp-chat-exporter",
@@ -194,7 +194,7 @@
           "note": "تصدير crypt12/14/15 أوفلاين"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "wa-crypt-tools",
@@ -232,7 +232,7 @@
           "note": "الحزمة الرسمية المثبتة محلياً بدون تسريب المفتاح للقرص"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "whapa",
@@ -269,7 +269,7 @@
           "note": "تأكيد تعطل whamerge.py مع UNIQUE constraint failed واعتماد SQLite RO بدلاً منه"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "cryptx-extractor",
@@ -298,7 +298,7 @@
           "note": "عارض/مستخرج Crypt15 أوفلاين"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "paid-extractors-benchmark",
@@ -329,7 +329,7 @@
           "note": "معيار مقارنة مدفوع لتجربة تصفية الشاتات والميديا"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "mem0",
@@ -361,7 +361,7 @@
           "note": "تحديث الحقائق المستخرج آلياً من المحادثات"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "graphiti",
@@ -398,7 +398,7 @@
           "note": "نموذج البحث الهجين (نصي + تاريخي) بدون حذف التواريخ السابقة"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "cognee",
@@ -427,7 +427,7 @@
           "note": "ربط الكيانات والوثائق بالرسم المعرفي المحلي"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "letta",
@@ -459,7 +459,7 @@
           "note": "معمارية Core Memory vs Archival Memory"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "chatwoot",
@@ -487,7 +487,7 @@
           "note": "مرجع تصنيف الرسائل والملاحظات بدون جسور حظر"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "gemini-decision-1",
@@ -517,7 +517,7 @@
           "note": "مؤجل بطلب زيزو حتى انتهاء تفريغ طابور الميديا"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "jev-ai-pro",
@@ -547,7 +547,7 @@
           "note": "مؤجل بطلب زيزو حتى إتمام التفريغ والتنظيم"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "litequeue",
@@ -577,7 +577,7 @@
           "note": "طوابير SQLite خفيفة ومستقرة"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "prefect",
@@ -609,7 +609,7 @@
           "note": "أنماط استئناف التدفقات والـ retries"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "dbos-transact",
@@ -638,7 +638,7 @@
           "note": "Durable Execution workflow pattern"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "hatchet",
@@ -670,7 +670,7 @@
           "note": "توزيع الطوابير والتحكم في Rate-Limit"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "langmem",
@@ -702,7 +702,7 @@
           "note": "أنماط ضغط وتحديث ذاكرة الحوارات"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "silero-vad",
@@ -738,7 +738,7 @@
           "note": "أمثلة الاستدلال الخفيفة بـ onnxruntime وتقليل استهلاك المعالج"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "lazygit",
@@ -772,7 +772,7 @@
           "note": "اختصارات لوحات 1-4 وSpace للسطر وw لتجاوز الـ hooks وconfig.yml"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "gitui",
@@ -801,7 +801,7 @@
           "note": "بديل Rust منخفض استهلاك الذاكرة"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "textual-tui",
@@ -830,7 +830,7 @@
           "note": "مكتبة Python لبناء لوحات مراقبة TUI"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "whatsapp-msgstore-viewer",
@@ -859,7 +859,7 @@
           "note": "عارض msgstore.db وcrypt14/15 أوفلاين"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "paid-crm-memory-benchmarks",
@@ -891,7 +891,7 @@
           "note": "معيار تجاري مقارنة لبناء بديل مجاني 100% محلياً"
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "onnxruntime",
@@ -917,7 +917,7 @@
           "note": "يشغّل نموذج silero_vad.onnx عبر Python 3.12 subprocess (py -3.12) لأن حزمة onnxruntime لا تملك عجلة wheel متاحة على Python 3.15."
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     },
     {
       "tool_id": "imageio-ffmpeg",
@@ -943,7 +943,7 @@
           "note": "يوفر ملف ffmpeg التنفيذي لفك ترميز فويسات .opus إلى 16kHz PCM في الذاكرة داخل subprocess Python 3.12 لـ vad_gate.py."
         }
       ],
-      "last_reviewed_at": "2026-12-03T23:20:23+02:00"
+      "last_reviewed_at": "2026-12-04T01:49:05+02:00"
     }
   ]
 }

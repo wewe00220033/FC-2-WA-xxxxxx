@@ -1,23 +1,23 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T23:21:01+02:00",
+  "updated_at": "2026-12-04T01:36:40+02:00",
   "text_chats_compacted": 16837,
-  "media_chats_completed": 20,
-  "ai_organized_chats": 20,
-  "voices_transcribed": 397,
-  "images_analyzed": 483,
+  "media_chats_completed": 22,
+  "ai_organized_chats": 22,
+  "voices_transcribed": 506,
+  "images_analyzed": 595,
   "topics_distribution": {
-    "accounts_sharing": 218,
+    "accounts_sharing": 219,
     "bots_subscriptions": 61,
-    "coins_fc": 4490,
+    "coins_fc": 4492,
     "empty": 23,
     "general_or_new_topic": 280,
     "snipe_trade": 178
   },
   "auto_added_glossary_terms": [],
   "entity_memory_stats": {
-    "entities_count": 0,
-    "active_facts": 0,
+    "entities_count": 2,
+    "active_facts": 2,
     "promoted": 0,
     "deduped": 0
   },

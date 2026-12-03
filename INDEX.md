@@ -8,13 +8,13 @@
 - **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `30` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
-- **تقدم الطوابير الحي:** نصوص `17477/17477` | ميديا `20/3682` | فويسات `397` | صور `483` | ذاكرة FTS5 `5250`
-- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `20` ملف تفريغ Markdown
+- **تقدم الطوابير الحي:** نصوص `17477/17477` | ميديا `23/3682` | فويسات `508` | صور `610` | ذاكرة FTS5 `5254`
+- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `24` ملف تفريغ Markdown
 - **بطاقة الشات الجديد الشاملة:** [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md)
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-03T23:25:16+02:00`
+- **آخر مزامنة:** `2026-12-04T01:49:09+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 
