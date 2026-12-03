@@ -139,7 +139,7 @@ class VisionRouter:
                 with self._lock:
                     self._last_call_ts[prov] = time.time()
                 txt = (res.get("text") or "").strip() if isinstance(res, dict) else str(res or "").strip()
-                txt = re.sub(r"</?(?:badge|AsyncImage)\b[^>]*>", "", txt).strip()
+                txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric)\b[^>]*>", "", txt).strip()
                 if txt:
                     with self._lock:
                         self._cooldown_until[prov] = 0.0

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T10:51:14+02:00",
+  "updated_at": "2026-12-03T11:01:26+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 7,
-    "voices_transcribed": 261,
-    "images_analyzed": 284,
+    "voices_transcribed": 273,
+    "images_analyzed": 319,
     "topics_distribution": {
       "accounts_sharing": 210,
       "bots_subscriptions": 61,
@@ -75,7 +75,7 @@
         "payment_method"
       ],
       "smart_reply_ar": "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\nعشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n🔹 المنصة: (`PS` / `Xbox` / `PC`)\n🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)",
-      "live_voice_examples_count": 2
+      "live_voice_examples_count": 12
     },
     {
       "intent": "buy_coins",
