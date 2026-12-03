@@ -22,15 +22,18 @@ def evaluate_chat_completeness(
     text_compacted: bool,
 ) -> dict[str, Any]:
     """Evaluate Gate 1 rules: no chat passes until text + all voices/images reach terminal status."""
+    resolved_statuses = {"done", "missing_on_disk", "untranscribable_empty"}
     v_done = sum(1 for v in voices_status if v.get("status") == "done")
     v_missing = sum(1 for v in voices_status if v.get("status") == "missing_on_disk")
+    v_untrans = sum(1 for v in voices_status if v.get("status") == "untranscribable_empty")
     v_failed = sum(1 for v in voices_status if v.get("status") == "failed")
-    v_pending = sum(1 for v in voices_status if v.get("status") not in {"done", "missing_on_disk", "failed"})
+    v_pending = sum(1 for v in voices_status if v.get("status") not in (resolved_statuses | {"failed"}))
 
     i_done = sum(1 for i in images_status if i.get("status") == "done")
     i_missing = sum(1 for i in images_status if i.get("status") == "missing_on_disk")
+    i_untrans = sum(1 for i in images_status if i.get("status") == "untranscribable_empty")
     i_failed = sum(1 for i in images_status if i.get("status") == "failed")
-    i_pending = sum(1 for i in images_status if i.get("status") not in {"done", "missing_on_disk", "failed"})
+    i_pending = sum(1 for i in images_status if i.get("status") not in (resolved_statuses | {"failed"}))
 
     if messages_total == 0:
         status = "empty_closed"
@@ -65,11 +68,13 @@ def evaluate_chat_completeness(
         "voices_expected": len(voices_status),
         "voices_done": v_done,
         "voices_missing_on_disk": v_missing,
+        "voices_untranscribable": v_untrans,
         "voices_failed": v_failed,
         "voices_pending": v_pending,
         "images_expected": len(images_status),
         "images_done": i_done,
         "images_missing_on_disk": i_missing,
+        "images_untranscribable": i_untrans,
         "images_failed": i_failed,
         "images_pending": i_pending,
         "gate_1_passed": passed,

@@ -503,6 +503,24 @@ class TestBridgeCore(unittest.TestCase):
             self.assertEqual(reply["slots"]["payment_method"], "InstaPay")
             self.assertEqual(reply["missing_slots"], [])
 
+    def test_silent_empty_voice_does_not_deadlock_queue(self) -> None:
+        from guards.completeness_gate import evaluate_chat_completeness
+
+        rep = evaluate_chat_completeness(
+            seq_num=38,
+            chat_row_id=56,
+            canonical_jid="chat_56",
+            queue_name="media_queue",
+            merged_lids=[],
+            messages_total=5,
+            voices_status=[{"msg_id": 1, "status": "done"}, {"msg_id": 2, "status": "untranscribable_empty"}],
+            images_status=[{"msg_id": 3, "status": "missing_on_disk"}],
+            text_compacted=True,
+        )
+        self.assertTrue(rep["gate_1_passed"])
+        self.assertEqual(rep["status"], "complete")
+        self.assertEqual(rep["voices_untranscribable"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

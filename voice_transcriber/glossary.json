@@ -2064,6 +2064,35 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_122",
+      "patterns": [
+        "الاوتلوك",
+        "الأوتلوك",
+        "اوتلوك",
+        "أوتلوك"
+      ],
+      "replacement": "Outlook",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:33:00Z"
+    },
+    {
+      "id": "g_123",
+      "patterns": [
+        "تراستد"
+      ],
+      "replacement": "Trusted",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:33:00Z"
     }
   ]
 }

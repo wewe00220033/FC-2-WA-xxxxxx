@@ -417,7 +417,7 @@ def run_queue_batch(
                     exists = bool(rel_norm and abs_path.is_file())
 
                     cached = existing_mi.get(mid_i)
-                    if cached and cached[0] in {"done", "missing_on_disk"}:
+                    if cached and cached[0] in {"done", "missing_on_disk", "untranscribable_empty"}:
                         st_final, raw_t, pol_t, prov_t, mod_t = cached
                         item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": st_final}
                         if st_final == "done" and (pol_t or raw_t):
@@ -457,6 +457,14 @@ def run_queue_batch(
                         prov_t = str(res_m.get("provider") or ("gemini_voice" if m_kind == "voice" else ""))
                         mod_t = str(res_m.get("model") or "")
                         err_t = str(res_m.get("error") or "")
+
+                        # Avoid stalling the sequential queue on silent/empty/safety-blocked media after retry or tiny audio clip
+                        if st_now == "failed" and any(tok in err_t for tok in ("رد بدون نص", "رفض المحتوى", "empty", "BLOCKED")):
+                            tiny_audio = m_kind == "voice" and exists and abs_path.stat().st_size <= 4096
+                            already_failed = bool(cached and cached[0] == "failed")
+                            if tiny_audio or already_failed:
+                                st_now = "untranscribable_empty"
+                                pol_t = "[فويس صامت / غير قابل للتفريغ]" if m_kind == "voice" else "[صورة غير مقروءة / مرفوضة]"
 
                         if st_now == "paused_quota":
                             quota_paused = True
