@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **10** | آخر تحديث: `2026-12-03T08:46:37+02:00`
+> عدد القرارات: **11** | آخر تحديث: `2026-12-03T18:32:24+02:00`
 
 ---
 
@@ -52,6 +52,11 @@
   - بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.
   - ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.
   - بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py).
+- **`DEC-011` — تفعيل منظم المحادثات المزدوج Doko/Shelby + حزمة أنماط n8n-io/nod الكاملة + ملف جرد الأدوات** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي
+  - تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path
+  - تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)
+  - إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md
 
 ---
 
@@ -204,5 +209,18 @@
     - بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.
     - ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.
     - بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py).
+
+---
+
+### `DEC-011` — تفعيل منظم المحادثات المزدوج Doko/Shelby + حزمة أنماط n8n-io/nod الكاملة + ملف جرد الأدوات
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-03T18:32:24+02:00` (`created`)
+  - السبب/التوضيح: توجيه زيزو باستغلال Doko/Shelby للمحادثات واستيراد كل ما ينفع من n8n-io/nod وتحديث البرومبتات والأدوات بالكامل
+  - ➕ تمت إضافة: تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي, تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path, تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py), إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md
+  - البنود المعتمدة في `v1`:
+    - تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي
+    - تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path
+    - تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)
+    - إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md
 
 ---

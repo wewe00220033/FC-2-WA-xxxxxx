@@ -2,7 +2,7 @@
 
 > مشروع تنظيم واستعادة وترابط محادثات وفويسات وصور واتساب لبيزنس بيع وشراء كوينز FC 26، بنظام ذاكرة حية وتصنيفات وID مستقل لكل عميل وتاجر وجروب.
 
-<!-- آخر رقم مشكلة مستخدم: 4 -->
+<!-- آخر رقم مشكلة مستخدم: 7 -->
 
 ## 📊 الحالة العامة
 - **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) وتوسيع القاموس إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات وبوت `@Quotefromyour_bot`. حالياً في وضع توقف آمن بطلب زيزو (`paused_by_user` بلا عمليات خلفية وبلا Cron) مع تجهيز بطاقة الاستكمال الشاملة `NEW_CHAT_HANDOFF.md` لأي شات جديد.
@@ -25,6 +25,8 @@
 - استنساخ وتطوير منظومة الصوت الذكية داخل `voice_transcriber/` (بدون لمس النسخة الأصلية): إضافة `27` مصطلحاً إنجليزياً وتجارياً ليصل `glossary.json` إلى `76` قاعدة، وإصلاح `mime_map` لصيغة `.opus -> audio/ogg` في `transcriber.py`، وبناء جسر `voice_transcriber/bridge_worker.py` + تسجيل `6` أدوات OSS و`DEC-009`.
 - تشغيل منظومة الـ Loop اللانهائي الكاملة: ربط `keys-1.json` (`28` مفتاح Gemini) محلياً داخل `voice_transcriber/keys.json` وعزل كافة التوكنات والمسارات الخاصة داخل `config/local_paths.json` مع بصمة فحص الأسرار الحية في `guards/integrity_guard.py`، وبناء موجه الصور المزدوج بـ Failover (`engines/vision_router.py`: `ChatGPT_Doko <-> ChatGPT_Shelby`)، وترقية `pipeline_orchestrator.py` بأولوية البيزنس (`3,631` شات ميديا تجاري قبل العام) والتوقف الجزئي داخل الشات (`media_items`)، وبناء `engines/bot_brain_builder.py` و`engines/infinite_worker.py` و`engines/loop_reviewer.py` وبوت التليجرام الذكي الحي `telegram_bot/smart_sales_bot.py` (`@Quotefromyour_bot`).
 - اتمام طابور النصوص `17,477 / 17,477` بنسبة `100%` (`5,250` سجل FTS5) وإنهاء `20` شات ميديا كاملة (`397` فويس + `483` صورة) وفك تعليق الشات `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً)، وتوسيع `voice_transcriber/glossary.json` إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات، ثم إيقاف الـ Cron والخلفيات بالكامل بناءً على طلب زيزو لمنع سحب كوتة Antigravity وترقية `engines/dossier_sync.py` وتجهيز `NEW_CHAT_HANDOFF.md`.
+- تسليم تنظيم وهيكلة المحادثات بالكامل لـ `ChatGPT_Doko <-> ChatGPT_Shelby` (`engines/chat_organizer.py` + عمود `ai_organized_json` في `FTS5` + تصدير التنظيم الذكي في `archive/transcripts/*.md`)، وإصلاح استدعاء `Doko.ask` الافتراضي، وتفعيل دور `fc_business` الفعلي في `voice_transcriber/settings.json` و`bridge_worker.py`.
+- استيراد وتطبيق حزمة أنماط `n8n-io/nod` الستة كاملة في Python (`engines/entity_memory.py`: ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة + المهارات المتعلمة ذاتية التعطيل `SK-001..SK-005` + حاجز `<untrusted_chat_data>` / `<untrusted_customer_message>` + قفل الدور `fence_token` في `simulator.py` + فحص قدرات وصحة المزودين في `vision_router.py` + حارس الحدود المعمارية في `integrity_guard.py`)، وإطلاق دليل التشغيل اليدوي `RUN_GUIDE.md` وسكربتات `scripts/*.ps1` و`AGENT_REVIEW_PLAN.md` و`PROMPTS_PACK.md` (`v2.0`) وملف الجرد الشامل `TOOLS_AUDIT_AND_TARGETS.md` (`28` أداة مجانية ومدفوعة).
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -72,6 +74,13 @@
 - `telegram_bot/simulator.py`
 - `telegram_bot/smart_sales_bot.py`
 - `NEW_CHAT_HANDOFF.md`
+- `engines/chat_organizer.py`
+- `engines/entity_memory.py`
+- `RUN_GUIDE.md`
+- `AGENT_REVIEW_PLAN.md`
+- `TOOLS_AUDIT_AND_TARGETS.md`
+- `archive/knowledge/LEARNED_SKILLS.md`
+- `scripts/start_worker.ps1`, `scripts/start_bot.ps1`, `scripts/check_status.ps1`, `scripts/run_smoke_test.ps1`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |
@@ -80,6 +89,9 @@
 | #2 | [Config] | عدم ظهور موبايل Honor عبر `adb.exe` رغم تفعيل USB Debugging | ظهور قائمة الأجهزة فاضية في `adb devices` بينما ويندوز يقرأ `ADB Interface` | ربط واجهة `VID_339B&PID_107D&MI_02` بتعريف `WinUsb` بدون `DeviceInterfaceGUIDs` وعدم تفعيل libusb مع نسخ ADB القديمة | استخدام `adb.exe` الحديث (`37.0.0`) مع `ADB_LIBUSB=1` والسماح بالبصمة على شاشة الموبايل | محلولة |
 | #3 | [Config] | فشل استيراد `Config` داخل `voice_transcriber/glossary.py` بـ `ImportError: cannot import name 'Config' from 'config' (unknown location)` | نجاح التشغيل المنفصل وفشله عند الاستدعاء من جذر المشروع أو بعد اختبار Sandbox | احتواء جذر المشروع على مجلد `config/` (`config/settings.json`) يفسّره Python كـ Namespace Package باسم `config` ويُخفي `voice_transcriber/config.py` في `sys.modules` | إضافة دالة `_ensure_vt_env` بـ `importlib.util.spec_from_file_location` لفرض تحميل `voice_transcriber/config.py` والتحقق من تطابق `__file__` | محلولة |
 | #4 | [Config] | توقف طابور الميديا عند الشات `seq 38` واستنزاف كوتة Antigravity بسبب Cron متكرر وتجمد `HANDOFF/PROGRESS` على نصوص المرحلة الأولى | تكرار محاولة فويس صامت `2,572` بايت بلا نهاية + استهلاك سريع للكوتة كل 15 دقيقة + ظهور نصوص مرحلة أولى قديمة بعد `cli.py sync` | نقص فرع `untranscribable_empty` للأصوات القصيرة جداً في `bridge_worker.py` + تشغيل Cron مزدوج على سياق شات ضخم + نصوص ثابتة في `engines/dossier_sync.py` | تحويل الصوت الصامت القصير في `bridge_worker.py` لـ `untranscribable_empty` + إيقاف كل Cron داخل الشات واعتماد PowerShell الخارجي + جعل `dossier_sync.py` يقرأ الحالة الحية من `pipeline.db` | محلولة |
+| #5 | [API] | فشل استدعاء `ChatGPT_Doko` النصي (`ask_text_with_failover`) وتحويل كل الطلبات إلى `Shelby` رغم نجاحه في الصور | ظهور `DokoError HTTP 400 ERR_BAD_REQUEST` عند استدعاء `doko.ask` نصياً | تمرير `web_search=False, reasoning=False` صراحةً في `engines/vision_router.py` بينما موديل `Doko` يرفض هذا الضبط | استدعاء `mod.ask(prompt_text)` بالإعدادات الافتراضية لـ `Doko` مثل `analyze_vision` وتوثيقه كمهارة `SK-002` | محلولة |
+| #6 | [Config] | عدم تفعيل دور `fc_business` فعلياً أثناء تفريغ الفويسات رغم وجوده في `voice_transcriber/roles.json` | استمرار التفريغ بدور `general` العام عند الفحص | بقاء `"role": "general"` داخل `voice_transcriber/settings.json` وعدم فرض الدور في `bridge_worker.py` | تفعيل `"role": "fc_business"` في `voice_transcriber/settings.json` وضبطه تلقائياً داخل `bridge_worker.py` مع توسيع مصطلحات البيزنس تحت سقف `600` حرف | محلولة |
+| #7 | [Debug] | تصادم استيراد `telegram_bot` بين حزمة المشروع (`telegram_bot/simulator.py`) وملف `voice_transcriber/telegram_bot.py` | خطأ `ModuleNotFoundError: No module named 'telegram_bot.simulator'; 'telegram_bot' is not a package` بعد استيراد `voice_transcriber` | وضع مسار `voice_transcriber` في `sys.path[0]` قبل جذر المشروع داخل `_ensure_vt_env` والاختبارات | ضمان إبقاء جذر المشروع قبل `voice_transcriber` في `sys.path` مع تحميل `voice_transcriber/config.py` صراحةً عبر `spec_from_file_location` | محلولة |
 
 ## 💡 دروس مستفادة
 | #رقم | [TAG] | الدرس | السياق |
@@ -89,3 +101,6 @@
 | #3 | [Config] | أجهزة Honor على ويندوز بـ `VID_339B` (WinUsb بلا DeviceInterfaceGUIDs) تحتاج `adb.exe` الحديث + `ADB_LIBUSB=1` وتفعيل ADB في وضع الشحن | سحب ميديا أندرويد عالية السرعة |
 | #4 | [Debug] | وجود مجلد بيانات مثل `config/` في جذر المشروع بدون `__init__.py` ينشئ Namespace Package يخطف `import config` من الحزم الفرعية؛ الحل الجذري عبر `importlib.util` وتطابق `__file__` | دمج `voice_transcriber/` مع `WhatsApp_Bridge_Concept` |
 | #5 | [Performance] | عدم تشغيل Cron تلقائي طويل المدة داخل شات Antigravity على سياق ضخم؛ تشغيل العمال (`infinite_worker.py`, `smart_sales_bot.py`) من PowerShell الخارجي يحافظ على الكوتة صفر% | تشغيل اللوب والمراقبة المستمرة في الخلفية |
+| #6 | [API] | اختبار كل مزود (`Doko` و`Shelby`) منفرداً عبر `preferred_provider` يكشف الأعطال الصامتة التي يخفيها الـ Failover التلقائي | إصلاح `Doko.ask` في `vision_router.py` |
+| #7 | [Security] | عزل مدخلات الشاتات والعملاء داخل `<untrusted_chat_data>` وربط حقائق الذاكرة باقتباس ومصدر + قفل `fence_token` يمنع تلوث الذاكرة وتداخل الردود | تطبيق أنماط `n8n-io/nod` في `entity_memory.py` و`simulator.py` |
+| #8 | [Debug] | عند دمج حزمة فرعية تحتوي ملفات بنفس أسماء حزم الجذر (`telegram_bot.py` vs `telegram_bot/`)، يجب بقاء جذر المشروع متقدماً في `sys.path` | عزل `voice_transcriber` داخل `bridge_worker.py` و`tests/` |

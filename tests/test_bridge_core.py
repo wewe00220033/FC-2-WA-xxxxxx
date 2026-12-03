@@ -685,6 +685,92 @@ class TestBridgeCore(unittest.TestCase):
                 if inserted and vt_dir_str in sys.path:
                     sys.path.remove(vt_dir_str)
 
+    def test_nod_entity_memory_learned_skills_fence_token_and_arch_guard(self) -> None:
+        from engines.entity_memory import (
+            archive_entity_fact,
+            consolidate_entity_memories,
+            list_active_skills_index,
+            record_entity_fact,
+            report_skill_outcome,
+            upsert_learned_skill,
+        )
+        from engines.vision_router import VisionRouter
+        from telegram_bot.simulator import generate_smart_reply
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            # 1) Nod provenance guard rejects empty quote / zero seq
+            with self.assertRaises(ValueError):
+                record_entity_fact(
+                    sb,
+                    entity_key="chat_10",
+                    category="preferences",
+                    fact_text="يفضل InstaPay",
+                    source_seq=0,
+                    source_quote="",
+                )
+
+            # 2) Promotion tentative -> observed on corroboration & soft archive ('Let go')
+            r1 = record_entity_fact(
+                sb,
+                entity_key="chat_10",
+                category="preferences",
+                fact_text="يفضل التحويل عبر InstaPay على PS5",
+                source_seq=12,
+                source_quote="حولي على انستاباي PS5",
+                confidence="tentative",
+            )
+            self.assertEqual(r1["confidence"], "tentative")
+            r2 = record_entity_fact(
+                sb,
+                entity_key="chat_10",
+                category="preferences",
+                fact_text="يفضل التحويل عبر InstaPay على PS5",
+                source_seq=15,
+                source_quote="نفس حساب انستاباي PS5",
+                confidence="tentative",
+            )
+            self.assertEqual(r2["confidence"], "observed")
+            cons = consolidate_entity_memories(sb)
+            self.assertEqual(cons["active_facts"], 1)
+            arch = archive_entity_fact(sb, entity_key="chat_10", digest=r1["digest"], reason="changed_method")
+            self.assertTrue(arch["archived"])
+
+            # 3) Learned skills auto-demotion when failures >= 2 (staleFailureThreshold)
+            upsert_learned_skill(
+                sb,
+                skill_id="SK-T1",
+                name="تجربة مهارة",
+                description="Use when testing skill auto-demotion",
+                steps=["خطوة 1"],
+                gotchas=["تنبيه"],
+            )
+            self.assertEqual(len(list_active_skills_index(sb)), 1)
+            out1 = report_skill_outcome(sb, skill_id="SK-T1", success=False)
+            self.assertFalse(out1["stale"])
+            out2 = report_skill_outcome(sb, skill_id="SK-T1", success=False)
+            self.assertTrue(out2["stale"])
+            self.assertEqual(list_active_skills_index(sb), [])
+
+            # 4) Bot simulator monotonic fence_token
+            s1 = generate_smart_reply(sb, user_id=501, user_text="عايز ابيع كوينز PS5", use_llm=False)
+            s2 = generate_smart_reply(sb, user_id=501, user_text="فوري انستاباي", use_llm=False)
+            self.assertEqual(s1["fence_token"], 1)
+            self.assertEqual(s2["fence_token"], 2)
+            self.assertFalse(s2["stale_turn"])
+
+            # 5) VisionRouter health snapshot + architecture guard catches forbidden whisper import
+            vr = VisionRouter()
+            snap = vr.get_health_snapshot()
+            self.assertIn("doko", snap)
+            self.assertIn("vision", snap["doko"]["capabilities"])
+            bad_eng = sb / "engines"
+            bad_eng.mkdir(parents=True, exist_ok=True)
+            (bad_eng / "bad_whisper.py").write_text("import faster_whisper\n", encoding="utf-8")
+            gres = validate_project(sb)
+            self.assertFalse(gres["ok"])
+            self.assertTrue(any("Forbidden architecture import" in e for e in gres["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

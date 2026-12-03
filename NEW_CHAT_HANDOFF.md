@@ -30,7 +30,8 @@
    - `telegram_bot/simulator.py` + `telegram_bot/smart_sales_bot.py` جاهزان ومجربان، والتوكن محمي محلياً في `config/local_paths.json` فقط.
 4. **منظومة الصوت والصور والأمان:**
    - **`engines/vision_router.py` + `engines/chat_organizer.py`:** `ChatGPT_Doko` و`ChatGPT_Shelby` دلوقتي بيشغّلوا الاتنين معاً: قراءة الصور + تنظيم وتحليل المحادثات بالكامل (`summary_ar`, `role_guess`, `faq_cues`, `reply_audit`, `FTS5`, و`archive/transcripts/*.md`).
-- **`RUN_GUIDE.md` + `scripts/*.ps1` + `AGENT_REVIEW_PLAN.md`:** سكربتات تشغيل وتجربة من التيرمينال الخارجي (`.\scripts\run_smoke_test.ps1` / `.\scripts\start_worker.ps1` / `.\scripts\start_bot.ps1`) + خطة وبرومبت مراجعة الوكلاء الخارجيين + دليل `LazyGit`.
+- **`engines/entity_memory.py` + `archive/knowledge/LEARNED_SKILLS.md` (أنماط `n8n-io/nod` الستة):** ذاكرة الكيانات الـ 5 مع إلزام الاقتباس وتدرج الثقة، المهارات المتعلمة ذاتية التعطيل (`SK-001..SK-005`)، قفل الدور `fence_token` في البوت، تصفية قدرات/صحة المزودين، عزل `<untrusted_chat_data>`، وحارس الحدود المعمارية في `integrity_guard.py`.
+- **`RUN_GUIDE.md` + `scripts/*.ps1` + `AGENT_REVIEW_PLAN.md` + `TOOLS_AUDIT_AND_TARGETS.md`:** سكربتات تشغيل وتجربة من التيرمينال الخارجي (`.\scripts\run_smoke_test.ps1` / `.\scripts\start_worker.ps1` / `.\scripts\start_bot.ps1`) + خطة وبرومبت مراجعة الوكلاء الخارجيين + جرد الأدوات الشامل (`28` أداة) + دليل `LazyGit`.
 - `engines/vision_router.py`: Failover تلقائي بين `ChatGPT_Doko` و`ChatGPT_Shelby` مع حجب الرقم القومي المصري تلقائياً (`[REDACTED_NATIONAL_ID]`) وتنقية وسوم واجهة Shelby.
    - إصلاح مشكلة توقف `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً داخل `voice_transcriber/bridge_worker.py` و`engines/pipeline_orchestrator.py`).
    - نجاح **`15 / 15`** اختبار وحدة في `tests/test_bridge_core.py` وبوابة الأمان `verify --public-repo` (`0` أخطاء) والرفع على GitHub `main`.

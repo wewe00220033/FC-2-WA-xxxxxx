@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T18:26:08+02:00",
+  "updated_at": "2026-12-03T18:35:07+02:00",
   "text_chats_compacted": 16837,
   "media_chats_completed": 20,
   "ai_organized_chats": 0,
@@ -14,5 +14,12 @@
     "general_or_new_topic": 280,
     "snipe_trade": 178
   },
-  "auto_added_glossary_terms": []
+  "auto_added_glossary_terms": [],
+  "entity_memory_stats": {
+    "entities_count": 0,
+    "active_facts": 0,
+    "promoted": 0,
+    "deduped": 0
+  },
+  "active_learned_skills_count": 5
 }

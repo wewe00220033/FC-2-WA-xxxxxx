@@ -134,6 +134,12 @@ def main(argv: list[str] | None = None) -> int:
     p_sl.add_argument("--image-sample", default="", help="Optional path to .jpg/.png image sample")
     p_sl.add_argument("--skip-live-api", action="store_true", help="Run offline smoke checks without external API calls")
 
+    sub.add_parser("consolidate-memory", help="Run zero-LLM Nod-style entity memory dedup and promotion pass")
+    sub.add_parser("skills-list", help="List active learned skills (progressive disclosure index)")
+    p_sr = sub.add_parser("skill-report", help="Record learned skill success/failure (auto-demotes at threshold)")
+    p_sr.add_argument("--id", required=True)
+    p_sr.add_argument("--outcome", required=True, choices=["success", "failure"])
+
     p_bs = sub.add_parser("bot-sim", help="Test Telegram bot smart reply locally without network")
     p_bs.add_argument("--user-id", type=int, default=999001)
     p_bs.add_argument("--text", required=True)
@@ -303,9 +309,22 @@ def main(argv: list[str] | None = None) -> int:
                 }
 
         sim = generate_smart_reply(ROOT, user_id=999002, user_text="معايا 500K كوينز PS5 عاوز ابيع فوري انستاباي", use_llm=False)
-        out["bot_sim"] = {"intent": sim.get("intent"), "slots": sim.get("slots"), "missing_slots": sim.get("missing_slots")}
+        out["bot_sim"] = {"intent": sim.get("intent"), "slots": sim.get("slots"), "missing_slots": sim.get("missing_slots"), "fence_token": sim.get("fence_token")}
+        out["provider_health"] = vr.get_health_snapshot()
         out["public_guard"] = validate_public_repo_ready(ROOT)
         print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "consolidate-memory":
+        from engines.entity_memory import consolidate_entity_memories
+        print(json.dumps(consolidate_entity_memories(ROOT), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "skills-list":
+        from engines.entity_memory import list_active_skills_index
+        print(json.dumps({"active_skills": list_active_skills_index(ROOT)}, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "skill-report":
+        from engines.entity_memory import report_skill_outcome
+        print(json.dumps(report_skill_outcome(ROOT, skill_id=args.id, success=(args.outcome == "success")), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "bot-sim":
         res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.text, use_llm=args.live_llm)

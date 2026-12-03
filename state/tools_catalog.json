@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T18:23:45+02:00",
+  "updated_at": "2026-12-03T18:32:24+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -9,10 +9,10 @@
       "pricing_model": "مفتوح المصدر (Apache-2.0)",
       "source_platform": "GitHub / Hacker News",
       "url": "https://github.com/n8n-io/nod",
-      "role_in_project": "المرجع المعماري الأساسي للذاكرة والمهارات المكتسبة وفحص الأمان الثنائي.",
-      "adopt_or_replicate": "نسحب منه كود وأفكار memory.ts وlearned-skills.ts وuntrusted.ts ونركبها في بايثون.",
-      "risk_note": "",
-      "updated_at": "2026-12-03T02:21:08+02:00"
+      "role_in_project": "المرجع المعماري الأساسي: عزل البيانات غير الموثوقة (untrusted.ts) + ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة (memory.ts) + المهارات المتعلمة ذاتية التعطيل (learned-skills.ts) + قفل الدور fence_token + تصفية قدرات المزودين والـ Circuit Breaker (models.ts) + حارس الحدود المعمارية (check-architecture).",
+      "adopt_or_replicate": "تم تطبيق 6 أنماط كاملة في engines/entity_memory.py وengines/vision_router.py وengines/chat_organizer.py وtelegram_bot/simulator.py وguards/integrity_guard.py بـ 0 Docker/WSL.",
+      "risk_note": "التطبيق الكامل لـ Nod يستهلك 3-6GB RAM (Docker/WSL2) ولا يربط بموديل <64K سياق؛ لذلك أخذنا هندسته كاملة في Python بدون تنزيله.",
+      "updated_at": "2026-12-03T18:32:24+02:00"
     },
     {
       "tool_id": "sim-studio",

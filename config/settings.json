@@ -153,7 +153,18 @@
     "session_context_file": "archive/knowledge/session_context_schema.json",
     "smart_playbook_file": "archive/knowledge/smart_qa_playbook.json",
     "persona_style_file": "archive/knowledge/zizo_persona_style.json",
-    "vision_patterns_file": "archive/knowledge/vision_patterns.json"
+    "vision_patterns_file": "archive/knowledge/vision_patterns.json",
+    "entity_memories_file": "archive/knowledge/entity_memories.json",
+    "learned_skills_file": "archive/knowledge/learned_skills.json",
+    "learned_skills_md": "archive/knowledge/LEARNED_SKILLS.md"
+  },
+  "nod_architecture": {
+    "memory_categories": ["about", "preferences", "people", "routines", "lessons"],
+    "confidence_levels": ["tentative", "observed", "stated", "archived"],
+    "max_quote_chars": 400,
+    "stale_failure_threshold": 2,
+    "max_skill_history": 5,
+    "forbid_import_patterns": ["faster_whisper", "whisper", "baileys", "whatsapp-web.js"]
   },
   "guards": {
     "forbid_whisper": true,

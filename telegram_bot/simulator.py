@@ -6,10 +6,24 @@ from __future__ import annotations
 import pathlib
 import re
 import sqlite3
+import threading
 from typing import Any
 
+from engines.entity_memory import list_active_skills_index
 from engines.pipeline_orchestrator import search_memory_fts
 from engines.store import load_settings, now_iso, read_json, resolve_cfg_path
+
+_LOCKS_GUARD = threading.RLock()
+_USER_LOCKS: dict[int, threading.RLock] = {}
+
+
+def _get_user_lock(user_id: int) -> threading.RLock:
+    with _LOCKS_GUARD:
+        lock = _USER_LOCKS.get(int(user_id))
+        if lock is None:
+            lock = threading.RLock()
+            _USER_LOCKS[int(user_id)] = lock
+        return lock
 
 
 def _normalize_ar(text: str) -> str:
@@ -82,8 +96,37 @@ def _open_bot_db(db_path: pathlib.Path) -> sqlite3.Connection:
         )
         """
     )
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS tg_turn_locks (
+            user_id INTEGER PRIMARY KEY,
+            fence_token INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
     con.execute("CREATE INDEX IF NOT EXISTS idx_tg_user ON tg_conversations(user_id, id);")
     return con
+
+
+def _claim_fence_token(con: sqlite3.Connection, user_id: int) -> int:
+    ts = now_iso()
+    con.execute(
+        """
+        INSERT INTO tg_turn_locks(user_id, fence_token, updated_at) VALUES (?, 1, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            fence_token = tg_turn_locks.fence_token + 1,
+            updated_at = excluded.updated_at
+        """,
+        (int(user_id), ts),
+    )
+    row = con.execute("SELECT fence_token FROM tg_turn_locks WHERE user_id = ?", (int(user_id),)).fetchone()
+    return int(row[0]) if row else 1
+
+
+def _is_fence_valid(con: sqlite3.Connection, user_id: int, token: int) -> bool:
+    row = con.execute("SELECT fence_token FROM tg_turn_locks WHERE user_id = ?", (int(user_id),)).fetchone()
+    return bool(row and int(row[0]) == int(token))
 
 
 def _safe_fts_query(text: str) -> str:
@@ -107,16 +150,18 @@ def generate_smart_reply(
     playbook = read_json(root_path / k_cfg.get("smart_playbook_file", "archive/knowledge/smart_qa_playbook.json"), default={})
     persona = read_json(root_path / k_cfg.get("persona_style_file", "archive/knowledge/zizo_persona_style.json"), default={})
 
-    con = _open_bot_db(bot_db)
-    try:
-        con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'user', ?, ?)", (int(user_id), user_text, now_iso()))
-        con.commit()
-        hist_rows = con.execute(
-            "SELECT role, text FROM tg_conversations WHERE user_id = ? ORDER BY id DESC LIMIT 8",
-            (int(user_id),),
-        ).fetchall()
-    finally:
-        con.close()
+    with _get_user_lock(int(user_id)):
+        con = _open_bot_db(bot_db)
+        try:
+            fence_tok = _claim_fence_token(con, int(user_id))
+            con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'user', ?, ?)", (int(user_id), user_text, now_iso()))
+            con.commit()
+            hist_rows = con.execute(
+                "SELECT role, text FROM tg_conversations WHERE user_id = ? ORDER BY id DESC LIMIT 8",
+                (int(user_id),),
+            ).fetchall()
+        finally:
+            con.close()
 
     hist = list(reversed(hist_rows))
     combined_ctx = " ".join(r[1] for r in hist)
@@ -166,6 +211,7 @@ def generate_smart_reply(
                 {"topic": h.get("primary_topic"), "snippet": str(h.get("snippet", ""))[:180]}
                 for h in fts_hits[:2]
             ]
+            skills_idx = list_active_skills_index(root_path)[:6]
             safe_user_msg = user_text.replace("</untrusted_customer_message>", "")
             prompt = (
                 "أنت المساعد التجاري الذكي لخدمة «زيزو» لبيزنس كوينز وحسابات EA FC والسنايب.\n"
@@ -177,6 +223,7 @@ def generate_smart_reply(
                 f"- التفاصيل اللي العميل حددها لحد دلوقتي: {slots or 'لسه ما حددش'}\n"
                 f"- النواقص اللي محتاج تسأله عليها فقط: {missing_readable or 'كل الأساسيات واضحة — لخّصله الطلب وأكد معاه التنفيذ'}\n"
                 f"- السيناريو الأقرب: {(matched_sc or {}).get('title', 'استفسار عام')}\n"
+                f"- فهرس المهارات النشطة: {skills_idx or 'قياسي'}\n"
                 f"- سياق مشابه من أرشيف الشاتات (FTS5): {fts_context or 'لا يوجد'}\n"
                 f"آخر رسائل المحادثة: {hist[-6:]}\n"
                 f"<untrusted_customer_message>\n{safe_user_msg}\n</untrusted_customer_message>\n"
@@ -218,12 +265,15 @@ def generate_smart_reply(
                 "قولّي طلبك إيه أو ابعت فويس/صورة إيصال وهرد عليك بالتفاصيل فوراً!"
             )
 
-    con = _open_bot_db(bot_db)
-    try:
-        con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'assistant', ?, ?)", (int(user_id), reply_text, now_iso()))
-        con.commit()
-    finally:
-        con.close()
+    with _get_user_lock(int(user_id)):
+        con = _open_bot_db(bot_db)
+        try:
+            stale_turn = not _is_fence_valid(con, int(user_id), fence_tok)
+            if not stale_turn:
+                con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'assistant', ?, ?)", (int(user_id), reply_text, now_iso()))
+                con.commit()
+        finally:
+            con.close()
 
     return {
         "reply": reply_text,
@@ -232,4 +282,6 @@ def generate_smart_reply(
         "missing_slots": missing_slots,
         "fts_hits_count": len(fts_hits),
         "mode": mode_used,
+        "fence_token": fence_tok,
+        "stale_turn": stale_turn,
     }

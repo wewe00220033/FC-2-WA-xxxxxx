@@ -256,7 +256,7 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         "",
         "## ⚙️ المحركات والحراس والاختبارات",
         "- **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)",
-        "- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`",
+        "- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `entity_memory.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`",
         "- **الحراس (`guards/`):** `integrity_guard.py`, `completeness_gate.py`, `checkpoint_arbiter_guard.py`",
         "- **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`",
     ])

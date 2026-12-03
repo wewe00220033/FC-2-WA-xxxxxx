@@ -7,8 +7,8 @@
 
 ## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`28` أداة ومرجع)
 
-- **✅ مطبّقة فعلياً بالكود أو مثبتة على الجهاز (`9`):** `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `LiteQueue` (نمط SQLite), `LangMem` (نمط ضغط الذاكرة), `DBOS Transact` (نمط Gate 3), `Prefect` (نمط Checkpointing).
-- **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة ما خدناهاش (`9`):** `n8n-io/nod`, `Mem0`, `Graphiti`, `Letta`, `Hatchet`, `Windmill`, `Chatwoot`, `Gemini Decision 1`, `Jev AI`.
+- **✅ مطبّقة فعلياً بالكود أو مثبتة على الجهاز (`10`):** `n8n-io/nod` (الأنماط الهندسية الستة في Python), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `LiteQueue` (نمط SQLite), `LangMem` (نمط ضغط الذاكرة), `DBOS Transact` (نمط Gate 3), `Prefect` (نمط Checkpointing).
+- **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة ما خدناهاش (`8`):** `Mem0`, `Graphiti`, `Letta`, `Hatchet`, `Windmill`, `Chatwoot`, `Gemini Decision 1`, `Jev AI`.
 - **🎯 أدوات مستهدفة جاهزة للتشغيل أو الفحص الأعمق (`6`):** `LazyGit`, `GitUI`, `Textual`, `Silero VAD`, `WHAPA`, `Cognee`, `absadiki/whatsapp-msgstore-viewer`, `Sim Studio`, `Activepieces`, `CryptX`.
 - **💰 أدوات مدفوعة للمقارنة ومحاكاة مزاياها مجاناً (`4` حزم سوقية):** `Elcomsoft / iCareFone / Dr.Fone / MobileTrans`, `TeleMessage / Smarsh / LeapXpert / Global Relay`, `Mem0 Cloud / Zep Enterprise`, `Respond.io / WATI / AiSensy` + `Deepgram Nova-2 / AssemblyAI`.
 
@@ -17,18 +17,23 @@
 ## 1️⃣ الأدوات المعمارية والوكلاء (`n8n-io/nod` وبدائله)
 
 ### 1. `n8n-io/nod` — المرجع المعماري الأعلى للوكيل الشخصي
-- **الرابط والترخيص:** `https://github.com/n8n-io/nod` | مفتوح المصدر (`Apache-2.0`) | المصدر: `GitHub / Hacker News` | **الحالة:** `🟡 مطبق جزئياً + مستهدف لفحص أعمق`
+- **الرابط والترخيص:** `https://github.com/n8n-io/nod` | مفتوح المصدر (`Apache-2.0`) | المصدر: `GitHub / Hacker News` + محادثة `Evaluating n8n Nod Project Utility` | **الحالة:** `✅ تم استخلاص وتطبيق الـ 6 أنماط الأساسية في Python بدون Docker/WSL`
 - **أهم الملفات الداخلية في المستودع الأصلي (تم التحقق منها):**
-  - `src/server/memory.ts` (و`src/shared/memory.ts`): ذاكرة طويلة المدى مقسّمة لـ **5 خانات** (`about`, `preferences`, `people`, `routines`, `lessons`) مع عزل صارم لمصدر المعلومة (ممنوع كتابة الذاكرة من محتوى ويب/رسائل غير موثوقة) وتلخيص دوري بالخلفية.
-  - `src/server/learned-skills.ts`: مكتبة مهارات يكتبها الوكيل لنفسه ديناميكياً من أخطاء وتصحيحات المالك، مفصولة تماماً عن برومبت النظام الثابت.
-  - `src/shared/untrusted.ts` و`src/runtime/untrusted.ts`: سياسة **"Untrusted by default"** — تغليف أي نص قادم من الخارج بحدود بيانات تمنع حقن الأوامر (Prompt Injection)، مع فحص أمني في طبقة السيرفر.
-- **✅ إيه اللي خدناه منه فعلاً لحد دلوقتي:**
-  - نظام ملفات الذاكرة والهوية الدائمة ([AGENTS.md](AGENTS.md), [dossiers/](dossiers/), [HANDOFF.md](HANDOFF.md), [PROGRESS.md](PROGRESS.md), [RESUME.md](RESUME.md)).
-  - حد الأمان `<untrusted_chat_data>` و`<untrusted_customer_message>` في [engines/chat_organizer.py](engines/chat_organizer.py) و[telegram_bot/simulator.py](telegram_bot/simulator.py).
-  - حارس الفحص في الباك إند ([guards/integrity_guard.py](guards/integrity_guard.py)).
-- **🔎 إيه اللي لسه جواه ما خدناهوش (مستهدف للفحص العميق):**
-  - تقسيم ملفات الكيانات في `archive/` لـ **5 خانات صريحة** زي `memory.ts` (`about`, `preferences`, `people`, `routines`, `lessons`) لكل `WA-xxxxxx`.
-  - آلية `learned-skills.ts` لتوليد قواعد تكتيكية تلقائياً من تصحيحات زيزو على ردود `@Quotefromyour_bot` بدون لمس الكود الثابت.
+  - `src/server/memory.ts` (و`src/shared/memory.ts`): ذاكرة طويلة المدى بـ **5 خانات** (`about`, `preferences`, `people`, `routines`, `lessons`) + إلزام الاستشهاد بمصدر واقتباس (`<= 400` حرف) + تدرج الثقة (`tentative -> observed -> stated -> archived`) + صيانة دورية بدون LLM (`dedup/repair`).
+  - `src/server/learned-skills.ts`: مهارات يكتبها الوكيل لنفسه بتدرج كشف (`index` فقط في البرومبت) + تعطيل تلقائي عند تكرار الفشل (`staleFailureThreshold = 2`) + تنقيح الأسرار.
+  - `src/shared/untrusted.ts` و`src/runtime/untrusted.ts`: سياسة **"Untrusted by default"** — تغليف أي نص قادم من الخارج بوسوم بيانات محايدة لمنع حقن الأوامر.
+  - `src/server/models.ts` و`model-defaults.ts`: تقسيم المهام الخفيفة vs الثقيلة (`memoryModels` vs `agentModels`) + قائمة بدائل حية مصفاة بالقدرات (`usableBackups`) + مراقبة صحة المزود.
+  - `AGENTS.md` و`turn-cancellation.ts`: قفل الدور (`withTurnLock` / `fence_token`) لمنع تداخل الردود المتأخرة.
+  - `scripts/check-architecture.mjs`: حارس استيرادات معماري يمنع الاعتماديات الممنوعة عبر المشروع كله.
+- **✅ إيه اللي خدناه منه فعلاً لحد دلوقتي (مطبّق بالكود):**
+  - **ذاكرة الكيانات الـ 5 + الاقتباس + التدرج (`memory.ts`):** مطبّقة في [engines/entity_memory.py](engines/entity_memory.py) (`record_entity_fact`, `archive_entity_fact`, `consolidate_entity_memories`) ومخزنة في [archive/knowledge/entity_memories.json](archive/knowledge/entity_memories.json) مع تغذية تلقائية من [pipeline_orchestrator.py](engines/pipeline_orchestrator.py).
+  - **المهارات المتعلمة ذاتية التعطيل (`learned-skills.ts`):** مطبّقة في [engines/entity_memory.py](engines/entity_memory.py) (`upsert_learned_skill`, `report_skill_outcome`, `list_active_skills_index`، و`stale_failure_threshold=2`) مع `5` مهارات فعلية مسجلة في [archive/knowledge/LEARNED_SKILLS.md](archive/knowledge/LEARNED_SKILLS.md) وتُمرر كفهرس مضغوط لبوت التليجرام.
+  - **عزل البيانات الخارجية (`untrusted.ts`):** `<untrusted_chat_data>` في [engines/chat_organizer.py](engines/chat_organizer.py) و`<untrusted_customer_message>` في [telegram_bot/simulator.py](telegram_bot/simulator.py).
+  - **قفل الدور (`fence_token`) وتصفية قدرات المزودين (`usableBackups`):** `tg_turn_locks` + `_USER_LOCKS` في [telegram_bot/simulator.py](telegram_bot/simulator.py)، وتصفية القدرات (`vision` / `text`) + `get_health_snapshot()` في [engines/vision_router.py](engines/vision_router.py).
+  - **حارس الحدود المعمارية (`check-architecture`):** `_check_architecture_boundaries` في [guards/integrity_guard.py](guards/integrity_guard.py).
+- **🔎 إيه اللي فضل برا ومش مناسب ننزله حالياً (مقصود لأمان الجهاز):**
+  - تشغيل حاويات Docker + `WSL 2` + `Chromium` (`3–6 GB RAM` من أصل جهاز يحتاج خفة وسرعة)، وسيرفر Node.js/PostgreSQL كامل — استبدلناه ببايثون + `SQLite WAL/FTS5` بـ `0` حمل على الرام.
+  - **ملاحظة توسعية اختيارية لاحقاً:** فكرة **«مخرجات الـ 3 رسائل في بوت التفريغ الشخصي»** (`خام` + `منظم` + `ترابط سياقي` بأزرار `✅ / ❌` في تليجرام) موجودة وموثقة كـ backlog لو حبيت تضيفها لاحقاً جوه `voice_transcriber/` المستقل.
 - **أدوات مشابهة + بدائل:**
   - **`Sim Studio`** (`https://github.com/simstudioai/sim`, `Apache-2.0`, `GitHub/Reddit`): ربط سير عمل وكلاء محلي مع Telegram/WhatsApp — 🎯 **ما اتاخدش منه حاجة بعد**؛ مفيد لفحص تصميم موصلات Webhook المستقبلية.
   - **`Activepieces`** (`https://github.com/activepieces/activepieces`, `MIT`, `GitHub/HN`): أتمتة مفتوحة المصدر بديلة لـ n8n التجاري — 🎯 مرجعي لو احتجنا واجهة أتمتة بصرية.

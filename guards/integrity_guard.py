@@ -147,6 +147,35 @@ def _check_prohibitions_and_secrets(root: pathlib.Path, settings: dict[str, Any]
                 errors.append(f"Secret pattern detected in {p.relative_to(root).as_posix()} (redacted)")
 
 
+def _check_architecture_boundaries(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    """Nod-inspired static architecture & forbidden-dependency import guard across core modules."""
+    nod_cfg = settings.get("nod_architecture", {})
+    forbidden = [str(x).lower() for x in nod_cfg.get("forbid_import_patterns", ["faster_whisper", "whisper", "baileys"])]
+    import_re = re.compile(r"^\s*(?:import|from)\s+([A-Za-z0-9_.-]+)", re.MULTILINE)
+    for folder in ("engines", "guards", "telegram_bot"):
+        d = root / folder
+        if not d.is_dir():
+            continue
+        for pyf in d.rglob("*.py"):
+            txt = pyf.read_text(encoding="utf-8", errors="ignore")
+            for m in import_re.finditer(txt):
+                mod_name = m.group(1).lower()
+                if any(f in mod_name for f in forbidden):
+                    errors.append(f"Forbidden architecture import '{mod_name}' in {pyf.relative_to(root).as_posix()}")
+
+    # Validate learned_skills.json schema if present
+    km = settings.get("knowledge_mining", {})
+    ls_rel = km.get("learned_skills_file", "")
+    if ls_rel and (root / ls_rel).is_file():
+        ls_data = read_json(root / ls_rel, default={})
+        seen_sk: set[str] = set()
+        for sk in ls_data.get("skills", []):
+            sid = str(sk.get("skill_id") or "")
+            if not sid or sid in seen_sk:
+                errors.append(f"Missing or duplicate skill_id in {ls_rel}: '{sid}'")
+            seen_sk.add(sid)
+
+
 def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     """Run all deterministic project integrity checks and return structured status."""
     root_path = pathlib.Path(root).resolve()
@@ -159,6 +188,7 @@ def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     _check_dossiers(root_path, settings, errors)
     _check_arbiter_and_tools(root_path, settings, errors)
     _check_prohibitions_and_secrets(root_path, settings, errors)
+    _check_architecture_boundaries(root_path, settings, errors)
 
     return {
         "ok": len(errors) == 0,

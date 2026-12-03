@@ -40,6 +40,14 @@ class VisionRouter:
         self._lock = threading.RLock()
         self._last_call_ts: dict[str, float] = {"doko": 0.0, "shelby": 0.0}
         self._cooldown_until: dict[str, float] = {"doko": 0.0, "shelby": 0.0}
+        self._capabilities: dict[str, set[str]] = {
+            "doko": {"vision", "text"},
+            "shelby": {"vision", "text"},
+        }
+        self._health: dict[str, dict[str, Any]] = {
+            "doko": {"successes": 0, "failures": 0, "consecutive_failures": 0, "last_latency_ms": 0, "last_error": ""},
+            "shelby": {"successes": 0, "failures": 0, "consecutive_failures": 0, "last_latency_ms": 0, "last_error": ""},
+        }
         self._modules: dict[str, Any] = {}
 
     @classmethod
@@ -101,16 +109,46 @@ class VisionRouter:
         if wait > 0:
             time.sleep(min(wait, 6.0))
 
+    def _record_success(self, prov: str, latency_ms: int) -> None:
+        with self._lock:
+            self._cooldown_until[prov] = 0.0
+            h = self._health.setdefault(prov, {})
+            h["successes"] = int(h.get("successes", 0)) + 1
+            h["consecutive_failures"] = 0
+            h["last_latency_ms"] = int(latency_ms)
+            h["last_error"] = ""
+
     def _record_cooldown(self, prov: str, msg: str) -> None:
         with self._lock:
             cool = self.cooldown_sec if ("429" in msg or "418" in msg or "auth" in msg.lower()) else 30.0
             self._cooldown_until[prov] = time.time() + cool
+            h = self._health.setdefault(prov, {})
+            h["failures"] = int(h.get("failures", 0)) + 1
+            h["consecutive_failures"] = int(h.get("consecutive_failures", 0)) + 1
+            h["last_error"] = msg[:140]
 
-    def _provider_sequence(self, preferred_provider: str | None = None) -> list[str]:
+    def _provider_sequence(self, preferred_provider: str | None = None, *, capability: str | None = None) -> list[str]:
         order = self._available_order()
-        if preferred_provider in ("doko", "shelby"):
+        if capability:
+            order = [p for p in order if capability in self._capabilities.get(p, {"vision", "text"})]
+        if preferred_provider in ("doko", "shelby") and preferred_provider in order:
             return [preferred_provider] + [p for p in order if p != preferred_provider]
         return order
+
+    def get_health_snapshot(self) -> dict[str, Any]:
+        """Return live per-provider circuit breaker, capability, and latency metrics."""
+        now = time.time()
+        with self._lock:
+            out: dict[str, Any] = {}
+            for prov, stats in self._health.items():
+                cool_rem = max(0, int(self._cooldown_until.get(prov, 0.0) - now))
+                out[prov] = {
+                    **stats,
+                    "capabilities": sorted(self._capabilities.get(prov, set())),
+                    "cooldown_remaining_sec": cool_rem,
+                    "circuit_open": cool_rem > 0,
+                }
+            return out
 
     def analyze_image(
         self,
@@ -141,7 +179,7 @@ class VisionRouter:
             }
 
         errors: list[str] = []
-        for prov in self._provider_sequence(preferred_provider):
+        for prov in self._provider_sequence(preferred_provider, capability="vision"):
             mod = None
             try:
                 mod = self._load_provider(prov)
@@ -162,19 +200,18 @@ class VisionRouter:
                 raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
                 txt = self._clean_provider_text(raw_txt)
                 if txt:
-                    with self._lock:
-                        self._cooldown_until[prov] = 0.0
+                    lat = int((time.time() - t0) * 1000)
+                    self._record_success(prov, lat)
                     return {
                         "status": "done",
                         "text": txt,
                         "provider": prov,
                         "model": str(res.get("model", "")) if isinstance(res, dict) else "",
-                        "latency_ms": int((time.time() - t0) * 1000),
+                        "latency_ms": lat,
                         "error": "",
                     }
                 errors.append(f"{prov}:empty_reply")
-                with self._lock:
-                    self._cooldown_until[prov] = time.time() + min(self.cooldown_sec, 45.0)
+                self._record_cooldown(prov, "empty_reply")
             except Exception as exc:
                 msg = f"{type(exc).__name__}:{str(exc)[:140]}"
                 errors.append(f"{prov}:{msg}")
@@ -197,7 +234,7 @@ class VisionRouter:
     ) -> dict[str, Any]:
         """Ask Doko <-> Shelby for smart text generation / chat organization with pacing and failover."""
         errors: list[str] = []
-        for prov in self._provider_sequence(preferred_provider):
+        for prov in self._provider_sequence(preferred_provider, capability="text"):
             try:
                 mod = self._load_provider(prov)
                 if mod is None or not hasattr(mod, "ask"):
@@ -211,18 +248,17 @@ class VisionRouter:
                 raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
                 txt = self._clean_provider_text(raw_txt)
                 if txt:
-                    with self._lock:
-                        self._cooldown_until[prov] = 0.0
+                    lat = int((time.time() - t0) * 1000)
+                    self._record_success(prov, lat)
                     return {
                         "ok": True,
                         "text": txt,
                         "provider": prov,
                         "model": str(res.get("model", "")) if isinstance(res, dict) else "",
-                        "latency_ms": int((time.time() - t0) * 1000),
+                        "latency_ms": lat,
                     }
                 errors.append(f"{prov}:empty_reply")
-                with self._lock:
-                    self._cooldown_until[prov] = time.time() + min(self.cooldown_sec, 45.0)
+                self._record_cooldown(prov, "empty_reply")
             except Exception as exc:
                 msg = f"{type(exc).__name__}:{str(exc)[:140]}"
                 errors.append(f"{prov}:{msg}")

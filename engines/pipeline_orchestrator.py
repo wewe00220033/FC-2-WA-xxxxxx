@@ -10,6 +10,7 @@ import sqlite3
 from typing import Any, Callable
 
 from engines.chat_organizer import organize_chat_with_providers, render_organized_section_md
+from engines.entity_memory import record_entity_fact
 from engines.memory_compactor import compact_chat_messages, init_memory_fts, upsert_chat_memory
 from engines.store import atomic_write_text, load_settings, now_iso, resolve_cfg_path
 from guards.checkpoint_arbiter_guard import (
@@ -564,6 +565,22 @@ def run_queue_batch(
                     "model": organized_res.get("model", ""),
                     "role_guess": (organized_res.get("organized") or {}).get("role_guess", ""),
                 }
+                if organized_res.get("status") == "done":
+                    org_data = organized_res.get("organized") or {}
+                    sum_q = str(org_data.get("summary_ar") or "").strip()
+                    if sum_q:
+                        try:
+                            record_entity_fact(
+                                root_path,
+                                entity_key=f"chat_{cid}",
+                                category="about",
+                                fact_text=sum_q[:280],
+                                source_seq=int(seq_num),
+                                source_quote=sum_q[:380],
+                                confidence="observed",
+                            )
+                        except Exception:
+                            pass
 
             rep_path = write_chat_gate_report(root_path, report)
             if export_transcripts and not dry_run and allow_api_calls and (media_notes or compacted.get("primary_topic") in {"coins_fc", "accounts_sharing", "snipe_trade", "bots_subscriptions"}):

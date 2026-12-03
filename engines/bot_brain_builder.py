@@ -9,6 +9,7 @@ import re
 import sqlite3
 from typing import Any
 
+from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
 
 BASE_SCENARIOS: list[dict[str, Any]] = [
@@ -279,6 +280,8 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
 
     # Auto-glossary discovery check from newly transcribed raw voices
     added_glossary = _auto_discover_glossary_terms(root_path, settings, sample_voice_insights)
+    mem_consol = consolidate_entity_memories(root_path)
+    active_skills = list_active_skills_index(root_path)
 
     insights = {
         "schema_version": "1.0",
@@ -290,6 +293,8 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "images_analyzed": images_done,
         "topics_distribution": topic_counts,
         "auto_added_glossary_terms": added_glossary,
+        "entity_memory_stats": mem_consol,
+        "active_learned_skills_count": len(active_skills),
     }
     atomic_write_json(insights_path, insights)
     return insights

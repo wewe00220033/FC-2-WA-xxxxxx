@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **33** | آخر تحديث: `2026-12-03T16:20:21Z`
+> إجمالي الجولات المسجلة: **34** | آخر تحديث: `2026-12-03T16:29:21Z`
 
 ---
 
@@ -3498,5 +3498,34 @@ https://github.com/jesseduffield/lazygit/releases
 - `unittest`: نجح `16 / 16` اختباراً في `3.025s`.
 - `cli.py verify --public-repo`: `{"ok": true, "error_count": 0}`.
 - `cli.py smoke-live`: الفويس (`Gemini 3.5-transcribe` بدور `fc_business` في `6.7s`) + الصور (`Doko` + `Shelby`) + تنظيم المحادثات (`Doko` + `Shelby`) + `bot_sim` + `public_guard` كلها `done` و`ok`، مع بقاء `0` عمليات خلفية شغالة.
+
+---
+
+## جولة #34 — `2026-12-03T16:29:21Z` (chat-e4896ff1-verbatim) | طول السؤال: `224` حرف | طول الرد: `2941` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+طيب شوف ناخد اي تاني من n8n نود زي شات اللي كان مفتوح بحيث يكون عندنا كل حاجه حرفيا وكمان ظبط كل حاجه بدون ما ترجلعي علشان رايح اصلي نفذ كل حاجه و حدث كل حاجه  مع ادوات و هكذا
+@[conversation:"استعادة محادثات وبيانات واتساب"]
+
+### 🤖 رد الوكيل (كامل حرفياً):
+تم فحص محادثة `Evaluating n8n Nod Project Utility` (`74536527-366a-4ff3-9b2f-53abfc80d813`) واستيراد وتنفيذ كل الأنماط الهندسية الصالحة من `n8n-io/nod` داخل بايثون بدون تحميل Docker/WSL، مع تحديث كافة ملفات المشروع والاختبار والرفع على GitHub (`main`):
+
+1) الأنماط المستوردة والمطبّقة فعلياً من `n8n-io/nod`:
+- **ذاكرة الكيانات الـ 5 بالاقتباس وتدرج الثقة (`src/server/memory.ts`):** بنينا `engines/entity_memory.py` (`record_entity_fact`, `archive_entity_fact`, `consolidate_entity_memories`) بـ 5 خانات (`about`, `preferences`, `people`, `routines`, `lessons`) مع إلزام وجود مصدر واقتباس (`<= 400` حرف)، وترقية تلقائية (`tentative -> observed -> stated`) وأرشفة بدل الحذف (`archived`)، وربطناه تلقائياً بمخرجات منظم المحادثات `pipeline_orchestrator.py` + أمر `cli.py consolidate-memory`.
+- **المهارات المتعلمة ذاتية التعطيل (`src/server/learned-skills.ts`):** أضفنا `upsert_learned_skill`, `report_skill_outcome`, و`list_active_skills_index` داخل `engines/entity_memory.py` بتعطيل تلقائي `stale=True` عند تكرار الفشل مرتين (`stale_failure_threshold=2` في `config/settings.json`)، وسجلنا `5` مهارات حقيقية من واقع أعطال وحلول المشروع (`SK-001`..`SK-005`) في `archive/knowledge/learned_skills.json` و`LEARNED_SKILLS.md` مع حقن الفهرس المضغوط في برومبت البوت، وأوامر `cli.py skills-list` و`skill-report`.
+- **عزل البيانات الخارجية (`untrusted.ts`):** محصّن في `engines/chat_organizer.py` (`<untrusted_chat_data>`) و`telegram_bot/simulator.py` (`<untrusted_customer_message>`).
+- **قفل الدور (`withTurnLock` / `fence_token`):** أضفنا `tg_turn_locks` و`_USER_LOCKS` لكل `user_id` في `telegram_bot/simulator.py` لمنع تداخل الردود المتأخرة.
+- **مصفاة قدرات وصحة المزودين (`usableBackups` / `models.ts`):** أضفنا تتبع `capabilities` (`vision`/`text`) و`get_health_snapshot()` داخل `engines/vision_router.py`.
+- **حارس الحدود المعمارية (`scripts/check-architecture.mjs`):** أضفنا `_check_architecture_boundaries` داخل `guards/integrity_guard.py` لمنع أي استيراد محظور (`whisper` / `faster_whisper` / `baileys` / `whatsapp-web.js`) في `engines/`, `guards/`, `telegram_bot/`.
+
+2) التوثيق والقرارات:
+- سجّلنا القرار `DEC-011` في `DECISIONS_HISTORY.md` (مع Snapshot تاريخي).
+- حدّثنا `TOOLS_AND_REFERENCES.md` (إدخال `n8n-nod`) و`TOOLS_AUDIT_AND_TARGETS.md` و`AGENTS.md` و`NEW_CHAT_HANDOFF.md` و`engines/dossier_sync.py` و`README.md` (إضافة الإنجازات والملفات والمشاكل `#5`–`#7` والدروس `#6`–`#8` بدون حذف أي سطر قديم).
+
+3) نتائج الاختبار الشامل بعد آخر تعديل:
+- `unittest`: نجح **`17 / 17`** اختباراً في `6.077s` (`OK`).
+- `cli.py skills-list`: عرض `SK-001..SK-005` فعّالين.
+- `cli.py smoke-live`: الفويس (`AUD-20240724-WA0044.opus` على `gemini-3.5-transcribe` بدور `fc_business` في `5.7s`) + الصور (`doko` + `shelby`) + تنظيم المحادثات (`doko` + `shelby`) + `bot_sim` (`fence_token: 1`) + `provider_health` (`doko` و`shelby` نجاح `2/2`, `circuit_open=false`) + `public_guard` (`ok=true, error_count=0`).
+- العمليات الخلفية: `REMAINING_PROJECT_PY: 0`.
 
 ---

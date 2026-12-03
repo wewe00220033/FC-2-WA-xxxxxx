@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T08:46:37+02:00",
+  "updated_at": "2026-12-03T18:32:24+02:00",
   "decisions": [
     {
       "decision_id": "DEC-001",
@@ -379,6 +379,40 @@
             "بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.",
             "ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.",
             "بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py)."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-011",
+      "title": "تفعيل منظم المحادثات المزدوج Doko/Shelby + حزمة أنماط n8n-io/nod الكاملة + ملف جرد الأدوات",
+      "dossier_slug": "",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+        "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+        "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+        "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T18:32:24+02:00",
+          "action": "created",
+          "reason": "توجيه زيزو باستغلال Doko/Shelby للمحادثات واستيراد كل ما ينفع من n8n-io/nod وتحديث البرومبتات والأدوات بالكامل",
+          "added": [
+            "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+            "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+            "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+            "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
+          ],
+          "removed": [],
+          "items": [
+            "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+            "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+            "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+            "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
           ]
         }
       ]

@@ -3,8 +3,8 @@
 > أي وكيل أو جلسة جديدة تبدأ بالقراءة من `NEW_CHAT_HANDOFF.md` ثم `AGENTS.md` و`RESUME.md` و`DECISIONS_HISTORY.md`.
 
 ## 📊 نبض المشروع الآن
-- **جولات رايح جاي الحرفية الكاملة:** `33` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
-- **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `10` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
+- **جولات رايح جاي الحرفية الكاملة:** `34` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
+- **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `11` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
 - **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `28` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
@@ -14,7 +14,7 @@
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-03T18:26:09+02:00`
+- **آخر مزامنة:** `2026-12-03T18:35:07+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 
@@ -27,6 +27,6 @@
 
 ## ⚙️ المحركات والحراس والاختبارات
 - **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)
-- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`
+- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `entity_memory.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`
 - **الحراس (`guards/`):** `integrity_guard.py`, `completeness_gate.py`, `checkpoint_arbiter_guard.py`
 - **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`
