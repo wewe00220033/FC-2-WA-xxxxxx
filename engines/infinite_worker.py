@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import pathlib
 import sqlite3
@@ -61,12 +62,19 @@ def write_worker_heartbeat(root_path: pathlib.Path, *, state: str, current_seq: 
     atomic_write_json(status_path, payload)
 
 
-def run_infinite_worker(root: str | pathlib.Path = ROOT, *, max_cycles: int = 0) -> None:
+def run_infinite_worker(
+    root: str | pathlib.Path = ROOT,
+    *,
+    max_cycles: int = 0,
+    auto_review_interval_sec: int = 0,
+    auto_push: bool = False,
+) -> None:
     """
-    Continuous unattended worker loop:
+    Continuous unattended worker loop for external terminal execution (0% Antigravity quota):
     1) Ensure priority queues exist (priority_tier=0 text, 1 business media, 2 remaining media).
     2) Finish all text_queue chats first (local compaction + FTS5, 0 API calls).
-    3) Continuously process media_queue chat-by-chat with live voice + vision failover & Gate 1/3 checkpoints.
+    3) Process media_queue chat-by-chat: Voice (Gemini) + Vision (Doko/Shelby) + Chat Organizer (Doko/Shelby).
+    4) Optionally run periodic sync/verify/push from Python without any Antigravity Cron.
     """
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
@@ -81,71 +89,125 @@ def run_infinite_worker(root: str | pathlib.Path = ROOT, *, max_cycles: int = 0)
         if old_raw.isdigit() and int(old_raw) != os.getpid():
             from engines.loop_reviewer import _is_pid_running
             if _is_pid_running(int(old_raw)):
+                print(f"[WORKER] Already running under PID {old_raw}; exiting duplicate instance.", flush=True)
                 return
     pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
+    print(
+        f"[WORKER] Started (PID={os.getpid()}) | Voice=Gemini | Vision+ChatOrganizer=ChatGPT_Doko<->ChatGPT_Shelby | Ctrl+C to pause safely.",
+        flush=True,
+    )
+
     cycle = 0
     last_brain_refresh = 0.0
-    while True:
-        cycle += 1
-        if max_cycles > 0 and cycle > max_cycles:
-            break
-        try:
-            prog = _read_queue_progress(pipe_db)
-            if prog.get("text_pending", 0) > 0:
-                write_worker_heartbeat(root_path, state="processing_text_queue")
-                res = run_queue_batch(
-                    root_path,
-                    queue_name="text_queue",
-                    batch_size=150,
-                    dry_run=False,
-                    allow_api_calls=False,
-                    export_transcripts=False,
-                )
-                last_seq = res["items"][-1]["seq_num"] if res["items"] else 0
-                write_worker_heartbeat(root_path, state="processing_text_queue", current_seq=last_seq)
-                if res["processed_count"] == 0:
-                    time.sleep(2)
-                continue
-
-            # Once text_queue finishes (or every 15 mins), refresh bot brain cleanly
-            if time.time() - last_brain_refresh > 900 or last_brain_refresh == 0.0:
-                try:
-                    rebuild_bot_brain(root_path)
-                except Exception:
-                    pass
-                last_brain_refresh = time.time()
-
-            if prog.get("media_pending", 0) > 0:
-                write_worker_heartbeat(root_path, state="processing_media_queue")
-                res = run_queue_batch(
-                    root_path,
-                    queue_name="media_queue",
-                    batch_size=1,
-                    dry_run=False,
-                    allow_api_calls=True,
-                    export_transcripts=True,
-                )
-                last_seq = res["items"][-1]["seq_num"] if res["items"] else 0
-                if res.get("quota_paused"):
-                    write_worker_heartbeat(
+    last_review_ts = time.time()
+    try:
+        while True:
+            cycle += 1
+            if max_cycles > 0 and cycle > max_cycles:
+                break
+            try:
+                prog = _read_queue_progress(pipe_db)
+                if prog.get("text_pending", 0) > 0:
+                    write_worker_heartbeat(root_path, state="processing_text_queue")
+                    res = run_queue_batch(
                         root_path,
-                        state="paused_quota_cooldown",
-                        current_seq=last_seq,
-                        last_error="All Gemini keys in cooldown; auto-resuming shortly",
+                        queue_name="text_queue",
+                        batch_size=150,
+                        dry_run=False,
+                        allow_api_calls=False,
+                        export_transcripts=False,
                     )
-                    time.sleep(45)
-                else:
-                    write_worker_heartbeat(root_path, state="processing_media_queue", current_seq=last_seq)
-                    time.sleep(1.0)
-                continue
+                    last_seq = res["items"][-1]["seq_num"] if res["items"] else 0
+                    write_worker_heartbeat(root_path, state="processing_text_queue", current_seq=last_seq)
+                    print(f"[TEXT] Compacted {res['processed_count']} chats (last seq={last_seq})", flush=True)
+                    if res["processed_count"] == 0:
+                        time.sleep(2)
+                    continue
 
-            write_worker_heartbeat(root_path, state="all_caught_up")
-            time.sleep(60)
-        except Exception as exc:
-            write_worker_heartbeat(root_path, state="recovering_error", last_error=f"{type(exc).__name__}: {str(exc)[:180]}")
-            time.sleep(15)
+                # Once text_queue finishes (or every 15 mins), refresh bot brain cleanly
+                if time.time() - last_brain_refresh > 900 or last_brain_refresh == 0.0:
+                    try:
+                        rebuild_bot_brain(root_path)
+                    except Exception:
+                        pass
+                    last_brain_refresh = time.time()
+
+                if auto_review_interval_sec > 0 and (time.time() - last_review_ts) >= auto_review_interval_sec:
+                    try:
+                        from engines.loop_reviewer import run_review_cycle
+
+                        r_out = run_review_cycle(root_path, auto_push=auto_push)
+                        print(f"[REVIEW] Cycle done | push={r_out.get('push')}", flush=True)
+                    except Exception as exc:
+                        print(f"[REVIEW] Warning: {type(exc).__name__}: {str(exc)[:120]}", flush=True)
+                    last_review_ts = time.time()
+
+                if prog.get("media_pending", 0) > 0:
+                    write_worker_heartbeat(root_path, state="processing_media_queue")
+                    res = run_queue_batch(
+                        root_path,
+                        queue_name="media_queue",
+                        batch_size=1,
+                        dry_run=False,
+                        allow_api_calls=True,
+                        export_transcripts=True,
+                    )
+                    item = res["items"][-1] if res["items"] else {}
+                    last_seq = item.get("seq_num", 0)
+                    if res.get("quota_paused"):
+                        write_worker_heartbeat(
+                            root_path,
+                            state="paused_quota_cooldown",
+                            current_seq=last_seq,
+                            last_error="All Gemini keys in cooldown; auto-resuming shortly",
+                        )
+                        print(f"[QUOTA] Cooldown at seq={last_seq}; sleeping 45s (checkpoint saved)...", flush=True)
+                        time.sleep(45)
+                    else:
+                        write_worker_heartbeat(root_path, state="processing_media_queue", current_seq=last_seq)
+                        after = _read_queue_progress(pipe_db)
+                        print(
+                            f"[MEDIA] seq={last_seq} status={item.get('status')} topic={item.get('primary_topic')} "
+                            f"organizer={item.get('chat_organizer_status')}/{item.get('chat_organizer_provider') or 'local'} "
+                            f"| total media_done={after.get('media_done', 0)} voices={after.get('voices_done', 0)} images={after.get('images_done', 0)}",
+                            flush=True,
+                        )
+                        time.sleep(1.0)
+                    continue
+
+                write_worker_heartbeat(root_path, state="all_caught_up")
+                print("[WORKER] All queues caught up! Sleeping 60s...", flush=True)
+                time.sleep(60)
+            except Exception as exc:
+                write_worker_heartbeat(root_path, state="recovering_error", last_error=f"{type(exc).__name__}: {str(exc)[:180]}")
+                print(f"[RECOVER] {type(exc).__name__}: {str(exc)[:160]} — retrying in 15s", flush=True)
+                time.sleep(15)
+    except KeyboardInterrupt:
+        write_worker_heartbeat(root_path, state="paused_by_user")
+        print("\n[WORKER] Paused safely by user (Ctrl+C). Checkpoint preserved.", flush=True)
+    finally:
+        try:
+            if pid_path.is_file() and pid_path.read_text(encoding="utf-8", errors="ignore").strip() == str(os.getpid()):
+                pid_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="WhatsApp_Bridge_Concept Standalone Worker")
+    parser.add_argument("--max-cycles", type=int, default=0, help="Stop after N batches (0 = run continuously)")
+    parser.add_argument("--auto-review-min", type=int, default=0, help="Run loop review in Python every N minutes (0 = off)")
+    parser.add_argument("--auto-push", action="store_true", help="Allow GitHub push during --auto-review-min cycles")
+    args = parser.parse_args(argv)
+    run_infinite_worker(
+        ROOT,
+        max_cycles=args.max_cycles,
+        auto_review_interval_sec=max(0, args.auto_review_min) * 60,
+        auto_push=args.auto_push,
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    run_infinite_worker(ROOT)
+    raise SystemExit(main())

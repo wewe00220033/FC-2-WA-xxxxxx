@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T08:00:24+02:00",
+  "updated_at": "2026-12-03T18:05:34+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -277,6 +277,42 @@
       "adopt_or_replicate": "مرشح اختياري لتسريع معالجة 12,834 فويس .opus عند بدء التشغيل الفعلي.",
       "risk_note": "يتطلب torch/onnx محلي لو استُخدم بالوضع الثقيل.",
       "updated_at": "2026-12-03T08:00:24+02:00"
+    },
+    {
+      "tool_id": "lazygit",
+      "name": "LazyGit (JesseDuffield)",
+      "category": "واجهة Git في التيرمينال ومراقبة التعديلات (Terminal TUIs)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Reddit / Hacker News",
+      "url": "https://github.com/jesseduffield/lazygit",
+      "role_in_project": "واجهة TUI تفاعلية في التيرمينال لاستعراض فروق تفريغات archive/transcripts وglossary.json وعمل stage/squash وحل merge conflicts بسرعة بدون IDE تقيل.",
+      "adopt_or_replicate": "يثبت بأمر winget install JesseDuffield.lazygit ويشتغل بكتابة lazygit في مجلد المشروع؛ يكمل معمارية التشغيل الخارجي 0% كوتة IDE.",
+      "risk_note": "لا يعالج محادثات واتساب؛ أداة Git بصرية فقط في التيرمينال.",
+      "updated_at": "2026-12-03T18:05:34+02:00"
+    },
+    {
+      "tool_id": "gitui",
+      "name": "GitUI (extrawurst)",
+      "category": "واجهة Git في التيرمينال ومراقبة التعديلات (Terminal TUIs)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Reddit / Hacker News",
+      "url": "https://github.com/extrawurst/gitui",
+      "role_in_project": "بديل LazyGit بلغة Rust بأداء لحظي واستهلاك رام منخفض جداً في الريبوهات الكبيرة اللي فيها آلاف ملفات التفريغ.",
+      "adopt_or_replicate": "خيار بديل خفيف بالكامل في التيرمينال (winget / release binary) لو كبر عدد ملفات archive/transcripts لآلاف.",
+      "risk_note": "اعتماد أكبر على اختصارات الكيبورد بدون بعض تكاملات GitHub الجاهزة في LazyGit.",
+      "updated_at": "2026-12-03T18:05:34+02:00"
+    },
+    {
+      "tool_id": "textual-tui",
+      "name": "Textual (Textualize)",
+      "category": "واجهة Git في التيرمينال ومراقبة التعديلات (Terminal TUIs)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Hacker News",
+      "url": "https://github.com/Textualize/textual",
+      "role_in_project": "مكتبة Python TUI لبناء لوحة مراقبة حية لـ infinite_worker.py وpipeline.db (عداد الفويسات والصور والشاتات) داخل التيرمينال.",
+      "adopt_or_replicate": "نقدر نركب فوقها شاشة متابعة حية في التيرمينال لو زيزو حابب لوحة تفاعلية بدل لوجات النص العادية.",
+      "risk_note": "مكتبة اختيارية؛ السكربتات الحالية بتشتغل بـ Python القياسي بدون dependencies إضافية.",
+      "updated_at": "2026-12-03T18:05:34+02:00"
     }
   ]
 }

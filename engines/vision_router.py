@@ -87,11 +87,37 @@ class VisionRouter:
         cooling.sort(key=lambda p: self._cooldown_until.get(p, 0.0))
         return ready + cooling
 
+    @staticmethod
+    def _clean_provider_text(raw_text: str) -> str:
+        """Strip provider UI/JSX tags and redact 14-digit Egyptian National IDs."""
+        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric)\b[^>]*>", "", raw_text or "").strip()
+        return re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
+
+    def _apply_doko_pacing(self, prov: str) -> None:
+        if prov != "doko":
+            return
+        with self._lock:
+            wait = self.min_interval_sec - (time.time() - self._last_call_ts.get("doko", 0.0))
+        if wait > 0:
+            time.sleep(min(wait, 6.0))
+
+    def _record_cooldown(self, prov: str, msg: str) -> None:
+        with self._lock:
+            cool = self.cooldown_sec if ("429" in msg or "418" in msg or "auth" in msg.lower()) else 30.0
+            self._cooldown_until[prov] = time.time() + cool
+
+    def _provider_sequence(self, preferred_provider: str | None = None) -> list[str]:
+        order = self._available_order()
+        if preferred_provider in ("doko", "shelby"):
+            return [preferred_provider] + [p for p in order if p != preferred_provider]
+        return order
+
     def analyze_image(
         self,
         image_path: str | pathlib.Path,
         *,
         question: str = VISION_EXTRACT_PROMPT,
+        preferred_provider: str | None = None,
     ) -> dict[str, Any]:
         """Analyze one local image using Doko <-> Shelby failover without crashing the loop."""
         p = pathlib.Path(image_path)
@@ -115,7 +141,7 @@ class VisionRouter:
             }
 
         errors: list[str] = []
-        for prov in self._available_order():
+        for prov in self._provider_sequence(preferred_provider):
             mod = None
             try:
                 mod = self._load_provider(prov)
@@ -126,20 +152,15 @@ class VisionRouter:
                 errors.append(f"{prov}:not_configured")
                 continue
 
-            # Gentle pacing for Doko to avoid 429 bursts
-            if prov == "doko":
-                with self._lock:
-                    wait = self.min_interval_sec - (time.time() - self._last_call_ts.get("doko", 0.0))
-                if wait > 0:
-                    time.sleep(min(wait, 6.0))
+            self._apply_doko_pacing(prov)
 
             t0 = time.time()
             try:
                 res = mod.analyze_vision(str(p), question=question)
                 with self._lock:
                     self._last_call_ts[prov] = time.time()
-                txt = (res.get("text") or "").strip() if isinstance(res, dict) else str(res or "").strip()
-                txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric)\b[^>]*>", "", txt).strip()
+                raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
+                txt = self._clean_provider_text(raw_txt)
                 if txt:
                     with self._lock:
                         self._cooldown_until[prov] = 0.0
@@ -157,9 +178,7 @@ class VisionRouter:
             except Exception as exc:
                 msg = f"{type(exc).__name__}:{str(exc)[:140]}"
                 errors.append(f"{prov}:{msg}")
-                with self._lock:
-                    cool = self.cooldown_sec if ("429" in msg or "418" in msg or "auth" in msg.lower()) else 30.0
-                    self._cooldown_until[prov] = time.time() + cool
+                self._record_cooldown(prov, msg)
 
         return {
             "status": "failed",
@@ -170,24 +189,42 @@ class VisionRouter:
             "error": " | ".join(errors) or "all_vision_providers_failed",
         }
 
-    def ask_text_with_failover(self, prompt_text: str) -> dict[str, Any]:
-        """Ask Doko <-> Shelby for smart text generation (used by live Telegram bot brain)."""
+    def ask_text_with_failover(
+        self,
+        prompt_text: str,
+        *,
+        preferred_provider: str | None = None,
+    ) -> dict[str, Any]:
+        """Ask Doko <-> Shelby for smart text generation / chat organization with pacing and failover."""
         errors: list[str] = []
-        for prov in self._available_order():
+        for prov in self._provider_sequence(preferred_provider):
             try:
                 mod = self._load_provider(prov)
                 if mod is None or not hasattr(mod, "ask"):
                     errors.append(f"{prov}:not_configured")
                     continue
-                if prov == "doko":
-                    res = mod.ask(prompt_text, web_search=False, reasoning=False)
-                else:
-                    res = mod.ask(prompt_text)
-                txt = (res.get("text") or "").strip() if isinstance(res, dict) else ""
-                if txt:
-                    return {"ok": True, "text": txt, "provider": prov, "model": str(res.get("model", ""))}
-            except Exception as exc:
-                errors.append(f"{prov}:{type(exc).__name__}:{str(exc)[:120]}")
+                self._apply_doko_pacing(prov)
+                t0 = time.time()
+                res = mod.ask(prompt_text)
                 with self._lock:
-                    self._cooldown_until[prov] = time.time() + 45.0
-        return {"ok": False, "text": "", "provider": "", "error": " | ".join(errors)}
+                    self._last_call_ts[prov] = time.time()
+                raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
+                txt = self._clean_provider_text(raw_txt)
+                if txt:
+                    with self._lock:
+                        self._cooldown_until[prov] = 0.0
+                    return {
+                        "ok": True,
+                        "text": txt,
+                        "provider": prov,
+                        "model": str(res.get("model", "")) if isinstance(res, dict) else "",
+                        "latency_ms": int((time.time() - t0) * 1000),
+                    }
+                errors.append(f"{prov}:empty_reply")
+                with self._lock:
+                    self._cooldown_until[prov] = time.time() + min(self.cooldown_sec, 45.0)
+            except Exception as exc:
+                msg = f"{type(exc).__name__}:{str(exc)[:140]}"
+                errors.append(f"{prov}:{msg}")
+                self._record_cooldown(prov, msg)
+        return {"ok": False, "text": "", "provider": "", "model": "", "error": " | ".join(errors)}

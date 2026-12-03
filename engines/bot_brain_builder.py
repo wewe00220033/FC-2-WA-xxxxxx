@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import sqlite3
@@ -160,6 +161,9 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     sample_voice_insights: list[str] = []
     sample_vision_insights: list[str] = []
     sample_chat_cues: list[str] = []
+    ai_organized_count = 0
+    ai_faq_cues: list[str] = []
+    ai_reply_audits: list[str] = []
 
     if pipe_db.is_file():
         con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
@@ -193,6 +197,29 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                 joined = " / ".join(line).strip()[:200]
                 if joined and len(sample_chat_cues) < 10:
                     sample_chat_cues.append(joined)
+
+            mem_cols = {r[1] for r in con.execute("PRAGMA table_info(chat_memories)").fetchall()}
+            if "ai_organized_json" in mem_cols:
+                ai_rows = con.execute(
+                    "SELECT ai_organized_json FROM chat_memories WHERE ai_organized_json != '' ORDER BY updated_at DESC LIMIT 40"
+                ).fetchall()
+                for (raw_ai,) in ai_rows:
+                    try:
+                        parsed_ai = json.loads(raw_ai)
+                    except Exception:
+                        continue
+                    if not isinstance(parsed_ai, dict):
+                        continue
+                    if parsed_ai.get("status") == "done":
+                        ai_organized_count += 1
+                    org_inner = parsed_ai.get("organized") or {}
+                    for fq in org_inner.get("faq_cues") or []:
+                        fq_s = str(fq).strip()[:180]
+                        if fq_s and fq_s not in ai_faq_cues and len(ai_faq_cues) < 15:
+                            ai_faq_cues.append(fq_s)
+                    ra = str(org_inner.get("reply_audit") or "").strip()[:200]
+                    if ra and ra not in ai_reply_audits and len(ai_reply_audits) < 12:
+                        ai_reply_audits.append(ra)
         finally:
             con.close()
 
@@ -210,11 +237,14 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "coverage": {
             "text_chats_compacted": text_chats_done,
             "media_chats_completed": media_chats_done,
+            "ai_organized_chats": ai_organized_count,
             "voices_transcribed": voices_done,
             "images_analyzed": images_done,
             "topics_distribution": topic_counts,
         },
         "faq_top_patterns": faq_data.get("patterns", []),
+        "ai_discovered_faq_cues": ai_faq_cues,
+        "ai_reply_audits": ai_reply_audits,
         "scenarios": playbook_scenarios,
         "recent_business_cues": sample_chat_cues,
     }
@@ -255,6 +285,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "updated_at": now_iso(),
         "text_chats_compacted": text_chats_done,
         "media_chats_completed": media_chats_done,
+        "ai_organized_chats": ai_organized_count,
         "voices_transcribed": voices_done,
         "images_analyzed": images_done,
         "topics_distribution": topic_counts,

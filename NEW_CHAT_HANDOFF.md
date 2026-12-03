@@ -29,7 +29,9 @@
    - `engines/bot_brain_builder.py` يبني `archive/knowledge/smart_qa_playbook.json` (`10` سيناريوهات: بيع/شراء كوينز، تحويل فوري/عادي، وسائل الدفع، تضمين/حسابات/بلس/Backup Codes، سنايب وجملة، أمان وبان وضريبة 5%، كروت الشحن، ماتشات/تحديات، تأمين الحسابات Gmail/Outlook).
    - `telegram_bot/simulator.py` + `telegram_bot/smart_sales_bot.py` جاهزان ومجربان، والتوكن محمي محلياً في `config/local_paths.json` فقط.
 4. **منظومة الصوت والصور والأمان:**
-   - `engines/vision_router.py`: Failover تلقائي بين `ChatGPT_Doko` و`ChatGPT_Shelby` مع حجب الرقم القومي المصري تلقائياً (`[REDACTED_NATIONAL_ID]`) وتنقية وسوم واجهة Shelby.
+   - **`engines/vision_router.py` + `engines/chat_organizer.py`:** `ChatGPT_Doko` و`ChatGPT_Shelby` دلوقتي بيشغّلوا الاتنين معاً: قراءة الصور + تنظيم وتحليل المحادثات بالكامل (`summary_ar`, `role_guess`, `faq_cues`, `reply_audit`, `FTS5`, و`archive/transcripts/*.md`).
+- **`RUN_GUIDE.md` + `scripts/*.ps1` + `AGENT_REVIEW_PLAN.md`:** سكربتات تشغيل وتجربة من التيرمينال الخارجي (`.\scripts\run_smoke_test.ps1` / `.\scripts\start_worker.ps1` / `.\scripts\start_bot.ps1`) + خطة وبرومبت مراجعة الوكلاء الخارجيين + دليل `LazyGit`.
+- `engines/vision_router.py`: Failover تلقائي بين `ChatGPT_Doko` و`ChatGPT_Shelby` مع حجب الرقم القومي المصري تلقائياً (`[REDACTED_NATIONAL_ID]`) وتنقية وسوم واجهة Shelby.
    - إصلاح مشكلة توقف `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً داخل `voice_transcriber/bridge_worker.py` و`engines/pipeline_orchestrator.py`).
    - نجاح **`15 / 15`** اختبار وحدة في `tests/test_bridge_core.py` وبوابة الأمان `verify --public-repo` (`0` أخطاء) والرفع على GitHub `main`.
 
@@ -66,21 +68,21 @@
 - **✅ البديل الصحيح (صفر استهلاك لكوتة Antigravity):** شغّل العامل والبوت في نوافذ PowerShell مستقلة على ويندوز، وهم هيسحبوا بس من مفاتيح `Gemini keys.json` ومزودي الصور:
 
 ```powershell
-# 1) فحص الأمان والاختبارات قبل التشغيل
+# 1) فحص الأمان والاختبارات والفحص الحي الشامل (فويس + صور + تنظيم محادثات + بوت)
 python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
+# أو مباشرة عبر السكربت:
+.\scripts\run_smoke_test.ps1
 
-# 2) تشغيل عامل تفريغ الفويسات والصور في نافذة مستقلة (0% كوتة Antigravity)
-Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
+# 2) تشغيل عامل تفريغ الفويسات والصور وتنظيم المحادثات في تيرمينالك (0% كوتة Antigravity)
+.\scripts\start_worker.ps1
+# (أو مع تحديث تلقائي كل 30 دقيقة من بايثون: .\scripts\start_worker.ps1 -AutoReviewMin 30 -AutoPush)
 
-# 3) تشغيل بوت تليجرام @Quotefromyour_bot في نافذة مستقلة
-Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
+# 3) تشغيل بوت تليجرام @Quotefromyour_bot في نافذة PowerShell مستقلة
+.\scripts\start_bot.ps1
 
-# 4) لو حبيت تحدّث ملفات المتابعة فقط بدون تشغيل العمال:
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py sync
-
-# 5) لو حبيت تشغّل دورة التطوير والرفع على GitHub (وتأكيد تشغيل العامل والبوت معاً):
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py loop-cycle
+# 4) فحص الحالة وملف السكربتات: راجع D:\WhatsApp_Bridge_Concept\RUN_GUIDE.md
+.\scripts\check_status.ps1
 ```
 
 ---

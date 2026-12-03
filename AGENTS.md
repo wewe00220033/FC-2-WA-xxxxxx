@@ -40,6 +40,8 @@
 ## 🔗 4. المراجع الخارجية المعتمدة على الجهاز والويب
 - **المرجع المعماري الرئيسي:** `n8n-io/nod` (محادثة `Evaluating n8n Nod Project Utility`) + بدائله المفتوحة (`Sim Studio`, `Activepieces`, `Windmill`, `Happycapy`).
 - **الأصل المعزول:** `C:/Users/USER/Downloads/111/منظومة_التفريغ_الصوتي_الذكي_Gemini/` -> استُنسخت بأمان داخل [`voice_transcriber/`](voice_transcriber/) بدون لمس الأصل.
+- [RUN_GUIDE.md](RUN_GUIDE.md) — دليل التشغيل اليدوي من التيرمينال (`scripts/start_worker.ps1`, `scripts/start_bot.ps1`, `scripts/run_smoke_test.ps1`, `LazyGit`).
+- [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) و [PROMPTS_PACK.md](PROMPTS_PACK.md) — خطة وبرومبت مراجعة الوكلاء الخارجيين للنظام والتفريغ.
 - **بطاقة الاستكمال للجلسات الجديدة:** [`NEW_CHAT_HANDOFF.md`](NEW_CHAT_HANDOFF.md) — اقرأها أولاً عند فتح أي محادثة جديدة.
 - **حزمة البرومبتات القابلة للإرسال لأي وكيل:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 
@@ -59,6 +61,6 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 - **طابورا المعالجة + الفهرس الدلالي:** [`engines/pipeline_orchestrator.py`](engines/pipeline_orchestrator.py) + [`engines/memory_compactor.py`](engines/memory_compactor.py)
 - **الحراس الثلاثة المستقلون:** [`guards/completeness_gate.py`](guards/completeness_gate.py) (Gate 1) + [`guards/integrity_guard.py`](guards/integrity_guard.py) (Gate 2 + `validate_public_repo_ready`) + [`guards/checkpoint_arbiter_guard.py`](guards/checkpoint_arbiter_guard.py) (Gate 3)
 - **منظومة الصوت المدمجة (Gemini فقط):** [`voice_transcriber/bridge_worker.py`](voice_transcriber/bridge_worker.py) + [`voice_transcriber/glossary.json`](voice_transcriber/glossary.json)
-- **توجيه الرؤية المزدوج:** [`engines/vision_router.py`](engines/vision_router.py) (`ChatGPT_Doko <-> ChatGPT_Shelby`) + عقل البوت [`engines/bot_brain_builder.py`](engines/bot_brain_builder.py) + بوت تليجرام [`telegram_bot/smart_sales_bot.py`](telegram_bot/smart_sales_bot.py) (`@Quotefromyour_bot`).
-- **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `sync`, `verify --public-repo`.
+- **توجيه الرؤية وتنظيم المحادثات المزدوج:** [`engines/vision_router.py`](engines/vision_router.py) + [`engines/chat_organizer.py`](engines/chat_organizer.py) (`ChatGPT_Doko <-> ChatGPT_Shelby` للصور وتنظيم المحادثات) + عقل البوت [`engines/bot_brain_builder.py`](engines/bot_brain_builder.py) + بوت تليجرام [`telegram_bot/smart_sales_bot.py`](telegram_bot/smart_sales_bot.py) (`@Quotefromyour_bot`).
+- **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `smoke-live`, `sync`, `verify --public-repo`.
 - **وضع الحماية:** الـ Loop متوقف أماناً الآن بطلب زيزو (`paused_by_user` — لا توجد عمليات خلفية تسحب كوتة) مع إبقاء `extracted/`, `config/local_paths.json`, `voice_transcriber/keys.json` مستبعدة في `.gitignore`.

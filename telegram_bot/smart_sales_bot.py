@@ -117,75 +117,89 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
     pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
     vr = VisionRouter.from_project(root_path)
+    print(f"[BOT] @Quotefromyour_bot live polling started (PID={os.getpid()}) | Ctrl+C to stop.", flush=True)
     offset = 0
-    while True:
+    try:
+        while True:
+            try:
+                updates = _tg_post(token, "getUpdates", {"offset": offset, "timeout": 25}, timeout=35)
+                for upd in updates.get("result", []):
+                    offset = int(upd["update_id"]) + 1
+                    msg = upd.get("message") or {}
+                    chat_id = int((msg.get("chat") or {}).get("id", 0) or 0)
+                    if not chat_id:
+                        continue
+
+                    text = (msg.get("text") or "").strip()
+                    caption = (msg.get("caption") or "").strip()
+                    _tg_post(token, "sendChatAction", {"chat_id": chat_id, "action": "typing"}, timeout=10)
+
+                    if text in {"/start", "/help"}:
+                        reply = (
+                            "أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀\n\n"
+                            "أوامر المتابعة الخاصة بيك:\n"
+                            "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
+                            "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
+                            "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
+                            "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
+                        )
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                        continue
+
+                    if text == "/status" and (not owner_id or chat_id == owner_id):
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_owner_status(root_path)[:4000]})
+                        continue
+                    if text == "/brain" and (not owner_id or chat_id == owner_id):
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_brain_status(root_path)[:4000]})
+                        continue
+                    if text == "/loop" and (not owner_id or chat_id == owner_id):
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
+                        continue
+
+                    if msg.get("voice"):
+                        with tempfile.TemporaryDirectory() as tmpd:
+                            vp = _tg_download_file(token, msg["voice"]["file_id"], pathlib.Path(tmpd) / "tg_voice.ogg")
+                            from voice_transcriber.bridge_worker import process_voice_item_guarded
+                            vres = process_voice_item_guarded(vp, allow_api_calls=True)
+                        spoken = (vres.get("polished") or vres.get("raw") or "").strip()
+                        if spoken:
+                            ans = generate_smart_reply(root_path, user_id=chat_id, user_text=spoken, use_llm=True)
+                            reply = f"🎧 اللي فهمته من الفويس:\n«{spoken}»\n\n💬 الرد:\n{ans['reply']}"
+                        else:
+                            reply = f"⚠️ تعذر تفريغ الفويس لحظياً ({vres.get('error', 'quota')}). ابعتلي رسالة نصية وهساعدك فوراً!"
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                        print(f"[BOT] Voice reply sent to chat_id={chat_id}", flush=True)
+                        continue
+
+                    if msg.get("photo"):
+                        best_photo = msg["photo"][-1]
+                        with tempfile.TemporaryDirectory() as tmpd:
+                            ip = _tg_download_file(token, best_photo["file_id"], pathlib.Path(tmpd) / "tg_photo.jpg")
+                            q_img = caption or "افحص هذه الصورة/الإيصال بدقة واستخرج التفاصيل المفيدة للرد على العميل بالعامية المصرية."
+                            v_ans = vr.analyze_image(ip, question=q_img)
+                        if v_ans.get("status") == "done":
+                            reply = f"👁️ قراءة الصورة ({v_ans.get('provider')}):\n{v_ans.get('text')}"
+                        else:
+                            reply = "⚠️ تعذر قراءة الصورة حالياً من المزودين؛ ابعتلي التفاصيل نصاً وهساعدك فوراً."
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                        print(f"[BOT] Photo reply ({v_ans.get('provider')}) sent to chat_id={chat_id}", flush=True)
+                        continue
+
+                    if text:
+                        ans = generate_smart_reply(root_path, user_id=chat_id, user_text=text, use_llm=True)
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": ans["reply"][:4000]})
+                        print(f"[BOT] Text reply ({ans.get('mode')}) sent to chat_id={chat_id}", flush=True)
+            except Exception as exc:
+                print(f"[BOT] Recovering error: {type(exc).__name__}: {str(exc)[:120]}", flush=True)
+                time.sleep(5)
+    except KeyboardInterrupt:
+        print("\n[BOT] Stopped safely by user (Ctrl+C).", flush=True)
+    finally:
         try:
-            updates = _tg_post(token, "getUpdates", {"offset": offset, "timeout": 25}, timeout=35)
-            for upd in updates.get("result", []):
-                offset = int(upd["update_id"]) + 1
-                msg = upd.get("message") or {}
-                chat_id = int((msg.get("chat") or {}).get("id", 0) or 0)
-                if not chat_id:
-                    continue
-
-                text = (msg.get("text") or "").strip()
-                caption = (msg.get("caption") or "").strip()
-                _tg_post(token, "sendChatAction", {"chat_id": chat_id, "action": "typing"}, timeout=10)
-
-                if text in {"/start", "/help"}:
-                    reply = (
-                        "أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀\n\n"
-                        "أوامر المتابعة الخاصة بيك:\n"
-                        "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
-                        "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
-                        "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
-                        "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
-                    )
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
-                    continue
-
-                if text == "/status" and (not owner_id or chat_id == owner_id):
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_owner_status(root_path)[:4000]})
-                    continue
-                if text == "/brain" and (not owner_id or chat_id == owner_id):
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_brain_status(root_path)[:4000]})
-                    continue
-                if text == "/loop" and (not owner_id or chat_id == owner_id):
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
-                    continue
-
-                if msg.get("voice"):
-                    with tempfile.TemporaryDirectory() as tmpd:
-                        vp = _tg_download_file(token, msg["voice"]["file_id"], pathlib.Path(tmpd) / "tg_voice.ogg")
-                        from voice_transcriber.bridge_worker import process_voice_item_guarded
-                        vres = process_voice_item_guarded(vp, allow_api_calls=True)
-                    spoken = (vres.get("polished") or vres.get("raw") or "").strip()
-                    if spoken:
-                        ans = generate_smart_reply(root_path, user_id=chat_id, user_text=spoken, use_llm=True)
-                        reply = f"🎧 اللي فهمته من الفويس:\n«{spoken}»\n\n💬 الرد:\n{ans['reply']}"
-                    else:
-                        reply = f"⚠️ تعذر تفريغ الفويس لحظياً ({vres.get('error', 'quota')}). ابعتلي رسالة نصية وهساعدك فوراً!"
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
-                    continue
-
-                if msg.get("photo"):
-                    best_photo = msg["photo"][-1]
-                    with tempfile.TemporaryDirectory() as tmpd:
-                        ip = _tg_download_file(token, best_photo["file_id"], pathlib.Path(tmpd) / "tg_photo.jpg")
-                        q_img = caption or "افحص هذه الصورة/الإيصال بدقة واستخرج التفاصيل المفيدة للرد على العميل بالعامية المصرية."
-                        v_ans = vr.analyze_image(ip, question=q_img)
-                    if v_ans.get("status") == "done":
-                        reply = f"👁️ قراءة الصورة ({v_ans.get('provider')}):\n{v_ans.get('text')}"
-                    else:
-                        reply = "⚠️ تعذر قراءة الصورة حالياً من المزودين؛ ابعتلي التفاصيل نصاً وهساعدك فوراً."
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
-                    continue
-
-                if text:
-                    ans = generate_smart_reply(root_path, user_id=chat_id, user_text=text, use_llm=True)
-                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": ans["reply"][:4000]})
+            if pid_path.is_file() and pid_path.read_text(encoding="utf-8", errors="ignore").strip() == str(os.getpid()):
+                pid_path.unlink(missing_ok=True)
         except Exception:
-            time.sleep(5)
+            pass
 
 
 if __name__ == "__main__":

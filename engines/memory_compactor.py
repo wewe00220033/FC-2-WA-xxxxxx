@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
 import re
 import sqlite3
@@ -132,10 +133,14 @@ def init_memory_fts(con: sqlite3.Connection) -> None:
             compacted_count INTEGER NOT NULL,
             noise_dropped INTEGER NOT NULL,
             summary_text TEXT NOT NULL,
+            ai_organized_json TEXT NOT NULL DEFAULT '',
             updated_at TEXT NOT NULL
         )
         """
     )
+    cols = {r[1] for r in con.execute("PRAGMA table_info(chat_memories)").fetchall()}
+    if "ai_organized_json" not in cols:
+        con.execute("ALTER TABLE chat_memories ADD COLUMN ai_organized_json TEXT NOT NULL DEFAULT '';")
     con.execute(
         """
         CREATE VIRTUAL TABLE IF NOT EXISTS chat_memories_fts USING fts5(
@@ -154,24 +159,38 @@ def upsert_chat_memory(
     chat_row_id: int,
     canonical_jid: str,
     compacted: dict[str, Any],
+    ai_organized: dict[str, Any] | None = None,
 ) -> None:
-    """Save compacted memory and index it cleanly inside FTS5."""
+    """Save compacted + AI-organized memory and index it cleanly inside FTS5."""
     init_memory_fts(con)
-    summary_text = compacted.get("polished_compacted", "")
+    summary_parts: list[str] = []
+    if isinstance(ai_organized, dict):
+        org_inner = ai_organized.get("organized") if "organized" in ai_organized else ai_organized
+        if isinstance(org_inner, dict):
+            if org_inner.get("summary_ar"):
+                summary_parts.append(f"[ملخص منظم] {org_inner['summary_ar']}")
+            if org_inner.get("organized_sections"):
+                summary_parts.extend(str(s) for s in org_inner["organized_sections"][:8])
+    base_summary = compacted.get("polished_compacted", "")
+    if base_summary:
+        summary_parts.append(base_summary)
+    summary_text = "\n".join(summary_parts).strip()
+    ai_json = json.dumps(ai_organized, ensure_ascii=False) if ai_organized else ""
     ts = now_iso()
     con.execute("DELETE FROM chat_memories_fts WHERE rowid = ?", (seq_num,))
     con.execute(
         """
         INSERT INTO chat_memories (
             seq_num, chat_row_id, canonical_jid, primary_topic, raw_count,
-            compacted_count, noise_dropped, summary_text, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(seq_num) DO UPDATE SET
             primary_topic = excluded.primary_topic,
             raw_count = excluded.raw_count,
             compacted_count = excluded.compacted_count,
             noise_dropped = excluded.noise_dropped,
             summary_text = excluded.summary_text,
+            ai_organized_json = excluded.ai_organized_json,
             updated_at = excluded.updated_at
         """,
         (
@@ -183,6 +202,7 @@ def upsert_chat_memory(
             int(compacted.get("compacted_messages_count", 0)),
             int(compacted.get("greeting_noise_dropped", 0)),
             summary_text,
+            ai_json,
             ts,
         ),
     )

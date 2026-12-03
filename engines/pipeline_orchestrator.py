@@ -9,6 +9,7 @@ import re
 import sqlite3
 from typing import Any, Callable
 
+from engines.chat_organizer import organize_chat_with_providers, render_organized_section_md
 from engines.memory_compactor import compact_chat_messages, init_memory_fts, upsert_chat_memory
 from engines.store import atomic_write_text, load_settings, now_iso, resolve_cfg_path
 from guards.checkpoint_arbiter_guard import (
@@ -266,6 +267,20 @@ def build_sequential_queues(
     }
 
 
+def _get_cached_vision_router(root_path: pathlib.Path) -> Any:
+    """Return a shared VisionRouter instance per workspace so pacing/cooldowns stay consistent."""
+    from engines.vision_router import VisionRouter
+
+    if not hasattr(_get_cached_vision_router, "_cache"):
+        _get_cached_vision_router._cache = {}
+    key = str(root_path)
+    vr = _get_cached_vision_router._cache.get(key)
+    if vr is None:
+        vr = VisionRouter.from_project(root_path)
+        _get_cached_vision_router._cache[key] = vr
+    return vr
+
+
 def _export_chat_transcript_md(
     root_path: pathlib.Path,
     settings: dict[str, Any],
@@ -274,8 +289,9 @@ def _export_chat_transcript_md(
     chat_row_id: int,
     compacted: dict[str, Any],
     media_notes: list[dict[str, Any]],
+    organized_res: dict[str, Any] | None = None,
 ) -> pathlib.Path | None:
-    """Export anonymized readable transcript + media extraction into archive/transcripts/."""
+    """Export anonymized readable transcript + AI organization + media extraction into archive/transcripts/."""
     if not (media_notes or compacted.get("compacted_messages_count", 0) > 0):
         return None
     t_dir = resolve_cfg_path(root_path, settings, "transcripts_dir") if "transcripts_dir" in settings.get("paths", {}) else (root_path / "archive" / "transcripts")
@@ -291,6 +307,8 @@ def _export_chat_transcript_md(
         f"- **ملفات الميديا المستخرجة:** `{len(media_notes)}`",
         "",
     ]
+    if organized_res and organized_res.get("organized"):
+        lines.append(render_organized_section_md(organized_res))
     if compacted.get("polished_compacted"):
         lines.extend(["## 💬 ملخص النصوص المنظّم", "", compacted["polished_compacted"], ""])
     if media_notes:
@@ -316,6 +334,7 @@ def run_queue_batch(
     allow_api_calls: bool = False,
     voice_fn: Callable[[pathlib.Path], dict[str, Any]] | None = None,
     vision_fn: Callable[[pathlib.Path], dict[str, Any]] | None = None,
+    chat_organize_fn: Callable[[str], dict[str, Any]] | None = None,
     export_transcripts: bool = False,
     db_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
@@ -442,13 +461,7 @@ def run_queue_batch(
                             if vision_fn is not None:
                                 res_m = vision_fn(abs_path)
                             else:
-                                from engines.vision_router import VisionRouter
-                                if not hasattr(run_queue_batch, "_vr_cache"):
-                                    run_queue_batch._vr_cache = {}
-                                vr = run_queue_batch._vr_cache.get(str(root_path))
-                                if vr is None:
-                                    vr = VisionRouter.from_project(root_path)
-                                    run_queue_batch._vr_cache[str(root_path)] = vr
+                                vr = _get_cached_vision_router(root_path)
                                 res_m = vr.analyze_image(abs_path)
 
                         st_now = str(res_m.get("status", "failed"))
@@ -531,9 +544,38 @@ def run_queue_batch(
                 "decision_cues_count": len(compacted["decision_cues"]),
             }
 
+            organized_res: dict[str, Any] | None = None
+            if (not dry_run) and allow_api_calls and report["gate_1_passed"] and (media_notes or compacted.get("raw_messages_count", 0) > 0):
+                vr_org = None if chat_organize_fn is not None else _get_cached_vision_router(root_path)
+                organized_res = organize_chat_with_providers(
+                    seq_num=int(seq_num),
+                    chat_row_id=int(cid),
+                    combined_messages=combined_msgs,
+                    compacted=compacted,
+                    media_notes=media_notes,
+                    allow_api_calls=True,
+                    ask_fn=chat_organize_fn,
+                    vision_router=vr_org,
+                    root_path=root_path,
+                )
+                report["chat_organizer"] = {
+                    "status": organized_res.get("status", "local_fallback"),
+                    "provider": organized_res.get("provider", "local"),
+                    "model": organized_res.get("model", ""),
+                    "role_guess": (organized_res.get("organized") or {}).get("role_guess", ""),
+                }
+
             rep_path = write_chat_gate_report(root_path, report)
             if export_transcripts and not dry_run and allow_api_calls and (media_notes or compacted.get("primary_topic") in {"coins_fc", "accounts_sharing", "snipe_trade", "bots_subscriptions"}):
-                _export_chat_transcript_md(root_path, settings, seq_num=int(seq_num), chat_row_id=int(cid), compacted=compacted, media_notes=media_notes)
+                _export_chat_transcript_md(
+                    root_path,
+                    settings,
+                    seq_num=int(seq_num),
+                    chat_row_id=int(cid),
+                    compacted=compacted,
+                    media_notes=media_notes,
+                    organized_res=organized_res,
+                )
 
             p_con.execute("BEGIN EXCLUSIVE;")
             new_status = "paused_quota" if quota_paused else (report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited")
@@ -552,6 +594,7 @@ def run_queue_batch(
                     chat_row_id=int(cid),
                     canonical_jid=f"chat_{cid}",
                     compacted=compacted,
+                    ai_organized=organized_res,
                 )
             if not (queue_name == "media_queue" and dry_run) and not quota_paused:
                 if report["gate_1_passed"] or dry_run:
@@ -592,6 +635,8 @@ def run_queue_batch(
                 "noise_dropped": compacted["greeting_noise_dropped"],
                 "voices_expected": report["voices_expected"],
                 "images_expected": report["images_expected"],
+                "chat_organizer_status": (organized_res or {}).get("status", "skipped"),
+                "chat_organizer_provider": (organized_res or {}).get("provider", ""),
                 "report": rep_path.name,
             })
             if quota_paused:

@@ -1,6 +1,6 @@
 # بطاقة الاستئناف الفوري للجلسة (`RESUME`)
 
-> **تاريخ اللقطة:** `2026-12-03T17:39:31+02:00` | لو فتحت شات جديد في Antigravity أو لأي وكيل — ابدأ بالترتيب ده فوراً:
+> **تاريخ اللقطة:** `2026-12-03T18:14:53+02:00` | لو فتحت شات جديد في Antigravity أو لأي وكيل — ابدأ بالترتيب ده فوراً:
 
 ## 1️⃣ ترتيب القراءة الإلزامي (في 30 ثانية)
 1. اقرأ [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md) — الخلاصة الكاملة: إيه خلص، إيه فاضل، تعديلات `voice_transcriber/`، وتشغيل بدون حرق كوتة.
@@ -9,12 +9,11 @@
 
 ## 2️⃣ أوامر الفحص والتشغيل الخارجي (بدون سحب كوتة Antigravity)
 ```powershell
-python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo
-
-# تشغيل العامل وبوت تليجرام في نوافذ PowerShell مستقلة بدون Cron داخل الشات:
-Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
-Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
+cd D:\WhatsApp_Bridge_Concept
+.\scripts\run_smoke_test.ps1
+.\scripts\start_worker.ps1
+.\scripts\start_bot.ps1
+# التفاصيل الكاملة في RUN_GUIDE.md
 ```
 
 ## 3️⃣ بانتظار المالك الآن

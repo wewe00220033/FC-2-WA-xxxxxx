@@ -14,6 +14,7 @@ VT_DIR = pathlib.Path(__file__).resolve().parent
 
 def _ensure_vt_env(vt_dir: pathlib.Path = VT_DIR) -> None:
     """Guarantee voice_transcriber/config.py is loaded even if root workspace has a config/ dir."""
+    os.environ.setdefault("MODELS_ORDER", "gemini-3.5-transcribe,gemini-3.6-flash")
     vt_resolved = vt_dir.resolve()
     vt_str = str(vt_resolved)
     if vt_str in sys.path:

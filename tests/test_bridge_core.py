@@ -565,6 +565,98 @@ class TestBridgeCore(unittest.TestCase):
             self.assertEqual(res2["processed_count"], 0)
             self.assertEqual(calls["n"], 1)
 
+    def test_chat_organizer_via_doko_shelby_and_fts_transcript_export(self) -> None:
+        from engines.chat_organizer import organize_chat_with_providers, render_organized_section_md
+        from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch, search_memory_fts
+        from engines.vision_router import VisionRouter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            # 1) VisionRouter ask_text_with_failover: Doko fails -> Shelby succeeds & tags/NID redacted
+            doko_d = sb / "mock_doko"
+            shelby_d = sb / "mock_shelby"
+            doko_d.mkdir(parents=True, exist_ok=True)
+            shelby_d.mkdir(parents=True, exist_ok=True)
+            (doko_d / "doko_chat.py").write_text(
+                "def ask(prompt, web_search=False, reasoning=False): raise RuntimeError('429 rate limit')\n",
+                encoding="utf-8",
+            )
+            (shelby_d / "shelby_chat.py").write_text(
+                "def ask(prompt): return {'text': '<badge>ok</badge>```json\\n{\"summary_ar\": \"عميل بيبيع مليون كوينز PS5 ورقم قومي 29901011234567\", \"role_guess\": \"customer_seller\", \"platforms\": [\"PS5\"], \"payment_methods\": [\"InstaPay\"], \"faq_cues\": [\"سعر المليون\"], \"reply_audit\": \"رد سريع ومقنع\", \"suggested_terms\": [\"Comfort Trade\"], \"organized_sections\": [\"طلب بيع مليون كوينز\"]}\\n```', 'model': 'gpt-5-3-high'}\n",
+                encoding="utf-8",
+            )
+            vr = VisionRouter(doko_dir=doko_d, shelby_dir=shelby_d, min_interval_sec=0.0, cooldown_sec=10.0)
+            org = organize_chat_with_providers(
+                seq_num=5,
+                chat_row_id=99,
+                combined_messages=[{"msg_id": 1, "from_me": False, "text_data": "عايز ابيع مليون كوينز PS5"}],
+                compacted={"primary_topic": "coins_fc", "raw_messages_count": 1, "decision_cues": []},
+                media_notes=[],
+                allow_api_calls=True,
+                vision_router=vr,
+            )
+            self.assertEqual(org["status"], "done")
+            self.assertEqual(org["provider"], "shelby")
+            self.assertEqual(org["organized"]["role_guess"], "customer_seller")
+            self.assertIn("[REDACTED_NATIONAL_ID]", org["organized"]["summary_ar"])
+            md_sec = render_organized_section_md(org)
+            self.assertIn("التنظيم والتحليل الذكي للمحادثة", md_sec)
+
+            # 2) Orchestrator integration: exports AI organized section & indexes in FTS5
+            fake_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            fake_db.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(str(fake_db))
+            con.execute("CREATE TABLE jid (_id INTEGER PRIMARY KEY, type INTEGER, raw_string TEXT)")
+            con.execute("CREATE TABLE jid_map (lid_row_id INTEGER PRIMARY KEY, jid_row_id INTEGER, sort_id INTEGER)")
+            con.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, jid_row_id INTEGER, subject TEXT)")
+            con.execute("CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, message_type INTEGER, text_data TEXT)")
+            con.execute("CREATE TABLE message_media (message_row_id INTEGER, file_path TEXT, mime_type TEXT, media_duration INTEGER, media_caption TEXT)")
+            con.execute("INSERT INTO jid VALUES (1, 0, '2015@s.whatsapp.net')")
+            con.execute("INSERT INTO chat VALUES (30, 1, 'كوينز PS5')")
+            con.execute("INSERT INTO message VALUES (1, 30, 0, 1730000000000, 1, 'ايصال كوينز ps5')")
+            con.execute("INSERT INTO message_media VALUES (1, 'Media/img2.jpg', 'image/jpeg', 0, NULL)")
+            img_p = sb / "extracted" / "w4b" / "Media" / "img2.jpg"
+            img_p.parent.mkdir(parents=True, exist_ok=True)
+            img_p.write_bytes(b"\xff\xd8\xff\xe0img")
+            con.commit()
+            con.close()
+
+            build_sequential_queues(sb, db_path=fake_db)
+            b_res = run_queue_batch(
+                sb,
+                queue_name="media_queue",
+                batch_size=1,
+                dry_run=False,
+                allow_api_calls=True,
+                vision_fn=lambda _p: {"status": "done", "text": "إيصال InstaPay", "provider": "doko", "model": "gpt", "error": ""},
+                chat_organize_fn=lambda _pr: {
+                    "ok": True,
+                    "provider": "doko",
+                    "model": "gpt-test",
+                    "text": json.dumps({
+                        "summary_ar": "صفقة كوينز منظمة مكتملة بنجاح عبر انستاباي",
+                        "role_guess": "customer_seller",
+                        "platforms": ["PS5"],
+                        "payment_methods": ["InstaPay"],
+                        "faq_cues": ["التحويل الفوري"],
+                        "reply_audit": "رد ممتاز",
+                        "suggested_terms": [],
+                        "organized_sections": ["مراجعة الإيصال وتأكيد التحويل"],
+                    }, ensure_ascii=False),
+                },
+                export_transcripts=True,
+                db_path=fake_db,
+            )
+            self.assertEqual(b_res["items"][0]["chat_organizer_status"], "done")
+            self.assertEqual(b_res["items"][0]["chat_organizer_provider"], "doko")
+            md_files = list((sb / "archive" / "transcripts").glob("chat_*_id_30_*.md"))
+            self.assertEqual(len(md_files), 1)
+            md_txt = md_files[0].read_text(encoding="utf-8")
+            self.assertIn("التنظيم والتحليل الذكي للمحادثة", md_txt)
+            self.assertIn("صفقة كوينز منظمة مكتملة بنجاح", md_txt)
+            hits = search_memory_fts(sb, "صفقة")
+            self.assertGreaterEqual(len(hits), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

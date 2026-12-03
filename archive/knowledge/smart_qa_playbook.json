@@ -1,9 +1,10 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T17:39:31+02:00",
+  "updated_at": "2026-12-03T18:14:53+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 20,
+    "ai_organized_chats": 0,
     "voices_transcribed": 397,
     "images_analyzed": 483,
     "topics_distribution": {
@@ -53,6 +54,8 @@
       "recommended_action": "إيضاح قواعد الأمان وحدود التحويل بوضوح قبل التنفيذ"
     }
   ],
+  "ai_discovered_faq_cues": [],
+  "ai_reply_audits": [],
   "scenarios": [
     {
       "intent": "sell_coins",

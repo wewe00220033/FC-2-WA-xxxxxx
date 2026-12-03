@@ -125,8 +125,14 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("bot-brain", help="Rebuild smart QA playbook, persona style, and glossary auto-discoveries")
 
-    p_lc = sub.add_parser("loop-cycle", help="Run one 30-min self-review cycle (brain, sync, guard, optional GitHub push)")
+    p_lc = sub.add_parser("loop-cycle", help="Run one self-review cycle (brain, sync, guard, optional GitHub push)")
     p_lc.add_argument("--no-push", action="store_true")
+    p_lc.add_argument("--ensure-daemons", action="store_true", help="Also ensure worker/bot background processes are running")
+
+    p_sl = sub.add_parser("smoke-live", help="Run fast foreground check for voice, vision (Doko+Shelby), chat organizer, bot, and repo guard")
+    p_sl.add_argument("--voice-sample", default="", help="Optional path to .opus/.ogg audio sample")
+    p_sl.add_argument("--image-sample", default="", help="Optional path to .jpg/.png image sample")
+    p_sl.add_argument("--skip-live-api", action="store_true", help="Run offline smoke checks without external API calls")
 
     p_bs = sub.add_parser("bot-sim", help="Test Telegram bot smart reply locally without network")
     p_bs.add_argument("--user-id", type=int, default=999001)
@@ -226,9 +232,80 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "loop-cycle":
-        ensure_daemons_running(ROOT)
+        if args.ensure_daemons:
+            ensure_daemons_running(ROOT)
         res = run_review_cycle(ROOT, auto_push=not args.no_push)
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "smoke-live":
+        from engines.chat_organizer import organize_chat_with_providers
+        from engines.vision_router import VisionRouter
+        from voice_transcriber.bridge_worker import get_voice_quota_status, process_voice_item_guarded
+
+        out: dict[str, object] = {"voice": {}, "vision": {}, "chat_organizer": {}, "bot_sim": {}, "public_guard": {}}
+        out["voice"]["config"] = get_voice_quota_status()
+
+        voice_p = pathlib.Path(args.voice_sample) if args.voice_sample else None
+        if voice_p is None:
+            cand_v = sorted((ROOT / "extracted" / "w4b" / "Media").rglob("*.opus"))
+            voice_p = next((p for p in cand_v if 8000 <= p.stat().st_size <= 80000), None)
+        if not args.skip_live_api and voice_p and voice_p.is_file():
+            v_res = process_voice_item_guarded(voice_p, allow_api_calls=True)
+            out["voice"]["sample_test"] = {
+                "file": voice_p.name,
+                "status": v_res.get("status"),
+                "model": v_res.get("model"),
+                "preview": (v_res.get("polished") or v_res.get("raw") or "")[:160],
+                "error": v_res.get("error", ""),
+            }
+
+        img_p = pathlib.Path(args.image_sample) if args.image_sample else None
+        if img_p is None:
+            cand_i = sorted((ROOT / "extracted" / "w4b" / "Media").rglob("*.jpg"))
+            img_p = next((p for p in cand_i if 8000 <= p.stat().st_size <= 350000), None)
+        vr = VisionRouter.from_project(ROOT)
+        if not args.skip_live_api and img_p and img_p.is_file():
+            for prov_name in ("doko", "shelby"):
+                vis_res = vr.analyze_image(img_p, preferred_provider=prov_name)
+                out["vision"][prov_name] = {
+                    "file": img_p.name,
+                    "status": vis_res.get("status"),
+                    "provider": vis_res.get("provider"),
+                    "model": vis_res.get("model"),
+                    "latency_ms": vis_res.get("latency_ms"),
+                    "preview": (vis_res.get("text") or "")[:160],
+                    "error": vis_res.get("error", ""),
+                }
+
+        if not args.skip_live_api:
+            sample_msgs = [
+                {"msg_id": 1, "from_me": False, "text_data": "السلام عليكم عاوز ابيع مليون كوينز PS5 انستاباي فوري"},
+                {"msg_id": 2, "from_me": True, "text_data": "وعليكم السلام يا غالي تحت امرك ابعتلي صورة الدفع والبيانات ونبدأ فوراً"},
+            ]
+            sample_comp = {"primary_topic": "coins_fc", "raw_messages_count": 2, "decision_cues": ["مليون كوينز PS5 انستاباي فوري"]}
+            for prov_name in ("doko", "shelby"):
+                org_res = organize_chat_with_providers(
+                    seq_num=0,
+                    chat_row_id=0,
+                    combined_messages=sample_msgs,
+                    compacted=sample_comp,
+                    media_notes=[],
+                    allow_api_calls=True,
+                    ask_fn=lambda pr, _p=prov_name: vr.ask_text_with_failover(pr, preferred_provider=_p),
+                )
+                out["chat_organizer"][prov_name] = {
+                    "status": org_res.get("status"),
+                    "provider": org_res.get("provider"),
+                    "model": org_res.get("model"),
+                    "summary_preview": str((org_res.get("organized") or {}).get("summary_ar") or "")[:160],
+                    "role_guess": (org_res.get("organized") or {}).get("role_guess"),
+                    "error": org_res.get("error", ""),
+                }
+
+        sim = generate_smart_reply(ROOT, user_id=999002, user_text="معايا 500K كوينز PS5 عاوز ابيع فوري انستاباي", use_llm=False)
+        out["bot_sim"] = {"intent": sim.get("intent"), "slots": sim.get("slots"), "missing_slots": sim.get("missing_slots")}
+        out["public_guard"] = validate_public_repo_ready(ROOT)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "bot-sim":
         res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.text, use_llm=args.live_llm)
