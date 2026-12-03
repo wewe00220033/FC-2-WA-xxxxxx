@@ -521,6 +521,50 @@ class TestBridgeCore(unittest.TestCase):
         self.assertEqual(rep["status"], "complete")
         self.assertEqual(rep["voices_untranscribable"], 1)
 
+    def test_orchestrator_promotes_repeated_empty_voice_failure_and_caches_untranscribable(self) -> None:
+        from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch
+        from engines.store import load_settings, resolve_cfg_path
+        import shutil
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            proj_root = pathlib.Path(__file__).resolve().parent.parent
+            vt_sb = sb / "voice_transcriber"
+            vt_sb.mkdir(parents=True, exist_ok=True)
+            for pyf in (proj_root / "voice_transcriber").glob("*.py"):
+                shutil.copy2(pyf, vt_sb / pyf.name)
+            shutil.copy2(proj_root / "voice_transcriber" / "glossary.json", vt_sb / "glossary.json")
+
+            fake_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            fake_db.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(str(fake_db))
+            con.execute("CREATE TABLE jid (_id INTEGER PRIMARY KEY, type INTEGER, raw_string TEXT)")
+            con.execute("CREATE TABLE jid_map (lid_row_id INTEGER PRIMARY KEY, jid_row_id INTEGER, sort_id INTEGER)")
+            con.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, jid_row_id INTEGER, subject TEXT)")
+            con.execute("CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, message_type INTEGER, text_data TEXT)")
+            con.execute("CREATE TABLE message_media (message_row_id INTEGER, file_path TEXT, mime_type TEXT, media_duration INTEGER, media_caption TEXT)")
+            con.execute("INSERT INTO jid VALUES (1, 0, '2012@s.whatsapp.net')")
+            con.execute("INSERT INTO chat VALUES (20, 1, 'كوينز')")
+            con.execute("INSERT INTO message VALUES (1, 20, 0, 1730000000000, 2, NULL)")
+            con.execute("INSERT INTO message_media VALUES (1, 'Media/Voice/tiny.opus', 'audio/ogg', 1, NULL)")
+            vp = sb / "extracted" / "w4b" / "Media" / "Voice" / "tiny.opus"
+            vp.parent.mkdir(parents=True, exist_ok=True)
+            vp.write_bytes(b"OggS" * 50)
+            con.commit()
+            con.close()
+
+            build_sequential_queues(sb, db_path=fake_db)
+            calls = {"n": 0}
+            def _empty_voice(_p: pathlib.Path) -> dict[str, Any]:
+                calls["n"] += 1
+                return {"status": "failed", "raw": "", "polished": "", "error": "RuntimeError: رجّع رداً فارغاً (رد بدون نص)"}
+
+            res1 = run_queue_batch(sb, queue_name="media_queue", batch_size=1, dry_run=False, allow_api_calls=True, voice_fn=_empty_voice, db_path=fake_db)
+            self.assertEqual(res1["items"][0]["status"], "complete")
+            res2 = run_queue_batch(sb, queue_name="media_queue", batch_size=1, dry_run=False, allow_api_calls=True, voice_fn=_empty_voice, db_path=fake_db)
+            self.assertEqual(res2["processed_count"], 0)
+            self.assertEqual(calls["n"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

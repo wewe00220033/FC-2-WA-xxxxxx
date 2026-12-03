@@ -114,6 +114,25 @@ def process_voice_item_guarded(
             "error": "",
         }
     except DeferredError as exc:
+        if audio_path.stat().st_size < 3500:
+            return {
+                "status": "untranscribable_empty",
+                "raw": "",
+                "polished": "[فويس قصير جداً/صامت غير قابل للتفريغ]",
+                "model": "",
+                "key_label": "",
+                "error": str(exc),
+            }
         return {"status": "paused_quota", "raw": "", "polished": "", "error": str(exc)}
     except Exception as exc:
-        return {"status": "failed", "raw": "", "polished": "", "error": f"{type(exc).__name__}: {exc}"}
+        err_s = str(exc)
+        if ("رد بدون نص" in err_s or "فارغ" in err_s or "رفض المحتوى" in err_s) and audio_path.stat().st_size < 6500:
+            return {
+                "status": "untranscribable_empty",
+                "raw": "",
+                "polished": "[فويس قصير/صامت بدون كلام مفهوم]",
+                "model": "",
+                "key_label": "",
+                "error": err_s,
+            }
+        return {"status": "failed", "raw": "", "polished": "", "error": f"{type(exc).__name__}: {err_s}"}

@@ -31,7 +31,7 @@ from engines.tools_catalog import upsert_tool_entry  # noqa: E402
 from engines.knowledge_miner import mine_msgstore_knowledge  # noqa: E402
 from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch, search_memory_fts  # noqa: E402
 from engines.bot_brain_builder import rebuild_bot_brain  # noqa: E402
-from engines.loop_reviewer import run_review_cycle  # noqa: E402
+from engines.loop_reviewer import ensure_daemons_running, run_review_cycle  # noqa: E402
 from engines.w4b_decrypt import decrypt_and_export_w4b  # noqa: E402
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 from guards.integrity_guard import validate_project, validate_public_repo_ready  # noqa: E402
