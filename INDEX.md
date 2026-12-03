@@ -3,14 +3,14 @@
 > أي وكيل أو جلسة جديدة تبدأ بالقراءة من `AGENTS.md` ثم `RESUME.md` ثم `INDEX.md` و`DECISIONS_HISTORY.md`.
 
 ## 📊 نبض المشروع الآن
-- **جولات رايح جاي الحرفية الكاملة:** `26` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
+- **جولات رايح جاي الحرفية الكاملة:** `27` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
 - **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `10` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
 - **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `23` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-03T15:58:51+02:00`
+- **آخر مزامنة:** `2026-12-03T16:04:50+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 

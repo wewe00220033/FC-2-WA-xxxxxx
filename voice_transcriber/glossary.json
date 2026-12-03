@@ -1842,6 +1842,89 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T15:58:00Z"
+    },
+    {
+      "id": "g_109",
+      "patterns": [
+        "ايليت",
+        "إيليت"
+      ],
+      "replacement": "Elite",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "مسلسل",
+            "مدرسة"
+          ],
+          "then": "skip"
+        }
+      ],
+      "hits": 0,
+      "created": "2026-12-03T16:04:00Z"
+    },
+    {
+      "id": "g_110",
+      "patterns": [
+        "تشيك بوينت",
+        "تشك بوينت",
+        "تشكبوينت"
+      ],
+      "replacement": "Checkpoint",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:04:00Z"
+    },
+    {
+      "id": "g_111",
+      "patterns": [
+        "ليميت",
+        "ليمت"
+      ],
+      "replacement": "Limit",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "ليميتد",
+            "شركة"
+          ],
+          "then": "skip"
+        }
+      ],
+      "hits": 0,
+      "created": "2026-12-03T16:04:00Z"
+    },
+    {
+      "id": "g_112",
+      "patterns": [
+        "الفوت",
+        "الفوط"
+      ],
+      "replacement": "FUT",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [
+        {
+          "if_near_any": [
+            "قطن",
+            "تنشيف",
+            "مطبخ",
+            "حمام"
+          ],
+          "then": "skip"
+        }
+      ],
+      "hits": 0,
+      "created": "2026-12-03T16:04:00Z"
     }
   ]
 }

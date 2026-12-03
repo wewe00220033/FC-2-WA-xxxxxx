@@ -3,11 +3,11 @@
   "state": "processing_media_queue",
   "current_seq_num": 0,
   "last_error": "",
-  "updated_at": "2026-12-03T15:58:01+02:00",
+  "updated_at": "2026-12-03T16:01:40+02:00",
   "text_done": 17477,
   "text_pending": 0,
-  "media_done": 17,
-  "media_pending": 3665,
-  "voices_done": 318,
-  "images_done": 415
+  "media_done": 18,
+  "media_pending": 3664,
+  "voices_done": 321,
+  "images_done": 423
 }
