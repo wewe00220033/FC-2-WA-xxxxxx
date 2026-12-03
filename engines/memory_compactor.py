@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+"""Memory Compactor & Topic Discovery Engine (n8n-nod / Graphiti / Mem0 inspired, SQLite FTS5)."""
+
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+import re
+import sqlite3
+import sys
+from typing import Any
+
+from engines.store import now_iso
+
+
+def _normalize_ar(text: str) -> str:
+    t = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", (text or "").strip().lower())
+    t = t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
+    return re.sub(r"\s+", " ", t).strip(" .,!؟?؛:")
+
+
+def _try_apply_glossary(text: str, vt_dir: pathlib.Path) -> str:
+    """Apply localized voice_transcriber Glossary safely without touching its hits."""
+    g_file = vt_dir / "glossary.json"
+    cfg_file = vt_dir / "config.py"
+    gl_file = vt_dir / "glossary.py"
+    if not (vt_dir.is_dir() and g_file.is_file() and cfg_file.is_file() and gl_file.is_file()):
+        return text
+    try:
+        v_str = str(vt_dir.resolve())
+        if v_str not in sys.path:
+            sys.path.insert(0, v_str)
+        cfg_mod = sys.modules.get("config")
+        mod_file = getattr(cfg_mod, "__file__", None) if cfg_mod is not None else None
+        needs_reload = cfg_mod is None or not hasattr(cfg_mod, "Config") or not mod_file
+        if not needs_reload and mod_file:
+            needs_reload = pathlib.Path(mod_file).resolve() != cfg_file.resolve()
+        if needs_reload:
+            spec = importlib.util.spec_from_file_location("config", str(cfg_file))
+            if spec and spec.loader:
+                mod = importlib.util.module_from_spec(spec)
+                sys.modules["config"] = mod
+                spec.loader.exec_module(mod)
+        from glossary import Glossary  # type: ignore
+
+        gl = Glossary(str(g_file))
+        out, _ = gl.apply(text, target="polished", count_hits=False)
+        return out
+    except Exception:
+        return text
+
+
+def compact_chat_messages(
+    *,
+    messages: list[dict[str, Any]],
+    settings: dict[str, Any],
+    root_path: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """
+    Produce raw + polished + compacted summaries while stripping repetitive greetings
+    and dynamically tagging business topics (coins, accounts/sharing, snipe, bots, new topics).
+    """
+    pipe_cfg = settings.get("pipeline", {})
+    greetings_norm = {_normalize_ar(g) for g in pipe_cfg.get("compaction_greeting_patterns", [])}
+    topic_map: dict[str, list[str]] = pipe_cfg.get("topic_detectors", {})
+
+    raw_texts: list[str] = []
+    compacted_lines: list[str] = []
+    seen_compacted: set[str] = set()
+    noise_dropped = 0
+    topic_hits: dict[str, int] = {k: 0 for k in topic_map}
+    decisions_cues: list[str] = []
+
+    decision_re = re.compile(r"(تم|اتفقنا|موافق|خلاص|حول|ابعت|انستاباي|فودافون|تيلدا|usdt|ضمان|سعر|مليون)", re.I)
+
+    for m in messages:
+        txt = (m.get("text_data") or "").strip()
+        if not txt:
+            continue
+        raw_texts.append(txt)
+        norm = _normalize_ar(txt)
+        for topic_key, kws in topic_map.items():
+            if any(kw.lower() in norm for kw in kws):
+                topic_hits[topic_key] += 1
+
+        # Drop pure repeated greetings / short noise during compaction (keep raw untouched!)
+        if norm in greetings_norm or (len(norm) <= 3 and not norm.isdigit()):
+            noise_dropped += 1
+            continue
+        if norm in seen_compacted:
+            noise_dropped += 1
+            continue
+        seen_compacted.add(norm)
+
+        sender_tag = "أنا" if m.get("from_me") else "الطرف"
+        line = f"[{sender_tag}] {txt}"
+        compacted_lines.append(line)
+        if decision_re.search(txt) and len(decisions_cues) < 15:
+            decisions_cues.append(line[:180])
+
+    polished_body = "\n".join(compacted_lines[:100])
+    if root_path is not None:
+        vt_dir = root_path / settings.get("paths", {}).get("voice_transcriber_dir", "voice_transcriber")
+        polished_body = _try_apply_glossary(polished_body, vt_dir)
+
+    detected_topics = [k for k, cnt in sorted(topic_hits.items(), key=lambda x: -x[1]) if cnt > 0]
+    primary_topic = detected_topics[0] if detected_topics else ("general_or_new_topic" if compacted_lines else "empty")
+
+    return {
+        "raw_messages_count": len(raw_texts),
+        "compacted_messages_count": len(compacted_lines),
+        "greeting_noise_dropped": noise_dropped,
+        "topic_hits": {k: v for k, v in topic_hits.items() if v > 0},
+        "primary_topic": primary_topic,
+        "detected_topics": detected_topics,
+        "decision_cues": decisions_cues,
+        "raw_preview": "\n".join(raw_texts[:30]),
+        "polished_compacted": polished_body,
+    }
+
+
+def init_memory_fts(con: sqlite3.Connection) -> None:
+    """Initialize SQLite FTS5 full-text memory index for cross-agent search."""
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS chat_memories (
+            seq_num INTEGER PRIMARY KEY,
+            chat_row_id INTEGER NOT NULL,
+            canonical_jid TEXT NOT NULL,
+            primary_topic TEXT NOT NULL,
+            raw_count INTEGER NOT NULL,
+            compacted_count INTEGER NOT NULL,
+            noise_dropped INTEGER NOT NULL,
+            summary_text TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    con.execute(
+        """
+        CREATE VIRTUAL TABLE IF NOT EXISTS chat_memories_fts USING fts5(
+            canonical_jid,
+            primary_topic,
+            summary_text
+        )
+        """
+    )
+
+
+def upsert_chat_memory(
+    con: sqlite3.Connection,
+    *,
+    seq_num: int,
+    chat_row_id: int,
+    canonical_jid: str,
+    compacted: dict[str, Any],
+) -> None:
+    """Save compacted memory and index it cleanly inside FTS5."""
+    init_memory_fts(con)
+    summary_text = compacted.get("polished_compacted", "")
+    ts = now_iso()
+    con.execute("DELETE FROM chat_memories_fts WHERE rowid = ?", (seq_num,))
+    con.execute(
+        """
+        INSERT INTO chat_memories (
+            seq_num, chat_row_id, canonical_jid, primary_topic, raw_count,
+            compacted_count, noise_dropped, summary_text, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(seq_num) DO UPDATE SET
+            primary_topic = excluded.primary_topic,
+            raw_count = excluded.raw_count,
+            compacted_count = excluded.compacted_count,
+            noise_dropped = excluded.noise_dropped,
+            summary_text = excluded.summary_text,
+            updated_at = excluded.updated_at
+        """,
+        (
+            seq_num,
+            chat_row_id,
+            canonical_jid,
+            compacted.get("primary_topic", "empty"),
+            int(compacted.get("raw_messages_count", 0)),
+            int(compacted.get("compacted_messages_count", 0)),
+            int(compacted.get("greeting_noise_dropped", 0)),
+            summary_text,
+            ts,
+        ),
+    )
+    con.execute(
+        "INSERT INTO chat_memories_fts(rowid, canonical_jid, primary_topic, summary_text) VALUES (?, ?, ?, ?)",
+        (seq_num, canonical_jid, compacted.get("primary_topic", "empty"), summary_text),
+    )

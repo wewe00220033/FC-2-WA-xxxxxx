@@ -1,0 +1,79 @@
+# 📌 WhatsApp Bridge Concept — السجل الحي للمشروع
+
+> مشروع تنظيم واستعادة وترابط محادثات وفويسات وصور واتساب لبيزنس بيع وشراء كوينز FC 26، بنظام ذاكرة حية وتصنيفات وID مستقل لكل عميل وتاجر وجروب.
+
+<!-- آخر رقم مشكلة مستخدم: 3 -->
+
+## 📊 الحالة العامة
+- **المرحلة الحالية:** المرحلة 4 — إتمام معمارية الطابور المتسلسل المزدوج (`text_queue` + `media_queue` مع دمج `@lid`) والحراس الثلاثة ومضغوط `SQLite FTS5` ودمج `voice_transcriber/` (قاموس `76` مصطلحاً + `.opus` + `bridge_worker.py`) وتأكيد وضع `Dry-Run` وبوابة GitHub العامة النظيفة.
+- **المصدر الوحيد للإعدادات:** `config/settings.json`
+
+## 🏆 سجل الإنجازات
+- تأسيس البنية المعيارية الديناميكية (`config/settings.json`, `engines/`, `guards/`, `dossiers/`, `archive/`, `state/`, `tests/`).
+- بناء محرك **"رايح جاي"** الحي اللحظي (`engines/qa_logger.py`) لتسجيل كل رسالة وفويس وإجابة في `CONVERSATION_QA.md`.
+- بناء محرك سجل القرارات التاريخي (`engines/decision_ledger.py`) بترتيب الأقدم فوق مع Snapshots آلية وRollback لأي نسخة.
+- بناء محرك تصنيف العملاء والتجار والموردين والجروبات (`engines/entity_manager.py`) بـ `ID` تسلسلي ثابت وملف مستقل لكل كيان.
+- بناء حارس السلامة (`guards/integrity_guard.py`) ومجموعة اختبارات الوحدة (`tests/test_bridge_core.py`).
+- ترقية محرك **"رايح جاي"** (`engines/qa_logger.py`) للتفريغ الحرفي الكامل 100% من سجل المحادثة بدون تلخيص (`rebuild_qa_from_turns`, `parse_antigravity_transcript_turns`).
+- بناء محرك القاضي المزدوج والتحكيم (`engines/decision_arbiter.py`) لدمج `Gemini Decision 1` + `Jev AI` وتصعيد الخلافات أو النسب المتقاربة لحكم ثالث.
+- بناء كتالوج الأدوات والمراجع الخارجية (`engines/tools_catalog.py` + `TOOLS_AND_REFERENCES.md`) ومواءمته مع معايير GitHub وReddit وHacker News.
+- إنشاء ملفات الحوكمة والاستئناف وحزمة البرومبتات (`AGENTS.md`, `PROGRESS.md`, `RESUME.md`, `PROMPTS_PACK.md`) وهيكلة ملفات استخراج المعرفة بعد السحب.
+- سحب قواعد بيانات ونسخ `WhatsApp Business` (`com.whatsapp.w4b`) والميديا الأساسية + أصول `FC 26/25` من الموبايل والكمبيوتر عبر بحث Everything (`ev`) وMTP إلى `extracted/`، وتثبيت `wa-crypt-tools` و`WhatsApp-Chat-Exporter` مع بناء محرك فك تشفير `Crypt15` الأوفلاين في الذاكرة (`engines/w4b_decrypt.py`, `decrypt_w4b.ps1`, `pull_w4b_media.ps1`) وحماية حارس الأسرار عبر `guards.skip_scan_dirs`.
+- نجاح فك تشفير `msgstore.db.crypt15` و`wa.db.crypt15` و`smb_backup.db.crypt15` و`chatsettingsbackup.db.crypt15` محلياً بدون كشف مفتاح الـ 64 خانة وتصدير `20,520` ملف HTML و`20,501` ملف JSON، وتشخيص تعريف Honor WinUsb وحله عبر `ADB_LIBUSB=1` داخل `pull_w4b_media.ps1`.
+- إتمام سحب كامل ميديا `WhatsApp Business` عبر USB ADB (`35,754` ملفاً بحجم `2,618.29 MB` منها `20,114` صورة و`12,834` فويس `.opus` و`1,311` ستيكر والمجلدات الأساسية)، وبناء محرك تعدين المعرفة الأوفلاين (`engines/knowledge_miner.py` + `cli.py mine-knowledge`) واستخراج أنماط الـ FAQ وطرق الدفع/المنصات ومراجعة ردود المالك وتسجيل `39` كيان (`14` جروب تجاري + `25` حساب كوينز) بـ ID متسلسل وربط `9,999` فويس وصورة على القرص بالفهرس الزمني.
+- بناء معمارية الطابور المتسلسل المزدوج بالأقدم أولاً (`engines/pipeline_orchestrator.py`: دمج `663` شات `@lid` عبر `jid_map` وتقسيم `21,159` محادثة موحدة إلى `17,477` في `text_queue` و`3,682` في `media_queue`) مع `3` حراس مستقلين (`guards/completeness_gate.py`, `guards/integrity_guard.py` + `validate_public_repo_ready`, `guards/checkpoint_arbiter_guard.py`) ومحرك ضغط الذاكرة + `SQLite FTS5` (`engines/memory_compactor.py`) واختبار دفعة `Dry-Run` كاملة (`15` شات نصي + `5` شاتات ميديا، `0` مكالمات API حية) وتوثيق إغلاق كافة الحسابات القديمة وإعداد `.gitignore` + `GITHUB_AGENTS_START.md`.
+- استنساخ وتطوير منظومة الصوت الذكية داخل `voice_transcriber/` (بدون لمس النسخة الأصلية): إضافة `27` مصطلحاً إنجليزياً وتجارياً ليصل `glossary.json` إلى `76` قاعدة، وإصلاح `mime_map` لصيغة `.opus -> audio/ogg` في `transcriber.py`، وبناء جسر `voice_transcriber/bridge_worker.py` + تسجيل `6` أدوات OSS و`DEC-009`.
+
+## 📁 الملفات الجديدة
+- `config/settings.json`
+- `engines/store.py`
+- `engines/qa_logger.py`
+- `engines/decision_ledger.py`
+- `engines/entity_manager.py`
+- `engines/dossier_sync.py`
+- `guards/integrity_guard.py`
+- `cli.py`
+- `INDEX.md`
+- `HANDOFF.md`
+- `CONVERSATION_QA.md`
+- `DECISIONS_HISTORY.md`
+- `tests/test_bridge_core.py`
+- `AGENTS.md`
+- `PROGRESS.md`
+- `RESUME.md`
+- `PROMPTS_PACK.md`
+- `TOOLS_AND_REFERENCES.md`
+- `engines/decision_arbiter.py`
+- `engines/tools_catalog.py`
+- `dossiers/06-dual-decision-and-tools.md`
+- `engines/w4b_decrypt.py`
+- `decrypt_w4b.ps1`
+- `pull_w4b_media.ps1`
+- `extracted/EXTRACTED_INVENTORY.md`
+- `engines/knowledge_miner.py`
+- `archive/ARCHIVE_INDEX.md`
+- `extracted/w4b/DEEP_ANALYSIS_REPORT.md`
+- `extracted/w4b/coin_chats_priority.json`
+- `extracted/w4b/coin_media_manifest.json`
+- `.gitignore`
+- `GITHUB_AGENTS_START.md`
+- `engines/pipeline_orchestrator.py`
+- `engines/memory_compactor.py`
+- `guards/completeness_gate.py`
+- `guards/checkpoint_arbiter_guard.py`
+- `voice_transcriber/` (`bridge_worker.py`, `glossary.json`, `transcriber.py`, وبقية موديولات Gemini النظيفة بدون `keys.*`)
+
+## 🐛 سجل المشاكل
+| #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |
+| --- | --- | --- | --- | --- | --- | --- |
+| #1 | [UI] | انعكاس وشقلبة النص العربي مع الإنجليزي داخل نافذة الاختيارات التفاعلية | الخيارات التي تبدأ بـ `(Recommended)` أو مسارات إنجليزية تنقلب جملها بالعكس | اعتماد `dir="auto"` على أول حرف قوي بالإنجليزي يحوّل اتجاه الفقرة إلى LTR | البدء بحرف عربي دائماً (`(موصى به)`) وعزل المسارات الإنجليزية في قوائم الشات وتحديث مهارة `prompt-cowboy` | محلولة |
+| #2 | [Config] | عدم ظهور موبايل Honor عبر `adb.exe` رغم تفعيل USB Debugging | ظهور قائمة الأجهزة فاضية في `adb devices` بينما ويندوز يقرأ `ADB Interface` | ربط واجهة `VID_339B&PID_107D&MI_02` بتعريف `WinUsb` بدون `DeviceInterfaceGUIDs` وعدم تفعيل libusb مع نسخ ADB القديمة | استخدام `adb.exe` الحديث (`37.0.0`) مع `ADB_LIBUSB=1` والسماح بالبصمة على شاشة الموبايل | محلولة |
+| #3 | [Config] | فشل استيراد `Config` داخل `voice_transcriber/glossary.py` بـ `ImportError: cannot import name 'Config' from 'config' (unknown location)` | نجاح التشغيل المنفصل وفشله عند الاستدعاء من جذر المشروع أو بعد اختبار Sandbox | احتواء جذر المشروع على مجلد `config/` (`config/settings.json`) يفسّره Python كـ Namespace Package باسم `config` ويُخفي `voice_transcriber/config.py` في `sys.modules` | إضافة دالة `_ensure_vt_env` بـ `importlib.util.spec_from_file_location` لفرض تحميل `voice_transcriber/config.py` والتحقق من تطابق `__file__` | محلولة |
+
+## 💡 دروس مستفادة
+| #رقم | [TAG] | الدرس | السياق |
+| --- | --- | --- | --- |
+| #1 | [UI] | أي خيار تفاعلي في واجهة عربية بـ `RTL: On` لازم يبدأ بحرف عربي ولا يبدأ بكود أو وسم إنجليزي | نافذة `ask_question` ورسائل المهارات |
+| #2 | [Config] | عزل ID الكيان (`WA-000001`) عن اسم مجلد التصنيف يمنع كسر الروابط عند نقل عميل إلى تاجر | نظام الأرشفة والتصنيف للآلاف |
+| #3 | [Config] | أجهزة Honor على ويندوز بـ `VID_339B` (WinUsb بلا DeviceInterfaceGUIDs) تحتاج `adb.exe` الحديث + `ADB_LIBUSB=1` وتفعيل ADB في وضع الشحن | سحب ميديا أندرويد عالية السرعة |
+| #4 | [Debug] | وجود مجلد بيانات مثل `config/` في جذر المشروع بدون `__init__.py` ينشئ Namespace Package يخطف `import config` من الحزم الفرعية؛ الحل الجذري عبر `importlib.util` وتطابق `__file__` | دمج `voice_transcriber/` مع `WhatsApp_Bridge_Concept` |

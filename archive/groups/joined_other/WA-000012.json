@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000012",
+  "identifier": "120363207430206390@g.us",
+  "normalized_identifier": "120363207430206390@g.us",
+  "entity_type": "group",
+  "category": "group_joined_other",
+  "display_name": "Abo Maka Fc 26",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 4952 | تطابق كوينز: 390 | آخر نشاط: 2026-05-01",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 81,
+    "total_messages": 4952,
+    "coin_hits": 390,
+    "last_active": "2026-05-01"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_other"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

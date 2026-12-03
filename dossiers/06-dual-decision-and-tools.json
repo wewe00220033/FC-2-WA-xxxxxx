@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "slug": "06-dual-decision-and-tools",
+  "title": "محرك القرارات المزدوج وكتالوج الأدوات المرجعية",
+  "summary": "الربط الثنائي بين Gemini Decision 1 وJev AI مع محكم ثالث، ومتابعة أدوات GitHub وReddit وHN.",
+  "status": "ACTIVE",
+  "updated_at": "2026-12-03T02:21:08+02:00",
+  "sections": {
+    "confirmed": [
+      {
+        "entry_id": "ARB-01",
+        "timestamp": "2026-12-03",
+        "source": "فحص + بحث",
+        "text": "تم تأكيد وجود Gemini Decision 1 (gemini-decision-1 في v1beta بلا output tokens) وتكافئه التام مع Jev AI المتاح على جهازك بـ 16 حساب و278 كريدت."
+      },
+      {
+        "entry_id": "ARB-02",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 4",
+        "text": "المرجع المعماري الرئيسي للذاكرة والمساحة والمهارات هو n8n-io/nod مع تتبع مستمر لبدائله وأدوات السحب والذاكرة."
+      },
+      {
+        "entry_id": "ARB-03",
+        "timestamp": "2026-12-03",
+        "source": "تنفيذ",
+        "text": "بناء engines/decision_arbiter.py وengines/tools_catalog.py و17 أداة موثقة في TOOLS_AND_REFERENCES.md."
+      }
+    ],
+    "open_decisions": [
+      {
+        "entry_id": "ARB-O1",
+        "timestamp": "2026-12-03",
+        "source": "تصميم",
+        "text": "اختيار المحكم الثالث (Arbiter LLM) عند اختلاف Gemini Decision 1 وJev AI (مثل Gemini Flash أو أحد مزودي البوابة المجانيين)."
+      },
+      {
+        "entry_id": "ARB-O2",
+        "timestamp": "2026-12-03",
+        "source": "تصميم",
+        "text": "اختيار مكتبة الذاكرة/الرسم البياني الأنسب عند تشغيل التحليل على الآلاف (Mem0 vs Graphiti vs SQLite FTS5 + JSON)."
+      }
+    ],
+    "needs_clarification": [
+      {
+        "entry_id": "ARB-Q1",
+        "timestamp": "2026-12-03",
+        "source": "مطلوب تحديده",
+        "text": "[مطلوب تحديده: عتبة الثقة والفرق الدقيقة اللي تحب تشتغل بيها في الإنتاج غير الافتراضيات 0.90 و0.05]"
+      }
+    ],
+    "rejected": [
+      {
+        "entry_id": "ARB-R1",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 4",
+        "text": "رفض الاكتفاء برأي ذكاء اصطناعي واحد في قرارات حساسة أو تسعير للعملاء."
+      }
+    ],
+    "current_state": [
+      {
+        "entry_id": "ARB-S1",
+        "timestamp": "2026-12-03",
+        "source": "النظام",
+        "text": "بوابة الإجماع المزدوج جاهزة ومختبرة أوفلاين بـ 3 سيناريوهات (تطابق، اختلاف، تقارب حرج)."
+      }
+    ],
+    "evidence": [
+      {
+        "entry_id": "ARB-E1",
+        "timestamp": "2026-12-03",
+        "source": "ملفات المشروع",
+        "text": "engines/decision_arbiter.py + engines/tools_catalog.py + TOOLS_AND_REFERENCES.md"
+      },
+      {
+        "entry_id": "ARB-E2",
+        "timestamp": "2026-12-03",
+        "source": "جهاز المستخدم",
+        "text": "D:/SMS/.hRhR_gateway-service/.AAA_GGG_iii_VIBE_CODING_مجلد_المزودين/jev-ai.pro/01_jev_client.py"
+      }
+    ]
+  }
+}

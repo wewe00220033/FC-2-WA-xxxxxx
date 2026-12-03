@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "slug": "04-crm-and-data-linking",
+  "title": "تصنيف العملاء والتجار والجروبات وربط الداتا بـ ID",
+  "summary": "إعطاء كل رقم أو جروب ID تسلسلي ثابت وملف مستقل في مجلد تصنيفه مع قابلية إعادة التصنيف والبحث الفوري.",
+  "status": "ACTIVE",
+  "updated_at": "2026-12-03T08:01:00+02:00",
+  "sections": {
+    "confirmed": [
+      {
+        "entry_id": "CRM-01",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 3 + تنفيذ",
+        "text": "لكل حساب أو جروب ID تسلسلي ثابت (WA-000001) وملف مستقل (.json + .md) في مجلد التصنيف الخاص به."
+      },
+      {
+        "entry_id": "CRM-02",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 3",
+        "text": "فصل التصنيفات ديناميكياً في config/settings.json: عميل شراء، عميل مستهدف، تاجر واتساب، مورد خارجي، جروبي الخاص، جروبي للتجار، جروب تجار مشترك، جروب عام."
+      },
+      {
+        "entry_id": "CRM-03",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 3",
+        "text": "وجود محرك رايح جاي الحي، ومحرك سجل القرارات (الأقدم فوق + باك أب)، وحارس سلامة بدون ثوابت."
+      },
+      {
+        "entry_id": "CRM-04",
+        "timestamp": "2026-12-03",
+        "source": "cli.py mine-knowledge",
+        "text": "تم تسجيل أول دفعة كيانات حقيقية في archive/ بإجمالي 39 كيان: 14 جروب تجاري (WA-000001..WA-000014 في joined_traders وjoined_other) و25 جهة اتصال أعلى تفاعلاً في الكوينز (WA-000015..WA-000039 في unclassified جاهزة لإعادة التصنيف)."
+      },
+      {
+        "entry_id": "CRM-05",
+        "timestamp": "2026-12-03",
+        "source": "memory_compactor + FTS5",
+        "text": "بناء مضغوط الذاكرة (engines/memory_compactor.py) لعزل النص الخام والمحسّن والمضغوط وإزالة السلامات المتكررة من الملخص فقط وفهرستها في SQLite FTS5 للبحث اللحظي."
+      },
+      {
+        "entry_id": "CRM-06",
+        "timestamp": "2026-12-03",
+        "source": "حوكمة الأرشيف العام",
+        "text": "تأكيد إغلاق وتوقف كل أرقام العملاء والحسابات القديمة في الأرشيف وإثبات ذلك في config/settings.json وGITHUB_AGENTS_START.md."
+      }
+    ],
+    "open_decisions": [
+      {
+        "entry_id": "CRM-O1",
+        "timestamp": "2026-12-03",
+        "source": "تصميم",
+        "text": "تصميم بطاقة ملخص لكل عميل/تاجر بعد استخراج الشاتات تشمل آخر سعر وطريقة تحويل وآخر تواصل."
+      }
+    ],
+    "needs_clarification": [
+      {
+        "entry_id": "CRM-Q1",
+        "timestamp": "2026-12-03",
+        "source": "مطلوب تحديده",
+        "text": "[مطلوب تحديده: الحقول الإضافية المطلوبة داخل ملف كل عميل وتاجر]"
+      }
+    ],
+    "rejected": [
+      {
+        "entry_id": "CRM-R1",
+        "timestamp": "2026-12-03",
+        "source": "هندسي",
+        "text": "ممنوع تكرار الـ ID أو تغييره عند نقل الكيان من عميل مستهدف إلى تاجر."
+      }
+    ],
+    "current_state": [
+      {
+        "entry_id": "CRM-S1",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 21",
+        "text": "الأرشيف أصبح نشطاً بأول 39 بطاقة كيان حقيقية (archive/ARCHIVE_INDEX.md) وفهرس لأعلى 250 محادثة كوينز (extracted/w4b/coin_chats_priority.json)."
+      },
+      {
+        "entry_id": "CRM-S2",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 24",
+        "text": "تفعيل البحث الفوري عبر cli.py search-memory وتجهيز بطاقة التوجيه الموحدة لوكلاء GitHub في GITHUB_AGENTS_START.md."
+      }
+    ],
+    "evidence": [
+      {
+        "entry_id": "CRM-E1",
+        "timestamp": "2026-12-03",
+        "source": "ملفات المشروع",
+        "text": "config/settings.json + engines/entity_manager.py + guards/integrity_guard.py"
+      }
+    ]
+  }
+}

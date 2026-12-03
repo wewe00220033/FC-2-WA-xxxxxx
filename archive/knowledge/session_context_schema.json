@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T05:30:55+02:00",
+  "description": "ملخص خريطة السياق والجلسات المستخلصة من WhatsApp Business",
+  "active_sessions": {
+    "w4b_summary": {
+      "total_chats": 21222,
+      "distinct_coin_business_chats": 8329,
+      "total_messages": 1386407,
+      "total_jids": 564852,
+      "date_range": {
+        "min": "2023-03-15 23:09:03",
+        "max": "2026-12-03 03:53:41"
+      },
+      "registered_business_groups": 14,
+      "registered_priority_contacts": 25,
+      "coin_media_manifest_entries": 10000,
+      "coin_media_found_on_disk": 9999
+    }
+  }
+}

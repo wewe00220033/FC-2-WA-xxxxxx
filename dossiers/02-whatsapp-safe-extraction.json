@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "slug": "02-whatsapp-safe-extraction",
+  "title": "سحب آلاف محادثات واتساب والفويسات بأمان 100%",
+  "summary": "استخراج آلاف الشاتات والفويسات والصور من أندرويد بأأمن طريقة بدون خطر حظر ومعالجة أزمة الرقم والجروبات.",
+  "status": "COMPLETED",
+  "updated_at": "2026-12-03T08:01:00+02:00",
+  "sections": {
+    "confirmed": [
+      {
+        "entry_id": "WA-01",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 2",
+        "text": "الآلاف من المحادثات والفويسات والصور موجودة حالياً داخل تطبيق واتساب على نفس موبايل أندرويد بالرقم الأصلي (مع إمكانية توصيل USB)."
+      },
+      {
+        "entry_id": "WA-02",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 1+2",
+        "text": "بعد قفل الرقم وإعادة تسجيله: خرجت من كل الجروبات، وأي رسالة جديدة بتفتح عند الطرف الآخر كمحادثة جديدة."
+      },
+      {
+        "entry_id": "WA-03",
+        "timestamp": "2026-12-03",
+        "source": "اختيار زيزو A4",
+        "text": "لا نلمس الموبايل ولا نكتب سكريبت سحب إلا بعد إكمال باقي الفويسات وتفاصيل البزنس أولاً."
+      },
+      {
+        "entry_id": "WA-04",
+        "timestamp": "2026-12-03",
+        "source": "الجولة 18 — أمر زيزو",
+        "text": "انتقال صريح إلى المرحلة 2: حفظ زيزو مفتاح التشفير ذو الـ 64 خانة ووصّل موبايل Honor عبر USB MTP، وتقتصر عملية السحب على WhatsApp Business (com.whatsapp.w4b) فقط باستثناء العادي وWhatsApp2Plus."
+      },
+      {
+        "entry_id": "WA-05",
+        "timestamp": "2026-12-03",
+        "source": "فحص النسخة المسحوبة + wainfo",
+        "text": "تم سحب Databases وBackups الخاصة بـ WhatsApp Business بالكامل: msgstore.db.crypt15 بحجم 829.55 MB (869,847,907 بايت) تم التحقق من هيدرها بأداة wainfo (نسخة 2.26.46.83، Key type: 1) مع wa.db.crypt15 وsmb_backup.db.crypt15 ومجلدات الميديا الأساسية (Documents, Audio, Video, Video Notes, Profile Photos, Quick Reply Attachments) وأحدث 24 مجلد أسبوعي من Voice Notes."
+      },
+      {
+        "entry_id": "WA-06",
+        "timestamp": "2026-12-03",
+        "source": "decrypt_w4b.ps1 + msgstore.db inspection",
+        "text": "نجح فك تشفير قواعد WhatsApp Business بالكامل محلياً بدون كشف المفتاح: msgstore.db (2,012,069,888 بايت، 331 جدولاً، 21,222 محادثة، 1,386,407 رسالة من 2023-03-15 إلى 2026-12-03، بينها 32,160 صورة و13,441 فويس مسجل)، مع wa.db وsmb_backup.db وchatsettingsbackup.db، وتم تصدير 20,520 ملف HTML و20,501 ملف JSON إلى extracted/w4b/exported."
+      },
+      {
+        "entry_id": "WA-07",
+        "timestamp": "2026-12-03",
+        "source": "تشخيص WinUsb + ADB_LIBUSB=1",
+        "text": "تم تشخيص سبب عدم ظهور موبايل Honor في adb devices رغم تفعيل USB Debugging وADB في وضع الشحن: واجهة USB\\VID_339B&PID_107D&MI_02 مربوطة بـ WINUSB بدون DeviceInterfaceGUIDs في الريجستري، وعند تشغيل adb.exe (37.0.0) مع ADB_LIBUSB=1 تم التقاط الجهاز فوراً بالحالة unauthorized (السيريال ACPR024328000355)."
+      },
+      {
+        "entry_id": "WA-08",
+        "timestamp": "2026-12-03",
+        "source": "سحب ADB مكتمل 100%",
+        "text": "تم السماح على الموبايل وسحب كامل ميديا WhatsApp Business عبر ADB_LIBUSB=1: إجمالي 35,754 ملفاً بحجم 2,618.29 MB على D:\\WhatsApp_Bridge_Concept\\extracted\\w4b\\Media (منها 20,114 صورة و12,834 فويس .opus و1,311 ستيكر وDocuments وVideo وAudio)، بجانب قواعد البيانات المفكوكة وتصدير 20,520 HTML و20,501 JSON."
+      },
+      {
+        "entry_id": "WA-09",
+        "timestamp": "2026-12-03",
+        "source": "pipeline_orchestrator.py",
+        "text": "دمج محادثات @lid المكررة عبر جدول jid_map (663 دمجاً فعلياً) ليصبح إجمالي المحادثات الموحدة 21,159 محادثة مرتبة بالأقدم أولاً بدون فقدان أي رسالة."
+      },
+      {
+        "entry_id": "WA-10",
+        "timestamp": "2026-12-03",
+        "source": "الجولة 23+24 — بوابة الريبو العام",
+        "text": "إعداد .gitignore لاستبعاد extracted/ (~4.7 GB بسبب قيود مساحة GitHub) وقواعد SQLite الحية ومفاتيح keys.* وتوثيق إغلاق جميع الأرقام والحسابات القديمة بالأرشيف."
+      }
+    ],
+    "open_decisions": [
+      {
+        "entry_id": "WA-O1",
+        "timestamp": "2026-12-03",
+        "source": "بحث بالدليل",
+        "text": "المسار الأأمن (0% خطر حظر): النسخ الاحتياطي الرسمي المشفر بـ 64-digit key + سحب قراءة فقط عبر adb.exe + فك تشفير msgstore.db.crypt15 أوفلاين بأداة wa-crypt-tools."
+      },
+      {
+        "entry_id": "WA-O2",
+        "timestamp": "2026-12-03",
+        "source": "التشغيل المحلي",
+        "text": "تشغيل زيزو لـ decrypt_w4b.ps1 محلياً بمفتاحه ذو الـ 64 خانة (مخفي في الذاكرة بدون لصقه في الشات) لفك msgstore.db وwa.db وتصدير JSON/HTML، واستكمال سحب الصور والفويسات الكبيرة عبر تفعيل USB Debugging (Honor Charge-Only ADB) أو دفعات MTP."
+      }
+    ],
+    "needs_clarification": [
+      {
+        "entry_id": "WA-Q2",
+        "timestamp": "2026-12-03",
+        "source": "تنبيه أمان ما بعد السحب",
+        "text": "[مكتمل السحب — خطوة أمان موصى بها لزيزو: تغيير مفتاح التشفير ذو الـ 64 خانة في إعدادات واتساب بيزنس كما قرر بعد أن أرسله في الجولة 21]"
+      }
+    ],
+    "rejected": [
+      {
+        "entry_id": "WA-R1",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 2",
+        "text": "ممنوع التصدير اليدوي (Export Chat) رقم برقم لأنه يستحيل مع آلاف الأرقام."
+      },
+      {
+        "entry_id": "WA-R2",
+        "timestamp": "2026-12-03",
+        "source": "بحث بالدليل",
+        "text": "ممنوع مكتبات الأتمتة غير الرسمية (Baileys / whatsapp-web.js) وتطبيقات التصدير بالمتجر وواتساب المعدل لوجود خطر حظر مؤكد."
+      }
+    ],
+    "current_state": [
+      {
+        "entry_id": "WA-S1",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 21",
+        "text": "اكتمل سحب واستخراج وفك تشفير وتصدير WhatsApp Business بنسبة 100% أوفلاين (0% خطر حظر) — إجمالي 35,754 ملف ميديا و21,222 شات ومليون و386 ألف رسالة جاهزة على القرص."
+      },
+      {
+        "entry_id": "WA-S2",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 24",
+        "text": "فحص validate_public_repo_ready نجح (0 أخطاء، 0 ملفات >= 50 MB خارج extracted/، 0 أسرار) والريبو جاهز للنشر النظيف على GitHub."
+      }
+    ],
+    "evidence": [
+      {
+        "entry_id": "WA-E1",
+        "timestamp": "2026-12-03",
+        "source": "فحص قرص",
+        "text": "D:/اندرويد/adb.exe (متاح على الجهاز)"
+      },
+      {
+        "entry_id": "WA-E2",
+        "timestamp": "2026-12-03",
+        "source": "بحث ويب موثق",
+        "text": "End-to-End Encrypted Backup (64-digit key) + wa-crypt-tools (wadecrypt)"
+      },
+      {
+        "entry_id": "WA-E3",
+        "timestamp": "2026-12-03",
+        "source": "wainfo check",
+        "text": "extracted/w4b/Databases/msgstore.db.crypt15 verified by wainfo.exe (exit 0, Key type: 1, WhatsApp version 2.26.46.83) + extracted/w4b/Backups/wa.db.crypt15"
+      },
+      {
+        "entry_id": "WA-E4",
+        "timestamp": "2026-12-03",
+        "source": "محرك الفك الأوفلاين",
+        "text": "engines/w4b_decrypt.py + decrypt_w4b.ps1 + pull_w4b_media.ps1 (wa-crypt-tools 0.1.0 + WhatsApp-Chat-Exporter 0.13.1)"
+      },
+      {
+        "entry_id": "WA-E5",
+        "timestamp": "2026-12-03",
+        "source": "decrypt_summary.json + SQLite ro check",
+        "text": "extracted/w4b/decrypted/msgstore.db (2,012,069,888 B, 21,222 chats, 1,386,407 msgs) + extracted/w4b/exported/ (20,520 HTML, 20,501 JSON)"
+      },
+      {
+        "entry_id": "WA-E6",
+        "timestamp": "2026-12-03",
+        "source": "ADB_LIBUSB=1 test",
+        "text": "ADB_LIBUSB=1 + adb.exe 37.0.0 detected ACPR024328000355 unauthorized (VID_339B&PID_107D&MI_02 WinUsb)"
+      },
+      {
+        "entry_id": "WA-E7",
+        "timestamp": "2026-12-03",
+        "source": "ADB pull log",
+        "text": "extracted/w4b/Media: 35,754 files / 2,618.29 MB (Images 20,114 + Voice Notes 12,834 + Stickers 1,311 + Excluded Stickers 216 + Docs 158 + Audio 85 + Gifs 20 + Video 11 + small dirs)"
+      }
+    ]
+  }
+}

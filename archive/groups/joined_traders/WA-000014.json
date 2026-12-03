@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000014",
+  "identifier": "120363419308685608@g.us",
+  "normalized_identifier": "120363419308685608@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "أعلى سعر كوينز 🔹 السنيورة",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 347 | تطابق كوينز: 102 | آخر نشاط: 2025-11-03",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 19803,
+    "total_messages": 347,
+    "coin_hits": 102,
+    "last_active": "2025-11-03"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

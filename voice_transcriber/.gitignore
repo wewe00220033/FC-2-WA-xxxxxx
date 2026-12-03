@@ -1,0 +1,45 @@
+# Secret Keys & Environment Variables (DO NOT COMMIT)
+keys.txt
+keys.json
+.env
+*.env
+.local/
+.secrets/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Runtime state (jobs journal, resume data) — never commit (ghost-job trap: a stale line gets resumed at boot)
+state/
+*.ndjson
+*.corrupt-*
+data/
+.smoke_failover/
+roles.json
+settings.json
+transcripts/
+memory/
+drafts/
+pipeline.json
+
+# Phase 5 runtime artifacts (CCTV logs, incident reports, persistence probe) — never commit
+logs/
+incidents/
+.persist_probe
+backups/
+
+# deploy archive produced by tools/pack_deploy.py
+deploy_ready.zip
+
+# Release and deploy packages
+deploy_latest.zip
+releases/
+
+*.local_backup

@@ -1,0 +1,38 @@
+# Large extracted backups & local customer binaries (~4.7 GB — excluded due to GitHub size limits & hygiene)
+extracted/
+extracted/**
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime SQLite pipelines, per-chat reports & raw secrets (NEVER push live tokens/keys!)
+state/*.db
+state/*.db-wal
+state/*.db-shm
+state/queue_reports/
+*.env
+.env*
+.secrets/
+voice_transcriber/keys.txt
+voice_transcriber/keys.json
+voice_transcriber/data/
+voice_transcriber/state/
+voice_transcriber/logs/
+voice_transcriber/incidents/
+voice_transcriber/transcripts/
+voice_transcriber/memory/
+voice_transcriber/drafts/
+voice_transcriber/backups/
+voice_transcriber/deploy_*.zip
+voice_transcriber/*.local_backup
+voice_transcriber/زيزو/
+voice_transcriber/رابط*
+!voice_transcriber/glossary.json

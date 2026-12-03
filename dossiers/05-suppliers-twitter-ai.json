@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "slug": "05-suppliers-twitter-ai",
+  "title": "استعادة موردين تويتر والأجانب والبحث بالذكاء الاصطناعي",
+  "summary": "الرجوع للموردين القدام على تويتر واكتشاف موردين جدد موثوقين بالـ AI.",
+  "status": "ACTIVE",
+  "updated_at": "2026-12-03T01:49:13+02:00",
+  "sections": {
+    "confirmed": [
+      {
+        "entry_id": "SUP-01",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 2",
+        "text": "حساب تويتر (X) شغال حالياً، والهدف استعادة الموردين القدام والبحث عن موردين جدد موثوقين بالـ AI."
+      }
+    ],
+    "open_decisions": [
+      {
+        "entry_id": "SUP-O1",
+        "timestamp": "2026-12-03",
+        "source": "مؤجل للمرحلة القادمة",
+        "text": "بناء معايير تقييم الثقة والضمانات للموردين الأجانب وربطهم بـ archive/contacts/suppliers_external."
+      }
+    ],
+    "needs_clarification": [
+      {
+        "entry_id": "SUP-Q1",
+        "timestamp": "2026-12-03",
+        "source": "مطلوب تحديده",
+        "text": "[مطلوب تحديده: معايير الثقة والتحقق المعتمدة عندك لاختيار الموردين الأجانب على تويتر]"
+      }
+    ],
+    "rejected": [],
+    "current_state": [
+      {
+        "entry_id": "SUP-S1",
+        "timestamp": "2026-12-03",
+        "source": "النظام",
+        "text": "محور جاهز للاستقبال بعد إغلاق توثيق الواتساب والشغل."
+      }
+    ],
+    "evidence": [
+      {
+        "entry_id": "SUP-E1",
+        "timestamp": "2026-12-03",
+        "source": "ملفات المشروع",
+        "text": "archive/contacts/suppliers_external/"
+      }
+    ]
+  }
+}

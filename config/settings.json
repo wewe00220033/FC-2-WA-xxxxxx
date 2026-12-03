@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.1.0",
+  "project_name": "WhatsApp_Bridge_Concept",
+  "language": "ar-EG",
+  "encoding": "utf-8",
+  "paths": {
+    "qa_log_md": "CONVERSATION_QA.md",
+    "qa_log_json": "state/qa_history.json",
+    "decisions_json": "state/decisions_history.json",
+    "decisions_md": "DECISIONS_HISTORY.md",
+    "snapshots_dir": "state/snapshots",
+    "id_counter_json": "state/id_counter.json",
+    "dossiers_dir": "dossiers",
+    "registry_json": "archive/registry.json",
+    "archive_root": "archive",
+    "knowledge_dir": "archive/knowledge",
+    "extracted_dir": "extracted",
+    "tools_json": "state/tools_catalog.json",
+    "tools_md": "TOOLS_AND_REFERENCES.md",
+    "prompts_md": "PROMPTS_PACK.md",
+    "agents_md": "AGENTS.md",
+    "progress_md": "PROGRESS.md",
+    "resume_md": "RESUME.md",
+    "index_md": "INDEX.md",
+    "handoff_md": "HANDOFF.md",
+    "readme_md": "README.md",
+    "pipeline_db": "state/pipeline.db",
+    "queue_reports_dir": "state/queue_reports",
+    "voice_transcriber_dir": "voice_transcriber"
+  },
+  "id_format": {
+    "prefix": "WA",
+    "separator": "-",
+    "pad_width": 6
+  },
+  "classifications": {
+    "contact": {
+      "customer_seller": {
+        "dir": "archive/contacts/customers_sellers",
+        "label_ar": "عميل (شراء كوينز منه)"
+      },
+      "customer_target": {
+        "dir": "archive/contacts/customers_targets",
+        "label_ar": "عميل مستهدف"
+      },
+      "merchant_wa": {
+        "dir": "archive/contacts/merchants_wa",
+        "label_ar": "تاجر واتساب (بيع له)"
+      },
+      "supplier_external": {
+        "dir": "archive/contacts/suppliers_external",
+        "label_ar": "مورد خارجي (تويتر / أجانب)"
+      },
+      "unclassified_contact": {
+        "dir": "archive/contacts/unclassified",
+        "label_ar": "جهة اتصال غير مصنفة"
+      }
+    },
+    "group": {
+      "group_owned_private": {
+        "dir": "archive/groups/my_private",
+        "label_ar": "جروب خاص بيا"
+      },
+      "group_owned_traders": {
+        "dir": "archive/groups/my_traders",
+        "label_ar": "جروب تجار خاص بيا (أدمن)"
+      },
+      "group_joined_traders": {
+        "dir": "archive/groups/joined_traders",
+        "label_ar": "جروب تجار مشترك فيه"
+      },
+      "group_joined_other": {
+        "dir": "archive/groups/joined_other",
+        "label_ar": "جروب عام مشترك فيه"
+      },
+      "group_unclassified": {
+        "dir": "archive/groups/unclassified",
+        "label_ar": "جروب غير مصنف"
+      }
+    }
+  },
+  "dossier_sections": [
+    {
+      "key": "confirmed",
+      "title_ar": "مؤكد وثابت (Confirmed)",
+      "description_ar": "الحقائق والقرارات المعتمدة نهائياً"
+    },
+    {
+      "key": "open_decisions",
+      "title_ar": "مفتوح بدون قرار نهائي (Open)",
+      "description_ar": "مسارات أو خيارات قيد النقاش ولم يُحسم قرارها بعد"
+    },
+    {
+      "key": "needs_clarification",
+      "title_ar": "يحتاج توضيح / ناقص (Needs Clarification)",
+      "description_ar": "نقاط غير مفهومة أو بانتظار استكمال الفويسات"
+    },
+    {
+      "key": "rejected",
+      "title_ar": "مستبعد وممنوع (Rejected)",
+      "description_ar": "الأدوات والطرق الممنوعة أو المرفوضة نهائياً"
+    },
+    {
+      "key": "current_state",
+      "title_ar": "الوضع الحالي (Current State)",
+      "description_ar": "آخر حالة فعلية وقف عندها هذا المحور"
+    },
+    {
+      "key": "evidence",
+      "title_ar": "الأدلة والمصادر (Evidence)",
+      "description_ar": "مسارات الملفات وروابط المراجع المؤكدة على الجهاز"
+    }
+  ],
+  "decision_rules": {
+    "history_order": "oldest_first",
+    "allow_delete": false,
+    "auto_snapshot_on_change": true
+  },
+  "decision_arbiter": {
+    "judge_a": {
+      "id": "gemini_decision_1",
+      "model": "gemini-decision-1",
+      "api_version": "v1beta",
+      "supported_types": ["noul", "choice", "score"]
+    },
+    "judge_b": {
+      "id": "jev_ai",
+      "provider_dir": "D:/SMS/.hRhR_gateway-service/.AAA_GGG_iii_VIBE_CODING_مجلد_المزودين/jev-ai.pro",
+      "client_script": "01_jev_client.py",
+      "text_model": "jev-latest",
+      "image_model": "clef-flash",
+      "audio_model": "clef-omni",
+      "supported_types": ["noul", "choice", "score"]
+    },
+    "consensus": {
+      "require_exact_choice_match": true,
+      "min_confidence": 0.90,
+      "min_probability": 0.85,
+      "max_probability_delta": 0.05,
+      "min_top2_margin": 0.15,
+      "escalate_target": "arbiter_llm_or_fixed_rule"
+    }
+  },
+  "knowledge_mining": {
+    "faq_file": "archive/knowledge/faq_patterns.json",
+    "owner_reply_audit_file": "archive/knowledge/owner_reply_audit.json",
+    "pricing_history_file": "archive/knowledge/pricing_history.json",
+    "session_context_file": "archive/knowledge/session_context_schema.json"
+  },
+  "guards": {
+    "forbid_whisper": true,
+    "forbid_manual_bulk_export": true,
+    "forbid_unofficial_wa_clients": true,
+    "secret_patterns_check": true,
+    "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber"],
+    "max_entity_file_bytes": 5242880,
+    "max_git_file_mb": 50,
+    "required_gitignore_entries": ["extracted/", "voice_transcriber/keys.txt", "voice_transcriber/keys.json"]
+  },
+  "pipeline": {
+    "strict_sequential_mode": true,
+    "merge_lid_via_jid_map": true,
+    "queues": ["text_queue", "media_queue"],
+    "require_three_gates": true,
+    "compaction_greeting_patterns": [
+      "السلام عليكم",
+      "وعليكم السلام",
+      "وعليكم السلام ورحمة الله",
+      "اهلا",
+      "أهلا",
+      "صباح الخير",
+      "مساء الخير",
+      "ازيك",
+      "إزيك",
+      "عامل ايه",
+      "تمام",
+      "الحمد لله",
+      "شكرا",
+      "شكراً",
+      "تسلم",
+      "حبيبي",
+      "ماشي",
+      "ok"
+    ],
+    "topic_detectors": {
+      "coins_fc": ["كوينز", "كوين", "fifa", "fc 26", "fc26", "fc 25", "fc25", "fc 24", "fc24", "فيفا", "ea fc"],
+      "accounts_sharing": ["فول", "برايمري", "سكندري", "primary", "secondary", "تضمين", "حسابات", "اكونت", "ستور", "emails", "full account"],
+      "snipe_trade": ["سنايب", "snipe", "استوك", "تجار", "تاجر", "مورد", "جملة", "ويب اب", "web app"],
+      "bots_subscriptions": ["بوت", "تليجرام", "telegram", "اشتراك", "شاهد", "netflix", "gpt"]
+    },
+    "old_accounts_note": "جميع الأرقام والحسابات والإيميلات وكلمات المرور القديمة في أرشيف الشاتات مغلقة ومتوقفة تماماً ولا يوجد فيها حساب نشط."
+  }
+}

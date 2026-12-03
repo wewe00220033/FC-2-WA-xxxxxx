@@ -1,0 +1,215 @@
+# -*- coding: utf-8 -*-
+"""Unified CLI for WhatsApp_Bridge_Concept memory, decisions, entities, arbiter, and tools."""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import os
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engines.decision_arbiter import JudgeVote, evaluate_consensus, probe_configured_judges  # noqa: E402
+from engines.decision_ledger import add_decision, revise_decision, rollback_decision  # noqa: E402
+from engines.dossier_sync import ensure_knowledge_schemas, sync_index_and_handoff  # noqa: E402
+from engines.entity_manager import (  # noqa: E402
+    ensure_archive_structure,
+    reclassify_entity,
+    register_or_update_entity,
+)
+from engines.qa_logger import (  # noqa: E402
+    append_qa_turn,
+    parse_antigravity_transcript_turns,
+    rebuild_qa_from_turns,
+)
+from engines.tools_catalog import upsert_tool_entry  # noqa: E402
+from engines.knowledge_miner import mine_msgstore_knowledge  # noqa: E402
+from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch, search_memory_fts  # noqa: E402
+from engines.w4b_decrypt import decrypt_and_export_w4b  # noqa: E402
+from guards.integrity_guard import validate_project, validate_public_repo_ready  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="WhatsApp_Bridge_Concept CLI")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_ver = sub.add_parser("verify", help="Run all integrity guards")
+    p_ver.add_argument("--public-repo", action="store_true", help="Also verify .gitignore, file sizes, and public GitHub hygiene")
+    sub.add_parser("sync", help="Rebuild INDEX, HANDOFF, PROGRESS, and RESUME")
+    sub.add_parser("init-archive", help="Ensure configured archive and knowledge folders exist")
+    sub.add_parser("probe-judges", help="Check readiness of Gemini Decision 1 & Jev AI config")
+
+    p_qa = sub.add_parser("log-qa", help="Append verbatim Q&A turn to Rayeh Gay log")
+    p_qa.add_argument("--user", required=True)
+    p_qa.add_argument("--assistant", required=True)
+    p_qa.add_argument("--source", default="voice+chat")
+
+    p_tr = sub.add_parser("sync-transcript", help="Rebuild Rayeh Gay log verbatim from Antigravity transcript_full.jsonl")
+    p_tr.add_argument("--transcript", required=True)
+
+    p_dec = sub.add_parser("add-decision", help="Create a new tracked decision")
+    p_dec.add_argument("--id", required=True)
+    p_dec.add_argument("--title", required=True)
+    p_dec.add_argument("--items", nargs="+", required=True)
+    p_dec.add_argument("--reason", default="")
+    p_dec.add_argument("--dossier", default="")
+
+    p_rev = sub.add_parser("revise-decision", help="Add new revision (oldest-first) to decision")
+    p_rev.add_argument("--id", required=True)
+    p_rev.add_argument("--items", nargs="+", required=True)
+    p_rev.add_argument("--reason", required=True)
+
+    p_rb = sub.add_parser("rollback-decision", help="Rollback decision to an older version")
+    p_rb.add_argument("--id", required=True)
+    p_rb.add_argument("--to-version", type=int, required=True)
+    p_rb.add_argument("--reason", default="")
+
+    p_ent = sub.add_parser("register-entity", help="Register or update a contact/group entity")
+    p_ent.add_argument("--identifier", required=True)
+    p_ent.add_argument("--type", required=True, dest="entity_type")
+    p_ent.add_argument("--category", required=True)
+    p_ent.add_argument("--name", default="")
+    p_ent.add_argument("--notes", default="")
+
+    p_re = sub.add_parser("reclassify-entity", help="Move an entity to a new category keeping its ID")
+    p_re.add_argument("--id", required=True)
+    p_re.add_argument("--category", required=True)
+    p_re.add_argument("--reason", default="")
+
+    p_tool = sub.add_parser("add-tool", help="Add or update an external tool/reference entry")
+    p_tool.add_argument("--id", required=True)
+    p_tool.add_argument("--name", required=True)
+    p_tool.add_argument("--category", required=True)
+    p_tool.add_argument("--pricing", required=True)
+    p_tool.add_argument("--source", required=True)
+    p_tool.add_argument("--url", default="")
+    p_tool.add_argument("--role", required=True)
+    p_tool.add_argument("--adopt", required=True)
+    p_tool.add_argument("--risk", default="")
+
+    p_arb = sub.add_parser("arbitrate-check", help="Evaluate dual-judge consensus from two normalized votes")
+    p_arb.add_argument("--choice-a", required=True)
+    p_arb.add_argument("--prob-a", type=float, required=True)
+    p_arb.add_argument("--conf-a", type=float, required=True)
+    p_arb.add_argument("--choice-b", required=True)
+    p_arb.add_argument("--prob-b", type=float, required=True)
+    p_arb.add_argument("--conf-b", type=float, required=True)
+
+    p_dec_w4b = sub.add_parser("decrypt-w4b", help="Decrypt WhatsApp Business crypt15 DBs locally using 64-digit key")
+    p_dec_w4b.add_argument("--key-env", default="WA_64_KEY", help="Environment variable holding 64-digit hex key")
+    p_dec_w4b.add_argument("--interactive", action="store_true", help="Prompt securely for 64-digit key in local terminal")
+    p_dec_w4b.add_argument("--export", action="store_true", help="Also run WhatsApp-Chat-Exporter to HTML/JSON")
+
+    p_mine = sub.add_parser("mine-knowledge", help="Extract safe business/FAQ/group analytics from decrypted msgstore.db")
+    p_mine.add_argument("--register-groups", type=int, default=12, help="Max FC/coin trade groups to register with WA IDs")
+    p_mine.add_argument("--register-contacts", type=int, default=20, help="Max high-activity coin contacts to register as unclassified")
+
+    sub.add_parser("build-queues", help="Merge @lid chats via jid_map and build sequential text_queue + media_queue")
+
+    p_qb = sub.add_parser("run-queue-batch", help="Run strict sequential batch (default dry-run = 0 live API calls)")
+    p_qb.add_argument("--queue", default="text_queue", choices=["text_queue", "media_queue"])
+    p_qb.add_argument("--batch-size", type=int, default=10)
+    p_qb.add_argument("--dry-run", action="store_true", help="Strict pre-flight mode with zero live voice/vision API calls")
+
+    p_sm = sub.add_parser("search-memory", help="Search compacted chat memories in SQLite FTS5")
+    p_sm.add_argument("--query", required=True)
+    p_sm.add_argument("--limit", type=int, default=10)
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "verify":
+        res = validate_public_repo_ready(ROOT) if args.public_repo else validate_project(ROOT)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    if args.cmd == "sync":
+        print(json.dumps(sync_index_and_handoff(ROOT), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "init-archive":
+        out = {
+            "archive_dirs": ensure_archive_structure(ROOT),
+            "knowledge_schemas": ensure_knowledge_schemas(ROOT),
+        }
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "probe-judges":
+        print(json.dumps(probe_configured_judges(ROOT), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "log-qa":
+        print(json.dumps(append_qa_turn(ROOT, user_text=args.user, assistant_text=args.assistant, source=args.source), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "sync-transcript":
+        turns = parse_antigravity_transcript_turns(args.transcript)
+        print(json.dumps(rebuild_qa_from_turns(ROOT, turns_payload=turns), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "add-decision":
+        print(json.dumps(add_decision(ROOT, decision_id=args.id, title=args.title, items=args.items, reason=args.reason, dossier_slug=args.dossier), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "revise-decision":
+        print(json.dumps(revise_decision(ROOT, decision_id=args.id, new_items=args.items, reason=args.reason), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "rollback-decision":
+        print(json.dumps(rollback_decision(ROOT, decision_id=args.id, target_version=args.to_version, reason=args.reason), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "register-entity":
+        print(json.dumps(register_or_update_entity(ROOT, identifier=args.identifier, entity_type=args.entity_type, category=args.category, display_name=args.name, notes=args.notes), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "reclassify-entity":
+        print(json.dumps(reclassify_entity(ROOT, entity_id=args.id, new_category=args.category, reason=args.reason), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "add-tool":
+        print(json.dumps(upsert_tool_entry(
+            ROOT,
+            tool_id=args.id,
+            name=args.name,
+            category=args.category,
+            pricing_model=args.pricing,
+            source_platform=args.source,
+            url=args.url,
+            role_in_project=args.role,
+            adopt_or_replicate=args.adopt,
+            risk_note=args.risk,
+        ), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "arbitrate-check":
+        res = evaluate_consensus(
+            ROOT,
+            vote_a=JudgeVote("gemini_decision_1", args.choice_a, args.prob_a, args.conf_a),
+            vote_b=JudgeVote("jev_ai", args.choice_b, args.prob_b, args.conf_b),
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "decrypt-w4b":
+        raw_key = getpass.getpass("Enter 64-digit key (hidden): ") if args.interactive else os.environ.get(args.key_env, "")
+        if not raw_key:
+            print(json.dumps({"ok": False, "error": "Missing 64-digit key (use --interactive or WA_64_KEY)"}, ensure_ascii=False))
+            return 2
+        res = decrypt_and_export_w4b(ROOT, hex_key=raw_key, run_export=args.export)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "mine-knowledge":
+        res = mine_msgstore_knowledge(ROOT, register_top_groups=args.register_groups, register_top_contacts=args.register_contacts)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "build-queues":
+        res = build_sequential_queues(ROOT)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "run-queue-batch":
+        # Safety lock: always dry_run=True until explicit live phase approval
+        res = run_queue_batch(ROOT, queue_name=args.queue, batch_size=args.batch_size, dry_run=True)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "search-memory":
+        res = search_memory_fts(ROOT, args.query, limit=args.limit)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

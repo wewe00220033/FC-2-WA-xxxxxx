@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T05:30:55+02:00",
+  "sample_size": 4000,
+  "description": "الأسئلة المتكررة المستخرجة إحصائياً من آلاف شاتات واتساب بيزنس وتصنيفاتها (بدون بيانات شخصية أو أسعار)",
+  "patterns": [
+    {
+      "pattern_id": "pricing_and_quantity",
+      "title_ar": "الاستفسار عن التسعير والكمية",
+      "hits_in_sample": 1222,
+      "recommended_action": "تجهيز رد ذكي مربوط بمحرك التسعير الحي بدون تثبيت أرقام قديمة"
+    },
+    {
+      "pattern_id": "transfer_and_payment",
+      "title_ar": "طريقة التحويل والدفع والاستلام (InstaPay / USDT / Telda / المحافظ)",
+      "hits_in_sample": 437,
+      "recommended_action": "توحيد رسالة شرح خطوات الدفع حسب وسيلة كل طرف"
+    },
+    {
+      "pattern_id": "turnaround_and_eta",
+      "title_ar": "مدة تنفيذ الطلب ومتابعة التوقيت (عادي 24س مقابل فوري 1س)",
+      "hits_in_sample": 407,
+      "recommended_action": "إرسال تحديث وقت تقريبي تلقائي لتقليل أسئلة المتابعة"
+    },
+    {
+      "pattern_id": "platform_compatibility",
+      "title_ar": "توافق المنصات (Xbox / PC / PS4 / PS5)",
+      "hits_in_sample": 285,
+      "recommended_action": "فلترة طلب المنصة في أول رسالة"
+    },
+    {
+      "pattern_id": "workflow_onboarding",
+      "title_ar": "شرح خطوات البيع والشراء والضمان للمبتدئين",
+      "hits_in_sample": 157,
+      "recommended_action": "الرد بقالب خطوات مرقم واضح بدون مصطلحات مربكة"
+    },
+    {
+      "pattern_id": "account_safety_and_ban",
+      "title_ar": "الأمان والحظر وتصفير الحساب والضمان",
+      "hits_in_sample": 58,
+      "recommended_action": "إيضاح قواعد الأمان وحدود التحويل بوضوح قبل التنفيذ"
+    }
+  ]
+}

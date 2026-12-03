@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T05:30:55+02:00",
+  "description": "إحصائيات الطلب والمنصات ووسائل الدفع عبر السنوات من msgstore.db + مقارنة هيكلية مع FC26_sale_coins_Bot (بدون عرض أسعار نقدية)",
+  "records": [
+    {
+      "record_id": "MKT-PLATFORMS",
+      "scope": "2023-2026_all_messages",
+      "platform_mentions": {
+        "xbox": 131039,
+        "pc": 74989,
+        "playstation": 10324
+      },
+      "note": "الإكس بوكس والـ PC سجلا أعلى تكرار إجمالي في الرسائل، مع نشاط مباشر لمنصات PS4/PS5 وPC في بوت FC26."
+    },
+    {
+      "record_id": "MKT-PAYMENTS",
+      "scope": "2023-2026_all_messages",
+      "payment_method_mentions": {
+        "instapay": 46749,
+        "usdt_crypto": 32191,
+        "telda": 10857,
+        "vodafone_cash": 8445,
+        "mobile_wallet_generic": 9029,
+        "bank_transfer": 2232,
+        "etisalat_cash": 1648,
+        "paypal": 1303,
+        "orange_cash": 68
+      },
+      "note": "InstaPay الأعلى محلياً يليه USDT/Crypto للتجار والموردين الخارجيين، ثم Telda والمحافظ والبنوك."
+    },
+    {
+      "record_id": "MKT-YEARLY",
+      "yearly_volume": [
+        {
+          "year": "2023",
+          "messages": 249694,
+          "voices": 2543,
+          "images": 7871
+        },
+        {
+          "year": "2024",
+          "messages": 606105,
+          "voices": 6759,
+          "images": 12621
+        },
+        {
+          "year": "2025",
+          "messages": 511168,
+          "voices": 4052,
+          "images": 10609
+        },
+        {
+          "year": "2026",
+          "messages": 19439,
+          "voices": 87,
+          "images": 1059
+        }
+      ]
+    }
+  ]
+}

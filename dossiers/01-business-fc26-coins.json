@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "slug": "01-business-fc26-coins",
+  "title": "بيزنس كوينز FC 26 (العملاء والتجار والموردين)",
+  "summary": "كل تفاصيل دورة الشغل: الشراء من العملاء، البيع لتجار واتساب وموردين تويتر والأجانب، والتحويلات.",
+  "status": "ACTIVE",
+  "updated_at": "2026-12-03T08:01:00+02:00",
+  "sections": {
+    "confirmed": [
+      {
+        "entry_id": "BIZ-01",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 1+2",
+        "text": "المجال هو شراء كوينز لعبة FC 26 من عملاء وبيعها لتجار واتساب وموردين أجانب على منصات PS وPC وXbox."
+      },
+      {
+        "entry_id": "BIZ-02",
+        "timestamp": "2026-12-03",
+        "source": "فحص الجهاز",
+        "text": "تم العثور على مشروع بوت التليجرام السابق FC26_sale_coins_Bot وعلى فكرة Smart Bridge القديمة."
+      },
+      {
+        "entry_id": "BIZ-03",
+        "timestamp": "2026-12-03",
+        "source": "تحليل ملفات FC المسحوبة",
+        "text": "من بوت FC26_sale_coins_Bot: المنصات المدعومة PS4/PS5 وXbox One/Series وPC (Origin/Steam/Epic)، مع نوعي تحويل (عادي 24 ساعة مقابل فوري ساعة واحدة) و7 وسائل دفع محلية (فودافون كاش، اتصالات كاش، أورنج كاش، وي كاش، محفظة بنكية، تيلدا، إنستاباي) وحد كميات من 50 ألف إلى 10 مليون بمضاعفات 10 آلاف."
+      },
+      {
+        "entry_id": "BIZ-04",
+        "timestamp": "2026-12-03",
+        "source": "ملفات الموبايل المنسوخة",
+        "text": "تم سحب fc26_bot.db من الموبايل (يضم جداول wallet وloyalty_points وtransactions وregistration_data وwhatsapp_network وpayment_network) بالإضافة إلى كتالوج FC26_IMPERIAL_EDITION.csv لإصدارات PS5/PS4/XBOX (Full Account / Primary Share / Secondary Share) بدون خلط حسابات الكوينز بالبوتات الجانبية."
+      },
+      {
+        "entry_id": "BIZ-05",
+        "timestamp": "2026-12-03",
+        "source": "تعدين msgstore.db (1.38M رسالة)",
+        "text": "من واقع 8,329 شات كوينز (من 2023-03-15 لـ 2026-12-03): ذروة النشاط كانت في 2024 (606,105 رسالة و6,759 فويس) ثم 2025 (511,168 رسالة)؛ وتكرار المنصات في الرسائل: xbox (131,039)، pc (74,989)، playstation (10,324)، ووسائل الدفع: InstaPay (46,749)، USDT/Crypto (32,191)، Telda (10,857)، المحافظ/Vodafone Cash (17,474+)، تحويل بنكي (2,232)، PayPal (1,303)."
+      },
+      {
+        "entry_id": "BIZ-06",
+        "timestamp": "2026-12-03",
+        "source": "archive/knowledge/*",
+        "text": "تم استخراج 6 أنماط أسئلة متكررة للعملاء (أبرزها التسعير والكمية، التحويل والدفع، مدة التنفيذ عادي vs فوري، توافق المنصات، خطوات الشغل، والأمان/الحظر) ومراجعة أنماط ردود المالك (530,494 رسالة مرسلة)."
+      },
+      {
+        "entry_id": "BIZ-07",
+        "timestamp": "2026-12-03",
+        "source": "زيزو + التحقق المعماري",
+        "text": "تغطية محاور البيزنس ديناميكياً في الطابور ومضغوط الذاكرة: كوينز FC، الحسابات والتضمين (Full/Primary/Secondary)، السنايب والتجارة، البوتات والاشتراكات، مع قابلية اكتشاف أي مواضيع جديدة تلقائياً."
+      },
+      {
+        "entry_id": "BIZ-08",
+        "timestamp": "2026-12-03",
+        "source": "تصريح زيزو — الجولة 23",
+        "text": "جميع أرقام الهواتف والإيميلات وكلمات المرور وحسابات العملاء القديمة في أرشيف الشاتات مغلقة ومتوقفة تماماً ولا يوجد أي حساب نشط فيها نهائياً."
+      }
+    ],
+    "open_decisions": [
+      {
+        "entry_id": "BIZ-O1",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 2",
+        "text": "تحديد طريقة ربط قواعد بيانات بوت FC 26 مع سجل عملاء وتجار الواتساب."
+      },
+      {
+        "entry_id": "BIZ-O2",
+        "timestamp": "2026-12-03",
+        "source": "تجهيز الدمج",
+        "text": "مطابقة بنية wallet وloyalty_points وcoin_prices مع قاعدة بيانات شاتات واتساب بيزنس بعد فك تشفيرها محلياً (إخفاء/حماية الأسعار والأسرار أثناء العرض)."
+      }
+    ],
+    "needs_clarification": [
+      {
+        "entry_id": "BIZ-Q1",
+        "timestamp": "2026-12-03",
+        "source": "محدّد جزئياً — متبقي بعد فك الشاتات",
+        "text": "[مطلوب تحديده من شاتات واتساب بيزنس المفكوكة: خريطة التجار والموردين الأجانب الفعليين وقواعد التفرقة بينهم وبين العملاء في الشاتات اليومية]"
+      }
+    ],
+    "rejected": [
+      {
+        "entry_id": "BIZ-R1",
+        "timestamp": "2026-12-03",
+        "source": "فويس زيزو 2",
+        "text": "عدم خلط المشروع مع مشاريع أخرى مثل OSRS أو متابعين إنستجرام."
+      },
+      {
+        "entry_id": "BIZ-R2",
+        "timestamp": "2026-12-03",
+        "source": "فرز ملفات الجهاز والموبايل",
+        "text": "استبعاد البوتات الجانبية الموجودة في نفس المجلدات مثل app_complete.py (بوت متابعين تيك توك freefollower.net داخل مجلد ea_fc_fifa_clone) وtelegram_bot.py (@snipe12_bot مع bot_database.db) لأنها غير خاصة ببيزنس كوينز FC 26."
+      }
+    ],
+    "current_state": [
+      {
+        "entry_id": "BIZ-S1",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 21",
+        "text": "اكتمل تعدين الإحصائيات والأنماط من كامل أرشيف WhatsApp Business (1,386,407 رسالة) وحُفظت في archive/knowledge/، مع بقاء الخطوة القادمة تفريغ فويسات أعلى التجار والعملاء لاستخلاص قواعد التفاصيل والتسعير."
+      },
+      {
+        "entry_id": "BIZ-S2",
+        "timestamp": "2026-12-03",
+        "source": "النظام — الجولة 24",
+        "text": "بناء طابوري text_queue (17,477 محادثة) وmedia_queue (3,682 محادثة) بالأقدم أولاً داخل state/pipeline.db مع فهرس SQLite FTS5 وتشغيل دفعة Dry-Run آمنة بدون استهلاك API."
+      }
+    ],
+    "evidence": [
+      {
+        "entry_id": "BIZ-E1",
+        "timestamp": "2026-12-03",
+        "source": "فحص قرص",
+        "text": "C:/Users/USER/Downloads/zizo/ea_fc_fifa_clone/ءؤ/45/ea-v3-fc-v3-fifa-v3-main/FC26_sale_coins_Bot/main.py"
+      },
+      {
+        "entry_id": "BIZ-E2",
+        "timestamp": "2026-12-03",
+        "source": "فحص قرص",
+        "text": "D:/SMS/W_whatsapppp/واتساب سحب داتا تلقائي يكون تطبيق/WhatsApp_Smart_Bridge_Concept.md"
+      },
+      {
+        "entry_id": "BIZ-E3",
+        "timestamp": "2026-12-03",
+        "source": "سحب الموبايل والكمبيوتر",
+        "text": "extracted/phone_fc_assets/fc26_bot.db + extracted/phone_fc_assets/from_Download/FC26_IMPERIAL_EDITION.csv + extracted/pc_fc_clone/ءؤ/45/ea-v3-fc-v3-fifa-v3-main/FC26_sale_coins_Bot/fc26_admin.db"
+      },
+      {
+        "entry_id": "BIZ-E4",
+        "timestamp": "2026-12-03",
+        "source": "فحص Everything (ev)",
+        "text": "نتائج بحث ev عبر C:/D:/F: أكدت عدم وجود أي مشاريع FC24/FC25 مستقلة أخرى غير ea_fc_fifa_clone على الكمبيوتر والملفات المسحوبة من الموبايل."
+      },
+      {
+        "entry_id": "BIZ-E5",
+        "timestamp": "2026-12-03",
+        "source": "cli.py mine-knowledge",
+        "text": "archive/knowledge/faq_patterns.json + pricing_history.json + owner_reply_audit.json + extracted/w4b/DEEP_ANALYSIS_REPORT.md"
+      }
+    ]
+  }
+}

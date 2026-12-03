@@ -1,0 +1,109 @@
+# -*- coding: utf-8 -*-
+"""Clean bridge connecting WhatsApp_Bridge_Concept sequential queue with localized voice_transcriber."""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import pathlib
+import sys
+from typing import Any
+
+VT_DIR = pathlib.Path(__file__).resolve().parent
+
+
+def _ensure_vt_env(vt_dir: pathlib.Path = VT_DIR) -> None:
+    """Guarantee voice_transcriber/config.py is loaded even if root workspace has a config/ dir."""
+    vt_resolved = vt_dir.resolve()
+    vt_str = str(vt_resolved)
+    if vt_str in sys.path:
+        sys.path.remove(vt_str)
+    sys.path.insert(0, vt_str)
+
+    cfg_path = vt_resolved / "config.py"
+    cfg_mod = sys.modules.get("config")
+    mod_file = getattr(cfg_mod, "__file__", None) if cfg_mod is not None else None
+    needs_reload = cfg_mod is None or not hasattr(cfg_mod, "Config") or not mod_file
+    if not needs_reload and mod_file:
+        needs_reload = pathlib.Path(mod_file).resolve() != cfg_path.resolve()
+    if cfg_path.is_file() and needs_reload:
+        spec = importlib.util.spec_from_file_location("config", str(cfg_path))
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["config"] = mod
+            spec.loader.exec_module(mod)
+
+
+def ensure_voice_glossary_applied(raw_text: str) -> tuple[str, str]:
+    """Return (raw_fixed, polished_fixed) using the localized Glossary without mutating hit stats unless live."""
+    _ensure_vt_env(VT_DIR)
+    g_file = VT_DIR / "glossary.json"
+    if not g_file.is_file():
+        return raw_text, raw_text
+    from glossary import Glossary  # type: ignore
+
+    gl = Glossary(str(g_file))
+    raw_out, _ = gl.apply(raw_text, target="raw", count_hits=False)
+    pol_out, _ = gl.apply(raw_text, target="polished", count_hits=False)
+    return raw_out, pol_out
+
+
+def get_voice_quota_status() -> dict[str, Any]:
+    """Inspect configured Gemini keys locally without printing any secret characters."""
+    _ensure_vt_env(VT_DIR)
+    from config import Config  # type: ignore
+
+    vt_str = str(VT_DIR)
+
+    has_keys_json = os.path.isfile(Config.KEYS_JSON_FILE)
+    has_keys_txt = os.path.isfile(Config.KEYS_TXT_FILE)
+    return {
+        "voice_transcriber_dir": vt_str,
+        "glossary_exists": os.path.isfile(Config.GLOSSARY_FILE),
+        "keys_json_present": has_keys_json,
+        "keys_txt_present": has_keys_txt,
+        "models_configured": list(Config.MODELS),
+        "ready_for_api_calls": has_keys_json or has_keys_txt,
+    }
+
+
+def process_voice_item_guarded(
+    audio_path: pathlib.Path,
+    *,
+    allow_api_calls: bool = False,
+) -> dict[str, Any]:
+    """
+    Transcribe one .opus file via local voice_transcriber when allow_api_calls=True.
+    In pre-flight/dry-run mode (allow_api_calls=False), verifies local audio availability only.
+    """
+    if not audio_path.is_file():
+        return {"status": "missing_on_disk", "raw": "", "polished": "", "error": "audio_file_not_found"}
+
+    if not allow_api_calls:
+        return {
+            "status": "deferred_dry_run",
+            "bytes": audio_path.stat().st_size,
+            "raw": "",
+            "polished": "",
+            "error": "",
+        }
+
+    _ensure_vt_env(VT_DIR)
+    import key_manager as km_mod  # type: ignore
+    from transcriber import DeferredError, transcribe_audio_file  # type: ignore
+
+    km_instance = getattr(km_mod, "key_manager", None)
+    if km_instance is None:
+        km_instance = km_mod.KeyManager()
+    keys_list = km_instance.data.get("keys", [])
+    if not keys_list:
+        return {"status": "paused_quota", "raw": "", "polished": "", "error": "no_gemini_keys_loaded"}
+
+    try:
+        raw_txt, model_used, _key_label = transcribe_audio_file(str(audio_path))
+        raw_fixed, pol_fixed = ensure_voice_glossary_applied(raw_txt)
+        return {"status": "done", "raw": raw_fixed, "polished": pol_fixed, "model": model_used, "error": ""}
+    except DeferredError as exc:
+        return {"status": "paused_quota", "raw": "", "polished": "", "error": str(exc)}
+    except Exception as exc:
+        return {"status": "failed", "raw": "", "polished": "", "error": f"{type(exc).__name__}: {exc}"}

@@ -1,0 +1,28 @@
+{
+  "entity_id": "WA-000027",
+  "identifier": "201018873570@s.whatsapp.net",
+  "normalized_identifier": "201018873570@s.whatsapp.net",
+  "entity_type": "contact",
+  "category": "unclassified_contact",
+  "display_name": "حساب كوينز (#271 | ...3570)",
+  "notes": "مستخرج تلقائياً من شات كوينز — إجمالي رسائل: 2721 | تطابق كوينز: 40 | فويسات: 129 | صور: 87 | آخر نشاط: 2024-07-19",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 271,
+    "total_messages": 2721,
+    "voice_notes": 129,
+    "images": 87,
+    "coin_hits": 40,
+    "last_active": "2024-07-19"
+  },
+  "created_at": "2026-12-03T05:30:54+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف unclassified_contact"
+    }
+  ]
+}

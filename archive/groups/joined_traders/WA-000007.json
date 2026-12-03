@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000007",
+  "identifier": "120363317338514439@g.us",
+  "normalized_identifier": "120363317338514439@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "1-Askalany FC26",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 5420 | تطابق كوينز: 2159 | آخر نشاط: 2026-05-02",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 21048,
+    "total_messages": 5420,
+    "coin_hits": 2159,
+    "last_active": "2026-05-02"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

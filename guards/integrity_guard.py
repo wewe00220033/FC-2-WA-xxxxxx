@@ -1,0 +1,223 @@
+# -*- coding: utf-8 -*-
+"""Deterministic integrity guard verifying IDs, decision history ordering, arbiter config, and prohibitions."""
+
+from __future__ import annotations
+
+import pathlib
+import re
+from typing import Any
+
+from engines.store import load_settings, read_json, resolve_cfg_path
+
+SECRET_RE = re.compile(
+    r"\bsk-[A-Za-z0-9_-]{8,}\b"
+    r"|\bgh[pousr]_[A-Za-z0-9]{16,}\b"
+    r"|\bAIza[0-9A-Za-z_-]{20,}\b"
+    r"|\bAKIA[0-9A-Z]{16}\b"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+)
+
+
+def _check_unique_classification_dirs(settings: dict[str, Any], errors: list[str]) -> None:
+    seen_dirs: set[str] = set()
+    for etype, cats in settings.get("classifications", {}).items():
+        for cat, cfg in cats.items():
+            d = cfg.get("dir", "").strip()
+            if not d:
+                errors.append(f"Empty dir in classifications.{etype}.{cat}")
+                continue
+            if d in seen_dirs:
+                errors.append(f"Duplicate classification dir '{d}' in settings.json")
+            seen_dirs.add(d)
+
+
+def _check_decisions(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    dec_path = resolve_cfg_path(root, settings, "decisions_json")
+    state = read_json(dec_path, default={"decisions": []})
+    seen_ids: set[str] = set()
+    for dec in state.get("decisions", []):
+        did = dec.get("decision_id", "")
+        if not did or did in seen_ids:
+            errors.append(f"Missing or duplicate decision_id: '{did}'")
+            continue
+        seen_ids.add(did)
+        hist = dec.get("history", [])
+        if not hist:
+            errors.append(f"Decision '{did}' has empty history")
+            continue
+        expected_versions = list(range(1, len(hist) + 1))
+        actual_versions = [r.get("version") for r in hist]
+        if actual_versions != expected_versions:
+            errors.append(f"Decision '{did}' history versions not monotonic oldest-first: {actual_versions}")
+        timestamps = [r.get("timestamp", "") for r in hist]
+        if timestamps != sorted(timestamps):
+            errors.append(f"Decision '{did}' timestamps are not ordered oldest-first")
+        if dec.get("current_version") != hist[-1].get("version"):
+            errors.append(f"Decision '{did}' current_version mismatch with latest history entry")
+        if dec.get("active_items") != hist[-1].get("items"):
+            errors.append(f"Decision '{did}' active_items out of sync with latest revision")
+
+
+def _check_entities(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    reg_path = resolve_cfg_path(root, settings, "registry_json")
+    counter_path = resolve_cfg_path(root, settings, "id_counter_json")
+    reg = read_json(reg_path, default={"key_to_id": {}, "entities": {}})
+    counter = read_json(counter_path, default={"last_seq": 0})
+    entities = reg.get("entities", {})
+    key_to_id = reg.get("key_to_id", {})
+
+    if len(set(key_to_id.values())) != len(key_to_id):
+        errors.append("Duplicate entity_id referenced in registry key_to_id")
+
+    max_seq = 0
+    for eid, meta in entities.items():
+        if meta.get("entity_id") != eid:
+            errors.append(f"Registry key '{eid}' mismatches metadata entity_id '{meta.get('entity_id')}'")
+        rel = meta.get("json_rel_path", "")
+        fpath = (root / rel).resolve()
+        if not fpath.is_file():
+            errors.append(f"Missing entity file on disk for '{eid}': {rel}")
+            continue
+        ent_data = read_json(fpath, default={})
+        if ent_data.get("entity_id") != eid:
+            errors.append(f"Entity file '{rel}' has mismatched entity_id")
+        m = re.search(r"(\d+)$", eid)
+        if m:
+            max_seq = max(max_seq, int(m.group(1)))
+
+    if int(counter.get("last_seq", 0)) < max_seq:
+        errors.append(f"id_counter last_seq ({counter.get('last_seq')}) < max assigned ID ({max_seq})")
+
+
+def _check_dossiers(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    d_dir = resolve_cfg_path(root, settings, "dossiers_dir")
+    required_keys = [s["key"] for s in settings.get("dossier_sections", [])]
+    if not d_dir.is_dir():
+        return
+    for jf in sorted(d_dir.glob("*.json")):
+        data = read_json(jf, default={})
+        secs = data.get("sections", {})
+        for rk in required_keys:
+            if rk not in secs or not isinstance(secs[rk], list):
+                errors.append(f"Dossier '{jf.name}' missing list section '{rk}'")
+
+
+def _check_arbiter_and_tools(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    arb = settings.get("decision_arbiter", {})
+    cons = arb.get("consensus", {})
+    min_conf = cons.get("min_confidence", 0.90)
+    max_delta = cons.get("max_probability_delta", 0.05)
+    if not (0.0 <= float(min_conf) <= 1.0):
+        errors.append(f"Invalid decision_arbiter.consensus.min_confidence: {min_conf}")
+    if not (0.0 <= float(max_delta) <= 1.0):
+        errors.append(f"Invalid decision_arbiter.consensus.max_probability_delta: {max_delta}")
+
+    if "tools_json" in settings.get("paths", {}):
+        tools_path = resolve_cfg_path(root, settings, "tools_json")
+        if tools_path.is_file():
+            tdata = read_json(tools_path, default={"tools": []})
+            seen_tids: set[str] = set()
+            for item in tdata.get("tools", []):
+                tid = item.get("tool_id", "")
+                if not tid or tid in seen_tids:
+                    errors.append(f"Missing or duplicate tool_id in tools_catalog.json: '{tid}'")
+                seen_tids.add(tid)
+
+
+def _check_prohibitions_and_secrets(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    guards_cfg = settings.get("guards", {})
+    if guards_cfg.get("forbid_whisper") is not True:
+        errors.append("Guard violation: guards.forbid_whisper must remain true")
+
+    if guards_cfg.get("secret_patterns_check", True):
+        skip_dirs = set(guards_cfg.get("skip_scan_dirs", ["__pycache__", ".git"]))
+        for p in root.rglob("*"):
+            if not p.is_file():
+                continue
+            rel_parts = set(p.relative_to(root).parts[:-1])
+            if rel_parts & skip_dirs:
+                continue
+            if p.suffix.lower() not in {".json", ".md", ".txt", ".py"}:
+                continue
+            if p.name == "integrity_guard.py" or p.name.startswith("test_"):
+                continue
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            if SECRET_RE.search(text):
+                errors.append(f"Secret pattern detected in {p.relative_to(root).as_posix()} (redacted)")
+
+
+def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
+    """Run all deterministic project integrity checks and return structured status."""
+    root_path = pathlib.Path(root).resolve()
+    errors: list[str] = []
+    settings = load_settings(root_path)
+
+    _check_unique_classification_dirs(settings, errors)
+    _check_decisions(root_path, settings, errors)
+    _check_entities(root_path, settings, errors)
+    _check_dossiers(root_path, settings, errors)
+    _check_arbiter_and_tools(root_path, settings, errors)
+    _check_prohibitions_and_secrets(root_path, settings, errors)
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+    }
+
+
+def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
+    """Gate 2 extra check before pushing to public GitHub: .gitignore, max file size, and zero tokens."""
+    root_path = pathlib.Path(root).resolve()
+    base_res = validate_project(root_path)
+    errors = list(base_res["errors"])
+    settings = load_settings(root_path)
+    guards_cfg = settings.get("guards", {})
+
+    gi_path = root_path / ".gitignore"
+    if not gi_path.is_file():
+        errors.append("Missing .gitignore before public GitHub push")
+    else:
+        gi_text = gi_path.read_text(encoding="utf-8", errors="ignore")
+        for req_line in guards_cfg.get("required_gitignore_entries", ["extracted/"]):
+            if req_line not in gi_text:
+                errors.append(f"Missing required .gitignore exclusion: '{req_line}'")
+
+    max_mb = float(guards_cfg.get("max_git_file_mb", 50))
+    max_bytes = int(max_mb * 1024 * 1024)
+    ignored_vt_dirs = {"data", "state", "logs", "incidents", "transcripts", "memory", "drafts", "backups", "زيزو"}
+    ignored_vt = {"keys.txt", "keys.json", ".env"}
+    for p in root_path.rglob("*"):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root_path)
+        parts = set(rel.parts[:-1])
+        if parts & {"extracted", "__pycache__", ".git"}:
+            continue
+        if "state" in parts and (p.suffix in {".db", ".db-wal", ".db-shm"} or "queue_reports" in parts):
+            continue
+        if "voice_transcriber" in parts and (parts & ignored_vt_dirs):
+            continue
+        if p.name in ignored_vt:
+            continue
+        if p.stat().st_size >= max_bytes:
+            errors.append(f"Oversized file >= {max_mb}MB would fail GitHub push: {rel.as_posix()}")
+
+    # Explicitly scan voice_transcriber non-ignored code for secrets
+    vt_dir = root_path / "voice_transcriber"
+    if vt_dir.is_dir():
+        for p in vt_dir.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in {".py", ".json", ".md", ".txt"}:
+                continue
+            vt_parts = set(p.relative_to(vt_dir).parts)
+            if p.name in ignored_vt or "tests" in vt_parts or (vt_parts & ignored_vt_dirs):
+                continue
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            if SECRET_RE.search(txt):
+                errors.append(f"Secret pattern in voice_transcriber/{p.relative_to(vt_dir).as_posix()}")
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+    }

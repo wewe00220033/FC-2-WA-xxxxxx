@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000005",
+  "identifier": "120363349574807110@g.us",
+  "normalized_identifier": "120363349574807110@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "Mandour STORE 6 (Fc26)",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 8760 | تطابق كوينز: 2331 | آخر نشاط: 2026-05-02",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 19335,
+    "total_messages": 8760,
+    "coin_hits": 2331,
+    "last_active": "2026-05-02"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

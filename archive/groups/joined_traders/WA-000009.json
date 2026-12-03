@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000009",
+  "identifier": "120363144604389980@g.us",
+  "normalized_identifier": "120363144604389980@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "شهد السنيورة 🔸 أعلى سعر كوينز 🔸 سنايب",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 7800 | تطابق كوينز: 950 | آخر نشاط: 2026-04-29",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 58,
+    "total_messages": 7800,
+    "coin_hits": 950,
+    "last_active": "2026-04-29"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

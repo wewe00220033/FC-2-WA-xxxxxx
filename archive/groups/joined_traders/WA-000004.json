@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000004",
+  "identifier": "120363043133560906@g.us",
+  "normalized_identifier": "120363043133560906@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "AFC1",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 7553 | تطابق كوينز: 3631 | آخر نشاط: 2026-04-30",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 102,
+    "total_messages": 7553,
+    "coin_hits": 3631,
+    "last_active": "2026-04-30"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

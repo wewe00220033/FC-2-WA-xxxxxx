@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000011",
+  "identifier": "120363223333782547@g.us",
+  "normalized_identifier": "120363223333782547@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "شهد اسنايب",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 5212 | تطابق كوينز: 135 | آخر نشاط: 2026-03-06",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 51,
+    "total_messages": 5212,
+    "coin_hits": 135,
+    "last_active": "2026-03-06"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

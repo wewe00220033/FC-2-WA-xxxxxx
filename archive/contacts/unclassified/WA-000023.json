@@ -1,0 +1,28 @@
+{
+  "entity_id": "WA-000023",
+  "identifier": "201001572595@s.whatsapp.net",
+  "normalized_identifier": "201001572595@s.whatsapp.net",
+  "entity_type": "contact",
+  "category": "unclassified_contact",
+  "display_name": "حساب كوينز (#1461 | ...2595)",
+  "notes": "مستخرج تلقائياً من شات كوينز — إجمالي رسائل: 8370 | تطابق كوينز: 203 | فويسات: 104 | صور: 334 | آخر نشاط: 2026-12-03",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 1461,
+    "total_messages": 8370,
+    "voice_notes": 104,
+    "images": 334,
+    "coin_hits": 203,
+    "last_active": "2026-12-03"
+  },
+  "created_at": "2026-12-03T05:30:54+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف unclassified_contact"
+    }
+  ]
+}

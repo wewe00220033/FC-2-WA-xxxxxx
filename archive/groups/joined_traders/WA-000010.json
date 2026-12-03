@@ -1,0 +1,31 @@
+{
+  "entity_id": "WA-000010",
+  "identifier": "120363159988594775@g.us",
+  "normalized_identifier": "120363159988594775@g.us",
+  "entity_type": "group",
+  "category": "group_joined_traders",
+  "display_name": "AFC Web App Full team",
+  "notes": "مستخرج تلقائياً من msgstore.db — رسائل: 41931 | تطابق كوينز: 742 | آخر نشاط: 2025-09-22",
+  "voices_count": 0,
+  "images_count": 0,
+  "metadata": {
+    "chat_row_id": 56,
+    "total_messages": 41931,
+    "coin_hits": 742,
+    "last_active": "2025-09-22"
+  },
+  "created_at": "2026-12-03T05:29:07+02:00",
+  "updated_at": "2026-12-03T05:30:54+02:00",
+  "history": [
+    {
+      "timestamp": "2026-12-03T05:29:07+02:00",
+      "action": "created",
+      "detail": "تسجيل مبدئي في تصنيف group_joined_traders"
+    },
+    {
+      "timestamp": "2026-12-03T05:30:54+02:00",
+      "action": "updated",
+      "detail": "تحديث البيانات"
+    }
+  ]
+}

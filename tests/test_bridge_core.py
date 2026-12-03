@@ -1,0 +1,425 @@
+# -*- coding: utf-8 -*-
+"""Comprehensive tests for WhatsApp_Bridge_Concept engines, arbiter, tools catalog, and guards."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import shutil
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from engines.decision_arbiter import JudgeVote, evaluate_consensus, probe_configured_judges  # noqa: E402
+from engines.decision_ledger import add_decision, revise_decision, rollback_decision  # noqa: E402
+from engines.dossier_sync import ensure_knowledge_schemas, sync_index_and_handoff, upsert_dossier  # noqa: E402
+from engines.entity_manager import (  # noqa: E402
+    ensure_archive_structure,
+    reclassify_entity,
+    register_or_update_entity,
+)
+from engines.qa_logger import (  # noqa: E402
+    append_qa_turn,
+    parse_antigravity_transcript_turns,
+    rebuild_qa_from_turns,
+)
+from engines.knowledge_miner import mine_msgstore_knowledge  # noqa: E402
+from engines.tools_catalog import upsert_tool_entry  # noqa: E402
+from engines.w4b_decrypt import normalize_64_key  # noqa: E402
+from guards.integrity_guard import validate_project  # noqa: E402
+
+
+def _make_sandbox(tmp: str) -> pathlib.Path:
+    sb = pathlib.Path(tmp) / "bridge_sb"
+    (sb / "config").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PROJECT_ROOT / "config" / "settings.json", sb / "config" / "settings.json")
+    return sb
+
+
+class TestBridgeCore(unittest.TestCase):
+    def test_live_workspace_passes_integrity_guard(self) -> None:
+        res = validate_project(PROJECT_ROOT)
+        self.assertTrue(res["ok"], msg=res["errors"])
+
+    def test_qa_logger_preserves_full_verbatim_text_and_parses_transcript(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            long_user = "سطر أول " + ("تفصيل طويل جداً " * 80) + "نهاية الكلام."
+            long_bot = "رد كامل " + ("شرح مفصل بالدليل " * 80) + "نهاية الرد."
+            r1 = append_qa_turn(sb, user_text=long_user, assistant_text=long_bot)
+            self.assertTrue(r1["updated"])
+
+            qa_md = (sb / "CONVERSATION_QA.md").read_text(encoding="utf-8")
+            self.assertIn(long_user, qa_md)
+            self.assertIn(long_bot, qa_md)
+
+            fake_jsonl = pathlib.Path(tmp) / "transcript_full.jsonl"
+            fake_jsonl.write_text(
+                "\n".join([
+                    json.dumps({"type": "USER_INPUT", "created_at": "2026-12-03T01:00:00Z", "content": "<USER_REQUEST>\nسؤال 1\n</USER_REQUEST>\n<ADDITIONAL_METADATA>ignored</ADDITIONAL_METADATA>"}),
+                    json.dumps({"type": "PLANNER_RESPONSE", "tool_calls": [{"name": "read_file"}], "content": ""}),
+                    json.dumps({"type": "PLANNER_RESPONSE", "content": "إجابة 1 كاملة"}),
+                ]),
+                encoding="utf-8",
+            )
+            turns = parse_antigravity_transcript_turns(fake_jsonl)
+            self.assertEqual(len(turns), 1)
+            self.assertEqual(turns[0]["user_text"], "سؤال 1")
+            self.assertEqual(turns[0]["assistant_text"], "إجابة 1 كاملة")
+            rebuilt = rebuild_qa_from_turns(sb, turns_payload=turns)
+            self.assertEqual(rebuilt["turn_count"], 1)
+
+    def test_decision_history_oldest_first_revise_and_rollback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            add_decision(sb, decision_id="DEC-T1", title="خطة تجريبية", items=["1", "2", "3"], reason="قرار مبدئي")
+            rev = revise_decision(sb, decision_id="DEC-T1", new_items=["1", "2", "4", "5", "6"], reason="شيل 3 وضيف 4 و5 و6")
+            self.assertEqual(rev["version"], 2)
+            self.assertEqual(rev["added"], ["4", "5", "6"])
+            self.assertEqual(rev["removed"], ["3"])
+            self.assertTrue(pathlib.Path(rev["snapshot"]).is_file())
+
+            rb = rollback_decision(sb, decision_id="DEC-T1", target_version=1, reason="رجوع للأصل")
+            self.assertEqual(rb["version"], 3)
+            self.assertEqual(rb["active_items"], ["1", "2", "3"])
+
+            md = (sb / "DECISIONS_HISTORY.md").read_text(encoding="utf-8")
+            self.assertLess(md.index("الإصدار `v1`"), md.index("الإصدار `v2`"))
+            self.assertLess(md.index("الإصدار `v2`"), md.index("الإصدار `v3`"))
+            self.assertTrue(validate_project(sb)["ok"])
+
+    def test_dual_judge_consensus_and_escalation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            # 1) Unanimous strong consensus -> AUTO_APPROVED
+            ok_res = evaluate_consensus(
+                sb,
+                vote_a=JudgeVote("gemini_decision_1", "merchant_wa", 0.96, 0.95, {"merchant_wa": 0.96, "customer_seller": 0.04}),
+                vote_b=JudgeVote("jev_ai", "merchant_wa", 0.94, 0.93, {"merchant_wa": 0.94, "customer_seller": 0.06}),
+            )
+            self.assertTrue(ok_res["approved"])
+            self.assertEqual(ok_res["status"], "AUTO_APPROVED")
+            self.assertEqual(ok_res["final_choice"], "merchant_wa")
+
+            # 2) Choice mismatch -> ESCALATE_ARBITER
+            diff_res = evaluate_consensus(
+                sb,
+                vote_a=JudgeVote("gemini_decision_1", "merchant_wa", 0.995, 0.96),
+                vote_b=JudgeVote("jev_ai", "customer_seller", 0.994, 0.96),
+            )
+            self.assertFalse(diff_res["approved"])
+            self.assertEqual(diff_res["status"], "ESCALATE_ARBITER")
+            self.assertTrue(any("choice_mismatch" in r for r in diff_res["reasons"]))
+
+            # 3) Narrow top-2 margin (99.5% vs 99.4% style tie) -> ESCALATE_ARBITER
+            tie_res = evaluate_consensus(
+                sb,
+                vote_a=JudgeVote("gemini_decision_1", "merchant_wa", 0.91, 0.95, {"merchant_wa": 0.505, "customer_seller": 0.495}),
+                vote_b=JudgeVote("jev_ai", "merchant_wa", 0.90, 0.94, {"merchant_wa": 0.504, "customer_seller": 0.496}),
+            )
+            self.assertFalse(tie_res["approved"])
+            self.assertTrue(any("narrow_top2_margin" in r for r in tie_res["reasons"]))
+
+            probe = probe_configured_judges(sb)
+            self.assertEqual(probe["judge_a"]["model"], "gemini-decision-1")
+
+    def test_entity_ids_classification_and_reclassify_moves_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            ensure_archive_structure(sb)
+
+            c1 = register_or_update_entity(
+                sb,
+                identifier="+201000000001",
+                entity_type="contact",
+                category="customer_target",
+                display_name="عميل مستهدف 1",
+            )
+            g1 = register_or_update_entity(
+                sb,
+                identifier="120363000001@g.us",
+                entity_type="group",
+                category="group_owned_traders",
+                display_name="جروبي للتجار",
+            )
+            self.assertEqual(c1["entity_id"], "WA-000001")
+            self.assertEqual(g1["entity_id"], "WA-000002")
+
+            old_path = pathlib.Path(c1["path"])
+            moved = reclassify_entity(sb, entity_id="WA-000001", new_category="merchant_wa", reason="ترقى لتاجر")
+            new_path = pathlib.Path(moved["path"])
+            self.assertFalse(old_path.exists())
+            self.assertTrue(new_path.is_file())
+            self.assertTrue(validate_project(sb)["ok"])
+
+    def test_tools_catalog_and_knowledge_schemas_and_sync(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            created = ensure_knowledge_schemas(sb)
+            self.assertEqual(len(created), 4)
+            t = upsert_tool_entry(
+                sb,
+                tool_id="n8n-nod",
+                name="n8n Nod",
+                category="وكلاء شخصيون (مرجع Nod)",
+                pricing_model="مفتوح المصدر (Apache-2.0)",
+                source_platform="GitHub / HN",
+                url="https://github.com/n8n-io/nod",
+                role_in_project="مرجع الذاكرة والحراس",
+                adopt_or_replicate="نسحب منه أنماط memory وlearned-skills",
+            )
+            self.assertEqual(t["total_tools"], 1)
+            sync_index_and_handoff(sb)
+            self.assertTrue((sb / "TOOLS_AND_REFERENCES.md").is_file())
+            self.assertTrue((sb / "PROGRESS.md").is_file())
+            self.assertTrue((sb / "RESUME.md").is_file())
+            self.assertTrue(validate_project(sb)["ok"])
+
+    def test_guard_catches_history_tampering_and_secret_leaks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            add_decision(sb, decision_id="DEC-X", title="أمان", items=["أ"])
+            dec_path = sb / "state" / "decisions_history.json"
+            data = json.loads(dec_path.read_text(encoding="utf-8"))
+            data["decisions"][0]["history"][0]["version"] = 99
+            dec_path.write_text(json.dumps(data), encoding="utf-8")
+
+            res = validate_project(sb)
+            self.assertFalse(res["ok"])
+            self.assertTrue(any("not monotonic" in e for e in res["errors"]))
+
+            upsert_dossier(
+                sb,
+                slug="demo",
+                title="تجربة",
+                summary="ملخص",
+                sections={"confirmed": [{"text": "token=sk-1234567890abcdef"}]},
+            )
+            res2 = validate_project(sb)
+            self.assertFalse(res2["ok"])
+            self.assertTrue(any("Secret pattern" in e for e in res2["errors"]))
+
+    def test_normalize_64_key_and_skip_extracted_secret_scan(self) -> None:
+        valid = normalize_64_key("AABBCCDD-" * 7 + "11223344")
+        self.assertEqual(len(valid), 64)
+        with self.assertRaises(ValueError):
+            normalize_64_key("short-key")
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            ext_file = sb / "extracted" / "legacy.txt"
+            ext_file.parent.mkdir(parents=True, exist_ok=True)
+            ext_file.write_text("token=sk-1234567890abcdef", encoding="utf-8")
+            self.assertTrue(validate_project(sb)["ok"])
+
+    def test_knowledge_miner_extracts_safe_stats_and_registers_groups(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            fake_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            fake_db.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(str(fake_db))
+            con.execute("CREATE TABLE jid (_id INTEGER PRIMARY KEY, type INTEGER, raw_string TEXT)")
+            con.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, jid_row_id INTEGER, subject TEXT)")
+            con.execute(
+                "CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, message_type INTEGER, text_data TEXT)"
+            )
+            con.execute(
+                "CREATE TABLE message_media (message_row_id INTEGER, file_path TEXT, mime_type TEXT, media_duration INTEGER, media_caption TEXT)"
+            )
+            con.execute("INSERT INTO jid VALUES (1, 1, '12345@g.us'), (2, 0, '201000000001@s.whatsapp.net')")
+            con.execute("INSERT INTO chat VALUES (10, 1, 'تجار كوينز FC26 ( 700 EGP )'), (11, 2, '')")
+            con.execute(
+                "INSERT INTO message VALUES "
+                "(1, 10, 0, 1740000000000, 0, 'عايز بيع كوينز ps5 انستاباي'), "
+                "(2, 11, 0, 1740000001000, 0, 'بكام تحويل الكوينز فودافون كاش؟'), "
+                "(3, 11, 1, 1740000002000, 0, 'ابعت انستاباي وتم التوصيل'), "
+                "(4, 11, 0, 1740000003000, 2, NULL), "
+                "(5, 11, 0, 1740000004000, 0, 'كوين كوينز كوين fc26 xbox pc'), "
+                "(6, 11, 0, 1740000005000, 0, 'كوينز بيع وشراء'), "
+                "(7, 11, 0, 1740000006000, 0, 'كوينز تيلدا'), "
+                "(8, 11, 0, 1740000007000, 0, 'فيفا fc26 تحويل')"
+            )
+            con.execute("INSERT INTO message_media VALUES (4, 'Media/WhatsApp Business Voice Notes/v1.opus', 'audio/ogg', 12, NULL)")
+            vpath = sb / "extracted" / "w4b" / "Media" / "WhatsApp Business Voice Notes" / "v1.opus"
+            vpath.parent.mkdir(parents=True, exist_ok=True)
+            vpath.write_bytes(b"OggS")
+            con.commit()
+            con.close()
+
+            res = mine_msgstore_knowledge(sb, db_path=fake_db, register_top_groups=5, register_top_contacts=5)
+            self.assertEqual(res["total_chats"], 2)
+            self.assertEqual(res["registered_groups"], 1)
+            self.assertEqual(res["registered_contacts"], 1)
+            self.assertEqual(res["media_found_on_disk"], 1)
+            faq_data = json.loads((sb / "archive" / "knowledge" / "faq_patterns.json").read_text(encoding="utf-8"))
+            self.assertTrue(len(faq_data["patterns"]) >= 1)
+            self.assertTrue((sb / "extracted" / "w4b" / "DEEP_ANALYSIS_REPORT.md").is_file())
+            self.assertTrue(validate_project(sb)["ok"])
+
+    def test_sequential_queue_merges_lids_compacts_and_enforces_gates(self) -> None:
+        from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch, search_memory_fts
+        from guards.checkpoint_arbiter_guard import load_cursor
+        from engines.store import load_settings, resolve_cfg_path
+        import shutil
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            proj_root = pathlib.Path(__file__).resolve().parent.parent
+            vt_sb = sb / "voice_transcriber"
+            vt_sb.mkdir(parents=True, exist_ok=True)
+            for pyf in (proj_root / "voice_transcriber").glob("*.py"):
+                shutil.copy2(pyf, vt_sb / pyf.name)
+            shutil.copy2(proj_root / "voice_transcriber" / "glossary.json", vt_sb / "glossary.json")
+            fake_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            fake_db.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(str(fake_db))
+            con.execute("CREATE TABLE jid (_id INTEGER PRIMARY KEY, type INTEGER, raw_string TEXT)")
+            con.execute("CREATE TABLE jid_map (lid_row_id INTEGER PRIMARY KEY, jid_row_id INTEGER, sort_id INTEGER)")
+            con.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, jid_row_id INTEGER, subject TEXT)")
+            con.execute(
+                "CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, message_type INTEGER, text_data TEXT)"
+            )
+            con.execute(
+                "CREATE TABLE message_media (message_row_id INTEGER, file_path TEXT, mime_type TEXT, media_duration INTEGER, media_caption TEXT)"
+            )
+            con.execute(
+                "INSERT INTO jid VALUES "
+                "(1, 0, '201000000001@s.whatsapp.net'), "
+                "(2, 17, '99887766@lid'), "
+                "(3, 0, '201000000002@s.whatsapp.net'), "
+                "(4, 0, '201000000003@s.whatsapp.net')"
+            )
+            con.execute("INSERT INTO jid_map VALUES (2, 1, 1)")
+            con.execute("INSERT INTO chat VALUES (10, 1, ''), (11, 2, ''), (12, 3, ''), (13, 4, '')")
+            con.execute(
+                "INSERT INTO message VALUES "
+                "(1, 10, 0, 1730000000000, 0, 'السلام عليكم'), "
+                "(2, 11, 0, 1730000005000, 0, 'تمام'), "
+                "(3, 11, 0, 1730000010000, 0, 'عايز كوينز اكس بوكس فودافون كاش'), "
+                "(4, 12, 0, 1740000000000, 2, NULL), "
+                "(5, 13, 0, 1750000000000, 2, NULL)"
+            )
+            con.execute("INSERT INTO message_media VALUES (4, 'Media/Voice/v1.opus', 'audio/ogg', 8, NULL)")
+            con.execute("INSERT INTO message_media VALUES (5, 'Media/Voice/v2.opus', 'audio/ogg', 9, NULL)")
+            for name in ("v1.opus", "v2.opus"):
+                vp = sb / "extracted" / "w4b" / "Media" / "Voice" / name
+                vp.parent.mkdir(parents=True, exist_ok=True)
+                vp.write_bytes(b"OggS")
+            con.commit()
+            con.close()
+
+            qstats = build_sequential_queues(sb, db_path=fake_db)
+            self.assertEqual(qstats["total_canonical_chats"], 3)
+            self.assertEqual(qstats["merged_lid_chats"], 1)
+            self.assertEqual(qstats["text_queue_count"], 1)
+            self.assertEqual(qstats["media_queue_count"], 2)
+
+            text_res = run_queue_batch(sb, queue_name="text_queue", batch_size=5, dry_run=True, db_path=fake_db)
+            self.assertEqual(text_res["processed_count"], 1)
+            self.assertEqual(text_res["items"][0]["seq_num"], 1)
+            self.assertGreaterEqual(text_res["items"][0]["noise_dropped"], 2)
+            self.assertEqual(text_res["items"][0]["primary_topic"], "coins_fc")
+
+            fts_hits = search_memory_fts(sb, "Xbox")
+            self.assertEqual(len(fts_hits), 1)
+            self.assertEqual(fts_hits[0]["seq_num"], 1)
+
+            dry_media = run_queue_batch(sb, queue_name="media_queue", batch_size=5, dry_run=True, db_path=fake_db)
+            self.assertEqual(dry_media["processed_count"], 2)
+
+            settings = load_settings(sb)
+            p_con = sqlite3.connect(str(resolve_cfg_path(sb, settings, "pipeline_db")))
+            try:
+                cur_after_dry = load_cursor(p_con, "media_queue")
+                self.assertEqual(cur_after_dry["last_seq_num"], 0)
+            finally:
+                p_con.close()
+
+            # Reset dry_run_audited -> pending and verify dry_run=False halts at first blocked media chat
+            p_con = sqlite3.connect(str(resolve_cfg_path(sb, settings, "pipeline_db")))
+            p_con.execute("UPDATE queue_chats SET status = 'pending' WHERE queue_name = 'media_queue'")
+            p_con.commit()
+            p_con.close()
+
+            blocked_res = run_queue_batch(sb, queue_name="media_queue", batch_size=5, dry_run=False, db_path=fake_db)
+            self.assertEqual(blocked_res["processed_count"], 1)
+            self.assertEqual(blocked_res["items"][0]["status"], "blocked_pending_media")
+
+            p_con = sqlite3.connect(str(resolve_cfg_path(sb, settings, "pipeline_db")))
+            try:
+                cur_paused = load_cursor(p_con, "media_queue")
+                self.assertEqual(cur_paused["status"], "paused")
+                self.assertEqual(cur_paused["last_seq_num"], 0)
+            finally:
+                p_con.close()
+
+    def test_gate3_quota_pause_and_arbiter(self) -> None:
+        from guards.checkpoint_arbiter_guard import load_cursor, pause_for_quota, verify_topic_consensus_gate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            con = sqlite3.connect(":memory:")
+            pause_for_quota(con, queue_name="media_queue", last_seq_num=12, last_chat_row_id=44, last_media_msg_id=999)
+            cur = load_cursor(con, "media_queue")
+            self.assertEqual(cur["status"], "paused_quota")
+            self.assertEqual(cur["last_seq_num"], 12)
+            self.assertEqual(cur["last_media_msg_id"], 999)
+            con.close()
+
+            arb = verify_topic_consensus_gate(
+                str(sb),
+                gemini_choice="coins_fc",
+                gemini_prob=0.95,
+                gemini_conf=0.95,
+                jev_choice="coins_fc",
+                jev_prob=0.94,
+                jev_conf=0.94,
+            )
+            self.assertFalse(arb["needs_third_arbiter"])
+
+    def test_voice_bridge_worker_and_public_repo_ready_guard(self) -> None:
+        from guards.integrity_guard import validate_public_repo_ready
+        from voice_transcriber.bridge_worker import (
+            ensure_voice_glossary_applied,
+            get_voice_quota_status,
+            process_voice_item_guarded,
+        )
+
+        raw_out, pol_out = ensure_voice_glossary_applied("عايز بلايستيشن 5 انستاباي اكس بوكس")
+        self.assertIn("PS5", pol_out)
+        self.assertIn("InstaPay", pol_out)
+        self.assertIn("Xbox", raw_out)
+        self.assertTrue(get_voice_quota_status()["glossary_exists"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            voice_p = sb / "sample.opus"
+            voice_p.write_bytes(b"OggS")
+            dry = process_voice_item_guarded(voice_p, allow_api_calls=False)
+            self.assertEqual(dry["status"], "deferred_dry_run")
+            missing = process_voice_item_guarded(sb / "absent.opus", allow_api_calls=False)
+            self.assertEqual(missing["status"], "missing_on_disk")
+
+            # Public repo guard rejects missing .gitignore then approves clean sandbox
+            self.assertFalse(validate_public_repo_ready(sb)["ok"])
+            (sb / ".gitignore").write_text(
+                "extracted/\nvoice_transcriber/keys.txt\nvoice_transcriber/keys.json\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(validate_public_repo_ready(sb)["ok"])
+
+            # Detect secret in voice_transcriber non-ignored code
+            fake_vt = sb / "voice_transcriber" / "temp_leak.py"
+            fake_vt.parent.mkdir(parents=True, exist_ok=True)
+            fake_vt.write_text("KEY = 'AIzaSyFakeSecretTokenValue1234567890'", encoding="utf-8")
+            bad = validate_public_repo_ready(sb)
+            self.assertFalse(bad["ok"])
+            self.assertTrue(any("voice_transcriber/" in e for e in bad["errors"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

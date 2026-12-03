@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T05:30:55+02:00",
+  "total_owner_messages": 530494,
+  "total_incoming_messages": 855913,
+  "sample_analyzed": 3000,
+  "description": "مراجعة أنماط ردود صاحب الحساب من msgstore.db (بدون نصوص خاصة)",
+  "audits": [
+    {
+      "theme_id": "payment_details_or_transfer_request",
+      "hits_in_sample": 180,
+      "assessment": "ممتاز — يحتاج فقط لقالب رسائل موحد يقلل الكتابة المتكررة لكل محفظة"
+    },
+    {
+      "theme_id": "completion_or_confirmation",
+      "hits_in_sample": 70,
+      "assessment": "جيد — يفضّل إرفاق رقم مرجعي/كمية مؤكدة لتفادي مراجعة متكررة"
+    },
+    {
+      "theme_id": "waiting_or_delay_notice",
+      "hits_in_sample": 35,
+      "assessment": "نقطة تحسين — عبارات مثل 'دقايق/شوية' بدون تحديد نافذة التحويل (24س عادي vs 1س فوري) تسبب أسئلة متابعة متكررة"
+    },
+    {
+      "theme_id": "account_credentials_or_backup_codes",
+      "hits_in_sample": 32,
+      "assessment": "حرج أمانياً — يجب استخدام تعليمات خطوة بخطوة مع تصفير البيانات الحساسة وعدم حفظ الأكواد في سجلات عامة"
+    }
+  ]
+}
