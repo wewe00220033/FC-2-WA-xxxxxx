@@ -1539,6 +1539,64 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T09:47:00Z"
+    },
+    {
+      "id": "g_091",
+      "patterns": [
+        "البي اس",
+        "البي إس"
+      ],
+      "replacement": "الـ PS",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:14:00Z"
+    },
+    {
+      "id": "g_092",
+      "patterns": [
+        "باك اب كودز",
+        "باك اب كود",
+        "كود الاسترداد"
+      ],
+      "replacement": "Backup Codes",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:14:00Z"
+    },
+    {
+      "id": "g_093",
+      "patterns": [
+        "بلايستيشن بلس",
+        "بلاي ستيشن بلس",
+        "اشتراك بلس"
+      ],
+      "replacement": "PlayStation Plus",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:14:00Z"
+    },
+    {
+      "id": "g_094",
+      "patterns": [
+        "تشامبيونز فاينلز",
+        "الشامبيونز فاينلز"
+      ],
+      "replacement": "Champions Finals",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T10:14:00Z"
     }
   ]
 }

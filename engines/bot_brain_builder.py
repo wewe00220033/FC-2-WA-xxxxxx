@@ -66,13 +66,13 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     },
     {
         "intent": "accounts_sharing",
-        "title": "حسابات وتضمين (Full / Primary / Secondary)",
-        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال"],
+        "title": "حسابات وتضمين (Full / Primary / Secondary / PS Plus / Backup Codes)",
+        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال", "بلس", "backup", "كود"],
         "required_slots": ["platform", "account_tier"],
         "smart_reply_ar": (
-            "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share`) لـ `PS5` / `PS4` / `Xbox`:\n"
+            "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n"
             "🔹 قولّي تقصد أي لعبة وإصدار وأي جهاز؟\n"
-            "🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟"
+            "🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟ (ولو للتسليم أو التفعيل بتجهّز الـ `Backup Codes` وقت التنفيذ)."
         ),
     },
     {

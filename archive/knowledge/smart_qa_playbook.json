@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T09:47:50+02:00",
+  "updated_at": "2026-12-03T10:14:14+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
-    "media_chats_completed": 1,
-    "voices_transcribed": 226,
-    "images_analyzed": 95,
+    "media_chats_completed": 4,
+    "voices_transcribed": 252,
+    "images_analyzed": 169,
     "topics_distribution": {
       "accounts_sharing": 208,
       "bots_subscriptions": 61,
-      "coins_fc": 4486,
+      "coins_fc": 4485,
       "empty": 23,
       "general_or_new_topic": 280,
-      "snipe_trade": 176
+      "snipe_trade": 177
     }
   },
   "faq_top_patterns": [
@@ -75,7 +75,7 @@
         "payment_method"
       ],
       "smart_reply_ar": "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\nعشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n🔹 المنصة: (`PS` / `Xbox` / `PC`)\n🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)",
-      "live_voice_examples_count": 12
+      "live_voice_examples_count": 3
     },
     {
       "intent": "buy_coins",
@@ -139,7 +139,7 @@
     },
     {
       "intent": "accounts_sharing",
-      "title": "حسابات وتضمين (Full / Primary / Secondary)",
+      "title": "حسابات وتضمين (Full / Primary / Secondary / PS Plus / Backup Codes)",
       "keywords": [
         "فول",
         "برايمري",
@@ -151,13 +151,16 @@
         "تضمين",
         "حساب",
         "ستور",
-        "امبريال"
+        "امبريال",
+        "بلس",
+        "backup",
+        "كود"
       ],
       "required_slots": [
         "platform",
         "account_tier"
       ],
-      "smart_reply_ar": "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share`) لـ `PS5` / `PS4` / `Xbox`:\n🔹 قولّي تقصد أي لعبة وإصدار وأي جهاز؟\n🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟"
+      "smart_reply_ar": "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n🔹 قولّي تقصد أي لعبة وإصدار وأي جهاز؟\n🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟ (ولو للتسليم أو التفعيل بتجهّز الـ `Backup Codes` وقت التنفيذ)."
     },
     {
       "intent": "snipe_wholesale",
@@ -242,15 +245,15 @@
     }
   ],
   "recent_business_cues": [
+    "[أنا] اوكي / [أنا] https://www.facebook.com/profile.php?id=100011770925570&mibextid=LQQJ4d",
+    "[الطرف] السلام عليكم😂 / [أنا] عليكم السلام",
+    "[أنا] كلمك عني عمر / [الطرف] شهد مين؟",
     "[الطرف] [image] **نوع الصورة:** **غير ذلك**. دي **كارت تهنئة برمضان** (**Ramadan Kareem**) فيه فوانيس ذهبي وجامع، ومش إيصال ولا تحويل ولا شاشة لعبة ولا حساب EA FC. /",
     "[أنا] السلام عليكم /",
     "[أنا] السلام عليكم /",
     "[أنا] السلام عليكم /",
     "[الطرف] بكام المليون ps / [أنا] السلام عليكم",
     "[الطرف] السلام عليكم ورحمة الله وبركاته / [أنا] السلام عليكم",
-    "[الطرف] شغالين fc 26 / [أنا] السلام عليكم",
-    "[الطرف] اسعار fc ايه؟ / [أنا] السلام عليكم",
-    "[الطرف] السلام عليكم ورحمه الله وبركاته / [أنا] السلام عليكم",
-    "[أنا] السلام عليكم /"
+    "[الطرف] شغالين fc 26 / [أنا] السلام عليكم"
   ]
 }

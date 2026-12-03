@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T09:47:50+02:00",
+  "updated_at": "2026-12-03T10:14:14+02:00",
   "text_chats_compacted": 16837,
-  "media_chats_completed": 1,
-  "voices_transcribed": 226,
-  "images_analyzed": 95,
+  "media_chats_completed": 4,
+  "voices_transcribed": 252,
+  "images_analyzed": 169,
   "topics_distribution": {
     "accounts_sharing": 208,
     "bots_subscriptions": 61,
-    "coins_fc": 4486,
+    "coins_fc": 4485,
     "empty": 23,
     "general_or_new_topic": 280,
-    "snipe_trade": 176
+    "snipe_trade": 177
   },
   "auto_added_glossary_terms": []
 }
