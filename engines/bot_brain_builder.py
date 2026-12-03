@@ -117,6 +117,19 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
             "قولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
         ),
     },
+    {
+        "intent": "account_security_recovery",
+        "title": "تأمين الحسابات وتغيير بيانات الـ Gmail / Outlook / Recovery",
+        "keywords": ["تامين", "تأمين", "ريكفر", "recovery", "outlook", "gmail", "تو ستيبس", "check activity", "باسورد", "موبايل تاني", "اجهزه", "أجهزة", "sign out"],
+        "required_slots": [],
+        "smart_reply_ar": (
+            "لتأمين أي حساب `Gmail` أو `Outlook` بعد الاستلام بدون مشاكل 🔐:\n"
+            "🔹 شيل الموبايلات والجلسات القديمة الأول **قبل** تغيير الباسورد.\n"
+            "🔹 عدّل الـ `Recovery Email` والـ `Recovery Phone` وفعل `2-Step Verification`.\n"
+            "🔹 لو ظهر تنبيه `Check Activity` أكد بـ `Yes` واعمل `Sign Out` وادخل من جديد.\n"
+            "🔹 ولو جالك تعليق على الجهاز استخدم `Manage accounts on this device` -> `Remove Account`."
+        ),
+    },
 ]
 
 

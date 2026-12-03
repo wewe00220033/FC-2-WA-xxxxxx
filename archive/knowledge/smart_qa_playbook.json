@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T16:06:40+02:00",
+  "updated_at": "2026-12-03T16:19:29+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
-    "media_chats_completed": 18,
-    "voices_transcribed": 321,
-    "images_analyzed": 434,
+    "media_chats_completed": 19,
+    "voices_transcribed": 390,
+    "images_analyzed": 450,
     "topics_distribution": {
-      "accounts_sharing": 216,
+      "accounts_sharing": 218,
       "bots_subscriptions": 61,
       "coins_fc": 4490,
       "empty": 23,
@@ -75,7 +75,7 @@
         "payment_method"
       ],
       "smart_reply_ar": "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\nعشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n🔹 المنصة: (`PS` / `Xbox` / `PC`)\n🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)",
-      "live_voice_examples_count": 10
+      "live_voice_examples_count": 12
     },
     {
       "intent": "buy_coins",
@@ -251,9 +251,32 @@
         "platform"
       ],
       "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` و`Squad Battles` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
+    },
+    {
+      "intent": "account_security_recovery",
+      "title": "تأمين الحسابات وتغيير بيانات الـ Gmail / Outlook / Recovery",
+      "keywords": [
+        "تامين",
+        "تأمين",
+        "ريكفر",
+        "recovery",
+        "outlook",
+        "gmail",
+        "تو ستيبس",
+        "check activity",
+        "باسورد",
+        "موبايل تاني",
+        "اجهزه",
+        "أجهزة",
+        "sign out"
+      ],
+      "required_slots": [],
+      "smart_reply_ar": "لتأمين أي حساب `Gmail` أو `Outlook` بعد الاستلام بدون مشاكل 🔐:\n🔹 شيل الموبايلات والجلسات القديمة الأول **قبل** تغيير الباسورد.\n🔹 عدّل الـ `Recovery Email` والـ `Recovery Phone` وفعل `2-Step Verification`.\n🔹 لو ظهر تنبيه `Check Activity` أكد بـ `Yes` واعمل `Sign Out` وادخل من جديد.\n🔹 ولو جالك تعليق على الجهاز استخدم `Manage accounts on this device` -> `Remove Account`."
     }
   ],
   "recent_business_cues": [
+    "[أنا] AFC Web App Team / [الطرف] العضو الجديد في الفريق للسنة الجاية ان شاء الله 🔥🫡",
+    "[أنا] https://www.facebook.com/seif.koffi.33?mibextid=LQQJ4d / [أنا] دلوقتي",
     "[الطرف] Ahmed Hesham Hassan / [أنا] https://www.facebook.com/a7medhesham7423?mibextid=LQQJ4d",
     "[أنا] شهد معاك / [الطرف] عليكم السلام",
     "[أنا] https://www.facebook.com/mostafa.e.gohary.16?mibextid=LQQJ4d / [أنا] فاضي",
@@ -261,8 +284,6 @@
     "[الطرف] انا يوسف / [أنا] اوكي",
     "[أنا] https://www.facebook.com/osama.saber.58511?mibextid=LQQJ4d / [الطرف] مش فاهم اي ده",
     "[أنا] اوكي / [أنا] https://www.facebook.com/profile.php?id=100006551118322&mibextid=LQQJ4d",
-    "[الطرف] قولتيلي انك عايزه razer gold / [الطرف] كام usd",
-    "[الطرف] هلا بك عملينا العزيز، متجر احمد شو يرحب بك ✨    / متوفر الآن كميات كبيرة من الكوينز والشحن سريع   ⏫",
-    "[الطرف] [voice] بص هو انا عارف ان انت اللي هو بتاع الشغل بتاع الفوت بعد اذنك بس يعني اليومين دول انا مضغوط فخلص الفوت كده ونتكلم على الرايق نشوف لو انت معاك حد نشتغل مع بعض وكده يعني تمام؟ / [أنا] اوك"
+    "[الطرف] قولتيلي انك عايزه razer gold / [الطرف] كام usd"
   ]
 }

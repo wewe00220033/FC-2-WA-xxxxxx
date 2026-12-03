@@ -1960,6 +1960,110 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T16:05:00Z"
+    },
+    {
+      "id": "g_115",
+      "patterns": [
+        "الريكفر ميل",
+        "ريكفر ميل",
+        "ريكفري ميل",
+        "ريكافري ميل"
+      ],
+      "replacement": "Recovery Email",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_116",
+      "patterns": [
+        "الريكفر فون",
+        "ريكفر فون",
+        "ريكفري فون",
+        "ريكافري فون"
+      ],
+      "replacement": "Recovery Phone",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_117",
+      "patterns": [
+        "التو ستيبس",
+        "تو ستيبس",
+        "التو ستيب",
+        "تو ستيب"
+      ],
+      "replacement": "2-Step Verification",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_118",
+      "patterns": [
+        "تشيك اكتيفيتي",
+        "تشك اكتيفيتي"
+      ],
+      "replacement": "Check Activity",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_119",
+      "patterns": [
+        "مانج اكونتس اون ذيس ديفايس",
+        "مانج اكاونتس اون ذيس ديفايس"
+      ],
+      "replacement": "Manage accounts on this device",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_120",
+      "patterns": [
+        "ريموف اكونت",
+        "ريموف أكاونت"
+      ],
+      "replacement": "Remove Account",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
+    },
+    {
+      "id": "g_121",
+      "patterns": [
+        "ساين اوت",
+        "ساين أوت"
+      ],
+      "replacement": "Sign Out",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T16:19:00Z"
     }
   ]
 }

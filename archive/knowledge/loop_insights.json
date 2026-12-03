@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T16:06:40+02:00",
+  "updated_at": "2026-12-03T16:19:29+02:00",
   "text_chats_compacted": 16837,
-  "media_chats_completed": 18,
-  "voices_transcribed": 321,
-  "images_analyzed": 434,
+  "media_chats_completed": 19,
+  "voices_transcribed": 390,
+  "images_analyzed": 450,
   "topics_distribution": {
-    "accounts_sharing": 216,
+    "accounts_sharing": 218,
     "bots_subscriptions": 61,
     "coins_fc": 4490,
     "empty": 23,
