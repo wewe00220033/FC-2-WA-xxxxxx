@@ -226,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "loop-cycle":
+        ensure_daemons_running(ROOT)
         res = run_review_cycle(ROOT, auto_push=not args.no_push)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0

@@ -108,14 +108,70 @@ def _git_auto_push(root_path: pathlib.Path, insights: dict[str, Any]) -> dict[st
     return {"pushed": True, "commit": sha}
 
 
+def ensure_daemons_running(root_path: pathlib.Path) -> dict[str, bool]:
+    """Start detached infinite_worker and smart_sales_bot if stopped (single instance via PID locks)."""
+    settings = load_settings(root_path)
+    w_status = read_json(resolve_cfg_path(root_path, settings, "worker_status_json"), default={})
+    w_pid_file = root_path / "state" / "infinite_worker.pid"
+    w_raw = w_pid_file.read_text(encoding="utf-8", errors="ignore").strip() if w_pid_file.is_file() else ""
+    w_pid = int(w_raw) if w_raw.isdigit() else int(w_status.get("pid", 0) or 0)
+    worker_alive = _is_pid_running(w_pid)
+
+    b_pid_file = root_path / "state" / "telegram_bot.pid"
+    b_raw = b_pid_file.read_text(encoding="utf-8", errors="ignore").strip() if b_pid_file.is_file() else ""
+    b_pid = int(b_raw) if b_raw.isdigit() else 0
+    bot_alive = _is_pid_running(b_pid)
+
+    cflags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS) if os.name == "nt" else 0
+    started_any = False
+    if not worker_alive:
+        log_w = root_path / "state" / "infinite_worker.log"
+        log_w.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_w, "a", encoding="utf-8") as lf:
+            proc = subprocess.Popen(
+                [sys.executable, "-X", "utf8", "-u", str(root_path / "engines" / "infinite_worker.py")],
+                cwd=str(root_path),
+                stdout=lf,
+                stderr=lf,
+                stdin=subprocess.DEVNULL,
+                creationflags=cflags,
+                close_fds=True,
+            )
+        worker_alive = _is_pid_running(proc.pid)
+        started_any = True
+    if not bot_alive:
+        log_b = root_path / "state" / "telegram_bot.log"
+        log_b.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_b, "a", encoding="utf-8") as lf:
+            proc = subprocess.Popen(
+                [sys.executable, "-X", "utf8", "-u", str(root_path / "telegram_bot" / "smart_sales_bot.py")],
+                cwd=str(root_path),
+                stdout=lf,
+                stderr=lf,
+                stdin=subprocess.DEVNULL,
+                creationflags=cflags,
+                close_fds=True,
+            )
+        bot_alive = _is_pid_running(proc.pid)
+        started_any = True
+    if started_any:
+        time.sleep(1.2)
+    return {"worker_alive": worker_alive, "bot_alive": bot_alive}
+
+
 def run_review_cycle(root: str | pathlib.Path, *, auto_push: bool = True) -> dict[str, Any]:
     """Execute one 30-min autonomous review cycle: health check, brain & glossary evolution, sync, guard, push."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     w_status = read_json(resolve_cfg_path(root_path, settings, "worker_status_json"), default={})
-    worker_alive = _is_pid_running(int(w_status.get("pid", 0) or 0))
+    w_pid_p = root_path / "state" / "infinite_worker.pid"
+    w_pid_raw = w_pid_p.read_text(encoding="utf-8", errors="ignore").strip() if w_pid_p.is_file() else ""
+    worker_alive = _is_pid_running(int(w_pid_raw)) if w_pid_raw.isdigit() else False
+    if not worker_alive:
+        worker_alive = _is_pid_running(int(w_status.get("pid", 0) or 0))
     bot_pid_p = root_path / "state" / "telegram_bot.pid"
-    bot_alive = _is_pid_running(int(bot_pid_p.read_text().strip())) if bot_pid_p.is_file() and bot_pid_p.read_text().strip().isdigit() else False
+    bot_pid_raw = bot_pid_p.read_text(encoding="utf-8", errors="ignore").strip() if bot_pid_p.is_file() else ""
+    bot_alive = _is_pid_running(int(bot_pid_raw)) if bot_pid_raw.isdigit() else False
 
     insights = rebuild_bot_brain(root_path)
     sync_index_and_handoff(root_path)
