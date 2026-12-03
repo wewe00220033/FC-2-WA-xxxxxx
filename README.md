@@ -2,10 +2,10 @@
 
 > مشروع تنظيم واستعادة وترابط محادثات وفويسات وصور واتساب لبيزنس بيع وشراء كوينز FC 26، بنظام ذاكرة حية وتصنيفات وID مستقل لكل عميل وتاجر وجروب.
 
-<!-- آخر رقم مشكلة مستخدم: 3 -->
+<!-- آخر رقم مشكلة مستخدم: 4 -->
 
 ## 📊 الحالة العامة
-- **المرحلة الحالية:** المرحلة 5 — انطلاق الـ Loop اللانهائي (`engines/infinite_worker.py` + دورة مراجعة وتطوير ذاتي كل 30 دقيقة عبر `engines/loop_reviewer.py`) مع موجه الصور المزدوج (`ChatGPT_Doko` <-> `ChatGPT_Shelby`)، وعقل وبوت التليجرام الذكي الحي (`telegram_bot/smart_sales_bot.py` على `@Quotefromyour_bot`) مع عزل المفاتيح محلياً.
+- **المرحلة الحالية:** المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`17,477 / 17,477`) مكتملة `100%` مع `FTS5` (`5,250` سجل)، وتم إنجاز `20` شات ميديا (`397` فويس + `483` صورة + `20` ملف تفريغ Markdown) وتوسيع القاموس إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات وبوت `@Quotefromyour_bot`. حالياً في وضع توقف آمن بطلب زيزو (`paused_by_user` بلا عمليات خلفية وبلا Cron) مع تجهيز بطاقة الاستكمال الشاملة `NEW_CHAT_HANDOFF.md` لأي شات جديد.
 - **المصدر الوحيد للإعدادات:** `config/settings.json`
 
 ## 🏆 سجل الإنجازات
@@ -24,6 +24,7 @@
 - بناء معمارية الطابور المتسلسل المزدوج بالأقدم أولاً (`engines/pipeline_orchestrator.py`: دمج `663` شات `@lid` عبر `jid_map` وتقسيم `21,159` محادثة موحدة إلى `17,477` في `text_queue` و`3,682` في `media_queue`) مع `3` حراس مستقلين (`guards/completeness_gate.py`, `guards/integrity_guard.py` + `validate_public_repo_ready`, `guards/checkpoint_arbiter_guard.py`) ومحرك ضغط الذاكرة + `SQLite FTS5` (`engines/memory_compactor.py`) واختبار دفعة `Dry-Run` كاملة (`15` شات نصي + `5` شاتات ميديا، `0` مكالمات API حية) وتوثيق إغلاق كافة الحسابات القديمة وإعداد `.gitignore` + `GITHUB_AGENTS_START.md`.
 - استنساخ وتطوير منظومة الصوت الذكية داخل `voice_transcriber/` (بدون لمس النسخة الأصلية): إضافة `27` مصطلحاً إنجليزياً وتجارياً ليصل `glossary.json` إلى `76` قاعدة، وإصلاح `mime_map` لصيغة `.opus -> audio/ogg` في `transcriber.py`، وبناء جسر `voice_transcriber/bridge_worker.py` + تسجيل `6` أدوات OSS و`DEC-009`.
 - تشغيل منظومة الـ Loop اللانهائي الكاملة: ربط `keys-1.json` (`28` مفتاح Gemini) محلياً داخل `voice_transcriber/keys.json` وعزل كافة التوكنات والمسارات الخاصة داخل `config/local_paths.json` مع بصمة فحص الأسرار الحية في `guards/integrity_guard.py`، وبناء موجه الصور المزدوج بـ Failover (`engines/vision_router.py`: `ChatGPT_Doko <-> ChatGPT_Shelby`)، وترقية `pipeline_orchestrator.py` بأولوية البيزنس (`3,631` شات ميديا تجاري قبل العام) والتوقف الجزئي داخل الشات (`media_items`)، وبناء `engines/bot_brain_builder.py` و`engines/infinite_worker.py` و`engines/loop_reviewer.py` وبوت التليجرام الذكي الحي `telegram_bot/smart_sales_bot.py` (`@Quotefromyour_bot`).
+- اتمام طابور النصوص `17,477 / 17,477` بنسبة `100%` (`5,250` سجل FTS5) وإنهاء `20` شات ميديا كاملة (`397` فويس + `483` صورة) وفك تعليق الشات `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً)، وتوسيع `voice_transcriber/glossary.json` إلى `125` قاعدة وعقل البوت إلى `10` سيناريوهات، ثم إيقاف الـ Cron والخلفيات بالكامل بناءً على طلب زيزو لمنع سحب كوتة Antigravity وترقية `engines/dossier_sync.py` وتجهيز `NEW_CHAT_HANDOFF.md`.
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -70,6 +71,7 @@
 - `engines/loop_reviewer.py`
 - `telegram_bot/simulator.py`
 - `telegram_bot/smart_sales_bot.py`
+- `NEW_CHAT_HANDOFF.md`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |
@@ -77,6 +79,7 @@
 | #1 | [UI] | انعكاس وشقلبة النص العربي مع الإنجليزي داخل نافذة الاختيارات التفاعلية | الخيارات التي تبدأ بـ `(Recommended)` أو مسارات إنجليزية تنقلب جملها بالعكس | اعتماد `dir="auto"` على أول حرف قوي بالإنجليزي يحوّل اتجاه الفقرة إلى LTR | البدء بحرف عربي دائماً (`(موصى به)`) وعزل المسارات الإنجليزية في قوائم الشات وتحديث مهارة `prompt-cowboy` | محلولة |
 | #2 | [Config] | عدم ظهور موبايل Honor عبر `adb.exe` رغم تفعيل USB Debugging | ظهور قائمة الأجهزة فاضية في `adb devices` بينما ويندوز يقرأ `ADB Interface` | ربط واجهة `VID_339B&PID_107D&MI_02` بتعريف `WinUsb` بدون `DeviceInterfaceGUIDs` وعدم تفعيل libusb مع نسخ ADB القديمة | استخدام `adb.exe` الحديث (`37.0.0`) مع `ADB_LIBUSB=1` والسماح بالبصمة على شاشة الموبايل | محلولة |
 | #3 | [Config] | فشل استيراد `Config` داخل `voice_transcriber/glossary.py` بـ `ImportError: cannot import name 'Config' from 'config' (unknown location)` | نجاح التشغيل المنفصل وفشله عند الاستدعاء من جذر المشروع أو بعد اختبار Sandbox | احتواء جذر المشروع على مجلد `config/` (`config/settings.json`) يفسّره Python كـ Namespace Package باسم `config` ويُخفي `voice_transcriber/config.py` في `sys.modules` | إضافة دالة `_ensure_vt_env` بـ `importlib.util.spec_from_file_location` لفرض تحميل `voice_transcriber/config.py` والتحقق من تطابق `__file__` | محلولة |
+| #4 | [Config] | توقف طابور الميديا عند الشات `seq 38` واستنزاف كوتة Antigravity بسبب Cron متكرر وتجمد `HANDOFF/PROGRESS` على نصوص المرحلة الأولى | تكرار محاولة فويس صامت `2,572` بايت بلا نهاية + استهلاك سريع للكوتة كل 15 دقيقة + ظهور نصوص مرحلة أولى قديمة بعد `cli.py sync` | نقص فرع `untranscribable_empty` للأصوات القصيرة جداً في `bridge_worker.py` + تشغيل Cron مزدوج على سياق شات ضخم + نصوص ثابتة في `engines/dossier_sync.py` | تحويل الصوت الصامت القصير في `bridge_worker.py` لـ `untranscribable_empty` + إيقاف كل Cron داخل الشات واعتماد PowerShell الخارجي + جعل `dossier_sync.py` يقرأ الحالة الحية من `pipeline.db` | محلولة |
 
 ## 💡 دروس مستفادة
 | #رقم | [TAG] | الدرس | السياق |
@@ -85,3 +88,4 @@
 | #2 | [Config] | عزل ID الكيان (`WA-000001`) عن اسم مجلد التصنيف يمنع كسر الروابط عند نقل عميل إلى تاجر | نظام الأرشفة والتصنيف للآلاف |
 | #3 | [Config] | أجهزة Honor على ويندوز بـ `VID_339B` (WinUsb بلا DeviceInterfaceGUIDs) تحتاج `adb.exe` الحديث + `ADB_LIBUSB=1` وتفعيل ADB في وضع الشحن | سحب ميديا أندرويد عالية السرعة |
 | #4 | [Debug] | وجود مجلد بيانات مثل `config/` في جذر المشروع بدون `__init__.py` ينشئ Namespace Package يخطف `import config` من الحزم الفرعية؛ الحل الجذري عبر `importlib.util` وتطابق `__file__` | دمج `voice_transcriber/` مع `WhatsApp_Bridge_Concept` |
+| #5 | [Performance] | عدم تشغيل Cron تلقائي طويل المدة داخل شات Antigravity على سياق ضخم؛ تشغيل العمال (`infinite_worker.py`, `smart_sales_bot.py`) من PowerShell الخارجي يحافظ على الكوتة صفر% | تشغيل اللوب والمراقبة المستمرة في الخلفية |

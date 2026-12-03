@@ -1,0 +1,102 @@
+# 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
+
+> **تاريخ التجهيز:** `2026-12-03T17:38:00+02:00` | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
+
+---
+
+## 1️⃣ وصلنا لإيه دلوقتي؟ (الوضع الحي لحظة التوقف)
+
+- **الوضع الحالي:** متوقف أماناً بطلب زيزو (`paused_by_user`) — **لا توجد أي مهام `Cron` ولا عمليات `infinite_worker` ولا `smart_sales_bot` شغالة الآن** (صفر استهلاك كوتة).
+- **أين توقف السهم في الطابور:**
+  - `text_queue`: **مكتمل `100%`** — `16,837` شات مضغوط + `640` شات فارغ = **`17,477 / 17,477`** (`0` متبقي) + **`5,250`** سجل مفهرس في `SQLite FTS5` داخل `state/pipeline.db`.
+  - `media_queue`: مكتمل **`20` شات كاملين** (مع تصدير **`20` ملف تفريغ** في `archive/transcripts/`)، ومتبقي **`3,662` شات** (بدأنا بالفعل في شات `seq 41` — خلّصنا منه جزءاً قبل الإيقاف، وكل عنصر اتحفظ في `media_items` فمش هيتعاد من الأول عند الاستئناف!).
+  - **إجمالي الميديا المعالجة والمحفوظة حتى التوقف:**
+    - فويسات: **`397` مفرغة** (`gemini-3.5-transcribe` بسرعة ~`2–4` ثانية) + **`1`** فويس صامت قصير جداً (`untranscribable_empty` في `seq 38`).
+    - صور: **`483` محللة** (`ChatGPT_Doko` + `ChatGPT_Shelby` بـ Failover) + **`22`** مفقودة من الهارد (`missing_on_disk`).
+
+---
+
+## 2️⃣ اللي خلص `100%` (ممنوع تعيده من الصفر)
+
+1. **سحب وفك تشفير WhatsApp Business (`com.whatsapp.w4b`):**
+   - تم سحب `msgstore.db.crypt15` + قواعد البيانات + **`35,754` ملف ميديا** (`2,618.29 MB`) وفك التشفير محلياً بالمفتاح الـ 64 جوه `extracted/w4b/` (محجوب في `.gitignore`).
+   - تم تعدين البيانات الأولي (`archive/ARCHIVE_INDEX.md`, `39` كيان بـ ID ثابت `WA-000001..`).
+2. **معالجة كل النصوص وبناء الذاكرة (`text_queue` + `FTS5`):**
+   - دمج `663` شات `@lid` في أصحابهم الحقيقيين (`jid_map`).
+   - ضغط كل النصوص (`17,477 / 17,477`) وفهرستها في `SQLite FTS5` بدون أي مكالمات API.
+3. **بناء عقل وبوت المبيعات الذكي على تليجرام (`@Quotefromyour_bot`):**
+   - `engines/bot_brain_builder.py` يبني `archive/knowledge/smart_qa_playbook.json` (`10` سيناريوهات: بيع/شراء كوينز، تحويل فوري/عادي، وسائل الدفع، تضمين/حسابات/بلس/Backup Codes، سنايب وجملة، أمان وبان وضريبة 5%، كروت الشحن، ماتشات/تحديات، تأمين الحسابات Gmail/Outlook).
+   - `telegram_bot/simulator.py` + `telegram_bot/smart_sales_bot.py` جاهزان ومجربان، والتوكن محمي محلياً في `config/local_paths.json` فقط.
+4. **منظومة الصوت والصور والأمان:**
+   - `engines/vision_router.py`: Failover تلقائي بين `ChatGPT_Doko` و`ChatGPT_Shelby` مع حجب الرقم القومي المصري تلقائياً (`[REDACTED_NATIONAL_ID]`) وتنقية وسوم واجهة Shelby.
+   - إصلاح مشكلة توقف `seq 38` (`untranscribable_empty` للأصوات الصامتة القصيرة جداً داخل `voice_transcriber/bridge_worker.py` و`engines/pipeline_orchestrator.py`).
+   - نجاح **`15 / 15`** اختبار وحدة في `tests/test_bridge_core.py` وبوابة الأمان `verify --public-repo` (`0` أخطاء) والرفع على GitHub `main`.
+
+---
+
+## 3️⃣ إيه اللي حصل بالتفصيل في مجلد التفريغ `voice_transcriber/`؟ (مقارنة بالأصل)
+
+- **المجلد الأصلي (`C:\Users\USER\Downloads\111\منظومة_التفريغ_الصوتي_الذكي_Gemini\`) سليم 100% ولم يُلمس نهائياً.** عملنا نسخة مستقلة جوه `D:\WhatsApp_Bridge_Concept\voice_transcriber\`.
+- **ملفات متطابقة حرفياً مع الأصل (`213` ملفاً):** `config.py`, `prompts.py`, `key_manager.py`, `glossary.py`, `.github/`, `Antigravity/`, إلخ — كلهم زي ما هما بالظبط.
+- **ملفان اتضافوا جداد جوه `voice_transcriber/`:**
+  1. `bridge_worker.py`: جسر الربط بين `transcriber.py` وطوابير المشروع (`allow_api_calls`, فحص الملف والمفاتيح، وتحويل الفويس الصامت القصير `< 3.5 KB` / `رد بدون نص < 6.5 KB` لـ `untranscribable_empty`).
+  2. `roles.json`: إضافة دور **`fc_business`** مخصص لتفريغ فويسات البيزنس (كوينز `PS/Xbox/PC` وحسابات وأكواد).
+- **`3` ملفات اتعدّلوا فقط جوه `voice_transcriber/`:**
+  1. `transcriber.py`: **تعديل سطر واحد فقط** (إضافة `".opus": "audio/ogg"` في `mime_map` عند سطر ~`845` عشان Gemini يقرأ فويسات واتساب `.opus` مباشرة).
+  2. `glossary.json`: اتطوّر من **`49` قاعدة** في الأصل إلى **`125` قاعدة** (مصطلحات ألعاب/بنوك/تأمين حسابات من كلام زيزو والشاتات مع `context_rules` لمنع تشويه العربي، وآخرها إصلاح `g_117` إلى `Two-Step Verification` بدل `2-Step Verification` عشان ما تلزقش فيها `ال`).
+  3. `keys.json`: نسخة محلية من الـ **`28` مفتاح Gemini** من `C:\Users\USER\Downloads\keys-1.json` — **محجوبة في `.gitignore`** وممنوع رفعها.
+- **ما تم استبعاده/حجبه في `.gitignore` (ولماذا):**
+  - استُبعد مجلد `.git/` القديم بتاع الأصل لمنع تعارض الريبو مع `WhatsApp_Bridge_Concept`.
+  - حُجبت ملفات التشغيل والأسرار والمساحة الكبيرة (`keys.json`, `keys.txt`, `data/`, `state/`, `logs/`, `incidents/`, `transcripts/`, `memory/`, `drafts/`, `backups/`, `deploy_*.zip`, `زيزو/`, `رابط*`) عشان أمان GitHub.
+
+---
+
+## 4️⃣ اللي لسه فاضل (ما خلصش بعد)
+
+1. **استكمال طابور الميديا (`3,662` شات متبقية من أصل `3,682`):** تفريغ الفويسات بـ Gemini وتحليل الصور بـ `Doko/Shelby` من أول الشات `seq 41` لنهاية الطابور (مع حفظ تلقائي لكل عنصر).
+2. **تجربة زيزو التفاعلية لبوت `@Quotefromyour_bot`:** إرسال رسائل نصية/فويس/صورة كبروفة عميل على تليجرام ومراجعة الردود مع زيزو لتحديث `smart_qa_playbook.json` و`zizo_persona_style.json`.
+3. **تعدين الموردين وأنماط الأسعار والمرحلة النهائية (`الموردين / الأجانب / ربط CRM`):** بعد انتهاء جزء كبير من شاتات الميديا.
+
+---
+
+## 5️⃣ تحذير الكوتة الذهبي + أوامر التشغيل بدون سحب كوتة Antigravity (`0%`)
+
+- **⛔ ممنوع لأي شات جديد تشغيل `Cron` / `schedule` تلقائي جوه Antigravity** (تكرار استدعاء سياق المحادثة كل 15–30 دقيقة بيستنزف كوتة IDE بسرعة جداً).
+- **✅ البديل الصحيح (صفر استهلاك لكوتة Antigravity):** شغّل العامل والبوت في نوافذ PowerShell مستقلة على ويندوز، وهم هيسحبوا بس من مفاتيح `Gemini keys.json` ومزودي الصور:
+
+```powershell
+# 1) فحص الأمان والاختبارات قبل التشغيل
+python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo
+
+# 2) تشغيل عامل تفريغ الفويسات والصور في نافذة مستقلة (0% كوتة Antigravity)
+Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
+
+# 3) تشغيل بوت تليجرام @Quotefromyour_bot في نافذة مستقلة
+Start-Process python -ArgumentList '-X','utf8','-u','D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py' -WorkingDirectory 'D:\WhatsApp_Bridge_Concept'
+
+# 4) لو حبيت تحدّث ملفات المتابعة فقط بدون تشغيل العمال:
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py sync
+
+# 5) لو حبيت تشغّل دورة التطوير والرفع على GitHub (وتأكيد تشغيل العامل والبوت معاً):
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py loop-cycle
+```
+
+---
+
+## 6️⃣ ممنوعات ثابتة على أي وكيل جديد
+
+- ❌ ممنوع `Whisper` (`faster_whisper` / `openai-whisper`) — التفريغ بـ `voice_transcriber/` (`Gemini`) فقط.
+- ❌ ممنوع لمس `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`.
+- ❌ ممنوع كشف أي توكن/مفتاح في الشات أو الريبو أو كتابة أرقام أسعار نقدية في المستندات العامة.
+- ❌ ممنوع جداول Markdown (`| col | col |`) في الشات — استخدم قوائم نقطية فقط وكلام مصري مختصر.
+- ❌ ممنوع تغيير أو حذف سطور قديمة من `README.md` أو `DECISIONS_HISTORY.md` (الإضافة دائماً في الآخر حسب القواعد).
+
+---
+
+## 📋 برومبت جاهز للنسخ في أول رسالة للشات الجديد
+
+```text
+اقرأ الملف D:\WhatsApp_Bridge_Concept\NEW_CHAT_HANDOFF.md وD:\WhatsApp_Bridge_Concept\RESUME.md فقط الأول عشان تفهم كل اللي خلص واللي فاضل في المشروع من غير ما تحرق كوتة في قراءة الملفات كلها، وبعدين رد عليا بالمصري المختصر وأكدلي إنك جاهز نكمل من نفس النقطة. (ممنوع تشغيل أي Cron في الخلفية هنا).
+```

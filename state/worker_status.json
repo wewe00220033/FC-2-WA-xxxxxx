@@ -1,6 +1,6 @@
 {
-  "pid": 24228,
-  "state": "processing_media_queue",
+  "pid": 0,
+  "state": "paused_by_user",
   "current_seq_num": 0,
   "last_error": "",
   "updated_at": "2026-12-03T16:35:07+02:00",

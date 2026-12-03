@@ -34,24 +34,25 @@
    - **Gate 2 (`guards/integrity_guard.py`):** فحص سلامة الأرشيف والأسرار وحظر Whisper (`validate_project`) + بوابة جاهزية GitHub العام (`validate_public_repo_ready`).
    - **Gate 3 (`guards/checkpoint_arbiter_guard.py`):** حفظ نقطة التوقف الذرية في SQLite (`pipeline_checkpoints`) لاستئناف العمل عند نفاد الكوتة من نفس الفويس بالضبط، مع بوابة التحكيم المزدوج للقرارات عالية الحساسية (`verify_topic_consensus_gate`).
 4. **مضغوط الذاكرة (`engines/memory_compactor.py` + SQLite FTS5):** حذف السلامات والضجيج المتكرر في الملخص فقط (مع بقاء الخام والمحسّن والمضغوط مفصولين)، واكتشاف المواضيع الديناميكي عبر `config/settings.json`.
-5. **منظومة الصوت المدمجة (`voice_transcriber/`):** نسخة محلية مدمجة من منظومة Gemini الذكية (محدثة بـ `glossary.json` من 76 مصطلحاً هندسياً وتجارياً باللهجة المصرية + إصلاح `.opus -> audio/ogg` + جسر `bridge_worker.py`). **الوضع الافتراضي دائماً `dry_run=True` حتى يصدر أمر تشغيل صريح.**
+5. **منظومة الصوت المدمجة (`voice_transcriber/`):** نسخة محلية مستقلة من منظومة Gemini الذكية بدون تعديل الأصل (`213` ملفاً متطابقاً + إضافة `bridge_worker.py` و`roles.json` + تعديل سطر `.opus -> audio/ogg` في `transcriber.py` + توسيع `glossary.json` إلى `125` قاعدة + عزل `keys.json` في `.gitignore`). **للبداية الفورية اقرأ [`NEW_CHAT_HANDOFF.md`](NEW_CHAT_HANDOFF.md).**
+6. **توجيه الصور وعقل البوت (`vision_router.py` + `bot_brain_builder.py` + `smart_sales_bot.py`):** Failover مزدوج بين `ChatGPT_Doko` و`ChatGPT_Shelby` وبوت مبيعات ذكي على تليجرام (`@Quotefromyour_bot`) بـ `10` سيناريوهات.
 
 ---
 
 ## 🧪 4. أوامر الفحص والتشغيل الآمنة للوكلاء
 
 ```powershell
-# تشغيل جميع اختبارات الوحدة (12 اختباراً معزولاً في Sandbox)
+# تشغيل جميع اختبارات الوحدة (15 اختباراً معزولاً في Sandbox)
 python -X utf8 -m unittest discover -s tests -v
 
 # تشغيل حارس السلامة وبوابة الريبو العام
 python -X utf8 cli.py verify --public-repo
 
-# مزامنة الفهارس والدوسيهات وملخص السياق
+# مزامنة الفهارس والدوسيهات وملخص السياق الحقيقي
 python -X utf8 cli.py sync
 
 # البحث الفوري في الذاكرة المضغوطة (FTS5 — في حال توافر state/pipeline.db محلياً)
 python -X utf8 cli.py search-memory --query "كوينز" --limit 5
 ```
 
-> **تنبيه إلزامي للوكلاء:** لا تمس ملفات `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`، ولا تُدرج أي أرقام أسعار نقدية في المستندات العامة، والتزم بالوضع التجريبي (`dry_run=True`) حتى صدور تفويض التشغيل الحي.
+> **تنبيه إلزامي للوكلاء:** لا تمس ملفات `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`، ولا تُدرج أي أرقام أسعار نقدية في المستندات العامة، ولا تفتح `Cron` تلقائياً داخل شات Antigravity (تشغيل `infinite_worker.py` و`smart_sales_bot.py` يتم من نافذة PowerShell خارجية فقط).

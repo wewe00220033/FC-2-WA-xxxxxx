@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import pathlib
+import sqlite3
 from typing import Any
 
 from engines.store import (
@@ -136,10 +137,67 @@ def ensure_knowledge_schemas(root: str | pathlib.Path) -> list[str]:
     return created
 
 
+def _read_live_pipeline_summary(root_path: pathlib.Path, settings: dict[str, Any]) -> dict[str, Any]:
+    """Read live SQLite pipeline, glossary, playbook, and worker status without mutating state."""
+    km = settings.get("knowledge_mining", {})
+    gl_path = root_path / "voice_transcriber" / "glossary.json"
+    gl_data = read_json(gl_path, default={}) if gl_path.is_file() else {}
+    gl_rules = gl_data.get("entries", gl_data.get("rules", [])) if isinstance(gl_data, dict) else []
+
+    pb_path = root_path / km.get("smart_playbook_file", "archive/knowledge/smart_qa_playbook.json")
+    pb_data = read_json(pb_path, default={}) if pb_path.is_file() else {}
+    pb_scenarios = pb_data.get("scenarios", pb_data.get("intents", [])) if isinstance(pb_data, dict) else []
+
+    w_status_p = resolve_cfg_path(root_path, settings, "worker_status_json") if "worker_status_json" in settings.get("paths", {}) else (root_path / "state" / "worker_status.json")
+    w_status = read_json(w_status_p, default={}) if w_status_p.is_file() else {}
+
+    t_dir = resolve_cfg_path(root_path, settings, "transcripts_dir") if "transcripts_dir" in settings.get("paths", {}) else (root_path / "archive" / "transcripts")
+    transcripts_md = len(list(t_dir.glob("*.md"))) if t_dir.is_dir() else 0
+
+    summary = {
+        "text_done": 0,
+        "text_pending": 0,
+        "media_done": 0,
+        "media_pending": 0,
+        "voices_done": 0,
+        "voices_empty": 0,
+        "images_done": 0,
+        "images_missing": 0,
+        "fts_memories": 0,
+        "glossary_rules": len(gl_rules),
+        "playbook_scenarios": len(pb_scenarios),
+        "transcripts_md": transcripts_md,
+        "worker_state": str(w_status.get("state", "idle")),
+        "extracted_present": (root_path / "extracted" / "w4b" / "decrypted" / "msgstore.db").is_file(),
+    }
+
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db") if "pipeline_db" in settings.get("paths", {}) else (root_path / "state" / "pipeline.db")
+    if pipe_db.is_file():
+        con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+        try:
+            tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            if "queue_chats" in tables:
+                summary["text_done"] = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
+                summary["text_pending"] = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status NOT IN ('complete','empty_closed')").fetchone()[0])
+                summary["media_done"] = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
+                summary["media_pending"] = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status NOT IN ('complete','empty_closed')").fetchone()[0])
+            if "media_items" in tables:
+                summary["voices_done"] = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
+                summary["voices_empty"] = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='untranscribable_empty'").fetchone()[0])
+                summary["images_done"] = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
+                summary["images_missing"] = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='missing_on_disk'").fetchone()[0])
+            if "chat_memories" in tables:
+                summary["fts_memories"] = int(con.execute("SELECT COUNT(*) FROM chat_memories").fetchone()[0])
+        finally:
+            con.close()
+    return summary
+
+
 def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | None = None) -> dict[str, Any]:
     """Rebuild INDEX.md, HANDOFF.md, PROGRESS.md, and RESUME.md dynamically from live state."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
+    live = _read_live_pipeline_summary(root_path, settings)
 
     dossiers_dir = resolve_cfg_path(root_path, settings, "dossiers_dir")
     qa_state = read_json(resolve_cfg_path(root_path, settings, "qa_log_json"), default={"turns": []})
@@ -157,11 +215,14 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
     decs_count = len(dec_state.get("decisions", []))
     ents_count = len(reg_state.get("entities", {}))
     tools_count = len(tools_state.get("tools", []))
+    is_live_pipeline = live["text_done"] > 0 or live["media_done"] > 0 or live["extracted_present"]
+    text_total = live["text_done"] + live["text_pending"]
+    media_total = live["media_done"] + live["media_pending"]
 
     idx_lines = [
         "# الفهرس الحي لمشروع WhatsApp Bridge Concept (`INDEX`)",
         "",
-        "> أي وكيل أو جلسة جديدة تبدأ بالقراءة من `AGENTS.md` ثم `RESUME.md` ثم `INDEX.md` و`DECISIONS_HISTORY.md`.",
+        "> أي وكيل أو جلسة جديدة تبدأ بالقراءة من `NEW_CHAT_HANDOFF.md` ثم `AGENTS.md` و`RESUME.md` و`DECISIONS_HISTORY.md`.",
         "",
         "## 📊 نبض المشروع الآن",
         f"- **جولات رايح جاي الحرفية الكاملة:** `{turns_count}` ([CONVERSATION_QA.md](CONVERSATION_QA.md))",
@@ -169,6 +230,9 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         f"- **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `{tools_count}` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md))",
         f"- **الحسابات والجروبات المصنفة بـ ID:** `{ents_count}` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))",
         f"- **الدوسيهات الموضوعية الحية:** `{len(dossier_cards)}` في `dossiers/`",
+        f"- **تقدم الطوابير الحي:** نصوص `{live['text_done']}/{text_total}` | ميديا `{live['media_done']}/{media_total}` | فويسات `{live['voices_done']}` | صور `{live['images_done']}` | ذاكرة FTS5 `{live['fts_memories']}`",
+        f"- **قاموس الصوت وعقل البوت:** `{live['glossary_rules']}` قاعدة في `voice_transcriber/glossary.json` | `{live['playbook_scenarios']}` سيناريوهات في `smart_qa_playbook.json` | `{live['transcripts_md']}` ملف تفريغ Markdown",
+        f"- **بطاقة الشات الجديد الشاملة:** [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md)",
         f"- **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)",
         f"- **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)",
         f"- **آخر مزامنة:** `{ts}`",
@@ -191,38 +255,52 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         "",
         "## ⚙️ المحركات والحراس والاختبارات",
         "- **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)",
-        "- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `decision_arbiter.py`, `tools_catalog.py`, `dossier_sync.py`",
-        "- **الحراس (`guards/`):** `integrity_guard.py`",
-        "- **الواجهة الموحدة:** `python -X utf8 cli.py verify`",
+        "- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`",
+        "- **الحراس (`guards/`):** `integrity_guard.py`, `completeness_gate.py`, `checkpoint_arbiter_guard.py`",
+        "- **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`",
     ])
     atomic_write_text(resolve_cfg_path(root_path, settings, "index_md"), "\n".join(idx_lines))
 
-    steps = next_steps or [
-        "استكمال باقي فويسات زيزو عن تفاصيل دورة الشغل (الشراء، البيع، التحويلات، الأسعار) وتسجيلها حرفياً في `CONVERSATION_QA.md`.",
-        "الالتزام بالبحث الخارجي (`GitHub / Reddit / Hacker News`) في كل رسالة وتحديث `TOOLS_AND_REFERENCES.md`.",
-        "التحقق من إمكانية تفعيل النسخة المشفرة `64-digit key` على الموبايل قبل بدء المرحلة الثانية (سحب آمن قراءة فقط ثم تطبيق خط التحليل والمحكم المزدوج `Gemini Decision 1 + Jev AI`).",
-    ]
+    default_steps = (
+        [
+            f"تشغيل العامل التسلسلي `engines/infinite_worker.py` من نافذة PowerShell خارجية (بدون Cron داخل الشات لتفادي سحب كوتة Antigravity) لاستكمال الـ `{live['media_pending']}` شات المتبقية في `media_queue`.",
+            "تشغيل بوت تليجرام `telegram_bot/smart_sales_bot.py` (`@Quotefromyour_bot`) واختباره بردود حية من زيزو لتنقيح اللهجة وسيناريوهات `smart_qa_playbook.json`.",
+            "مراجعة التفريغات الجديدة دورياً عند طلب زيزو وإضافة أي مصطلحات/أسعار جديدة بأمان ثم تشغيل `unittest` و`cli.py loop-cycle`.",
+        ]
+        if is_live_pipeline
+        else [
+            "استكمال تفاصيل دورة الشغل وإعداد المراجع والكتالوج.",
+            "التأكد من اختبارات الوحدة والحراس (`cli.py verify --public-repo`).",
+        ]
+    )
+    steps = next_steps or default_steps
+    phase_banner = (
+        f"المرحلة 4/5 — السحب وفك التشفير وطابور النصوص (`{live['text_done']}/{text_total}`) مكتملة 100%؛ طابور الميديا عند `{live['media_done']}/{media_total}` (`{live['voices_done']}` فويس + `{live['images_done']}` صورة) والحالة الآن `{live['worker_state']}`."
+        if is_live_pipeline
+        else "المرحلة 1 — الذاكرة الحرفية + المحرك المزدوج + الكتالوج + الحراس جاهزة."
+    )
 
     handoff_lines = [
         "# كوبري التسليم واستئناف الجلسات (`HANDOFF`)",
         "",
-        f"> **آخر تحديث:** `{ts}` | **المرحلة الحالية:** المرحلة 1 — الذاكرة الحرفية + المحرك المزدوج + الكتالوج + الحراس جاهزة (ممنوع لمس الموبايل قبل إشارة زيزو).",
+        f"> **آخر تحديث:** `{ts}` | **الحالة الآن:** {phase_banner}",
         "",
-        "## ✅ ما تم بناؤه وتحقق منه",
-        f"- سجل **رايح جاي** الحرفي الكامل بلا أي اختصار (`{turns_count}` جولات في [CONVERSATION_QA.md](CONVERSATION_QA.md)).",
+        "## ✅ ما تم إنجازه وتحقق منه",
+        f"- بطاقة التسليم الكاملة لأي شات جديد: [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md).",
+        f"- سجل **رايح جاي** الحرفي الكامل (`{turns_count}` جولات في [CONVERSATION_QA.md](CONVERSATION_QA.md)).",
         f"- سجل القرارات التاريخي (الأقدم فوق + Snapshots + Rollback) بعدد **{decs_count}** قرارات في [DECISIONS_HISTORY.md](DECISIONS_HISTORY.md).",
-        f"- محرك القرارات المزدوج (`engines/decision_arbiter.py`) يربط `Gemini Decision 1` + `Jev AI` + `Arbiter LLM`.",
-        f"- كتالوج الأدوات المرجعية ({tools_count} أداة مجانية ومفتوحة ومدفوعة) في [TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md).",
-        f"- هياكل استخلاص الأسئلة المتكررة ومراجعة ردود المالك والأسعار في `archive/knowledge/`.",
+        f"- طابور النصوص (`text_queue`): `{live['text_done']}/{text_total}` مكتمل بالكامل مع فهرس بحث لحظي `SQLite FTS5` (`{live['fts_memories']}` سجل).",
+        f"- طابور الميديا (`media_queue`): `{live['media_done']}/{media_total}` شات مكتمل (`{live['voices_done']}` فويس مفرغ بـ Gemini + `{live['images_done']}` صورة محللة بـ `Doko <-> Shelby` + `{live['transcripts_md']}` ملف تفريغ في `archive/transcripts/`).",
+        f"- منظومة الصوت المدمجة [voice_transcriber/](voice_transcriber/) (`{live['glossary_rules']}` قاعدة قاموس + إصلاح `.opus` + `fc_business` في `roles.json` + عزل `28` مفتاح محلياً) وعقل بوت التليجرام (`{live['playbook_scenarios']}` سيناريوهات في [smart_qa_playbook.json](archive/knowledge/smart_qa_playbook.json) على `@Quotefromyour_bot`).",
         "",
         "## 🚧 قيود وممنوعات ملزمة لأي وكيل قادم",
-        "- **ممنوع** اختصار كلام زيزو أو رد الوكيل داخل `CONVERSATION_QA.md` — يُحفظ حرفياً بالكامل.",
+        "- **ممنوع فتح Cron/Schedule تلقائي داخل شات Antigravity** (يستهلك كوتة السياق الطويل بسرعة) — تشغيل `infinite_worker.py` و`smart_sales_bot.py` يتم من نافذة PowerShell خارجية (`0%` كوتة Antigravity).",
         "- **ممنوع** استخدام `Whisper` (`faster_whisper` / `openai-whisper`) — التفريغ بـ Gemini فقط.",
-        "- **ممنوع** الرد من الذاكرة فقط عند سؤال عن أدوات أو مشاريع — لازم بحث حي في GitHub/Reddit/Hacker News وتحديث الكتالوج.",
-        "- **ممنوع** التصدير اليدوي أو المكتبات غير الرسمية (`Baileys` / `whatsapp-web.js`) أو حذف قرارات قديمة.",
-        "- **ممنوع** لمس موبايل زيزو أو سحب بيانات قبل موافقته الصريحة.",
+        "- **ممنوع** اختصار كلام زيزو أو رد الوكيل عند التوثيق في `CONVERSATION_QA.md`، وممنوع لمس `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`.",
+        "- **ممنوع** كشف أي مفاتيح أو توكنات أو أرقام أسعار نقدية في المستندات أو GitHub العام.",
+        "- **ممنوع** استخدام جداول Markdown العادية في الشات (التزم بالقوائم النقطية RTL-safe وبالعامية المصرية).",
         "",
-        "## 🚀 الخطوات التالية",
+        "## 🚀 الخطوات التالية (المتبقي فعلياً)",
     ]
     for idx, st in enumerate(steps, 1):
         handoff_lines.append(f"{idx}. {st}")
@@ -233,20 +311,15 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         prog_lines = [
             "# متابعة تقدم المشروع (`PROGRESS`)",
             "",
-            f"> **آخر تحديث:** `{ts}`",
+            f"> **آخر تحديث:** `{ts}` | **حالة العامل الحي:** `{live['worker_state']}`",
             "",
-            "## 🗺️ خريطة المراحل",
+            "## 🗺️ خريطة المراحل الفعلية",
             "- **المرحلة 1 — الأساسيات والذاكرة والكتالوج والحراس:** ✅ مكتملة",
-            "  - هيكل ديناميكي `config/settings.json` بدون ثوابت.",
-            f"  - سجل رايح جاي الحرفي الكامل (`{turns_count}` جولات).",
-            f"  - سجل قرارات تاريخي بترتيب الأقدم فوق + Snapshots + Rollback (`{decs_count}` قرارات).",
-            "  - نظام تصنيف العملاء/التجار/الموردين/الجروبات بـ ID تسلسلي ثابت.",
-            "  - محرك الإجماع المزدوج `Gemini Decision 1 + Jev AI + Arbiter`.",
-            f"  - كتالوج أدوات GitHub/Reddit/HN ({tools_count} أداة) + حزمة البرومبتات `PROMPTS_PACK.md`.",
-            "- **المرحلة 2 — استكمال تفاصيل البزنس من فويسات زيزو:** 🔄 جارية (بانتظار بقية كلام زيزو)",
-            "- **المرحلة 3 — السحب الآمن من أندرويد (64-digit E2EE + ADB + wa-crypt-tools/Exporter):** ⏳ مؤجلة بموافقة زيزو",
-            "- **المرحلة 4 — خط التفريغ والصور + تعدين FAQ/الأسعار/ردود المالك + ربط الـ CRM:** ⏳ مجدولة بعد السحب",
-            "- **المرحلة 5 — استعادة موردين تويتر والأجانب والبحث بالذكاء الاصطناعي:** ⏳ مجدولة",
+            f"  - سجل رايح جاي (`{turns_count}` جولات) + سجل القرارات (`{decs_count}` قرارات) + كتالوج الأدوات (`{tools_count}` أداة) + تصنيف الكيانات (`{ents_count}`).",
+            f"- **المرحلة 2 — السحب الآمن وفك تشفير W4B (`Crypt15` 64-digit + ADB + تعدين أولي):** {'✅ مكتملة (35,754 ملف + msgstore.db في extracted/w4b المعزول)' if is_live_pipeline else '⏳ قيد الإعداد'}",
+            f"- **المرحلة 3 — دمج `@lid` وضغط النصوص (`text_queue` + FTS5):** {'✅ مكتملة 100% (' + str(live['text_done']) + '/' + str(text_total) + ' شات + ' + str(live['fts_memories']) + ' سجل FTS5)' if is_live_pipeline else '⏳ قيد الإعداد'}",
+            f"- **المرحلة 4 — طابور الميديا الذكي (`Gemini 3.5 Transcribe` + `Doko <-> Shelby Vision` + `media_items` + فك تعليق `seq 38`):** {'🔄 جارية/متوقفة بأمان عند الشات ' + str(live['media_done']) + '/' + str(media_total) + ' (' + str(live['voices_done']) + ' فويس + ' + str(live['images_done']) + ' صورة؛ متبقي ' + str(live['media_pending']) + ')' if is_live_pipeline else '⏳ مجدولة'}",
+            f"- **المرحلة 5 — عقل البوت الذكي وبوت `@Quotefromyour_bot` + بوابة الريبو العام:** {'✅ مبني وجاهز للتشغيل الخارجي (' + str(live['playbook_scenarios']) + ' سيناريوهات + ' + str(live['glossary_rules']) + ' قاعدة قاموس)' if is_live_pipeline else '⏳ مجدولة'}",
         ]
         atomic_write_text(resolve_cfg_path(root_path, settings, "progress_md"), "\n".join(prog_lines))
 
@@ -254,22 +327,25 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         resume_lines = [
             "# بطاقة الاستئناف الفوري للجلسة (`RESUME`)",
             "",
-            f"> **تاريخ اللقطة:** `{ts}` | لو الجلسة انقطعت أو فتح وكيل جديد المجلد ده — نفّذ القائمة دي بالترتيب فوراً:",
+            f"> **تاريخ اللقطة:** `{ts}` | لو فتحت شات جديد في Antigravity أو لأي وكيل — ابدأ بالترتيب ده فوراً:",
             "",
             "## 1️⃣ ترتيب القراءة الإلزامي (في 30 ثانية)",
-            "1. اقرأ [AGENTS.md](AGENTS.md) لفهم الصورة الكاملة والقواعد والممنوعات.",
-            "2. اقرأ [PROGRESS.md](PROGRESS.md) و[HANDOFF.md](HANDOFF.md) لمعرفة أين وقفنا.",
-            "3. اقرأ [DECISIONS_HISTORY.md](DECISIONS_HISTORY.md) (قسم *القرارات الفعّالة حالياً*) + أحدث جولة في [CONVERSATION_QA.md](CONVERSATION_QA.md).",
-            "4. راجع [TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) والـ `dossiers/` قبل اقتراح أي أداة.",
+            "1. اقرأ [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md) — الخلاصة الكاملة: إيه خلص، إيه فاضل، تعديلات `voice_transcriber/`، وتشغيل بدون حرق كوتة.",
+            "2. اقرأ [AGENTS.md](AGENTS.md) و[PROGRESS.md](PROGRESS.md) و[HANDOFF.md](HANDOFF.md).",
+            "3. عند التعديل راجع `DECISIONS_HISTORY.md` (*القرارات الفعّالة حالياً*) وأحدث دورة في `state/loop_journal.md`.",
             "",
-            "## 2️⃣ أوامر الفحص والمزامنة الجاهزة",
+            "## 2️⃣ أوامر الفحص والتشغيل الخارجي (بدون سحب كوتة Antigravity)",
             "```powershell",
-            "python -X utf8 D:\\WhatsApp_Bridge_Concept\\cli.py verify",
             "python -X utf8 -m unittest discover -s D:\\WhatsApp_Bridge_Concept\\tests -v",
+            "python -X utf8 D:\\WhatsApp_Bridge_Concept\\cli.py verify --public-repo",
+            "",
+            "# تشغيل العامل وبوت تليجرام في نوافذ PowerShell مستقلة بدون Cron داخل الشات:",
+            "Start-Process python -ArgumentList '-X','utf8','-u','D:\\WhatsApp_Bridge_Concept\\engines\\infinite_worker.py' -WorkingDirectory 'D:\\WhatsApp_Bridge_Concept'",
+            "Start-Process python -ArgumentList '-X','utf8','-u','D:\\WhatsApp_Bridge_Concept\\telegram_bot\\smart_sales_bot.py' -WorkingDirectory 'D:\\WhatsApp_Bridge_Concept'",
             "```",
             "",
             "## 3️⃣ بانتظار المالك الآن",
-            "- استكمال باقي فويسات وتفاصيل بيزنس `FC 26` والتحويلات من زيزو لتسجيلها حرفياً ثم الانتقال لمرحلة السحب الآمن.",
+            f"- متابعة `{live['media_pending']}` شات في `media_queue` من PowerShell الخارجي + تجربة `@Quotefromyour_bot` وإضافة أي ملاحظات جديدة.",
         ]
         atomic_write_text(resolve_cfg_path(root_path, settings, "resume_md"), "\n".join(resume_lines))
 
@@ -279,4 +355,8 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
         "decisions": decs_count,
         "entities": ents_count,
         "tools": tools_count,
+        "text_done": live["text_done"],
+        "media_done": live["media_done"],
+        "voices_done": live["voices_done"],
+        "images_done": live["images_done"],
     }

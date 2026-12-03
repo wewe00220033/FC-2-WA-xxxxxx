@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T16:45:32+02:00",
+  "updated_at": "2026-12-03T17:39:31+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 20,
     "voices_transcribed": 397,
-    "images_analyzed": 476,
+    "images_analyzed": 483,
     "topics_distribution": {
       "accounts_sharing": 218,
       "bots_subscriptions": 61,

@@ -31,7 +31,7 @@
 3. **ممنوع الرد باقتراحات أدوات من الذاكرة فقط** — في كل مسألة أدوات لازم بحث حي على `GitHub / Reddit / Hacker News` وذكر المجاني والمفتوح والمدفوع وإمكانية استنساخه.
 4. **ممنوع التصدير اليدوي شات بشات** أو استخدام مكتبات واتساب غير الرسمية (`Baileys` / `whatsapp-web.js`) أو التطبيقات المعرضة لحظر الرقم.
 5. **ممنوع حذف أي قرار قديم** أو تغيير ترتيب التاريخ (الأقدم فوق دائماً).
-6. **ممنوع لمس الموبايل أو تشغيل سكريبتات سحب قبل انتهاء فويسات زيزو وإعطاء أمر صريح**.
+6. **ممنوع تشغيل Cron/Schedule تلقائي داخل شات Antigravity** — تشغيل `engines/infinite_worker.py` و`telegram_bot/smart_sales_bot.py` يتم من PowerShell خارجي فقط (`0%` استهلاك لكوتة Antigravity).
 7. **ممنوع لمس `.agents/memory/CHANGELOG_DECISIONS.md` أو `00-EXAMPLES.md`**.
 8. **ممنوع جداول الماركداون في الشات** (استخدم القوائم النقطية RTL-safe دائماً).
 
@@ -39,10 +39,8 @@
 
 ## 🔗 4. المراجع الخارجية المعتمدة على الجهاز والويب
 - **المرجع المعماري الرئيسي:** `n8n-io/nod` (محادثة `Evaluating n8n Nod Project Utility`) + بدائله المفتوحة (`Sim Studio`, `Activepieces`, `Windmill`, `Happycapy`).
-- **منظومة التفريغ الصوتي الذكي (Gemini):** `C:/Users/USER/Downloads/111/منظومة_التفريغ_الصوتي_الذكي_Gemini/`
-- **مزود القرارات Jev AI:** `D:/SMS/.hRhR_gateway-service/.AAA_GGG_iii_VIBE_CODING_مجلد_المزودين/jev-ai.pro/`
-- **مشروع بوت الكوينز السابق:** `C:/Users/USER/Downloads/zizo/ea_fc_fifa_clone/ءؤ/45/ea-v3-fc-v3-fifa-v3-main/FC26_sale_coins_Bot/`
-- **أداة ADB على الجهاز:** `D:/اندرويد/adb.exe`
+- **الأصل المعزول:** `C:/Users/USER/Downloads/111/منظومة_التفريغ_الصوتي_الذكي_Gemini/` -> استُنسخت بأمان داخل [`voice_transcriber/`](voice_transcriber/) بدون لمس الأصل.
+- **بطاقة الاستكمال للجلسات الجديدة:** [`NEW_CHAT_HANDOFF.md`](NEW_CHAT_HANDOFF.md) — اقرأها أولاً عند فتح أي محادثة جديدة.
 - **حزمة البرومبتات القابلة للإرسال لأي وكيل:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 
 ---
@@ -61,5 +59,6 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 - **طابورا المعالجة + الفهرس الدلالي:** [`engines/pipeline_orchestrator.py`](engines/pipeline_orchestrator.py) + [`engines/memory_compactor.py`](engines/memory_compactor.py)
 - **الحراس الثلاثة المستقلون:** [`guards/completeness_gate.py`](guards/completeness_gate.py) (Gate 1) + [`guards/integrity_guard.py`](guards/integrity_guard.py) (Gate 2 + `validate_public_repo_ready`) + [`guards/checkpoint_arbiter_guard.py`](guards/checkpoint_arbiter_guard.py) (Gate 3)
 - **منظومة الصوت المدمجة (Gemini فقط):** [`voice_transcriber/bridge_worker.py`](voice_transcriber/bridge_worker.py) + [`voice_transcriber/glossary.json`](voice_transcriber/glossary.json)
-- **أوامر CLI الجديدة:** `build-queues`, `run-queue-batch --queue text_queue|media_queue --dry-run`, `search-memory --query "..."`, `verify --public-repo`
-- **قاعدة أمان:** الوضع التجريبي `dry_run=True` مقفول افتراضياً (0 طلبات API حية) حتى صدور أمر صريح بالتفريغ، وجميع بيانات الأرشيف التاريخية مقفولة/غير نشطة و`extracted/` مستبعد بـ `.gitignore`.
+- **توجيه الرؤية المزدوج:** [`engines/vision_router.py`](engines/vision_router.py) (`ChatGPT_Doko <-> ChatGPT_Shelby`) + عقل البوت [`engines/bot_brain_builder.py`](engines/bot_brain_builder.py) + بوت تليجرام [`telegram_bot/smart_sales_bot.py`](telegram_bot/smart_sales_bot.py) (`@Quotefromyour_bot`).
+- **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `sync`, `verify --public-repo`.
+- **وضع الحماية:** الـ Loop متوقف أماناً الآن بطلب زيزو (`paused_by_user` — لا توجد عمليات خلفية تسحب كوتة) مع إبقاء `extracted/`, `config/local_paths.json`, `voice_transcriber/keys.json` مستبعدة في `.gitignore`.
