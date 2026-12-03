@@ -300,6 +300,7 @@ def _export_chat_transcript_md(
             lines.append(f"### [{tag}] رسالة `#{item['msg_id']}` (`{item['status']}` — `{item.get('provider') or item.get('model') or 'local'}`)")
             txt = item.get("polished_text") or item.get("raw_text") or item.get("error_note") or ""
             if txt:
+                txt = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
                 lines.append(txt)
             lines.append("")
     atomic_write_text(out_path, "\n".join(lines).strip() + "\n")
