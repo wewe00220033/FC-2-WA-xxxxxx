@@ -1333,6 +1333,68 @@
       "context_rules": [],
       "hits": 0,
       "created": "2026-12-03T07:50:00Z"
+    },
+    {
+      "id": "g_077",
+      "patterns": [
+        "ريزر جولد",
+        "ريزر قولد",
+        "رزر جولد",
+        "رازر جولد"
+      ],
+      "replacement": "Razer Gold",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:10:00Z"
+    },
+    {
+      "id": "g_078",
+      "patterns": [
+        "بي اس ان",
+        "بي إس إن",
+        "ستور سوني"
+      ],
+      "replacement": "PSN",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:10:00Z"
+    },
+    {
+      "id": "g_079",
+      "patterns": [
+        "ايتونز",
+        "آيتونز",
+        "ابل ستور",
+        "أبل ستور"
+      ],
+      "replacement": "iTunes",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:10:00Z"
+    },
+    {
+      "id": "g_080",
+      "patterns": [
+        "ستوك",
+        "استوك",
+        "الاستوك"
+      ],
+      "replacement": "Stock",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T09:10:00Z"
     }
   ]
 }

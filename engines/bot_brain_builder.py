@@ -97,6 +97,16 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
             "بس اهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
         ),
     },
+    {
+        "intent": "digital_cards_store",
+        "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox)",
+        "keywords": ["razer", "ريزر", "ستور", "كارت", "كروت", "psn", "itunes", "ايتونز", "gift", "جيفت", "بطاقه", "بطاقة"],
+        "required_slots": ["payment_method"],
+        "smart_reply_ar": (
+            "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `iTunes`) بسعر الدولار والسوق الحي 💳\n"
+            "ابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
+        ),
+    },
 ]
 
 
@@ -259,7 +269,7 @@ def _auto_discover_glossary_terms(
         return []
 
     existing_patterns = {_normalize_ar(p) for e in entries for p in (e.get("patterns") or [])}
-    existing_canon = {str(e.get("canonical", "")).lower() for e in entries}
+    existing_canon = {str(e.get("replacement") or e.get("canonical") or "").lower() for e in entries}
     corpus = _normalize_ar(" ".join(recent_texts))
     added: list[str] = []
 
@@ -272,12 +282,14 @@ def _auto_discover_glossary_terms(
             if new_pats:
                 entries.append({
                     "id": f"g_{next_num:03d}",
-                    "canonical": canonical,
                     "patterns": new_pats,
-                    "match_mode": "phrase",
-                    "apply_to": "both",
+                    "replacement": canonical,
+                    "kind": "spelling",
+                    "scope": "both",
+                    "status": "confirmed",
+                    "context_rules": [],
                     "hits": 0,
-                    "notes": "اكتشف تلقائياً من مراجعة اللوب",
+                    "note": "اكتشف تلقائياً من مراجعة اللوب",
                 })
                 existing_canon.add(canonical.lower())
                 added.append(canonical)
