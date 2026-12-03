@@ -42,6 +42,23 @@ def _resolve_github_pat() -> str | None:
 def _is_pid_running(pid_val: int) -> bool:
     if pid_val <= 0:
         return False
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            k32 = ctypes.windll.kernel32
+            h = k32.OpenProcess(0x1000, False, int(pid_val))
+            if not h:
+                return False
+            try:
+                code = ctypes.c_ulong()
+                if k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    return code.value == 259  # STILL_ACTIVE
+                return False
+            finally:
+                k32.CloseHandle(h)
+        except Exception:
+            return False
     try:
         os.kill(pid_val, 0)
         return True

@@ -76,6 +76,12 @@ def run_infinite_worker(root: str | pathlib.Path = ROOT, *, max_cycles: int = 0)
 
     pid_path = root_path / "state" / "infinite_worker.pid"
     pid_path.parent.mkdir(parents=True, exist_ok=True)
+    if pid_path.is_file():
+        old_raw = pid_path.read_text(encoding="utf-8", errors="ignore").strip()
+        if old_raw.isdigit() and int(old_raw) != os.getpid():
+            from engines.loop_reviewer import _is_pid_running
+            if _is_pid_running(int(old_raw)):
+                return
     pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
     cycle = 0
