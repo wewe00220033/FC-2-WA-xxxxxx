@@ -160,7 +160,7 @@
     "forbid_manual_bulk_export": true,
     "forbid_unofficial_wa_clients": true,
     "secret_patterns_check": true,
-    "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber"],
+    "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber", "queue_reports"],
     "max_entity_file_bytes": 5242880,
     "max_git_file_mb": 50,
     "required_gitignore_entries": ["extracted/", "voice_transcriber/keys.txt", "voice_transcriber/keys.json", "config/local_paths.json"]

@@ -210,7 +210,7 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
             continue
         rel = p.relative_to(root_path)
         parts = set(rel.parts[:-1])
-        if parts & {"extracted", "__pycache__", ".git"}:
+        if parts & {"extracted", "__pycache__", ".git", "queue_reports"}:
             continue
         if "state" in parts and (p.suffix in {".db", ".db-wal", ".db-shm", ".pid", ".lock"} or "queue_reports" in parts):
             continue

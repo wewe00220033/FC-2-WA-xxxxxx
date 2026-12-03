@@ -1,0 +1,13 @@
+{
+  "pid": 668,
+  "state": "processing_text_queue",
+  "current_seq_num": 0,
+  "last_error": "",
+  "updated_at": "2026-12-03T08:50:05+02:00",
+  "text_done": 15150,
+  "text_pending": 2327,
+  "media_done": 0,
+  "media_pending": 3682,
+  "voices_done": 0,
+  "images_done": 0
+}
