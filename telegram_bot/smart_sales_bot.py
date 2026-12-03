@@ -1,0 +1,186 @@
+# -*- coding: utf-8 -*-
+"""Live Telegram Smart Sales Bot Daemon (@Quotefromyour_bot): handles text, voice (.ogg), and photos with failover."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import sqlite3
+import sys
+import tempfile
+import time
+from typing import Any
+
+import requests
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engines.store import load_settings, read_json, resolve_cfg_path  # noqa: E402
+from engines.vision_router import VisionRouter  # noqa: E402
+from telegram_bot.simulator import generate_smart_reply  # noqa: E402
+
+
+def _load_bot_cfg(root_path: pathlib.Path) -> tuple[str, int]:
+    settings = load_settings(root_path)
+    lp_path = resolve_cfg_path(root_path, settings, "local_paths_json")
+    lp = read_json(lp_path, default={})
+    tg = lp.get("telegram_bot", {}) if isinstance(lp, dict) else {}
+    token = str(tg.get("token", "")).strip()
+    owner_id = int(tg.get("allowed_chat_id", 0) or 0)
+    if not token:
+        raise RuntimeError("Missing telegram_bot.token in config/local_paths.json")
+    return token, owner_id
+
+
+def _tg_post(token: str, method: str, data: dict[str, Any] | None = None, timeout: int = 35) -> dict[str, Any]:
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    resp = requests.post(url, json=data or {}, timeout=timeout)
+    return resp.json()
+
+
+def _tg_download_file(token: str, file_id: str, dst_path: pathlib.Path) -> pathlib.Path:
+    info = _tg_post(token, "getFile", {"file_id": file_id}, timeout=20)
+    fpath = (info.get("result") or {}).get("file_path", "")
+    if not fpath:
+        raise RuntimeError("Telegram getFile returned empty file_path")
+    dl_url = f"https://api.telegram.org/file/bot{token}/{fpath}"
+    r = requests.get(dl_url, timeout=45)
+    r.raise_for_status()
+    dst_path.write_bytes(r.content)
+    return dst_path
+
+
+def _format_owner_status(root_path: pathlib.Path) -> str:
+    settings = load_settings(root_path)
+    w_status = read_json(resolve_cfg_path(root_path, settings, "worker_status_json"), default={})
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    p_info = ""
+    if pipe_db.is_file():
+        con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+        try:
+            tq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='text_queue'").fetchone()
+            mq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='media_queue'").fetchone()
+            mi = con.execute("SELECT SUM(CASE WHEN media_type='voice' AND status='done' THEN 1 ELSE 0 END), SUM(CASE WHEN media_type='image' AND status='done' THEN 1 ELSE 0 END) FROM media_items").fetchone()
+            p_info = (
+                f"📊 حالة الطابور الحي:\n"
+                f"🔹 النصوص (text_queue): {tq[1] or 0} / {tq[0] or 0}\n"
+                f"🔹 الميديا (media_queue): {mq[1] or 0} / {mq[0] or 0}\n"
+                f"🎧 فويسات مفرغة: {mi[0] or 0} | 👁️ صور محللة: {mi[1] or 0}"
+            )
+        finally:
+            con.close()
+    return (
+        f"🤖 حالة العامل اللانهائي: {w_status.get('state', 'unknown')}\n"
+        f"📌 آخر تحديث: {w_status.get('updated_at', '-')}\n"
+        f"{p_info}"
+    )
+
+
+def _format_brain_status(root_path: pathlib.Path) -> str:
+    settings = load_settings(root_path)
+    k_cfg = settings.get("knowledge_mining", {})
+    playbook = read_json(root_path / k_cfg.get("smart_playbook_file", "archive/knowledge/smart_qa_playbook.json"), default={})
+    vt_dir = root_path / settings.get("paths", {}).get("voice_transcriber_dir", "voice_transcriber")
+    gl = read_json(vt_dir / "glossary.json", default={})
+    cov = playbook.get("coverage", {})
+    return (
+        f"🧠 عقل البوت الحالي:\n"
+        f"🔹 سيناريوهات ذكية: {len(playbook.get('scenarios', []))}\n"
+        f"🔹 قواعد القاموس: {len(gl.get('entries', []))}\n"
+        f"🔹 شاتات مفهرسة FTS5: text={cov.get('text_chats_compacted', 0)}, media={cov.get('media_chats_completed', 0)}\n"
+        f"🔹 المواضيع: {cov.get('topics_distribution', {})}"
+    )
+
+
+def _format_loop_tail(root_path: pathlib.Path) -> str:
+    settings = load_settings(root_path)
+    jp = resolve_cfg_path(root_path, settings, "loop_journal_md")
+    if not jp.is_file():
+        return "لسه ما اتسجلش دورات مراجعة في state/loop_journal.md."
+    lines = jp.read_text(encoding="utf-8", errors="ignore").splitlines()
+    return "\n".join(lines[-25:]) or "السجل فاضي."
+
+
+def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
+    root_path = pathlib.Path(root).resolve()
+    token, owner_id = _load_bot_cfg(root_path)
+    pid_path = root_path / "state" / "telegram_bot.pid"
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    pid_path.write_text(str(os.getpid()), encoding="utf-8")
+
+    vr = VisionRouter.from_project(root_path)
+    offset = 0
+    while True:
+        try:
+            updates = _tg_post(token, "getUpdates", {"offset": offset, "timeout": 25}, timeout=35)
+            for upd in updates.get("result", []):
+                offset = int(upd["update_id"]) + 1
+                msg = upd.get("message") or {}
+                chat_id = int((msg.get("chat") or {}).get("id", 0) or 0)
+                if not chat_id:
+                    continue
+
+                text = (msg.get("text") or "").strip()
+                caption = (msg.get("caption") or "").strip()
+                _tg_post(token, "sendChatAction", {"chat_id": chat_id, "action": "typing"}, timeout=10)
+
+                if text in {"/start", "/help"}:
+                    reply = (
+                        "أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀\n\n"
+                        "أوامر المتابعة الخاصة بيك:\n"
+                        "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
+                        "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
+                        "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
+                        "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
+                    )
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                    continue
+
+                if text == "/status" and (not owner_id or chat_id == owner_id):
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_owner_status(root_path)[:4000]})
+                    continue
+                if text == "/brain" and (not owner_id or chat_id == owner_id):
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_brain_status(root_path)[:4000]})
+                    continue
+                if text == "/loop" and (not owner_id or chat_id == owner_id):
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
+                    continue
+
+                if msg.get("voice"):
+                    with tempfile.TemporaryDirectory() as tmpd:
+                        vp = _tg_download_file(token, msg["voice"]["file_id"], pathlib.Path(tmpd) / "tg_voice.ogg")
+                        from voice_transcriber.bridge_worker import process_voice_item_guarded
+                        vres = process_voice_item_guarded(vp, allow_api_calls=True)
+                    spoken = (vres.get("polished") or vres.get("raw") or "").strip()
+                    if spoken:
+                        ans = generate_smart_reply(root_path, user_id=chat_id, user_text=spoken, use_llm=True)
+                        reply = f"🎧 اللي فهمته من الفويس:\n«{spoken}»\n\n💬 الرد:\n{ans['reply']}"
+                    else:
+                        reply = f"⚠️ تعذر تفريغ الفويس لحظياً ({vres.get('error', 'quota')}). ابعتلي رسالة نصية وهساعدك فوراً!"
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                    continue
+
+                if msg.get("photo"):
+                    best_photo = msg["photo"][-1]
+                    with tempfile.TemporaryDirectory() as tmpd:
+                        ip = _tg_download_file(token, best_photo["file_id"], pathlib.Path(tmpd) / "tg_photo.jpg")
+                        q_img = caption or "افحص هذه الصورة/الإيصال بدقة واستخرج التفاصيل المفيدة للرد على العميل بالعامية المصرية."
+                        v_ans = vr.analyze_image(ip, question=q_img)
+                    if v_ans.get("status") == "done":
+                        reply = f"👁️ قراءة الصورة ({v_ans.get('provider')}):\n{v_ans.get('text')}"
+                    else:
+                        reply = "⚠️ تعذر قراءة الصورة حالياً من المزودين؛ ابعتلي التفاصيل نصاً وهساعدك فوراً."
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
+                    continue
+
+                if text:
+                    ans = generate_smart_reply(root_path, user_id=chat_id, user_text=text, use_llm=True)
+                    _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": ans["reply"][:4000]})
+        except Exception:
+            time.sleep(5)
+
+
+if __name__ == "__main__":
+    run_telegram_bot(ROOT)

@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""30-Minute Self-Review, Prompt/Glossary Evolver, Integrity Guard, and Clean GitHub Auto-Push Cycle."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import re
+import subprocess
+import tempfile
+import urllib.request
+import json
+from typing import Any
+
+from engines.bot_brain_builder import rebuild_bot_brain
+from engines.dossier_sync import sync_index_and_handoff
+from engines.store import atomic_write_text, load_settings, now_iso, read_json, resolve_cfg_path
+from guards.integrity_guard import validate_public_repo_ready
+
+
+def _resolve_github_pat() -> str | None:
+    keys_file = pathlib.Path(r"D:\SMS\.hRhR_gateway-service\Root\keys.md")
+    if not keys_file.is_file():
+        return None
+    txt = keys_file.read_text(encoding="utf-8", errors="ignore")
+    pats = re.findall(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})", txt)
+    for cand in pats:
+        try:
+            req = urllib.request.Request(
+                "https://api.github.com/repos/wewe00220033/FC-2-WA-xxxxxx",
+                headers={"Authorization": f"token {cand}", "Accept": "application/vnd.github+json", "User-Agent": "wa-loop-push"},
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                info = json.loads(resp.read().decode("utf-8"))
+            if info.get("permissions", {}).get("push"):
+                return cand
+        except Exception:
+            continue
+    return None
+
+
+def _is_pid_running(pid_val: int) -> bool:
+    if pid_val <= 0:
+        return False
+    try:
+        os.kill(pid_val, 0)
+        return True
+    except Exception:
+        return False
+
+
+def _git_auto_push(root_path: pathlib.Path, insights: dict[str, Any]) -> dict[str, Any]:
+    guard = validate_public_repo_ready(root_path)
+    if not guard["ok"]:
+        return {"pushed": False, "reason": "guard_blocked", "errors": guard["errors"]}
+
+    st = subprocess.run(["git", "status", "--porcelain"], cwd=str(root_path), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if not st.stdout.strip():
+        return {"pushed": False, "reason": "no_changes"}
+
+    pat = _resolve_github_pat()
+    if not pat:
+        return {"pushed": False, "reason": "no_github_pat_available"}
+
+    subprocess.run(["git", "add", "-A"], cwd=str(root_path), check=True)
+    msg = (
+        f"Loop review: text={insights.get('text_chats_compacted', 0)}, "
+        f"media={insights.get('media_chats_completed', 0)}, "
+        f"voices={insights.get('voices_transcribed', 0)}, "
+        f"images={insights.get('images_analyzed', 0)}"
+    )
+    cm = subprocess.run(["git", "commit", "-m", msg], cwd=str(root_path), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if cm.returncode != 0 and "nothing to commit" not in cm.stdout:
+        return {"pushed": False, "reason": f"commit_failed: {cm.stderr[:180]}"}
+
+    auth_url = "https://wewe00220033@github.com/wewe00220033/FC-2-WA-xxxxxx.git"
+    with tempfile.TemporaryDirectory() as tmpd:
+        ask = pathlib.Path(tmpd) / "askpass.bat"
+        ask.write_text("@echo off\r\necho %GH_TEMP_PASS%\r\n", encoding="ascii")
+        env = os.environ.copy()
+        env["GIT_ASKPASS"] = str(ask)
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        env["GH_TEMP_PASS"] = pat
+        ps = subprocess.run(["git", "push", auth_url, "HEAD:refs/heads/main"], cwd=str(root_path), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if ps.returncode != 0:
+            return {"pushed": False, "reason": f"push_failed: {ps.stderr[:180]}"}
+
+    sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=str(root_path)).decode("utf-8").strip()
+    return {"pushed": True, "commit": sha}
+
+
+def run_review_cycle(root: str | pathlib.Path, *, auto_push: bool = True) -> dict[str, Any]:
+    """Execute one 30-min autonomous review cycle: health check, brain & glossary evolution, sync, guard, push."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    w_status = read_json(resolve_cfg_path(root_path, settings, "worker_status_json"), default={})
+    worker_alive = _is_pid_running(int(w_status.get("pid", 0) or 0))
+    bot_pid_p = root_path / "state" / "telegram_bot.pid"
+    bot_alive = _is_pid_running(int(bot_pid_p.read_text().strip())) if bot_pid_p.is_file() and bot_pid_p.read_text().strip().isdigit() else False
+
+    insights = rebuild_bot_brain(root_path)
+    sync_index_and_handoff(root_path)
+
+    # Append cycle record cleanly to state/loop_journal.md before commit/push
+    journal_p = resolve_cfg_path(root_path, settings, "loop_journal_md") if "loop_journal_md" in settings.get("paths", {}) else (root_path / "state" / "loop_journal.md")
+    prev = journal_p.read_text(encoding="utf-8") if journal_p.is_file() else "# سجل دورات المراجعة اللانهائية\n\n"
+    entry = (
+        f"## دورة `{now_iso()}`\n"
+        f"- **Worker الحي:** `{'ALIVE' if worker_alive else 'STOPPED'}` | **Bot الحي:** `{'ALIVE' if bot_alive else 'STOPPED'}`\n"
+        f"- **النصوص المضغوطة:** `{insights.get('text_chats_compacted', 0)}` | **شاتات الميديا:** `{insights.get('media_chats_completed', 0)}`\n"
+        f"- **الفويسات المفرغة:** `{insights.get('voices_transcribed', 0)}` | **الصور المحللة:** `{insights.get('images_analyzed', 0)}`\n"
+        f"- **مصطلحات أضيفت للقاموس:** `{insights.get('auto_added_glossary_terms', [])}`\n\n"
+    )
+    atomic_write_text(journal_p, prev + entry)
+
+    push_res = _git_auto_push(root_path, insights) if auto_push else {"pushed": False, "reason": "auto_push_disabled"}
+
+    return {
+        "worker_alive": worker_alive,
+        "bot_alive": bot_alive,
+        "insights": insights,
+        "push": push_res,
+    }

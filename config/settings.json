@@ -26,7 +26,12 @@
     "readme_md": "README.md",
     "pipeline_db": "state/pipeline.db",
     "queue_reports_dir": "state/queue_reports",
-    "voice_transcriber_dir": "voice_transcriber"
+    "voice_transcriber_dir": "voice_transcriber",
+    "local_paths_json": "config/local_paths.json",
+    "transcripts_dir": "archive/transcripts",
+    "telegram_bot_db": "state/telegram_bot.db",
+    "worker_status_json": "state/worker_status.json",
+    "loop_journal_md": "state/loop_journal.md"
   },
   "id_format": {
     "prefix": "WA",
@@ -145,7 +150,10 @@
     "faq_file": "archive/knowledge/faq_patterns.json",
     "owner_reply_audit_file": "archive/knowledge/owner_reply_audit.json",
     "pricing_history_file": "archive/knowledge/pricing_history.json",
-    "session_context_file": "archive/knowledge/session_context_schema.json"
+    "session_context_file": "archive/knowledge/session_context_schema.json",
+    "smart_playbook_file": "archive/knowledge/smart_qa_playbook.json",
+    "persona_style_file": "archive/knowledge/zizo_persona_style.json",
+    "vision_patterns_file": "archive/knowledge/vision_patterns.json"
   },
   "guards": {
     "forbid_whisper": true,
@@ -155,7 +163,7 @@
     "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber"],
     "max_entity_file_bytes": 5242880,
     "max_git_file_mb": 50,
-    "required_gitignore_entries": ["extracted/", "voice_transcriber/keys.txt", "voice_transcriber/keys.json"]
+    "required_gitignore_entries": ["extracted/", "voice_transcriber/keys.txt", "voice_transcriber/keys.json", "config/local_paths.json"]
   },
   "pipeline": {
     "strict_sequential_mode": true,

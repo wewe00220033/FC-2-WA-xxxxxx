@@ -1,0 +1,142 @@
+# -*- coding: utf-8 -*-
+"""24/7 Infinite Sequential Worker: drains text_queue first, then priority business media_queue."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import sqlite3
+import sys
+import time
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engines.bot_brain_builder import rebuild_bot_brain  # noqa: E402
+from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch  # noqa: E402
+from engines.store import atomic_write_json, load_settings, now_iso, resolve_cfg_path  # noqa: E402
+
+
+def _read_queue_progress(pipe_db: pathlib.Path) -> dict[str, Any]:
+    if not pipe_db.is_file():
+        return {}
+    con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+    try:
+        tq_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
+        tq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures')").fetchone()[0])
+        mq_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
+        mq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures')").fetchone()[0])
+        v_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
+        i_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
+        return {
+            "text_done": tq_done,
+            "text_pending": tq_pend,
+            "media_done": mq_done,
+            "media_pending": mq_pend,
+            "voices_done": v_done,
+            "images_done": i_done,
+        }
+    finally:
+        con.close()
+
+
+def write_worker_heartbeat(root_path: pathlib.Path, *, state: str, current_seq: int = 0, last_error: str = "") -> None:
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    status_path = resolve_cfg_path(root_path, settings, "worker_status_json")
+    prog = _read_queue_progress(pipe_db)
+    payload = {
+        "pid": os.getpid(),
+        "state": state,
+        "current_seq_num": current_seq,
+        "last_error": last_error,
+        "updated_at": now_iso(),
+        **prog,
+    }
+    atomic_write_json(status_path, payload)
+
+
+def run_infinite_worker(root: str | pathlib.Path = ROOT, *, max_cycles: int = 0) -> None:
+    """
+    Continuous unattended worker loop:
+    1) Ensure priority queues exist (priority_tier=0 text, 1 business media, 2 remaining media).
+    2) Finish all text_queue chats first (local compaction + FTS5, 0 API calls).
+    3) Continuously process media_queue chat-by-chat with live voice + vision failover & Gate 1/3 checkpoints.
+    """
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if not pipe_db.is_file():
+        build_sequential_queues(root_path)
+
+    pid_path = root_path / "state" / "infinite_worker.pid"
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    pid_path.write_text(str(os.getpid()), encoding="utf-8")
+
+    cycle = 0
+    last_brain_refresh = 0.0
+    while True:
+        cycle += 1
+        if max_cycles > 0 and cycle > max_cycles:
+            break
+        try:
+            prog = _read_queue_progress(pipe_db)
+            if prog.get("text_pending", 0) > 0:
+                write_worker_heartbeat(root_path, state="processing_text_queue")
+                res = run_queue_batch(
+                    root_path,
+                    queue_name="text_queue",
+                    batch_size=150,
+                    dry_run=False,
+                    allow_api_calls=False,
+                    export_transcripts=False,
+                )
+                last_seq = res["items"][-1]["seq_num"] if res["items"] else 0
+                write_worker_heartbeat(root_path, state="processing_text_queue", current_seq=last_seq)
+                if res["processed_count"] == 0:
+                    time.sleep(2)
+                continue
+
+            # Once text_queue finishes (or every 15 mins), refresh bot brain cleanly
+            if time.time() - last_brain_refresh > 900 or last_brain_refresh == 0.0:
+                try:
+                    rebuild_bot_brain(root_path)
+                except Exception:
+                    pass
+                last_brain_refresh = time.time()
+
+            if prog.get("media_pending", 0) > 0:
+                write_worker_heartbeat(root_path, state="processing_media_queue")
+                res = run_queue_batch(
+                    root_path,
+                    queue_name="media_queue",
+                    batch_size=1,
+                    dry_run=False,
+                    allow_api_calls=True,
+                    export_transcripts=True,
+                )
+                last_seq = res["items"][-1]["seq_num"] if res["items"] else 0
+                if res.get("quota_paused"):
+                    write_worker_heartbeat(
+                        root_path,
+                        state="paused_quota_cooldown",
+                        current_seq=last_seq,
+                        last_error="All Gemini keys in cooldown; auto-resuming shortly",
+                    )
+                    time.sleep(45)
+                else:
+                    write_worker_heartbeat(root_path, state="processing_media_queue", current_seq=last_seq)
+                    time.sleep(1.0)
+                continue
+
+            write_worker_heartbeat(root_path, state="all_caught_up")
+            time.sleep(60)
+        except Exception as exc:
+            write_worker_heartbeat(root_path, state="recovering_error", last_error=f"{type(exc).__name__}: {str(exc)[:180]}")
+            time.sleep(15)
+
+
+if __name__ == "__main__":
+    run_infinite_worker(ROOT)

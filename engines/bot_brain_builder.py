@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""Bot Brain Builder: distills transcripts, chats, and media into smart Telegram sales playbook & persona."""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sqlite3
+from typing import Any
+
+from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
+
+BASE_SCENARIOS: list[dict[str, Any]] = [
+    {
+        "intent": "sell_coins",
+        "title": "بيع كوينز لينا (العميل بيبيع)",
+        "keywords": ["ابيع", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "بكام", "المليون"],
+        "required_slots": ["platform", "amount", "transfer_type", "payment_method"],
+        "smart_reply_ar": (
+            "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\n"
+            "عشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n"
+            "🔹 المنصة: (`PS` / `Xbox` / `PC`)\n"
+            "🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n"
+            "🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n"
+            "🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)"
+        ),
+    },
+    {
+        "intent": "buy_coins",
+        "title": "شراء كوينز مننا (العميل بيشتري)",
+        "keywords": ["اشتري", "شراء", "عايز كوينز", "محتاج كوينز", "كوينز", "عاوز كوين"],
+        "required_slots": ["platform", "amount", "transfer_type"],
+        "smart_reply_ar": (
+            "تحت أمرك يا كبير! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
+            "حددلي بس:\n"
+            "🔹 المنصة بتاعتك إيه؟\n"
+            "🔹 محتاج كام كوينز تقريباً؟\n"
+            "🔹 تحب التسليم فوري ولا عادي؟ وبتفضل الدفع إزاي (`InstaPay` / محافظ / `Telda` / `USDT`)؟"
+        ),
+    },
+    {
+        "intent": "transfer_speed",
+        "title": "الفرق بين التحويل العادي والفوري",
+        "keywords": ["فوري", "عادي", "24", "ساعه", "ساعة", "وقت", "امتي", "امتى", "مده", "مدة"],
+        "required_slots": ["platform"],
+        "smart_reply_ar": (
+            "بص يا صاحبي، عندنا نظامين شغل مضمونين 100%:\n"
+            "🔹 **التحويل الفوري:** بيخلص تقريباً في خلال ساعة واحدة (ممتاز لو مستعجل).\n"
+            "🔹 **التحويل العادي:** بياخد حتى `24` ساعة بهدوء وبسعر أعلى للمورد/توفير أكبر.\n"
+            "قولي منصتك وكميتك ونظبطلك الأحسن ليك حالاً!"
+        ),
+    },
+    {
+        "intent": "payment_methods",
+        "title": "وسائل الدفع والاستلام المعتمدة",
+        "keywords": ["انستاباي", "instapay", "فودافون", "اتصالات", "اورنج", "تيلدا", "telda", "usdt", "بنك", "محفظه", "محفظة", "دفع", "حساب", "تحويل"],
+        "required_slots": [],
+        "smart_reply_ar": (
+            "متاح معانا كل طرق الدفع والاستلام السريعة داخل وخارج مصر:\n"
+            "🔹 `InstaPay` (فوري)\n"
+            "🔹 `Vodafone Cash` / `Etisalat Cash` / `Orange Cash` / `WE Pay`\n"
+            "🔹 `Telda` وتحويل بنكي مباشر\n"
+            "🔹 `USDT` (Crypto)\n"
+            "لو جاهز بالكمية والمنصة ابعتلي ونكمل فوراً، ولو معاك صورة إيصال ابعتها هنا وهفحصها لك."
+        ),
+    },
+    {
+        "intent": "accounts_sharing",
+        "title": "حسابات وتضمين (Full / Primary / Secondary)",
+        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال"],
+        "required_slots": ["platform", "account_tier"],
+        "smart_reply_ar": (
+            "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share`) لـ `PS5` / `PS4` / `Xbox`:\n"
+            "🔹 قولّي تقصد أي لعبة وإصدار وأي جهاز؟\n"
+            "🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟"
+        ),
+    },
+    {
+        "intent": "snipe_wholesale",
+        "title": "سنايب وتجارة الجملة والويب أب",
+        "keywords": ["سنايب", "snipe", "استوك", "تجار", "تاجر", "مورد", "جمله", "جملة", "ويب اب", "web app"],
+        "required_slots": ["platform"],
+        "smart_reply_ar": (
+            "أهلاً بكل إخواتنا التجار والموردين! 📈\n"
+            "بنتعامل يومياً في كميات الجملة والـ `Snipe` وشغل الـ `Web App` على `Xbox` و`PC` و`PS`.\n"
+            "ابعتلي الاستوك المتاح عندك يومياً والمنصة وطريقة الحساب (`InstaPay` / `USDT`) عشان نربط شغل مستمر مع بعض."
+        ),
+    },
+    {
+        "intent": "safety_assurance",
+        "title": "الأمان وضمان الحساب من البان",
+        "keywords": ["امان", "أمان", "بان", "حظر", "تصفير", "ضمان", "مضمون", "امنه"],
+        "required_slots": [],
+        "smart_reply_ar": (
+            "أهم حاجة عندنا أمان أكونتك قبل أي جنيه يا صاحبي 🛡️\n"
+            "التحويلات بتتم بطرق مدروسة على `Web App` ومنصات `PS/Xbox/PC` بتوزيع مريح ومختبر عشان نتفادى أي ريسك على الحساب.\n"
+            "بس اهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
+        ),
+    },
+]
+
+
+def _normalize_ar(text: str) -> str:
+    t = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", (text or "").strip().lower())
+    return t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
+
+
+def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
+    """Mine compacted chat memories + live voice/vision outputs + owner replies into bot playbook & persona."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    knowledge_cfg = settings.get("knowledge_mining", {})
+    playbook_path = root_path / knowledge_cfg.get("smart_playbook_file", "archive/knowledge/smart_qa_playbook.json")
+    persona_path = root_path / knowledge_cfg.get("persona_style_file", "archive/knowledge/zizo_persona_style.json")
+    vision_pat_path = root_path / knowledge_cfg.get("vision_patterns_file", "archive/knowledge/vision_patterns.json")
+    insights_path = resolve_cfg_path(root_path, settings, "knowledge_dir") / "loop_insights.json"
+
+    faq_data = read_json(root_path / knowledge_cfg.get("faq_file", "archive/knowledge/faq_patterns.json"), default={})
+    owner_audit = read_json(root_path / knowledge_cfg.get("owner_reply_audit_file", "archive/knowledge/owner_reply_audit.json"), default={})
+
+    topic_counts: dict[str, int] = {}
+    voices_done = 0
+    images_done = 0
+    text_chats_done = 0
+    media_chats_done = 0
+    sample_voice_insights: list[str] = []
+    sample_vision_insights: list[str] = []
+    sample_chat_cues: list[str] = []
+
+    if pipe_db.is_file():
+        con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+        try:
+            for t, c in con.execute("SELECT primary_topic, COUNT(*) FROM chat_memories GROUP BY primary_topic").fetchall():
+                if t:
+                    topic_counts[str(t)] = int(c)
+            text_chats_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status='complete'").fetchone()[0])
+            media_chats_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status='complete'").fetchone()[0])
+
+            for mtype, txt in con.execute(
+                "SELECT media_type, polished_text FROM media_items WHERE status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 60"
+            ).fetchall():
+                clean = str(txt).strip().replace("\n", " ")[:220]
+                if mtype == "voice":
+                    voices_done += 1
+                    if len(sample_voice_insights) < 12:
+                        sample_voice_insights.append(clean)
+                elif mtype == "image":
+                    images_done += 1
+                    if len(sample_vision_insights) < 12:
+                        sample_vision_insights.append(clean)
+
+            voices_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
+            images_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
+
+            for s_txt in con.execute(
+                "SELECT summary_text FROM chat_memories WHERE primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') ORDER BY updated_at DESC LIMIT 20"
+            ).fetchall():
+                line = str(s_txt[0] or "").splitlines()[0:2]
+                joined = " / ".join(line).strip()[:200]
+                if joined and len(sample_chat_cues) < 10:
+                    sample_chat_cues.append(joined)
+        finally:
+            con.close()
+
+    # Merge scenario frequencies dynamically from live FTS summaries & FAQs
+    playbook_scenarios: list[dict[str, Any]] = []
+    for sc in BASE_SCENARIOS:
+        sc_copy = dict(sc)
+        if sc["intent"] == "sell_coins" and sample_voice_insights:
+            sc_copy["live_voice_examples_count"] = len(sample_voice_insights)
+        playbook_scenarios.append(sc_copy)
+
+    playbook = {
+        "schema_version": "1.0",
+        "updated_at": now_iso(),
+        "coverage": {
+            "text_chats_compacted": text_chats_done,
+            "media_chats_completed": media_chats_done,
+            "voices_transcribed": voices_done,
+            "images_analyzed": images_done,
+            "topics_distribution": topic_counts,
+        },
+        "faq_top_patterns": faq_data.get("patterns", []),
+        "scenarios": playbook_scenarios,
+        "recent_business_cues": sample_chat_cues,
+    }
+    atomic_write_json(playbook_path, playbook)
+
+    persona = {
+        "schema_version": "1.0",
+        "updated_at": now_iso(),
+        "owner_name": "زيزو",
+        "dialect": "عامية مصرية ذكية، ودودة، واضحة ومختصرة بدون كلام آلي جامد",
+        "core_principles": [
+            "الرد بذكاء وسياق من المحادثة السابقة مش رد محفوظ بارد",
+            "سؤال العميل بوضوح عن النواقص الأساسية فقط (المنصة، الكمية، التحويل عادي أم فوري، وسيلة الدفع)",
+            "استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل الكلام المصري (PS5, Xbox, PC, InstaPay, Vodafone Cash, Telda, USDT, Primary, Secondary, Full Account)",
+            "عدم اختراع أسعار نهائية مالية غير موجودة في قاعدة البيانات؛ لو السؤال عن تسعير حي يُلخّص المتاح أو يُحوّل الطلب لمراجعة المالك",
+        ],
+        "owner_reply_stats": {
+            "total_owner_messages": owner_audit.get("total_owner_messages", 0),
+            "top_signature_phrases": owner_audit.get("top_phrases", [])[:15],
+        },
+        "recent_voice_style_samples": sample_voice_insights[:8],
+    }
+    atomic_write_json(persona_path, persona)
+
+    vision_pats = {
+        "schema_version": "1.0",
+        "updated_at": now_iso(),
+        "images_analyzed_total": images_done,
+        "recent_vision_extractions": sample_vision_insights,
+    }
+    atomic_write_json(vision_pat_path, vision_pats)
+
+    # Auto-glossary discovery check from newly transcribed raw voices
+    added_glossary = _auto_discover_glossary_terms(root_path, settings, sample_voice_insights)
+
+    insights = {
+        "schema_version": "1.0",
+        "updated_at": now_iso(),
+        "text_chats_compacted": text_chats_done,
+        "media_chats_completed": media_chats_done,
+        "voices_transcribed": voices_done,
+        "images_analyzed": images_done,
+        "topics_distribution": topic_counts,
+        "auto_added_glossary_terms": added_glossary,
+    }
+    atomic_write_json(insights_path, insights)
+    return insights
+
+
+def _auto_discover_glossary_terms(
+    root_path: pathlib.Path,
+    settings: dict[str, Any],
+    recent_texts: list[str],
+) -> list[str]:
+    """Detect recurring phonetic variants in transcripts and safely append non-duplicate rules to glossary.json."""
+    vt_dir = root_path / settings.get("paths", {}).get("voice_transcriber_dir", "voice_transcriber")
+    g_path = vt_dir / "glossary.json"
+    if not (g_path.is_file() and recent_texts):
+        return []
+
+    candidate_pairs = [
+        (["ويب اب", "الويب اب", "ويب أب"], "Web App"),
+        (["انستباي", "انستا باي", "انستا باى"], "InstaPay"),
+        (["فودافون كاش", "فودافون", "ڤودافون كاش"], "Vodafone Cash"),
+        (["اكس بوكس", "إكس بوكس"], "Xbox"),
+        (["تيلدا", "تيلده"], "Telda"),
+        (["برايمري", "برايمرى"], "Primary"),
+        (["سكندري", "سكندرى"], "Secondary"),
+        (["يوسدتي", "يو اس دي تي"], "USDT"),
+    ]
+
+    data = read_json(g_path, default={})
+    entries = data.get("entries")
+    if not isinstance(entries, list):
+        return []
+
+    existing_patterns = {_normalize_ar(p) for e in entries for p in (e.get("patterns") or [])}
+    existing_canon = {str(e.get("canonical", "")).lower() for e in entries}
+    corpus = _normalize_ar(" ".join(recent_texts))
+    added: list[str] = []
+
+    next_num = len(entries) + 1
+    for pats, canonical in candidate_pairs:
+        if canonical.lower() in existing_canon:
+            continue
+        if any(_normalize_ar(p) in corpus for p in pats):
+            new_pats = [p for p in pats if _normalize_ar(p) not in existing_patterns]
+            if new_pats:
+                entries.append({
+                    "id": f"g_{next_num:03d}",
+                    "canonical": canonical,
+                    "patterns": new_pats,
+                    "match_mode": "phrase",
+                    "apply_to": "both",
+                    "hits": 0,
+                    "notes": "اكتشف تلقائياً من مراجعة اللوب",
+                })
+                existing_canon.add(canonical.lower())
+                added.append(canonical)
+                next_num += 1
+
+    if added:
+        data["entries"] = entries
+        atomic_write_json(g_path, data)
+    return added

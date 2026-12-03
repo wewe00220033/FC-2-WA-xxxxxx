@@ -13,6 +13,7 @@ SECRET_RE = re.compile(
     r"\bsk-[A-Za-z0-9_-]{8,}\b"
     r"|\bgh[pousr]_[A-Za-z0-9]{16,}\b"
     r"|\bAIza[0-9A-Za-z_-]{20,}\b"
+    r"|\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b"
     r"|\bAKIA[0-9A-Z]{16}\b"
     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
 )
@@ -139,7 +140,7 @@ def _check_prohibitions_and_secrets(root: pathlib.Path, settings: dict[str, Any]
                 continue
             if p.suffix.lower() not in {".json", ".md", ".txt", ".py"}:
                 continue
-            if p.name == "integrity_guard.py" or p.name.startswith("test_"):
+            if p.name in {"integrity_guard.py", "local_paths.json"} or p.name.startswith("test_"):
                 continue
             text = p.read_text(encoding="utf-8", errors="ignore")
             if SECRET_RE.search(text):
@@ -186,7 +187,24 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
     max_mb = float(guards_cfg.get("max_git_file_mb", 50))
     max_bytes = int(max_mb * 1024 * 1024)
     ignored_vt_dirs = {"data", "state", "logs", "incidents", "transcripts", "memory", "drafts", "backups", "زيزو"}
-    ignored_vt = {"keys.txt", "keys.json", ".env"}
+    ignored_vt = {"keys.txt", "keys.json", ".env", "local_paths.json"}
+
+    # Collect live secret fingerprints from gitignored local stores so no real key ever leaks
+    live_secrets: list[str] = []
+    lp_file = root_path / "config" / "local_paths.json"
+    if lp_file.is_file():
+        lp_data = read_json(lp_file, default={})
+        tg_tok = str((lp_data.get("telegram_bot") or {}).get("token", "")).strip()
+        if len(tg_tok) >= 20:
+            live_secrets.append(tg_tok)
+    vt_keys_file = root_path / "voice_transcriber" / "keys.json"
+    if vt_keys_file.is_file():
+        vk_data = read_json(vt_keys_file, default={})
+        for k_entry in vk_data.get("keys", []):
+            k_val = str(k_entry.get("key", "")).strip() if isinstance(k_entry, dict) else ""
+            if len(k_val) >= 20:
+                live_secrets.append(k_val)
+
     for p in root_path.rglob("*"):
         if not p.is_file():
             continue
@@ -194,7 +212,7 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
         parts = set(rel.parts[:-1])
         if parts & {"extracted", "__pycache__", ".git"}:
             continue
-        if "state" in parts and (p.suffix in {".db", ".db-wal", ".db-shm"} or "queue_reports" in parts):
+        if "state" in parts and (p.suffix in {".db", ".db-wal", ".db-shm", ".pid", ".lock"} or "queue_reports" in parts):
             continue
         if "voice_transcriber" in parts and (parts & ignored_vt_dirs):
             continue
@@ -202,6 +220,12 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
             continue
         if p.stat().st_size >= max_bytes:
             errors.append(f"Oversized file >= {max_mb}MB would fail GitHub push: {rel.as_posix()}")
+        if live_secrets and p.suffix.lower() in {".py", ".json", ".md", ".txt"} and "tests" not in parts:
+            txt_live = p.read_text(encoding="utf-8", errors="ignore")
+            for sec in live_secrets:
+                if sec in txt_live:
+                    errors.append(f"Live secret fingerprint leaked in {rel.as_posix()} (redacted)")
+                    break
 
     # Explicitly scan voice_transcriber non-ignored code for secrets
     vt_dir = root_path / "voice_transcriber"

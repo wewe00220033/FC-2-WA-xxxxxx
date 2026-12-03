@@ -100,9 +100,19 @@ def process_voice_item_guarded(
         return {"status": "paused_quota", "raw": "", "polished": "", "error": "no_gemini_keys_loaded"}
 
     try:
-        raw_txt, model_used, _key_label = transcribe_audio_file(str(audio_path))
+        res = transcribe_audio_file(str(audio_path))
+        raw_txt = res[0] if isinstance(res, tuple) else str(res)
+        model_used = res[1] if isinstance(res, tuple) and len(res) > 1 else ""
+        key_label = res[2] if isinstance(res, tuple) and len(res) > 2 else ""
         raw_fixed, pol_fixed = ensure_voice_glossary_applied(raw_txt)
-        return {"status": "done", "raw": raw_fixed, "polished": pol_fixed, "model": model_used, "error": ""}
+        return {
+            "status": "done",
+            "raw": raw_fixed,
+            "polished": pol_fixed,
+            "model": model_used,
+            "key_label": key_label,
+            "error": "",
+        }
     except DeferredError as exc:
         return {"status": "paused_quota", "raw": "", "polished": "", "error": str(exc)}
     except Exception as exc:

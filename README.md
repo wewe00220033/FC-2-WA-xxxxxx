@@ -5,7 +5,7 @@
 <!-- آخر رقم مشكلة مستخدم: 3 -->
 
 ## 📊 الحالة العامة
-- **المرحلة الحالية:** المرحلة 4 — إتمام معمارية الطابور المتسلسل المزدوج (`text_queue` + `media_queue` مع دمج `@lid`) والحراس الثلاثة ومضغوط `SQLite FTS5` ودمج `voice_transcriber/` (قاموس `76` مصطلحاً + `.opus` + `bridge_worker.py`) وتأكيد وضع `Dry-Run` وبوابة GitHub العامة النظيفة.
+- **المرحلة الحالية:** المرحلة 5 — انطلاق الـ Loop اللانهائي (`engines/infinite_worker.py` + دورة مراجعة وتطوير ذاتي كل 30 دقيقة عبر `engines/loop_reviewer.py`) مع موجه الصور المزدوج (`ChatGPT_Doko` <-> `ChatGPT_Shelby`)، وعقل وبوت التليجرام الذكي الحي (`telegram_bot/smart_sales_bot.py` على `@Quotefromyour_bot`) مع عزل المفاتيح محلياً.
 - **المصدر الوحيد للإعدادات:** `config/settings.json`
 
 ## 🏆 سجل الإنجازات
@@ -23,6 +23,7 @@
 - إتمام سحب كامل ميديا `WhatsApp Business` عبر USB ADB (`35,754` ملفاً بحجم `2,618.29 MB` منها `20,114` صورة و`12,834` فويس `.opus` و`1,311` ستيكر والمجلدات الأساسية)، وبناء محرك تعدين المعرفة الأوفلاين (`engines/knowledge_miner.py` + `cli.py mine-knowledge`) واستخراج أنماط الـ FAQ وطرق الدفع/المنصات ومراجعة ردود المالك وتسجيل `39` كيان (`14` جروب تجاري + `25` حساب كوينز) بـ ID متسلسل وربط `9,999` فويس وصورة على القرص بالفهرس الزمني.
 - بناء معمارية الطابور المتسلسل المزدوج بالأقدم أولاً (`engines/pipeline_orchestrator.py`: دمج `663` شات `@lid` عبر `jid_map` وتقسيم `21,159` محادثة موحدة إلى `17,477` في `text_queue` و`3,682` في `media_queue`) مع `3` حراس مستقلين (`guards/completeness_gate.py`, `guards/integrity_guard.py` + `validate_public_repo_ready`, `guards/checkpoint_arbiter_guard.py`) ومحرك ضغط الذاكرة + `SQLite FTS5` (`engines/memory_compactor.py`) واختبار دفعة `Dry-Run` كاملة (`15` شات نصي + `5` شاتات ميديا، `0` مكالمات API حية) وتوثيق إغلاق كافة الحسابات القديمة وإعداد `.gitignore` + `GITHUB_AGENTS_START.md`.
 - استنساخ وتطوير منظومة الصوت الذكية داخل `voice_transcriber/` (بدون لمس النسخة الأصلية): إضافة `27` مصطلحاً إنجليزياً وتجارياً ليصل `glossary.json` إلى `76` قاعدة، وإصلاح `mime_map` لصيغة `.opus -> audio/ogg` في `transcriber.py`، وبناء جسر `voice_transcriber/bridge_worker.py` + تسجيل `6` أدوات OSS و`DEC-009`.
+- تشغيل منظومة الـ Loop اللانهائي الكاملة: ربط `keys-1.json` (`28` مفتاح Gemini) محلياً داخل `voice_transcriber/keys.json` وعزل كافة التوكنات والمسارات الخاصة داخل `config/local_paths.json` مع بصمة فحص الأسرار الحية في `guards/integrity_guard.py`، وبناء موجه الصور المزدوج بـ Failover (`engines/vision_router.py`: `ChatGPT_Doko <-> ChatGPT_Shelby`)، وترقية `pipeline_orchestrator.py` بأولوية البيزنس (`3,631` شات ميديا تجاري قبل العام) والتوقف الجزئي داخل الشات (`media_items`)، وبناء `engines/bot_brain_builder.py` و`engines/infinite_worker.py` و`engines/loop_reviewer.py` وبوت التليجرام الذكي الحي `telegram_bot/smart_sales_bot.py` (`@Quotefromyour_bot`).
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -62,6 +63,13 @@
 - `guards/completeness_gate.py`
 - `guards/checkpoint_arbiter_guard.py`
 - `voice_transcriber/` (`bridge_worker.py`, `glossary.json`, `transcriber.py`, وبقية موديولات Gemini النظيفة بدون `keys.*`)
+- `voice_transcriber/roles.json`
+- `engines/vision_router.py`
+- `engines/bot_brain_builder.py`
+- `engines/infinite_worker.py`
+- `engines/loop_reviewer.py`
+- `telegram_bot/simulator.py`
+- `telegram_bot/smart_sales_bot.py`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |

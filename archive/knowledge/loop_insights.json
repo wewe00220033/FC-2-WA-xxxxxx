@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T08:47:00+02:00",
+  "text_chats_compacted": 0,
+  "media_chats_completed": 0,
+  "voices_transcribed": 0,
+  "images_analyzed": 0,
+  "topics_distribution": {
+    "accounts_sharing": 4,
+    "coins_fc": 8,
+    "empty": 3,
+    "general_or_new_topic": 4,
+    "snipe_trade": 1
+  },
+  "auto_added_glossary_terms": []
+}

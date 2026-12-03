@@ -14,9 +14,12 @@ Thumbs.db
 desktop.ini
 
 # Runtime SQLite pipelines, per-chat reports & raw secrets (NEVER push live tokens/keys!)
+config/local_paths.json
 state/*.db
 state/*.db-wal
 state/*.db-shm
+state/*.pid
+state/*.lock
 state/queue_reports/
 *.env
 .env*

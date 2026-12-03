@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **9** | آخر تحديث: `2026-12-03T08:00:24+02:00`
+> عدد القرارات: **10** | آخر تحديث: `2026-12-03T08:46:37+02:00`
 
 ---
 
@@ -47,6 +47,11 @@
   - اعتماد 3 حراس مستقلين (completeness_gate + integrity_guard/validate_public_repo_ready + checkpoint_arbiter_guard) ومحرك ضغط الذاكرة memory_compactor مع SQLite FTS5.
   - استنساخ وتطوير voice_transcriber/ محلياً بدون لمس النسخة الأصلية: تحديث glossary.json لـ 76 مصطلحاً إنجليزياً وتجارياً وإصلاح MIME لـ .opus وbridge_worker.py (ممنوع محرك الصوت القديم، Gemini فقط).
   - توثيق أن كل الأرقام والحسابات والإيميلات القديمة في الأرشيف مقفولة ومتوقفة تماماً واستبعاد extracted/ (~4.7 GB) عبر .gitignore بسبب مساحة GitHub تمهيداً لرفع النسخة العامة على FC-2-WA-xxxxxx.
+- **`DEC-010` — تفعيل منظومة الـ Loop اللانهائي وموجه الصور المزدوج وبوت التليجرام الذكي الحي وعزل المفاتيح** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py.
+  - بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.
+  - ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.
+  - بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py).
 
 ---
 
@@ -186,5 +191,18 @@
     - اعتماد 3 حراس مستقلين (completeness_gate + integrity_guard/validate_public_repo_ready + checkpoint_arbiter_guard) ومحرك ضغط الذاكرة memory_compactor مع SQLite FTS5.
     - استنساخ وتطوير voice_transcriber/ محلياً بدون لمس النسخة الأصلية: تحديث glossary.json لـ 76 مصطلحاً إنجليزياً وتجارياً وإصلاح MIME لـ .opus وbridge_worker.py (ممنوع محرك الصوت القديم، Gemini فقط).
     - توثيق أن كل الأرقام والحسابات والإيميلات القديمة في الأرشيف مقفولة ومتوقفة تماماً واستبعاد extracted/ (~4.7 GB) عبر .gitignore بسبب مساحة GitHub تمهيداً لرفع النسخة العامة على FC-2-WA-xxxxxx.
+
+---
+
+### `DEC-010` — تفعيل منظومة الـ Loop اللانهائي وموجه الصور المزدوج وبوت التليجرام الذكي الحي وعزل المفاتيح
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-03T08:46:37+02:00` (`created`)
+  - السبب/التوضيح: اعتماد زيزو النهائي للخطة في الجولة 26 (نفّذ + توكل على الله) وإرسال مسارات مفاتيح Gemini ومزودَي الصور وتوكن البوت التجريبي معزولين محلياً.
+  - ➕ تمت إضافة: عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py., بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json., ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة., بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py).
+  - البنود المعتمدة في `v1`:
+    - عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py.
+    - بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.
+    - ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.
+    - بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py).
 
 ---

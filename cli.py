@@ -30,7 +30,10 @@ from engines.qa_logger import (  # noqa: E402
 from engines.tools_catalog import upsert_tool_entry  # noqa: E402
 from engines.knowledge_miner import mine_msgstore_knowledge  # noqa: E402
 from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch, search_memory_fts  # noqa: E402
+from engines.bot_brain_builder import rebuild_bot_brain  # noqa: E402
+from engines.loop_reviewer import run_review_cycle  # noqa: E402
 from engines.w4b_decrypt import decrypt_and_export_w4b  # noqa: E402
+from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 from guards.integrity_guard import validate_project, validate_public_repo_ready  # noqa: E402
 
 
@@ -120,6 +123,16 @@ def main(argv: list[str] | None = None) -> int:
     p_sm.add_argument("--query", required=True)
     p_sm.add_argument("--limit", type=int, default=10)
 
+    sub.add_parser("bot-brain", help="Rebuild smart QA playbook, persona style, and glossary auto-discoveries")
+
+    p_lc = sub.add_parser("loop-cycle", help="Run one 30-min self-review cycle (brain, sync, guard, optional GitHub push)")
+    p_lc.add_argument("--no-push", action="store_true")
+
+    p_bs = sub.add_parser("bot-sim", help="Test Telegram bot smart reply locally without network")
+    p_bs.add_argument("--user-id", type=int, default=999001)
+    p_bs.add_argument("--text", required=True)
+    p_bs.add_argument("--live-llm", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "verify":
@@ -206,6 +219,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "search-memory":
         res = search_memory_fts(ROOT, args.query, limit=args.limit)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "bot-brain":
+        res = rebuild_bot_brain(ROOT)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "loop-cycle":
+        res = run_review_cycle(ROOT, auto_push=not args.no_push)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "bot-sim":
+        res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.text, use_llm=args.live_llm)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     return 1

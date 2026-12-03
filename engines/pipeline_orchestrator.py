@@ -3,15 +3,18 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
+import re
 import sqlite3
-from typing import Any
+from typing import Any, Callable
 
 from engines.memory_compactor import compact_chat_messages, init_memory_fts, upsert_chat_memory
-from engines.store import load_settings, now_iso, resolve_cfg_path
+from engines.store import atomic_write_text, load_settings, now_iso, resolve_cfg_path
 from guards.checkpoint_arbiter_guard import (
     init_checkpoint_table,
     load_cursor,
+    pause_for_quota,
     save_cursor,
 )
 from guards.completeness_gate import (
@@ -41,13 +44,37 @@ def _open_pipeline_db(db_path: pathlib.Path) -> sqlite3.Connection:
             voices_count INTEGER NOT NULL,
             images_count INTEGER NOT NULL,
             status TEXT NOT NULL DEFAULT 'pending',
+            priority_tier INTEGER NOT NULL DEFAULT 2,
             primary_topic TEXT NOT NULL DEFAULT '',
             report_path TEXT NOT NULL DEFAULT '',
             updated_at TEXT NOT NULL
         )
         """
     )
+    cols = {r[1] for r in con.execute("PRAGMA table_info(queue_chats)").fetchall()}
+    if "priority_tier" not in cols:
+        con.execute("ALTER TABLE queue_chats ADD COLUMN priority_tier INTEGER NOT NULL DEFAULT 2;")
     con.execute("CREATE INDEX IF NOT EXISTS idx_qc_queue_seq ON queue_chats(queue_name, seq_num);")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_qc_queue_prio ON queue_chats(queue_name, priority_tier, seq_num);")
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS media_items (
+            msg_id INTEGER PRIMARY KEY,
+            queue_seq_num INTEGER NOT NULL,
+            chat_row_id INTEGER NOT NULL,
+            media_type TEXT NOT NULL,
+            rel_path TEXT NOT NULL,
+            status TEXT NOT NULL,
+            raw_text TEXT NOT NULL DEFAULT '',
+            polished_text TEXT NOT NULL DEFAULT '',
+            provider TEXT NOT NULL DEFAULT '',
+            model TEXT NOT NULL DEFAULT '',
+            error_note TEXT NOT NULL DEFAULT '',
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    con.execute("CREATE INDEX IF NOT EXISTS idx_mi_seq_status ON media_items(queue_seq_num, status);")
     init_checkpoint_table(con)
     init_memory_fts(con)
     return con
@@ -89,7 +116,21 @@ def build_sequential_queues(
         for jid_id, raw_str in src_con.execute("SELECT _id, raw_string FROM jid"):
             jid_raw_map[int(jid_id)] = str(raw_str or f"jid:{jid_id}")
 
-        # 2. Aggregate message counts/timestamps per chat row cleanly
+        # 2. Detect business chats dynamically from settings.pipeline.topic_detectors
+        topic_map = settings.get("pipeline", {}).get("topic_detectors", {})
+        all_kws = [kw for kws in topic_map.values() for kw in kws if kw]
+        biz_re = re.compile("|".join(re.escape(k) for k in all_kws), re.I) if all_kws else None
+
+        biz_cids: set[int] = set()
+        if biz_re is not None:
+            for cid_val, subj_val in src_con.execute("SELECT _id, COALESCE(subject, '') FROM chat"):
+                if subj_val and biz_re.search(subj_val):
+                    biz_cids.add(int(cid_val))
+            for m_cid, m_txt in src_con.execute("SELECT chat_row_id, text_data FROM message WHERE text_data IS NOT NULL"):
+                if int(m_cid) not in biz_cids and biz_re.search(m_txt):
+                    biz_cids.add(int(m_cid))
+
+        # 3. Aggregate message counts/timestamps per chat row cleanly
         chat_rows = src_con.execute(
             """
             SELECT c._id,
@@ -123,10 +164,13 @@ def build_sequential_queues(
                     "messages_count": int(mcnt or 0),
                     "voices_count": int(vcnt or 0),
                     "images_count": int(icnt or 0),
+                    "is_business": cid_i in biz_cids,
                 }
                 merged[canon_jid_id] = rec
             else:
                 rec["chat_row_ids"].append(cid_i)
+                if cid_i in biz_cids:
+                    rec["is_business"] = True
                 if jid_i in lid_to_primary:
                     rec["merged_lids"].append(jid_raw_map.get(jid_i, f"jid:{jid_i}"))
                 if f_ts and (rec["first_ts"] == 0 or int(f_ts) < rec["first_ts"]):
@@ -149,6 +193,7 @@ def build_sequential_queues(
     p_con = _open_pipeline_db(pipe_db_path)
     text_cnt = 0
     media_cnt = 0
+    biz_media_cnt = 0
     empty_cnt = 0
     merged_lids_total = 0
     try:
@@ -160,8 +205,12 @@ def build_sequential_queues(
             qname = "media_queue" if has_media else "text_queue"
             if has_media:
                 media_cnt += 1
+                prio_tier = 1 if rec.get("is_business") else 2
+                if prio_tier == 1:
+                    biz_media_cnt += 1
             else:
                 text_cnt += 1
+                prio_tier = 0
             if rec["messages_count"] == 0:
                 empty_cnt += 1
             merged_lids_total += len(rec["merged_lids"])
@@ -184,6 +233,7 @@ def build_sequential_queues(
                 rec["voices_count"],
                 rec["images_count"],
                 "pending",
+                prio_tier,
                 "",
                 "",
                 ts,
@@ -194,8 +244,8 @@ def build_sequential_queues(
             INSERT INTO queue_chats (
                 seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid,
                 merged_lids_json, first_ts, last_ts, messages_count, voices_count,
-                images_count, status, primary_topic, report_path, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                images_count, status, priority_tier, primary_topic, report_path, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             rows_to_insert,
         )
@@ -210,9 +260,50 @@ def build_sequential_queues(
         "total_canonical_chats": len(ordered),
         "text_queue_count": text_cnt,
         "media_queue_count": media_cnt,
+        "business_media_priority_count": biz_media_cnt,
         "empty_chats_count": empty_cnt,
         "merged_lid_chats": merged_lids_total,
     }
+
+
+def _export_chat_transcript_md(
+    root_path: pathlib.Path,
+    settings: dict[str, Any],
+    *,
+    seq_num: int,
+    chat_row_id: int,
+    compacted: dict[str, Any],
+    media_notes: list[dict[str, Any]],
+) -> pathlib.Path | None:
+    """Export anonymized readable transcript + media extraction into archive/transcripts/."""
+    if not (media_notes or compacted.get("compacted_messages_count", 0) > 0):
+        return None
+    t_dir = resolve_cfg_path(root_path, settings, "transcripts_dir") if "transcripts_dir" in settings.get("paths", {}) else (root_path / "archive" / "transcripts")
+    t_dir.mkdir(parents=True, exist_ok=True)
+    topic = re.sub(r"[^a-zA-Z0-9_-]", "_", compacted.get("primary_topic", "general"))
+    out_path = t_dir / f"chat_{seq_num:05d}_id_{chat_row_id}_{topic}.md"
+    lines = [
+        f"# محادثة رقم `{seq_num:05d}` (`chat_{chat_row_id}`)",
+        "",
+        f"- **التصنيف الأساسي:** `{compacted.get('primary_topic', 'general')}`",
+        f"- **المواضيع المكتشفة:** `{', '.join(compacted.get('detected_topics') or []) or 'general'}`",
+        f"- **إجمالي الرسائل النصية:** `{compacted.get('raw_messages_count', 0)}` (المضغوط: `{compacted.get('compacted_messages_count', 0)}`)",
+        f"- **ملفات الميديا المستخرجة:** `{len(media_notes)}`",
+        "",
+    ]
+    if compacted.get("polished_compacted"):
+        lines.extend(["## 💬 ملخص النصوص المنظّم", "", compacted["polished_compacted"], ""])
+    if media_notes:
+        lines.extend(["## 🎧👁️ تفريغ الفويسات وقراءة الصور", ""])
+        for item in media_notes:
+            tag = "فويس" if item["media_type"] == "voice" else "صورة"
+            lines.append(f"### [{tag}] رسالة `#{item['msg_id']}` (`{item['status']}` — `{item.get('provider') or item.get('model') or 'local'}`)")
+            txt = item.get("polished_text") or item.get("raw_text") or item.get("error_note") or ""
+            if txt:
+                lines.append(txt)
+            lines.append("")
+    atomic_write_text(out_path, "\n".join(lines).strip() + "\n")
+    return out_path
 
 
 def run_queue_batch(
@@ -221,14 +312,16 @@ def run_queue_batch(
     queue_name: str = "text_queue",
     batch_size: int = 10,
     dry_run: bool = True,
+    allow_api_calls: bool = False,
+    voice_fn: Callable[[pathlib.Path], dict[str, Any]] | None = None,
+    vision_fn: Callable[[pathlib.Path], dict[str, Any]] | None = None,
+    export_transcripts: bool = False,
     db_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     """
-    Execute a strict sequential batch (01, 02, 03...) through Architect Workers + 3 Gates.
-    With dry_run=True (default), ZERO external voice/vision API calls are ever triggered.
+    Execute a strict sequential batch (priority_tier ASC, seq_num ASC) through Architect Workers + 3 Gates.
+    With dry_run=True or allow_api_calls=False, ZERO external voice/vision API calls are ever triggered.
     """
-    import json
-
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     extracted_dir = resolve_cfg_path(root_path, settings, "extracted_dir")
@@ -242,6 +335,7 @@ def run_queue_batch(
     p_con = _open_pipeline_db(pipe_db_path)
     src_con = sqlite3.connect(f"file:{src_db}?mode=ro", uri=True)
     processed: list[dict[str, Any]] = []
+    quota_paused = False
     try:
         has_mm = bool(
             src_con.execute(
@@ -249,17 +343,17 @@ def run_queue_batch(
             ).fetchone()[0]
         )
 
-        # Pick pending items strictly in seq_num order starting after last cursor
+        # Pick pending items strictly by priority_tier ASC, seq_num ASC
         cursor = load_cursor(p_con, queue_name)
         rows = p_con.execute(
             """
             SELECT seq_num, chat_row_id, canonical_jid, merged_lids_json, messages_count
             FROM queue_chats
-            WHERE queue_name = ? AND status = 'pending' AND seq_num > ?
-            ORDER BY seq_num ASC
+            WHERE queue_name = ? AND status IN ('pending', 'dry_run_audited', 'paused_quota', 'blocked_pending_media', 'paused_with_failures')
+            ORDER BY priority_tier ASC, seq_num ASC
             LIMIT ?
             """,
-            (queue_name, cursor["last_seq_num"], int(batch_size)),
+            (queue_name, int(batch_size)),
         ).fetchall()
 
         prev_report: dict[str, Any] | None = None
@@ -291,14 +385,22 @@ def run_queue_batch(
                 for r in msg_rows
             ]
 
-            compacted = compact_chat_messages(messages=messages, settings=settings, root_path=root_path)
-
             voices_status: list[dict[str, Any]] = []
             images_status: list[dict[str, Any]] = []
+            media_notes: list[dict[str, Any]] = []
+            extra_media_msgs: list[dict[str, Any]] = []
+
             if has_mm:
+                existing_mi: dict[int, tuple[str, str, str, str, str]] = {}
+                for mi_id, mi_st, mi_raw, mi_pol, mi_prov, mi_mod in p_con.execute(
+                    "SELECT msg_id, status, raw_text, polished_text, provider, model FROM media_items WHERE queue_seq_num = ?",
+                    (int(seq_num),),
+                ).fetchall():
+                    existing_mi[int(mi_id)] = (str(mi_st), str(mi_raw), str(mi_pol), str(mi_prov), str(mi_mod))
+
                 mm_rows = src_con.execute(
                     f"""
-                    SELECT m._id, m.message_type, mm.file_path
+                    SELECT m._id, m.from_me, m.timestamp, m.message_type, mm.file_path
                     FROM message m
                     JOIN message_media mm ON mm.message_row_id = m._id
                     WHERE m.chat_row_id IN ({placeholders}) AND m.message_type IN (1, 2)
@@ -306,18 +408,99 @@ def run_queue_batch(
                     """,
                     all_cids,
                 ).fetchall()
-                for mid, mtype, fpath in mm_rows:
+                for mid, from_me, m_ts, mtype, fpath in mm_rows:
+                    mid_i = int(mid)
+                    m_kind = "voice" if int(mtype) == 2 else "image"
                     rel_norm = str(fpath or "").replace("\\", "/")
-                    exists = bool(rel_norm and (w4b_dir / rel_norm).is_file())
-                    item_state = {
-                        "msg_id": int(mid),
-                        "relative_path": rel_norm,
-                        "status": ("deferred_dry_run" if dry_run else "pending") if exists else "missing_on_disk",
-                    }
-                    if int(mtype) == 2:
+                    abs_path = (w4b_dir / rel_norm) if rel_norm else pathlib.Path("")
+                    exists = bool(rel_norm and abs_path.is_file())
+
+                    cached = existing_mi.get(mid_i)
+                    if cached and cached[0] in {"done", "missing_on_disk"}:
+                        st_final, raw_t, pol_t, prov_t, mod_t = cached
+                        item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": st_final}
+                        if st_final == "done" and (pol_t or raw_t):
+                            extra_media_msgs.append({"msg_id": mid_i, "from_me": bool(from_me), "timestamp": int(m_ts or 0), "message_type": int(mtype), "text_data": f"[{m_kind}] {pol_t or raw_t}"})
+                            media_notes.append({"msg_id": mid_i, "media_type": m_kind, "status": st_final, "raw_text": raw_t, "polished_text": pol_t, "provider": prov_t, "model": mod_t, "error_note": ""})
+                    elif dry_run or not allow_api_calls:
+                        item_state = {
+                            "msg_id": mid_i,
+                            "relative_path": rel_norm,
+                            "status": ("deferred_dry_run" if dry_run else "pending") if exists else "missing_on_disk",
+                        }
+                    else:
+                        if not exists:
+                            res_m = {"status": "missing_on_disk", "raw": "", "polished": "", "provider": "disk", "model": "", "error": "missing_on_disk"}
+                        elif m_kind == "voice":
+                            if voice_fn is not None:
+                                res_m = voice_fn(abs_path)
+                            else:
+                                from voice_transcriber.bridge_worker import process_voice_item_guarded
+                                res_m = process_voice_item_guarded(abs_path, allow_api_calls=True)
+                        else:
+                            if vision_fn is not None:
+                                res_m = vision_fn(abs_path)
+                            else:
+                                from engines.vision_router import VisionRouter
+                                if not hasattr(run_queue_batch, "_vr_cache"):
+                                    run_queue_batch._vr_cache = {}
+                                vr = run_queue_batch._vr_cache.get(str(root_path))
+                                if vr is None:
+                                    vr = VisionRouter.from_project(root_path)
+                                    run_queue_batch._vr_cache[str(root_path)] = vr
+                                res_m = vr.analyze_image(abs_path)
+
+                        st_now = str(res_m.get("status", "failed"))
+                        raw_t = str(res_m.get("raw") or res_m.get("text") or "")
+                        pol_t = str(res_m.get("polished") or res_m.get("text") or raw_t)
+                        prov_t = str(res_m.get("provider") or ("gemini_voice" if m_kind == "voice" else ""))
+                        mod_t = str(res_m.get("model") or "")
+                        err_t = str(res_m.get("error") or "")
+
+                        if st_now == "paused_quota":
+                            quota_paused = True
+                            p_con.execute("BEGIN EXCLUSIVE;")
+                            pause_for_quota(
+                                p_con,
+                                queue_name=queue_name,
+                                last_seq_num=int(seq_num),
+                                last_chat_row_id=int(cid),
+                                last_media_msg_id=mid_i,
+                                reason=err_t or "gemini_quota_exhausted",
+                            )
+                            p_con.commit()
+                            item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": "paused_quota"}
+                        else:
+                            p_con.execute("BEGIN EXCLUSIVE;")
+                            p_con.execute(
+                                """
+                                INSERT INTO media_items (
+                                    msg_id, queue_seq_num, chat_row_id, media_type, rel_path, status,
+                                    raw_text, polished_text, provider, model, error_note, updated_at
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                ON CONFLICT(msg_id) DO UPDATE SET
+                                    status = excluded.status, raw_text = excluded.raw_text,
+                                    polished_text = excluded.polished_text, provider = excluded.provider,
+                                    model = excluded.model, error_note = excluded.error_note,
+                                    updated_at = excluded.updated_at
+                                """,
+                                (mid_i, int(seq_num), int(cid), m_kind, rel_norm, st_now, raw_t, pol_t, prov_t, mod_t, err_t, now_iso()),
+                            )
+                            p_con.commit()
+                            item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": st_now}
+                            if st_now == "done" and (pol_t or raw_t):
+                                extra_media_msgs.append({"msg_id": mid_i, "from_me": bool(from_me), "timestamp": int(m_ts or 0), "message_type": int(mtype), "text_data": f"[{m_kind}] {pol_t or raw_t}"})
+                                media_notes.append({"msg_id": mid_i, "media_type": m_kind, "status": st_now, "raw_text": raw_t, "polished_text": pol_t, "provider": prov_t, "model": mod_t, "error_note": err_t})
+
+                    if m_kind == "voice":
                         voices_status.append(item_state)
                     else:
                         images_status.append(item_state)
+                    if quota_paused:
+                        break
+
+            combined_msgs = sorted(messages + extra_media_msgs, key=lambda x: (x.get("timestamp", 0), x.get("msg_id", 0)))
+            compacted = compact_chat_messages(messages=combined_msgs, settings=settings, root_path=root_path)
 
             report = evaluate_chat_completeness(
                 seq_num=int(seq_num),
@@ -325,7 +508,7 @@ def run_queue_batch(
                 canonical_jid=f"chat_{cid}",
                 queue_name=queue_name,
                 merged_lids=merged_lids,
-                messages_total=len(messages),
+                messages_total=len(combined_msgs),
                 voices_status=voices_status,
                 images_status=images_status,
                 text_compacted=True,
@@ -339,11 +522,12 @@ def run_queue_batch(
                 "decision_cues_count": len(compacted["decision_cues"]),
             }
 
-            # Do not reveal raw PII phone in report filename/external summary; keep canonical hash/chat ID only
             rep_path = write_chat_gate_report(root_path, report)
+            if export_transcripts and not dry_run and allow_api_calls and (media_notes or compacted.get("primary_topic") in {"coins_fc", "accounts_sharing", "snipe_trade", "bots_subscriptions"}):
+                _export_chat_transcript_md(root_path, settings, seq_num=int(seq_num), chat_row_id=int(cid), compacted=compacted, media_notes=media_notes)
 
             p_con.execute("BEGIN EXCLUSIVE;")
-            new_status = report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited"
+            new_status = "paused_quota" if quota_paused else (report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited")
             p_con.execute(
                 """
                 UPDATE queue_chats
@@ -360,7 +544,7 @@ def run_queue_batch(
                     canonical_jid=f"chat_{cid}",
                     compacted=compacted,
                 )
-            if not (queue_name == "media_queue" and dry_run):
+            if not (queue_name == "media_queue" and dry_run) and not quota_paused:
                 if report["gate_1_passed"] or dry_run:
                     save_cursor(
                         p_con,
@@ -383,7 +567,7 @@ def run_queue_batch(
                     )
             p_con.commit()
 
-            # For media_queue dry-run, audit items sequentially without halving or advancing real cursor
+            # For media_queue dry-run, audit items sequentially without halting on pending media
             if queue_name == "media_queue" and dry_run:
                 prev_report = None
             else:
@@ -392,7 +576,7 @@ def run_queue_batch(
             processed.append({
                 "seq_num": int(seq_num),
                 "chat_row_id": int(cid),
-                "status": report["status"],
+                "status": new_status if quota_paused else report["status"],
                 "primary_topic": compacted["primary_topic"],
                 "raw_msgs": compacted["raw_messages_count"],
                 "compacted_msgs": compacted["compacted_messages_count"],
@@ -401,6 +585,8 @@ def run_queue_batch(
                 "images_expected": report["images_expected"],
                 "report": rep_path.name,
             })
+            if quota_paused:
+                break
     finally:
         src_con.close()
         p_con.close()
@@ -408,6 +594,8 @@ def run_queue_batch(
     return {
         "queue_name": queue_name,
         "dry_run": dry_run,
+        "allow_api_calls": allow_api_calls,
+        "quota_paused": quota_paused,
         "processed_count": len(processed),
         "items": processed,
     }

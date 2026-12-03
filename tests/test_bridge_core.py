@@ -407,7 +407,7 @@ class TestBridgeCore(unittest.TestCase):
             # Public repo guard rejects missing .gitignore then approves clean sandbox
             self.assertFalse(validate_public_repo_ready(sb)["ok"])
             (sb / ".gitignore").write_text(
-                "extracted/\nvoice_transcriber/keys.txt\nvoice_transcriber/keys.json\n",
+                "extracted/\nvoice_transcriber/keys.txt\nvoice_transcriber/keys.json\nconfig/local_paths.json\n",
                 encoding="utf-8",
             )
             self.assertTrue(validate_public_repo_ready(sb)["ok"])
@@ -419,6 +419,89 @@ class TestBridgeCore(unittest.TestCase):
             bad = validate_public_repo_ready(sb)
             self.assertFalse(bad["ok"])
             self.assertTrue(any("voice_transcriber/" in e for e in bad["errors"]))
+
+    def test_vision_router_failover_priority_checkpoint_and_bot_brain(self) -> None:
+        from engines.bot_brain_builder import rebuild_bot_brain
+        from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch
+        from engines.vision_router import VisionRouter
+        from guards.integrity_guard import SECRET_RE
+        from telegram_bot.simulator import generate_smart_reply
+
+        # Ensure Telegram token pattern is caught by SECRET_RE
+        self.assertTrue(bool(SECRET_RE.search("tok = 1234567890:AAFakeBotTokenForTestingOnly123456")))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sb = _make_sandbox(tmp)
+            # 1. Test VisionRouter failover: primary Doko raises, Shelby succeeds cleanly
+            doko_d = sb / "mock_doko"
+            shelby_d = sb / "mock_shelby"
+            doko_d.mkdir(parents=True, exist_ok=True)
+            shelby_d.mkdir(parents=True, exist_ok=True)
+            (doko_d / "doko_chat.py").write_text(
+                "def analyze_vision(image_input, question=''): raise RuntimeError('429 rate limit')\n",
+                encoding="utf-8",
+            )
+            (shelby_d / "shelby_chat.py").write_text(
+                "def analyze_vision(image_input, question=''): return {'text': 'ايصال InstaPay مقروء', 'model': 'gpt-5-3-high'}\n",
+                encoding="utf-8",
+            )
+            img_p = sb / "extracted" / "w4b" / "Media" / "img1.jpg"
+            img_p.parent.mkdir(parents=True, exist_ok=True)
+            img_p.write_bytes(b"\xff\xd8\xff\xe0test")
+
+            vr = VisionRouter(doko_dir=doko_d, shelby_dir=shelby_d, min_interval_sec=0.0, cooldown_sec=10.0)
+            vres = vr.analyze_image(img_p)
+            self.assertEqual(vres["status"], "done")
+            self.assertEqual(vres["provider"], "shelby")
+            self.assertIn("InstaPay", vres["text"])
+
+            # 2. Test business media priority ordering & sub-chat media_items caching
+            fake_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            fake_db.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(str(fake_db))
+            con.execute("CREATE TABLE jid (_id INTEGER PRIMARY KEY, type INTEGER, raw_string TEXT)")
+            con.execute("CREATE TABLE jid_map (lid_row_id INTEGER PRIMARY KEY, jid_row_id INTEGER, sort_id INTEGER)")
+            con.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, jid_row_id INTEGER, subject TEXT)")
+            con.execute(
+                "CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, message_type INTEGER, text_data TEXT)"
+            )
+            con.execute(
+                "CREATE TABLE message_media (message_row_id INTEGER, file_path TEXT, mime_type TEXT, media_duration INTEGER, media_caption TEXT)"
+            )
+            con.execute("INSERT INTO jid VALUES (1, 0, '2010@s.whatsapp.net'), (2, 0, '2011@s.whatsapp.net')")
+            con.execute("INSERT INTO chat VALUES (10, 1, 'دردشة عامة'), (11, 2, 'كوينز PS5')")
+            con.execute(
+                "INSERT INTO message VALUES "
+                "(1, 10, 0, 1730000000000, 1, 'صورة عامة'), "
+                "(2, 11, 0, 1740000000000, 1, 'محتاج كوينز ps5')"
+            )
+            con.execute("INSERT INTO message_media VALUES (1, 'Media/img1.jpg', 'image/jpeg', 0, NULL), (2, 'Media/img1.jpg', 'image/jpeg', 0, NULL)")
+            con.commit()
+            con.close()
+
+            qstats = build_sequential_queues(sb, db_path=fake_db)
+            self.assertEqual(qstats["business_media_priority_count"], 1)
+
+            calls = {"n": 0}
+            def _fake_vis(_p: pathlib.Path) -> dict[str, Any]:
+                calls["n"] += 1
+                return {"status": "done", "text": "قراءة إيصال", "provider": "doko", "model": "gpt-6-luna", "error": ""}
+
+            # Even though chat 10 is older, chat 11 (business priority_tier=1) runs FIRST!
+            b_res = run_queue_batch(
+                sb, queue_name="media_queue", batch_size=1, dry_run=False, allow_api_calls=True, vision_fn=_fake_vis, export_transcripts=True, db_path=fake_db
+            )
+            self.assertEqual(b_res["items"][0]["chat_row_id"], 11)
+            self.assertEqual(calls["n"], 1)
+            self.assertTrue(any((sb / "archive" / "transcripts").glob("chat_*_id_11_*.md")))
+
+            # 3. Test bot brain builder & smart sales reply simulator offline
+            insights = rebuild_bot_brain(sb)
+            self.assertGreaterEqual(insights["images_analyzed"], 1)
+            reply = generate_smart_reply(sb, user_id=77, user_text="عايز ابيع مليون كوينز ps5 انستاباي فوري", use_llm=False)
+            self.assertEqual(reply["intent"], "sell_coins")
+            self.assertEqual(reply["slots"]["payment_method"], "InstaPay")
+            self.assertEqual(reply["missing_slots"], [])
 
 
 if __name__ == "__main__":
