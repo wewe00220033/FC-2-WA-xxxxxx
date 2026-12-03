@@ -184,3 +184,4 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
 
 if __name__ == "__main__":
     run_telegram_bot(ROOT)
+
