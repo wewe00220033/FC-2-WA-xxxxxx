@@ -1727,6 +1727,64 @@
       ],
       "hits": 0,
       "created": "2026-12-03T11:01:00Z"
+    },
+    {
+      "id": "g_101",
+      "patterns": [
+        "الفوتشامبل",
+        "فوتشامبل"
+      ],
+      "replacement": "FUT Champions",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T11:14:00Z"
+    },
+    {
+      "id": "g_102",
+      "patterns": [
+        "الديفيجين ريرر",
+        "ديفيجين رايفلز",
+        "ديفيجن رايفلز",
+        "الديفيجن رايفلز"
+      ],
+      "replacement": "Division Rivals",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T11:14:00Z"
+    },
+    {
+      "id": "g_103",
+      "patterns": [
+        "جوجل بلاي",
+        "قوقل بلاي"
+      ],
+      "replacement": "Google Play",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T11:14:00Z"
+    },
+    {
+      "id": "g_104",
+      "patterns": [
+        "ليفلات السيزون",
+        "تقفيل الليفلات"
+      ],
+      "replacement": "Season Leveling",
+      "kind": "spelling",
+      "scope": "both",
+      "status": "confirmed",
+      "context_rules": [],
+      "hits": 0,
+      "created": "2026-12-03T11:14:00Z"
     }
   ]
 }

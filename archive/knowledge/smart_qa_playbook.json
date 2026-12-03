@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T11:01:26+02:00",
+  "updated_at": "2026-12-03T11:14:14+02:00",
   "coverage": {
     "text_chats_compacted": 16837,
-    "media_chats_completed": 7,
-    "voices_transcribed": 273,
-    "images_analyzed": 319,
+    "media_chats_completed": 10,
+    "voices_transcribed": 295,
+    "images_analyzed": 340,
     "topics_distribution": {
-      "accounts_sharing": 210,
+      "accounts_sharing": 212,
       "bots_subscriptions": 61,
-      "coins_fc": 4486,
+      "coins_fc": 4487,
       "empty": 23,
       "general_or_new_topic": 280,
       "snipe_trade": 177
@@ -202,7 +202,7 @@
     },
     {
       "intent": "digital_cards_store",
-      "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox)",
+      "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox / Google Play)",
       "keywords": [
         "razer",
         "ريزر",
@@ -216,16 +216,18 @@
         "جيفت",
         "بطاقه",
         "بطاقة",
-        "mtcgame"
+        "mtcgame",
+        "google play",
+        "جوجل بلاي"
       ],
       "required_slots": [
         "payment_method"
       ],
-      "smart_reply_ar": "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `iTunes`) بسعر الدولار والسوق الحي 💳\nابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
+      "smart_reply_ar": "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `Google Play` / `iTunes`) بسعر الدولار والسوق الحي 💳\nابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
     },
     {
       "intent": "fut_boosting_challenges",
-      "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Rivals 8 Wins / SBC)",
+      "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Season Leveling / SBC)",
       "keywords": [
         "فوت تشامبيونز",
         "ماتشات",
@@ -238,24 +240,27 @@
         "بوستنج",
         "رانك",
         "rank",
-        "wins"
+        "wins",
+        "ديفيجن",
+        "ليفلات",
+        "سيزون"
       ],
       "required_slots": [
         "platform"
       ],
-      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Rivals 8 Wins` والتحديات (`SBC`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
+      "smart_reply_ar": "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\nقولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
     }
   ],
   "recent_business_cues": [
+    "[الطرف] هلا بك عملينا العزيز، متجر احمد شو يرحب بك ✨    / متوفر الآن كميات كبيرة من الكوينز والشحن سريع   ⏫",
+    "[الطرف] [voice] بص هو انا عارف ان انت اللي هو بتاع الشغل بتاع الفوت بعد اذنك بس يعني اليومين دول انا مضغوط فخلص الفوت كده ونتكلم على الرايق نشوف لو انت معاك حد نشتغل مع بعض وكده يعني تمام؟ / [أنا] اوك",
+    "[الطرف] رقمي اهو / [الطرف] بيتر",
     "[أنا] اوكي / [أنا] زياد",
     "[الطرف] بلال / [الطرف] لسه مكلمك دلوقتي",
     "[الطرف] انا اصلا بكلمك علشان الفوت / [الطرف] هتبعتي الاكونتات امتي",
     "[أنا] اوكي / [أنا] https://www.facebook.com/profile.php?id=100011770925570&mibextid=LQQJ4d",
     "[الطرف] السلام عليكم😂 / [أنا] عليكم السلام",
     "[أنا] كلمك عني عمر / [الطرف] شهد مين؟",
-    "[الطرف] [image] **نوع الصورة:** **غير ذلك**. دي **كارت تهنئة برمضان** (**Ramadan Kareem**) فيه فوانيس ذهبي وجامع، ومش إيصال ولا تحويل ولا شاشة لعبة ولا حساب EA FC. /",
-    "[أنا] السلام عليكم /",
-    "[أنا] السلام عليكم /",
-    "[أنا] السلام عليكم /"
+    "[الطرف] [image] **نوع الصورة:** **غير ذلك**. دي **كارت تهنئة برمضان** (**Ramadan Kareem**) فيه فوانيس ذهبي وجامع، ومش إيصال ولا تحويل ولا شاشة لعبة ولا حساب EA FC. /"
   ]
 }

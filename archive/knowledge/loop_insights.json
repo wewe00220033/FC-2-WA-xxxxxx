@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T11:01:26+02:00",
+  "updated_at": "2026-12-03T11:14:14+02:00",
   "text_chats_compacted": 16837,
-  "media_chats_completed": 7,
-  "voices_transcribed": 273,
-  "images_analyzed": 319,
+  "media_chats_completed": 10,
+  "voices_transcribed": 295,
+  "images_analyzed": 340,
   "topics_distribution": {
-    "accounts_sharing": 210,
+    "accounts_sharing": 212,
     "bots_subscriptions": 61,
-    "coins_fc": 4486,
+    "coins_fc": 4487,
     "empty": 23,
     "general_or_new_topic": 280,
     "snipe_trade": 177

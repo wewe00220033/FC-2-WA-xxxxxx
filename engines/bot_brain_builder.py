@@ -99,21 +99,21 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     },
     {
         "intent": "digital_cards_store",
-        "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox)",
-        "keywords": ["razer", "ريزر", "ستور", "كارت", "كروت", "psn", "itunes", "ايتونز", "gift", "جيفت", "بطاقه", "بطاقة", "mtcgame"],
+        "title": "بطاقات الشحن وكروت الستور (Razer Gold / PSN / Xbox / Google Play)",
+        "keywords": ["razer", "ريزر", "ستور", "كارت", "كروت", "psn", "itunes", "ايتونز", "gift", "جيفت", "بطاقه", "بطاقة", "mtcgame", "google play", "جوجل بلاي"],
         "required_slots": ["payment_method"],
         "smart_reply_ar": (
-            "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `iTunes`) بسعر الدولار والسوق الحي 💳\n"
+            "بنشتغل كمان في بطاقات الستور والـ `Gift Cards` (`Razer Gold` / `PSN` / `Xbox` / `Google Play` / `iTunes`) بسعر الدولار والسوق الحي 💳\n"
             "ابعتلي نوع البطاقة والفئة والريجون (`US / UAE / Global`) وكمية الـ `Stock` المتاحة عندك وهرد عليك بأفضل تقييم حالاً."
         ),
     },
     {
         "intent": "fut_boosting_challenges",
-        "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Rivals 8 Wins / SBC)",
-        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins"],
+        "title": "لعب ماتشات FUT Champions والتحديات (Rank 1 / Division Rivals / Season Leveling / SBC)",
+        "keywords": ["فوت تشامبيونز", "ماتشات", "ماتش", "تحدي", "sbc", "rivals", "رايفلز", "رافلز", "بوستنج", "رانك", "rank", "wins", "ديفيجن", "ليفلات", "سيزون"],
         "required_slots": ["platform"],
         "smart_reply_ar": (
-            "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Rivals 8 Wins` والتحديات (`SBC`) بأعلى مستوى 🎮🔥\n"
+            "متاح معانا كمان شغل `FUT Champions` (`Rank 1` / `Champions Finals`) وتقفيل `Division Rivals` والمهمات (`SBC` / `Season Leveling`) بأعلى مستوى 🎮🔥\n"
             "قولي منصتك (`PS4` / `PS5` / `Xbox` / `PC`) والرانك أو التحدي المطلوب وهبلغك بالتفاصيل والمواعيد فوراً!"
         ),
     },
