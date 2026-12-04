@@ -36,6 +36,7 @@
 - تنفيذ حزمة الاستكمال والتنقية السابعة (`DEC-017`): إضافة `requirements.txt` وتمرير استيراد `requests` الاختياري في `smart_sales_bot.py` لتعمل كافة الاختبارات الـ `55/55` حتى في الاستنساخ النظيف بدون تثبيت حزم خارجية؛ وإغلاق كافة الحالات الحدية الباقية في `public_repo_sanitizer.py` (`السعر : *2,550*` في `chat_00059`، نطاق الفواصل `والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200.` في `chat_00021`، عروض فئات الحسابات `FULL/Primary/Secondary/Standard/Ultimate`، إيموجي `💵/🦈`، نقطة نهاية السطر `.` في `_NO_MORE_NUM`، وتوحيد `_TAG_STRIP_RE` في `vision_router.py` لـ `<Cite>/<Link>/<RelatedSearchTerms>/<grid>/[[src:3]]`) مع استعادة `Ederson 88 OVR` من سجل `da59d90` وتطهير كامل الـ `67` ملف أرشيف ومعرفة (`0` تسريبات) وإضافة اختباري `/help` وغياب `requests`.
 - تنفيذ حزمة التقفيل الثامنة للأزواج العكسية وأسعار المسافات (`DEC-018`): سد تسرب الحد الأدنى للأزواج المقترنة بـ`و`/`-`/`بين` مثل `(100 و[REDACTED_PRICE])` في `chat_00004:790` و`بين 1100 و[REDACTED_PRICE]` في `chat_00041:1953` و`4700-/3700-/350-`، وإغلاق أسعار المسافات `5 900، 5 800` في `chat_00065:250` وأسعار الرانك `1 800 / 2 650` و`رانك ١ ٥٠٠` و`Price: 500` و`بـ"500"` مع تقييد `_CONJOINED_PRICE_RE`/`_REV_CONJOINED_PRICE_RE` بمسافات نفس السطر `[ \t]*` وحماية `MC 94` و`Total/Start/Buy Now Price` لـ Futbin (`17` ملفاً مطهّرة مجدداً، `0/67` مخالفات، `56/56` اختبار وحدة).
 - توثيق حزمة المتطلبات المفتوحة الشاملة وتحديث الأدوات (`DEC-019`): مزامنة سجل «رايح جاي» (`48` دوراً في `CONVERSATION_QA.md`)، وتسجيل كل تفاصيل التسعير والآلة الحاسبة (استخراج النسب بالمزودين لحماية الكوتة) وبروفايلات العملاء 360° والتدريب الذاتي `GAN` والتحقق بـ 4 طبقات وبوابة موافقة المالك (`صح/غلط/راجع تاني`) ومتابعة الـ 5 دقائق وبروتوكول الأكواد الـ 6 ومراقبة الكوينز وإتاحة الـ 17,477 محادثة بأقل مساحة وعداد النت داخل `OPEN_BACKLOG_360.md` وخانات `open_decisions`/`needs_clarification` بالدوسيهات (مفتوحة بدون قفل قسري)، مع ترقية كتالوج الأدوات إلى `39` أداة بروابط `n8n-nod` الأربعة الرسمية (`nod.n8n.io`, `/docs/`, `blog.n8n.io/meet-nod/`).
+- بناء عداد استهلاك الإنترنت الحقيقي (`engines/net_meter.py` ببايتات `HTTP TX/RX` الفعلية per-provider وتخزين `WAL` + `state/network_usage.json`) وتشغيل منظم المحادثات المتوازي ثنائي المزودين (`ChatGPT_Doko || ChatGPT_Shelby` بالتوازي في `engines/backfill_organizer.py` + `cli.py run-organizer` + `cli.py net-usage` + `scripts/start_organizer.ps1`) لتنظيم المحادثات النصية المكتملة غير المنظمة (`5,229` في `text_queue`) عبر PowerShell خارجي (`0%` كوتة Antigravity) مع تحديث `/status` في التليجرام و`scripts/check_status.ps1` و`58/58` اختبار وحدة.
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -99,6 +100,7 @@
 - `guards/persona_guard.py`, `engines/menu_catalog.py`, `archive/knowledge/business_menu_schema.json`, `FUTURE_ROADMAP.md`
 - `tests/__init__.py`, `tests/test_persona_guard.py`, `tests/test_menu_catalog.py`
 - `requirements.txt`, `OPEN_BACKLOG_360.md`
+- `engines/net_meter.py`, `scripts/start_organizer.ps1`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |

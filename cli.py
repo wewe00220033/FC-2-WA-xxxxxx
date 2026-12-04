@@ -166,6 +166,17 @@ def main(argv: list[str] | None = None) -> int:
     p_bo.add_argument("--limit", type=int, default=20)
     p_bo.add_argument("--apply", action="store_true")
     p_bo.add_argument("--live", action="store_true", help="Use live Doko/Shelby providers when --apply is set")
+    p_bo.add_argument("--parallel", action="store_true", help="Run ChatGPT_Doko and ChatGPT_Shelby concurrently in separate lanes")
+    p_bo.add_argument("--include-pending-media", action="store_true", help="Also organize stored text of pending media_queue chats")
+
+    p_ro = sub.add_parser("run-organizer", help="Continuous dual-provider Doko+Shelby organizer worker for external PowerShell")
+    p_ro.add_argument("--batch-size", type=int, default=30)
+    p_ro.add_argument("--max-batches", type=int, default=0, help="0 = run until all organizable chats finish")
+    p_ro.add_argument("--include-pending-media", action="store_true")
+    p_ro.add_argument("--watch-sec", type=int, default=0, help="0 = exit cleanly once all organizable chats are organized")
+    p_ro.add_argument("--no-export-md", action="store_true")
+
+    sub.add_parser("net-usage", help="Show cumulative measured HTTP TX/RX bandwidth per provider (bytes/KB/MB)")
 
     sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 29 intents, persona 100%%, memory lint)")
 
@@ -395,7 +406,36 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "backfill-organizer":
         from engines.backfill_organizer import backfill_completed_chats
-        print(json.dumps(backfill_completed_chats(ROOT, limit=args.limit, apply=args.apply, allow_api_calls=args.live), ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                backfill_completed_chats(
+                    ROOT,
+                    limit=args.limit,
+                    apply=args.apply,
+                    allow_api_calls=args.live,
+                    parallel_providers=args.parallel,
+                    include_pending_media_text=args.include_pending_media,
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if args.cmd == "run-organizer":
+        from engines.backfill_organizer import run_organizer_daemon
+        res = run_organizer_daemon(
+            ROOT,
+            batch_size=args.batch_size,
+            max_batches=args.max_batches,
+            include_pending_media_text=args.include_pending_media,
+            export_transcripts=not args.no_export_md,
+            watch_seconds=args.watch_sec,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "net-usage":
+        from engines.net_meter import get_network_usage_summary
+        print(json.dumps(get_network_usage_summary(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "evals":
         from evals.run_evals import run_all_evals

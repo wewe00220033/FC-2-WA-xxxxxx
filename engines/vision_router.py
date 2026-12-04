@@ -11,6 +11,7 @@ import threading
 import time
 from typing import Any
 
+from engines.net_meter import record_network_usage, track_provider_network
 from engines.store import load_settings, read_json, resolve_cfg_path
 
 VISION_EXTRACT_PROMPT = (
@@ -32,11 +33,13 @@ class VisionRouter:
         shelby_dir: pathlib.Path | None = None,
         min_interval_sec: float = 4.0,
         cooldown_sec: float = 120.0,
+        root_path: pathlib.Path | None = None,
     ) -> None:
         self.doko_dir = doko_dir
         self.shelby_dir = shelby_dir
         self.min_interval_sec = float(min_interval_sec)
         self.cooldown_sec = float(cooldown_sec)
+        self.root_path = pathlib.Path(root_path).resolve() if root_path else None
         self._lock = threading.RLock()
         self._last_call_ts: dict[str, float] = {"doko": 0.0, "shelby": 0.0}
         self._cooldown_until: dict[str, float] = {"doko": 0.0, "shelby": 0.0}
@@ -62,7 +65,26 @@ class VisionRouter:
         return cls(
             doko_dir=pathlib.Path(d_raw) if d_raw else None,
             shelby_dir=pathlib.Path(s_raw) if s_raw else None,
+            root_path=root_path,
         )
+
+    def _record_net_attempt(
+        self,
+        prov: str,
+        net_ctx: dict[str, Any],
+        acc_net: dict[str, int],
+        *,
+        ok: bool,
+    ) -> None:
+        acc_net["requests"] += int(net_ctx.get("requests", 0) or 0)
+        acc_net["tx_bytes"] += int(net_ctx.get("tx_bytes", 0) or 0)
+        acc_net["rx_bytes"] += int(net_ctx.get("rx_bytes", 0) or 0)
+        acc_net["total_bytes"] = acc_net["tx_bytes"] + acc_net["rx_bytes"]
+        if self.root_path is not None and (net_ctx.get("total_bytes", 0) > 0 or net_ctx.get("requests", 0) > 0):
+            try:
+                record_network_usage(self.root_path, provider=prov, stats=net_ctx, ok=ok)
+            except Exception:
+                pass
 
     def _load_provider(self, name: str) -> Any | None:
         with self._lock:
@@ -191,6 +213,7 @@ class VisionRouter:
             }
 
         errors: list[str] = []
+        acc_net: dict[str, int] = {"requests": 0, "tx_bytes": 0, "rx_bytes": 0, "total_bytes": 0}
         for prov in self._provider_sequence(preferred_provider, capability="vision"):
             mod = None
             try:
@@ -205,29 +228,37 @@ class VisionRouter:
             self._apply_doko_pacing(prov)
 
             t0 = time.time()
-            try:
-                res = mod.analyze_vision(str(p), question=question)
-                with self._lock:
-                    self._last_call_ts[prov] = time.time()
-                raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
-                txt = self._clean_provider_text(raw_txt)
-                if txt:
-                    lat = int((time.time() - t0) * 1000)
-                    self._record_success(prov, lat)
-                    return {
-                        "status": "done",
-                        "text": txt,
-                        "provider": prov,
-                        "model": str(res.get("model", "")) if isinstance(res, dict) else "",
-                        "latency_ms": lat,
-                        "error": "",
-                    }
-                errors.append(f"{prov}:empty_reply")
-                self._record_cooldown(prov, "empty_reply")
-            except Exception as exc:
-                msg = f"{type(exc).__name__}:{str(exc)[:140]}"
-                errors.append(f"{prov}:{msg}")
-                self._record_cooldown(prov, msg)
+            call_ok = False
+            with track_provider_network(prov) as net_ctx:
+                try:
+                    res = mod.analyze_vision(str(p), question=question)
+                    with self._lock:
+                        self._last_call_ts[prov] = time.time()
+                    raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
+                    txt = self._clean_provider_text(raw_txt)
+                    if txt:
+                        call_ok = True
+                        lat = int((time.time() - t0) * 1000)
+                        self._record_success(prov, lat)
+                        return_payload = {
+                            "status": "done",
+                            "text": txt,
+                            "provider": prov,
+                            "model": str(res.get("model", "")) if isinstance(res, dict) else "",
+                            "latency_ms": lat,
+                            "error": "",
+                        }
+                    else:
+                        errors.append(f"{prov}:empty_reply")
+                        self._record_cooldown(prov, "empty_reply")
+                except Exception as exc:
+                    msg = f"{type(exc).__name__}:{str(exc)[:140]}"
+                    errors.append(f"{prov}:{msg}")
+                    self._record_cooldown(prov, msg)
+            self._record_net_attempt(prov, net_ctx, acc_net, ok=call_ok)
+            if call_ok:
+                return_payload["net_bytes"] = dict(acc_net)
+                return return_payload
 
         return {
             "status": "failed",
@@ -236,6 +267,7 @@ class VisionRouter:
             "model": "",
             "latency_ms": 0,
             "error": " | ".join(errors) or "all_vision_providers_failed",
+            "net_bytes": acc_net,
         }
 
     def ask_text_with_failover(
@@ -247,34 +279,48 @@ class VisionRouter:
     ) -> dict[str, Any]:
         """Ask Doko <-> Shelby for smart text generation / chat organization with pacing and failover."""
         errors: list[str] = []
+        acc_net: dict[str, int] = {"requests": 0, "tx_bytes": 0, "rx_bytes": 0, "total_bytes": 0}
         seq = self._provider_sequence(preferred_provider, capability="text", allowed_providers=allowed_providers)
         for prov in seq:
+            call_ok = False
+            return_payload: dict[str, Any] = {}
             try:
                 mod = self._load_provider(prov)
-                if mod is None or not hasattr(mod, "ask"):
-                    errors.append(f"{prov}:not_configured")
-                    continue
-                self._apply_doko_pacing(prov)
-                t0 = time.time()
-                res = mod.ask(prompt_text)
-                with self._lock:
-                    self._last_call_ts[prov] = time.time()
-                raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
-                txt = self._clean_provider_text(raw_txt)
-                if txt:
-                    lat = int((time.time() - t0) * 1000)
-                    self._record_success(prov, lat)
-                    return {
-                        "ok": True,
-                        "text": txt,
-                        "provider": prov,
-                        "model": str(res.get("model", "")) if isinstance(res, dict) else "",
-                        "latency_ms": lat,
-                    }
-                errors.append(f"{prov}:empty_reply")
-                self._record_cooldown(prov, "empty_reply")
             except Exception as exc:
-                msg = f"{type(exc).__name__}:{str(exc)[:140]}"
-                errors.append(f"{prov}:{msg}")
-                self._record_cooldown(prov, msg)
-        return {"ok": False, "text": "", "provider": "", "model": "", "error": " | ".join(errors)}
+                errors.append(f"{prov}:load:{exc}")
+                continue
+            if mod is None or not hasattr(mod, "ask"):
+                errors.append(f"{prov}:not_configured")
+                continue
+            self._apply_doko_pacing(prov)
+            t0 = time.time()
+            with track_provider_network(prov) as net_ctx:
+                try:
+                    res = mod.ask(prompt_text)
+                    with self._lock:
+                        self._last_call_ts[prov] = time.time()
+                    raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
+                    txt = self._clean_provider_text(raw_txt)
+                    if txt:
+                        call_ok = True
+                        lat = int((time.time() - t0) * 1000)
+                        self._record_success(prov, lat)
+                        return_payload = {
+                            "ok": True,
+                            "text": txt,
+                            "provider": prov,
+                            "model": str(res.get("model", "")) if isinstance(res, dict) else "",
+                            "latency_ms": lat,
+                        }
+                    else:
+                        errors.append(f"{prov}:empty_reply")
+                        self._record_cooldown(prov, "empty_reply")
+                except Exception as exc:
+                    msg = f"{type(exc).__name__}:{str(exc)[:140]}"
+                    errors.append(f"{prov}:{msg}")
+                    self._record_cooldown(prov, msg)
+            self._record_net_attempt(prov, net_ctx, acc_net, ok=call_ok)
+            if call_ok:
+                return_payload["net_bytes"] = dict(acc_net)
+                return return_payload
+        return {"ok": False, "text": "", "provider": "", "model": "", "error": " | ".join(errors), "net_bytes": acc_net}

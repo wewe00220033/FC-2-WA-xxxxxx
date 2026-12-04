@@ -217,6 +217,8 @@ def organize_chat_with_providers(
     allow_api_calls: bool = False,
     ask_fn: Callable[[str], dict[str, Any]] | None = None,
     vision_router: Any | None = None,
+    preferred_provider: str | None = None,
+    allowed_providers: list[str] | None = None,
     root_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     """Organize and structure a full conversation via ChatGPT_Doko <-> ChatGPT_Shelby failover."""
@@ -257,10 +259,15 @@ def organize_chat_with_providers(
 
                 vr = VisionRouter.from_project(root_path)
             if vr is not None:
-                res = vr.ask_text_with_failover(prompt)
+                res = vr.ask_text_with_failover(
+                    prompt,
+                    preferred_provider=preferred_provider,
+                    allowed_providers=allowed_providers,
+                )
     except Exception as exc:
         res = {"ok": False, "text": "", "error": f"{type(exc).__name__}:{str(exc)[:140]}"}
 
+    net_bytes = dict((res or {}).get("net_bytes") or {})
     if isinstance(res, dict) and res.get("ok") and str(res.get("text") or "").strip():
         organized = parse_organizer_response(str(res["text"]), root_path=root_path)
         return {
@@ -269,6 +276,7 @@ def organize_chat_with_providers(
             "model": str(res.get("model") or ""),
             "organized": organized,
             "error": "",
+            "net_bytes": net_bytes,
         }
 
     err_msg = str((res or {}).get("error") or "provider_unavailable")
@@ -278,4 +286,5 @@ def organize_chat_with_providers(
         "model": "",
         "organized": _build_local_fallback(compacted, media_notes, root_path=root_path),
         "error": err_msg,
+        "net_bytes": net_bytes,
     }

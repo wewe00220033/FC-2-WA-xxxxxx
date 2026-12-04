@@ -14,7 +14,7 @@
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-05T01:33:15+02:00`
+- **آخر مزامنة:** `2026-12-05T01:49:02+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 

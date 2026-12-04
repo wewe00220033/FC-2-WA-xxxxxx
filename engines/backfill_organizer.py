@@ -1,17 +1,23 @@
 # -*- coding: utf-8 -*-
-"""Idempotent Organizer Backfill Reading Full Messages from `msgstore.db` (RO) + Cached `media_items` (Zero Voice/Vision Re-Calls)."""
+"""Idempotent Dual-Provider Organizer Backfill (Doko <-> Shelby) over `msgstore.db` (RO) + cached `media_items`."""
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import pathlib
+import queue
 import sqlite3
+import threading
+import time
 from typing import Any, Callable
 
 from engines.chat_organizer import build_chat_digest, organize_chat_with_providers
 from engines.memory_compactor import compact_chat_messages, init_memory_fts, upsert_chat_memory
+from engines.net_meter import get_network_usage_summary
 from engines.pipeline_orchestrator import _export_chat_transcript_md
-from engines.store import load_settings, now_iso, resolve_cfg_path
+from engines.store import atomic_write_json, load_settings, now_iso, resolve_cfg_path
 
 
 def _fallback_from_summary(
@@ -157,6 +163,342 @@ def _load_full_chat_from_msgstore_ro(
     return combined_msgs, media_notes, "msgstore_readonly_full"
 
 
+def _query_pending_organizer_rows(
+    con: sqlite3.Connection,
+    *,
+    limit: int,
+    queues: tuple[str, ...],
+    include_pending_media_text: bool = False,
+    exclude_seqs: set[int] | None = None,
+) -> list[sqlite3.Row]:
+    allowed_queues = [q for q in queues if q in {"media_queue", "text_queue"}]
+    if not allowed_queues:
+        allowed_queues = ["media_queue", "text_queue"]
+
+    clauses: list[str] = []
+    params: list[Any] = []
+    if "media_queue" in allowed_queues:
+        if include_pending_media_text:
+            clauses.append("(q.queue_name = 'media_queue' AND q.status IN ('complete', 'pending', 'paused_quota', 'blocked_pending_media') AND (m.seq_num IS NULL OR m.raw_count > 0))")
+        else:
+            clauses.append("(q.queue_name = 'media_queue' AND q.status = 'complete')")
+    if "text_queue" in allowed_queues:
+        # Target non-empty completed text_queue chats with stored memory (skips empty/call-only shells).
+        clauses.append("(q.queue_name = 'text_queue' AND q.status = 'complete' AND m.seq_num IS NOT NULL AND m.raw_count > 0)")
+
+    where_queues = " OR ".join(clauses)
+    fetch_cap = max(1, int(limit)) + (len(exclude_seqs) if exclude_seqs else 0)
+    rows = con.execute(
+        f"""
+        SELECT q.seq_num,
+               q.queue_name,
+               q.chat_row_id,
+               q.canonical_jid,
+               q.merged_lids_json,
+               COALESCE(m.primary_topic, q.primary_topic, '') AS primary_topic,
+               COALESCE(m.summary_text, '') AS summary_text
+        FROM queue_chats q
+        LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
+        WHERE ({where_queues})
+          AND (
+              m.ai_organized_json IS NULL
+              OR m.ai_organized_json = ''
+              OR m.ai_organized_json NOT LIKE '%"status": "done"%'
+          )
+        ORDER BY CASE WHEN q.queue_name = 'media_queue' THEN 0 ELSE 1 END ASC,
+                 q.priority_tier ASC,
+                 q.seq_num ASC
+        LIMIT ?
+        """,
+        (*params, fetch_cap),
+    ).fetchall()
+    if exclude_seqs:
+        rows = [r for r in rows if int(r["seq_num"]) not in exclude_seqs]
+    return rows[: max(1, int(limit))]
+
+
+def count_remaining_organizable_chats(
+    root: str | pathlib.Path,
+    *,
+    queues: tuple[str, ...] = ("media_queue", "text_queue"),
+    include_pending_media_text: bool = False,
+) -> dict[str, int]:
+    """Return read-only breakdown of organized vs pending non-empty completed chats."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if not pipe_db.is_file():
+        return {"total_organizable": 0, "done": 0, "remaining": 0}
+    con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+    try:
+        cols = {r[1] for r in con.execute("PRAGMA table_info(chat_memories)").fetchall()}
+        if "ai_organized_json" not in cols:
+            return {"total_organizable": 0, "done": 0, "remaining": 0}
+        rows = con.execute(
+            """
+            SELECT q.queue_name, q.status,
+                   COUNT(*) AS tot,
+                   SUM(CASE WHEN m.ai_organized_json LIKE '%"status": "done"%' THEN 1 ELSE 0 END) AS done_cnt
+            FROM queue_chats q
+            LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
+            WHERE (
+                (q.queue_name = 'media_queue' AND (q.status = 'complete' OR (? = 1 AND m.raw_count > 0)))
+                OR (q.queue_name = 'text_queue' AND q.status = 'complete' AND m.seq_num IS NOT NULL AND m.raw_count > 0)
+            )
+            GROUP BY q.queue_name, q.status
+            """,
+            (1 if include_pending_media_text else 0,),
+        ).fetchall()
+        total = 0
+        done = 0
+        for qn, _st, cnt, d_cnt in rows:
+            if qn in queues:
+                total += int(cnt or 0)
+                done += int(d_cnt or 0)
+        return {"total_organizable": total, "done": done, "remaining": max(0, total - done)}
+    finally:
+        con.close()
+
+
+def _prepare_chat_bundle(
+    con: sqlite3.Connection,
+    src_con: sqlite3.Connection | None,
+    row: sqlite3.Row,
+    *,
+    settings: dict[str, Any],
+    root_path: pathlib.Path,
+) -> dict[str, Any]:
+    seq_num = int(row["seq_num"])
+    cid = int(row["chat_row_id"])
+    meta = json.loads(str(row["merged_lids_json"] or "{}"))
+    all_cids = [int(x) for x in (meta.get("chat_row_ids") or [cid])]
+
+    media_rows = con.execute(
+        "SELECT msg_id, media_type, status, raw_text, polished_text, provider, model, error_note "
+        "FROM media_items WHERE queue_seq_num = ? ORDER BY msg_id ASC",
+        (seq_num,),
+    ).fetchall()
+    cached_done = {int(mr["msg_id"]): dict(mr) for mr in media_rows if mr["status"] == "done"}
+
+    combined_msgs, media_notes, source_mode = _load_full_chat_from_msgstore_ro(
+        src_con,
+        all_cids=all_cids,
+        cached_media_by_msg_id=cached_done,
+        fallback_summary=str(row["summary_text"] or ""),
+    )
+    compacted = compact_chat_messages(messages=combined_msgs, settings=settings, root_path=root_path)
+    if row["primary_topic"] and compacted.get("primary_topic") in {"", "general"}:
+        compacted["primary_topic"] = str(row["primary_topic"])
+
+    return {
+        "seq_num": seq_num,
+        "queue_name": str(row["queue_name"]),
+        "chat_row_id": cid,
+        "canonical_jid": str(row["canonical_jid"] or f"chat_{cid}"),
+        "combined_msgs": combined_msgs,
+        "media_notes": media_notes,
+        "source_mode": source_mode,
+        "compacted": compacted,
+    }
+
+
+def _persist_organized_bundle(
+    con: sqlite3.Connection,
+    bundle: dict[str, Any],
+    org_res: dict[str, Any],
+    *,
+    root_path: pathlib.Path,
+    settings: dict[str, Any],
+    t_dir: pathlib.Path,
+    export_transcripts: bool,
+) -> dict[str, Any]:
+    seq_num = int(bundle["seq_num"])
+    cid = int(bundle["chat_row_id"])
+    compacted = bundle["compacted"]
+    media_notes = bundle["media_notes"]
+    source_mode = str(bundle["source_mode"])
+
+    upsert_chat_memory(
+        con,
+        seq_num=seq_num,
+        chat_row_id=cid,
+        canonical_jid=str(bundle["canonical_jid"]),
+        compacted=compacted,
+        ai_organized=org_res,
+        root_path=root_path,
+    )
+    con.commit()
+
+    md_path: pathlib.Path | None = None
+    if export_transcripts:
+        prev_matches = list(t_dir.glob(f"chat_{seq_num:05d}_id_{cid}_*.md")) if t_dir.is_dir() else []
+        md_path = _export_chat_transcript_md(
+            root_path,
+            settings,
+            seq_num=seq_num,
+            chat_row_id=cid,
+            compacted=compacted,
+            media_notes=media_notes,
+            organized_res=org_res,
+        )
+        if md_path is not None and md_path.is_file():
+            for old_fp in prev_matches:
+                if old_fp.resolve() != md_path.resolve():
+                    old_fp.unlink()
+
+    return {
+        "seq_num": seq_num,
+        "queue_name": bundle["queue_name"],
+        "chat_row_id": cid,
+        "status": org_res.get("status", "local_fallback"),
+        "provider": org_res.get("provider", "local"),
+        "model": org_res.get("model", ""),
+        "source_mode": source_mode,
+        "raw_messages_count": compacted["raw_messages_count"],
+        "media_notes": len(media_notes),
+        "net_bytes": dict(org_res.get("net_bytes") or {}),
+        "error": str(org_res.get("error") or ""),
+        "transcript_md": md_path.relative_to(root_path).as_posix() if md_path else "",
+        "updated_at": now_iso(),
+    }
+
+
+def _execute_bundles_parallel(
+    bundles: list[dict[str, Any]],
+    *,
+    con: sqlite3.Connection,
+    root_path: pathlib.Path,
+    settings: dict[str, Any],
+    t_dir: pathlib.Path,
+    vr: Any,
+    providers: tuple[str, ...],
+    export_transcripts: bool,
+    skip_write_on_local_fallback: bool,
+    on_item_done: Callable[[dict[str, Any]], None] | None = None,
+) -> list[dict[str, Any]]:
+    """Distribute prepared chats concurrently across dedicated per-provider lanes (Doko || Shelby)."""
+    work_q: queue.Queue[dict[str, Any]] = queue.Queue()
+    for b in bundles:
+        work_q.put(b)
+    db_lock = threading.Lock()
+    state_lock = threading.Lock()
+    in_flight = [0]
+    results_by_seq: dict[int, dict[str, Any]] = {}
+    requeued: set[int] = set()
+    stop_event = threading.Event()
+
+    def _acquire_bundle() -> dict[str, Any] | None:
+        while not stop_event.is_set():
+            with state_lock:
+                try:
+                    item = work_q.get_nowait()
+                    in_flight[0] += 1
+                    return item
+                except queue.Empty:
+                    if in_flight[0] == 0:
+                        return None
+            time.sleep(0.15)
+        return None
+
+    def _release_bundle(reput: dict[str, Any] | None = None) -> None:
+        with state_lock:
+            if reput is not None:
+                work_q.put(reput)
+            in_flight[0] = max(0, in_flight[0] - 1)
+            work_q.task_done()
+
+    def _lane_worker(lane_prov: str) -> None:
+        while not stop_event.is_set():
+            bundle = _acquire_bundle()
+            if bundle is None:
+                return
+
+            seq_num = int(bundle["seq_num"])
+            # Respect provider circuit cooldown before firing HTTP calls
+            health = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
+            cool_rem = int((health.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
+            if cool_rem > 0:
+                other_ready = any(
+                    int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
+                    for op in providers
+                    if op != lane_prov
+                )
+                if other_ready:
+                    _release_bundle(reput=bundle)
+                    stop_event.wait(min(float(cool_rem), 8.0))
+                    continue
+
+            org_res = organize_chat_with_providers(
+                seq_num=seq_num,
+                chat_row_id=int(bundle["chat_row_id"]),
+                combined_messages=bundle["combined_msgs"],
+                compacted=bundle["compacted"],
+                media_notes=bundle["media_notes"],
+                allow_api_calls=True,
+                ask_fn=None,
+                vision_router=vr,
+                preferred_provider=lane_prov,
+                allowed_providers=[lane_prov],
+                root_path=root_path,
+            )
+
+            status = str(org_res.get("status") or "local_fallback")
+            if status not in {"done", "empty"}:
+                with db_lock:
+                    already_retried = seq_num in requeued
+                    if not already_retried:
+                        requeued.add(seq_num)
+                if not already_retried and len(providers) > 1:
+                    _release_bundle(reput=bundle)
+                    continue
+
+                if skip_write_on_local_fallback:
+                    item_res = {
+                        "seq_num": seq_num,
+                        "queue_name": bundle["queue_name"],
+                        "chat_row_id": bundle["chat_row_id"],
+                        "status": status,
+                        "provider": lane_prov,
+                        "model": "",
+                        "source_mode": bundle["source_mode"],
+                        "raw_messages_count": bundle["compacted"]["raw_messages_count"],
+                        "media_notes": len(bundle["media_notes"]),
+                        "net_bytes": dict(org_res.get("net_bytes") or {}),
+                        "error": str(org_res.get("error") or ""),
+                        "transcript_md": "",
+                        "updated_at": now_iso(),
+                    }
+                    with db_lock:
+                        results_by_seq[seq_num] = item_res
+                    if on_item_done:
+                        on_item_done(item_res)
+                    _release_bundle()
+                    continue
+
+            with db_lock:
+                item_res = _persist_organized_bundle(
+                    con,
+                    bundle,
+                    org_res,
+                    root_path=root_path,
+                    settings=settings,
+                    t_dir=t_dir,
+                    export_transcripts=export_transcripts,
+                )
+                results_by_seq[seq_num] = item_res
+            if on_item_done:
+                on_item_done(item_res)
+            _release_bundle()
+
+    lane_list = [p for p in providers if p in {"doko", "shelby"}] or ["doko", "shelby"]
+    with ThreadPoolExecutor(max_workers=len(lane_list)) as pool:
+        futs = [pool.submit(_lane_worker, p) for p in lane_list]
+        for f in futs:
+            f.result()
+
+    return [results_by_seq[b["seq_num"]] for b in bundles if b["seq_num"] in results_by_seq]
+
+
 def backfill_completed_chats(
     root: str | pathlib.Path,
     *,
@@ -166,9 +508,17 @@ def backfill_completed_chats(
     ask_fn: Callable[[str], dict[str, Any]] | None = None,
     db_path: str | pathlib.Path | None = None,
     export_transcripts: bool = True,
+    queues: tuple[str, ...] = ("media_queue", "text_queue"),
+    include_pending_media_text: bool = False,
+    parallel_providers: bool = False,
+    providers: tuple[str, ...] = ("doko", "shelby"),
+    skip_write_on_local_fallback: bool = False,
+    exclude_seqs: set[int] | None = None,
+    vision_router: Any | None = None,
+    on_item_done: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """
-    Find completed chats in `pipeline.db` whose `ai_organized_json` is empty and backfill
+    Find completed non-empty chats missing AI organization (`status == 'done'`) and backfill
     AI organization + FTS5 indexing + Markdown transcript export by reading full messages from
     `msgstore.db` (`mode=ro`) + cached `media_items` (ZERO voice or vision API calls).
     Dry-run (`apply=False`) is strictly read-only against `pipeline.db` and `msgstore.db`.
@@ -183,7 +533,9 @@ def backfill_completed_chats(
     src_db = pathlib.Path(db_path).resolve() if db_path else (extracted_dir / "w4b" / "decrypted" / "msgstore.db")
 
     if apply:
-        con = sqlite3.connect(str(pipe_db))
+        con = sqlite3.connect(str(pipe_db), timeout=30.0, check_same_thread=False)
+        con.execute("PRAGMA journal_mode=WAL;")
+        con.execute("PRAGMA busy_timeout=15000;")
     else:
         con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
@@ -199,27 +551,16 @@ def backfill_completed_chats(
         if "ai_organized_json" not in cols:
             return {"ok": False, "reason": "missing_ai_organized_json_column", "candidates": 0, "processed": []}
 
-        rows = con.execute(
-            """
-            SELECT q.seq_num,
-                   q.chat_row_id,
-                   q.canonical_jid,
-                   q.merged_lids_json,
-                   COALESCE(m.primary_topic, q.primary_topic, '') AS primary_topic,
-                   COALESCE(m.summary_text, '') AS summary_text
-            FROM queue_chats q
-            LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
-            WHERE q.queue_name = 'media_queue'
-              AND q.status = 'complete'
-              AND (m.ai_organized_json IS NULL OR m.ai_organized_json = '')
-            ORDER BY q.priority_tier ASC, q.seq_num ASC
-            LIMIT ?
-            """,
-            (max(1, int(limit)),),
-        ).fetchall()
+        rows = _query_pending_organizer_rows(
+            con,
+            limit=limit,
+            queues=queues,
+            include_pending_media_text=include_pending_media_text,
+            exclude_seqs=exclude_seqs,
+        )
 
-        vr = None
-        if apply and allow_api_calls and ask_fn is None:
+        vr = vision_router
+        if apply and allow_api_calls and ask_fn is None and vr is None:
             from engines.vision_router import VisionRouter
 
             vr = VisionRouter.from_project(root_path)
@@ -230,106 +571,103 @@ def backfill_completed_chats(
             else (root_path / "archive" / "transcripts")
         )
 
-        results: list[dict[str, Any]] = []
-        for r in rows:
-            seq_num = int(r["seq_num"])
-            cid = int(r["chat_row_id"])
-            meta = json.loads(str(r["merged_lids_json"] or "{}"))
-            all_cids = [int(x) for x in (meta.get("chat_row_ids") or [cid])]
+        bundles = [
+            _prepare_chat_bundle(con, src_con, r, settings=settings, root_path=root_path)
+            for r in rows
+        ]
 
-            media_rows = con.execute(
-                "SELECT msg_id, media_type, status, raw_text, polished_text, provider, model, error_note "
-                "FROM media_items WHERE queue_seq_num = ? ORDER BY msg_id ASC",
-                (seq_num,),
-            ).fetchall()
-            cached_done = {int(mr["msg_id"]): dict(mr) for mr in media_rows if mr["status"] == "done"}
-
-            combined_msgs, media_notes, source_mode = _load_full_chat_from_msgstore_ro(
-                src_con,
-                all_cids=all_cids,
-                cached_media_by_msg_id=cached_done,
-                fallback_summary=str(r["summary_text"] or ""),
-            )
-
-            compacted = compact_chat_messages(messages=combined_msgs, settings=settings, root_path=root_path)
-            if r["primary_topic"] and compacted.get("primary_topic") in {"", "general"}:
-                compacted["primary_topic"] = str(r["primary_topic"])
-
-            if not apply:
+        if not apply:
+            dry_results = []
+            for b in bundles:
                 digest_preview = build_chat_digest(
-                    combined_messages=combined_msgs,
-                    compacted=compacted,
-                    media_notes=media_notes,
+                    combined_messages=b["combined_msgs"],
+                    compacted=b["compacted"],
+                    media_notes=b["media_notes"],
+                    root_path=root_path,
                 )
-                results.append(
+                dry_results.append(
                     {
-                        "seq_num": seq_num,
-                        "chat_row_id": cid,
+                        "seq_num": b["seq_num"],
+                        "queue_name": b["queue_name"],
+                        "chat_row_id": b["chat_row_id"],
                         "status": "dry_run_candidate",
-                        "source_mode": source_mode,
-                        "raw_messages_count": compacted["raw_messages_count"],
-                        "compacted_messages_count": compacted["compacted_messages_count"],
-                        "media_notes": len(media_notes),
+                        "source_mode": b["source_mode"],
+                        "raw_messages_count": b["compacted"]["raw_messages_count"],
+                        "compacted_messages_count": b["compacted"]["compacted_messages_count"],
+                        "media_notes": len(b["media_notes"]),
                         "digest_chars": len(digest_preview),
                     }
                 )
-                continue
+            return {
+                "ok": True,
+                "dry_run": True,
+                "msgstore_available": src_con is not None,
+                "candidates": len(rows),
+                "processed": dry_results,
+            }
 
-            org_res = organize_chat_with_providers(
-                seq_num=seq_num,
-                chat_row_id=cid,
-                combined_messages=combined_msgs,
-                compacted=compacted,
-                media_notes=media_notes,
-                allow_api_calls=allow_api_calls,
-                ask_fn=ask_fn,
-                vision_router=vr,
+        if parallel_providers and allow_api_calls and ask_fn is None and vr is not None and len(bundles) > 1:
+            results = _execute_bundles_parallel(
+                bundles,
+                con=con,
                 root_path=root_path,
+                settings=settings,
+                t_dir=t_dir,
+                vr=vr,
+                providers=providers,
+                export_transcripts=export_transcripts,
+                skip_write_on_local_fallback=skip_write_on_local_fallback,
+                on_item_done=on_item_done,
             )
-            upsert_chat_memory(
-                con,
-                seq_num=seq_num,
-                chat_row_id=cid,
-                canonical_jid=str(r["canonical_jid"] or f"chat_{cid}"),
-                compacted=compacted,
-                ai_organized=org_res,
-            )
-            con.commit()
-
-            md_path: pathlib.Path | None = None
-            if export_transcripts:
-                prev_matches = list(t_dir.glob(f"chat_{seq_num:05d}_id_{cid}_*.md")) if t_dir.is_dir() else []
-                md_path = _export_chat_transcript_md(
-                    root_path,
-                    settings,
-                    seq_num=seq_num,
-                    chat_row_id=cid,
-                    compacted=compacted,
-                    media_notes=media_notes,
-                    organized_res=org_res,
+        else:
+            results = []
+            for idx, b in enumerate(bundles):
+                pref = providers[idx % len(providers)] if (allow_api_calls and ask_fn is None and providers) else None
+                org_res = organize_chat_with_providers(
+                    seq_num=b["seq_num"],
+                    chat_row_id=b["chat_row_id"],
+                    combined_messages=b["combined_msgs"],
+                    compacted=b["compacted"],
+                    media_notes=b["media_notes"],
+                    allow_api_calls=allow_api_calls,
+                    ask_fn=ask_fn,
+                    vision_router=vr,
+                    preferred_provider=pref,
+                    root_path=root_path,
                 )
-                if md_path is not None and md_path.is_file():
-                    for old_fp in prev_matches:
-                        if old_fp.resolve() != md_path.resolve():
-                            old_fp.unlink()
-
-            results.append(
-                {
-                    "seq_num": seq_num,
-                    "chat_row_id": cid,
-                    "status": org_res.get("status", "local_fallback"),
-                    "provider": org_res.get("provider", "local"),
-                    "source_mode": source_mode,
-                    "raw_messages_count": compacted["raw_messages_count"],
-                    "media_notes": len(media_notes),
-                    "transcript_md": md_path.relative_to(root_path).as_posix() if md_path else "",
-                    "updated_at": now_iso(),
-                }
-            )
+                if allow_api_calls and skip_write_on_local_fallback and org_res.get("status") not in {"done", "empty"}:
+                    item_res = {
+                        "seq_num": b["seq_num"],
+                        "queue_name": b["queue_name"],
+                        "chat_row_id": b["chat_row_id"],
+                        "status": org_res.get("status", "local_fallback"),
+                        "provider": pref or org_res.get("provider", "local_fallback"),
+                        "model": "",
+                        "source_mode": b["source_mode"],
+                        "raw_messages_count": b["compacted"]["raw_messages_count"],
+                        "media_notes": len(b["media_notes"]),
+                        "net_bytes": dict(org_res.get("net_bytes") or {}),
+                        "error": str(org_res.get("error") or ""),
+                        "transcript_md": "",
+                        "updated_at": now_iso(),
+                    }
+                else:
+                    item_res = _persist_organized_bundle(
+                        con,
+                        b,
+                        org_res,
+                        root_path=root_path,
+                        settings=settings,
+                        t_dir=t_dir,
+                        export_transcripts=export_transcripts,
+                    )
+                results.append(item_res)
+                if on_item_done:
+                    on_item_done(item_res)
 
         return {
             "ok": True,
-            "dry_run": not apply,
+            "dry_run": False,
             "msgstore_available": src_con is not None,
             "candidates": len(rows),
             "processed": results,
@@ -338,3 +676,205 @@ def backfill_completed_chats(
         if src_con is not None:
             src_con.close()
         con.close()
+
+
+def _write_organizer_status(
+    root_path: pathlib.Path,
+    *,
+    state: str,
+    stats: dict[str, Any],
+    last_error: str = "",
+) -> None:
+    rem = count_remaining_organizable_chats(root_path)
+    net = get_network_usage_summary(root_path)
+    elapsed = max(1.0, time.time() - float(stats.get("started_ts", time.time())))
+    done_run = int(stats.get("done_this_run", 0))
+    rate_pm = round((done_run * 60.0) / elapsed, 2) if done_run > 0 else 0.0
+    eta_min = round(rem["remaining"] / rate_pm, 1) if rate_pm > 0 else None
+    payload = {
+        "pid": os.getpid(),
+        "state": state,
+        "started_at": stats.get("started_at", now_iso()),
+        "updated_at": now_iso(),
+        "done_this_run": done_run,
+        "doko_done_run": int(stats.get("doko_done", 0)),
+        "shelby_done_run": int(stats.get("shelby_done", 0)),
+        "skipped_retries_run": int(stats.get("failed_skipped", 0)),
+        "last_seq_num": int(stats.get("last_seq", 0)),
+        "last_provider": str(stats.get("last_provider", "")),
+        "rate_chats_per_min": rate_pm,
+        "eta_minutes": eta_min,
+        "db_total_organizable": rem["total_organizable"],
+        "db_ai_done": rem["done"],
+        "db_remaining": rem["remaining"],
+        "net_usage": {
+            "total_mb": net.get("total_mb", 0.0),
+            "total_bytes": net.get("total_bytes", 0),
+            "doko_mb": (net.get("by_provider", {}).get("doko") or {}).get("total_mb", 0.0),
+            "shelby_mb": (net.get("by_provider", {}).get("shelby") or {}).get("total_mb", 0.0),
+        },
+        "last_error": last_error[:180],
+    }
+    atomic_write_json(root_path / "state" / "organizer_status.json", payload)
+
+
+def run_organizer_daemon(
+    root: str | pathlib.Path,
+    *,
+    batch_size: int = 30,
+    max_batches: int = 0,
+    include_pending_media_text: bool = False,
+    export_transcripts: bool = True,
+    watch_seconds: int = 0,
+) -> dict[str, Any]:
+    """
+    Standalone unattended dual-provider worker (Doko || Shelby in parallel) running in an external
+    terminal with zero Antigravity IDE quota usage, live byte metering, and safe SQLite WAL checkpoints.
+    """
+    from engines.bot_brain_builder import rebuild_bot_brain
+    from engines.loop_reviewer import _is_pid_running
+    from engines.vision_router import VisionRouter
+
+    root_path = pathlib.Path(root).resolve()
+    pid_path = root_path / "state" / "organizer_worker.pid"
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    if pid_path.is_file():
+        old_raw = pid_path.read_text(encoding="utf-8", errors="ignore").strip()
+        if old_raw.isdigit() and int(old_raw) != os.getpid() and _is_pid_running(int(old_raw)):
+            msg = f"Organizer worker already running under PID {old_raw}; skipping duplicate launch."
+            print(f"[ORGANIZER] {msg}", flush=True)
+            return {"ok": True, "already_running": True, "pid": int(old_raw)}
+    pid_path.write_text(str(os.getpid()), encoding="utf-8")
+
+    vr = VisionRouter.from_project(root_path)
+    stats: dict[str, Any] = {
+        "started_ts": time.time(),
+        "started_at": now_iso(),
+        "done_this_run": 0,
+        "doko_done": 0,
+        "shelby_done": 0,
+        "failed_skipped": 0,
+        "last_seq": 0,
+        "last_provider": "",
+    }
+    item_lock = threading.Lock()
+    fail_counts: dict[int, int] = {}
+    excluded_seqs: set[int] = set()
+    rem0 = count_remaining_organizable_chats(root_path, include_pending_media_text=include_pending_media_text)
+    print(
+        f"[ORGANIZER] Started PID={os.getpid()} | Parallel Lanes: ChatGPT_Doko + ChatGPT_Shelby | "
+        f"Remaining={rem0['remaining']}/{rem0['total_organizable']} (already_done={rem0['done']})",
+        flush=True,
+    )
+    _write_organizer_status(root_path, state="running_doko_and_shelby", stats=stats)
+
+    def _handle_progress(item: dict[str, Any]) -> None:
+        with item_lock:
+            seq = int(item.get("seq_num", 0))
+            st = str(item.get("status", ""))
+            prov = str(item.get("provider", ""))
+            nb = item.get("net_bytes") or {}
+            kb = round(int(nb.get("total_bytes", 0) or 0) / 1024.0, 1)
+            stats["last_seq"] = seq
+            stats["last_provider"] = prov
+            if st == "done":
+                stats["done_this_run"] += 1
+                if prov == "doko":
+                    stats["doko_done"] += 1
+                elif prov == "shelby":
+                    stats["shelby_done"] += 1
+                fail_counts.pop(seq, None)
+                print(
+                    f"[ORG #{stats['done_this_run']}] seq={seq} prov={prov} model={item.get('model','')} "
+                    f"net={kb}KB msgs={item.get('raw_messages_count',0)}",
+                    flush=True,
+                )
+            elif st == "empty":
+                stats["done_this_run"] += 1
+            else:
+                cnt = fail_counts.get(seq, 0) + 1
+                fail_counts[seq] = cnt
+                if cnt >= 2:
+                    excluded_seqs.add(seq)
+                    stats["failed_skipped"] += 1
+                print(
+                    f"[ORG RETRY {cnt}] seq={seq} prov={prov} err={str(item.get('error',''))[:100]}",
+                    flush=True,
+                )
+            _write_organizer_status(root_path, state="running_doko_and_shelby", stats=stats)
+
+    batches = 0
+    try:
+        while True:
+            batches += 1
+            if max_batches > 0 and batches > max_batches:
+                break
+
+            res = backfill_completed_chats(
+                root_path,
+                limit=max(2, int(batch_size)),
+                apply=True,
+                allow_api_calls=True,
+                export_transcripts=export_transcripts,
+                include_pending_media_text=include_pending_media_text,
+                parallel_providers=True,
+                providers=("doko", "shelby"),
+                skip_write_on_local_fallback=True,
+                exclude_seqs=excluded_seqs,
+                vision_router=vr,
+                on_item_done=_handle_progress,
+            )
+
+            proc_items = res.get("processed") or []
+            if not proc_items:
+                if watch_seconds > 0:
+                    _write_organizer_status(root_path, state="watching_for_new", stats=stats)
+                    time.sleep(watch_seconds)
+                    continue
+                _write_organizer_status(root_path, state="all_organized_done", stats=stats)
+                break
+
+            done_in_batch = sum(1 for x in proc_items if x.get("status") in {"done", "empty"})
+            if done_in_batch == 0:
+                _write_organizer_status(
+                    root_path,
+                    state="cooldown_backoff",
+                    stats=stats,
+                    last_error="Both Doko & Shelby failed this batch; sleeping 30s before resume",
+                )
+                print("[ORGANIZER] Batch yielded 0 successes; backing off 30s (checkpoint safe)...", flush=True)
+                time.sleep(30)
+            elif stats["done_this_run"] % 100 < len(proc_items):
+                try:
+                    rebuild_bot_brain(root_path)
+                except Exception:
+                    pass
+    except KeyboardInterrupt:
+        _write_organizer_status(root_path, state="paused_by_user", stats=stats)
+        print("\n[ORGANIZER] Paused cleanly by Ctrl+C. Checkpoint preserved.", flush=True)
+    finally:
+        try:
+            rebuild_bot_brain(root_path)
+        except Exception:
+            pass
+        try:
+            if pid_path.is_file() and pid_path.read_text(encoding="utf-8", errors="ignore").strip() == str(os.getpid()):
+                pid_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    final_rem = count_remaining_organizable_chats(root_path, include_pending_media_text=include_pending_media_text)
+    final_net = get_network_usage_summary(root_path)
+    print(
+        f"[ORGANIZER] Finished run: organized={stats['done_this_run']} (doko={stats['doko_done']}, shelby={stats['shelby_done']}) | "
+        f"remaining={final_rem['remaining']} | total_net={final_net.get('total_mb', 0.0)} MB",
+        flush=True,
+    )
+    return {
+        "ok": True,
+        "done_this_run": stats["done_this_run"],
+        "doko_done": stats["doko_done"],
+        "shelby_done": stats["shelby_done"],
+        "remaining": final_rem["remaining"],
+        "net_usage": final_net,
+    }

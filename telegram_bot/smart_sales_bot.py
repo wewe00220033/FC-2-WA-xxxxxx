@@ -62,8 +62,12 @@ def _tg_download_file(token: str, file_id: str, dst_path: pathlib.Path) -> pathl
 
 
 def _format_owner_status(root_path: pathlib.Path) -> str:
+    from engines.backfill_organizer import count_remaining_organizable_chats
+    from engines.net_meter import get_network_usage_summary
+
     settings = load_settings(root_path)
     w_status = read_json(resolve_cfg_path(root_path, settings, "worker_status_json"), default={})
+    org_status = read_json(root_path / "state" / "organizer_status.json", default={})
     pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
     p_info = ""
     if pipe_db.is_file():
@@ -72,17 +76,27 @@ def _format_owner_status(root_path: pathlib.Path) -> str:
             tq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='text_queue'").fetchone()
             mq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='media_queue'").fetchone()
             mi = con.execute("SELECT SUM(CASE WHEN media_type='voice' AND status='done' THEN 1 ELSE 0 END), SUM(CASE WHEN media_type='image' AND status='done' THEN 1 ELSE 0 END) FROM media_items").fetchone()
+            org_cnt = count_remaining_organizable_chats(root_path)
             p_info = (
                 f"📊 حالة الطابور الحي:\n"
                 f"🔹 النصوص (text_queue): {tq[1] or 0} / {tq[0] or 0}\n"
                 f"🔹 الميديا (media_queue): {mq[1] or 0} / {mq[0] or 0}\n"
-                f"🎧 فويسات مفرغة: {mi[0] or 0} | 👁️ صور محللة: {mi[1] or 0}"
+                f"🎧 فويسات مفرغة: {mi[0] or 0} | 👁️ صور محللة: {mi[1] or 0}\n"
+                f"🧠 شاتات منظمة بالذكاء: {org_cnt['done']} / {org_cnt['total_organizable']} (متبقي {org_cnt['remaining']})"
             )
         finally:
             con.close()
+    net = get_network_usage_summary(root_path)
+    by_p = net.get("by_provider") or {}
+    d_mb = (by_p.get("doko") or {}).get("total_mb", 0.0)
+    s_mb = (by_p.get("shelby") or {}).get("total_mb", 0.0)
+    org_line = ""
+    if isinstance(org_status, dict) and org_status:
+        org_line = f"\n⚡ منظم Doko+Shelby: {org_status.get('state', '-')} (معدل {org_status.get('rate_chats_per_min', 0)}/د)"
     return (
-        f"🤖 حالة العامل اللانهائي: {w_status.get('state', 'unknown')}\n"
-        f"📌 آخر تحديث: {w_status.get('updated_at', '-')}\n"
+        f"🤖 حالة العامل اللانهائي: {w_status.get('state', 'unknown')}{org_line}\n"
+        f"🌐 استهلاك النت المقاس: {net.get('total_mb', 0.0)} MB (Doko={d_mb} MB | Shelby={s_mb} MB)\n"
+        f"📌 آخر تحديث: {org_status.get('updated_at') or w_status.get('updated_at', '-')}\n"
         f"{p_info}"
     )
 

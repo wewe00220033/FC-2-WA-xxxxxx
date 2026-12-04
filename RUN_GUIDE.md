@@ -53,6 +53,21 @@ python -X utf8 -u D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py
 
 ---
 
+## 2️⃣ب تشغيل منظم المحادثات المتوازي (`Doko + Shelby` مع قياس النت)
+
+لتنظيم كل المحادثات المكتملة في `text_queue` و`media_queue` باستخدام **المزودين الاتنين بالتوازي معاً (`ChatGPT_Doko` + `ChatGPT_Shelby`)** مع حساب بايتات وميجابايت الإنترنت بدقة لحظياً:
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+.\scripts\start_organizer.ps1
+```
+**أو مباشرة ببايثون (أو فحص استهلاك النت فقط):**
+```powershell
+python -X utf8 -u D:\WhatsApp_Bridge_Concept\cli.py run-organizer
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py net-usage
+```
+
+---
+
 ## 3️⃣ تشغيل بوت تليجرام الذكي (`@Quotefromyour_bot`)
 
 افتح شباك PowerShell تاني واكتب:

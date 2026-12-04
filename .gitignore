@@ -22,6 +22,8 @@ state/*.pid
 state/*.lock
 state/*.log
 state/provider_persona_scores.json
+state/network_usage.json
+state/organizer_status.json
 state/queue_reports/
 *.env
 .env*

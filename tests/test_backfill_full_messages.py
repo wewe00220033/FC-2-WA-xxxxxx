@@ -243,6 +243,143 @@ class TestBackfillFullMessages(unittest.TestCase):
             self.assertEqual(res["candidates"], 1)
             self.assertEqual(res["processed"][0]["source_mode"], "cached_memory_fallback")
 
+    def test_text_queue_nonempty_and_local_fallback_retry_selected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = pathlib.Path(td)
+            pipe_db = self._build_sandbox(tmp, create_msgstore=False)
+            con = sqlite3.connect(str(pipe_db))
+            try:
+                # seq 1 in media_queue is already pending; mark it done so only text_queue cases remain
+                con.execute(
+                    "UPDATE chat_memories SET ai_organized_json = ? WHERE seq_num = 1",
+                    (json.dumps({"status": "done", "provider": "doko"}),),
+                )
+                # seq 2: empty text_queue shell (no chat_memories) -> must be skipped
+                con.execute(
+                    """
+                    INSERT INTO queue_chats (
+                        seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid,
+                        merged_lids_json, first_ts, last_ts, messages_count, voices_count,
+                        images_count, status, priority_tier, primary_topic, report_path, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (2, "text_queue", 99, 99, "empty@s.whatsapp.net", "{}", 1, 1, 1, 0, 0, "complete", 2, "empty", "", "2026-12-03T10:00:00"),
+                )
+                # seq 3: non-empty text_queue with prior local_fallback -> must be selected for retry!
+                con.execute(
+                    """
+                    INSERT INTO queue_chats (
+                        seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid,
+                        merged_lids_json, first_ts, last_ts, messages_count, voices_count,
+                        images_count, status, priority_tier, primary_topic, report_path, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (3, "text_queue", 55, 55, "201099988877@s.whatsapp.net", json.dumps({"chat_row_ids": [55]}), 1, 2, 3, 0, 0, "complete", 0, "coins_fc", "", "2026-12-03T10:00:00"),
+                )
+                con.execute(
+                    """
+                    INSERT INTO chat_memories (
+                        seq_num, chat_row_id, canonical_jid, primary_topic, raw_count,
+                        compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (3, 55, "201099988877@s.whatsapp.net", "coins_fc", 3, 2, 1, "[الطرف] عاوز مليون كوينز PS5", json.dumps({"status": "local_fallback"}), "2026-12-03T10:00:00"),
+                )
+                con.commit()
+            finally:
+                con.close()
+
+            dry = backfill_completed_chats(tmp, limit=10, apply=False)
+            self.assertEqual(dry["candidates"], 1)
+            self.assertEqual(dry["processed"][0]["seq_num"], 3)
+            self.assertEqual(dry["processed"][0]["queue_name"], "text_queue")
+
+    def test_parallel_doko_and_shelby_lanes_and_net_meter_persistence(self) -> None:
+        from engines.backfill_organizer import count_remaining_organizable_chats
+        from engines.net_meter import get_network_usage_summary, record_network_usage, track_provider_network
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = pathlib.Path(td)
+            pipe_db = self._build_sandbox(tmp, create_msgstore=False)
+            con = sqlite3.connect(str(pipe_db))
+            try:
+                # Add 3 more non-empty text_queue items -> total 4 pending items across Doko & Shelby
+                for seq_i in (2, 3, 4):
+                    cid_i = 100 + seq_i
+                    con.execute(
+                        """
+                        INSERT INTO queue_chats (
+                            seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid,
+                            merged_lids_json, first_ts, last_ts, messages_count, voices_count,
+                            images_count, status, priority_tier, primary_topic, report_path, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (seq_i, "text_queue", cid_i, cid_i, f"2010000000{seq_i}@s.whatsapp.net", "{}", 1, 2, 2, 0, 0, "complete", 0, "coins_fc", "", "2026-12-03T10:00:00"),
+                    )
+                    con.execute(
+                        """
+                        INSERT INTO chat_memories (
+                            seq_num, chat_row_id, canonical_jid, primary_topic, raw_count,
+                            compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (seq_i, cid_i, f"2010000000{seq_i}@s.whatsapp.net", "coins_fc", 2, 2, 0, f"[الطرف] محادثة تجارية #{seq_i}", "", "2026-12-03T10:00:00"),
+                    )
+                con.commit()
+            finally:
+                con.close()
+
+            class FakeParallelRouter:
+                def get_health_snapshot(self) -> dict[str, dict[str, int]]:
+                    return {"doko": {"cooldown_remaining_sec": 0}, "shelby": {"cooldown_remaining_sec": 0}}
+
+                def ask_text_with_failover(
+                    self,
+                    prompt_text: str,
+                    *,
+                    preferred_provider: str | None = None,
+                    allowed_providers: list[str] | None = None,
+                ) -> dict[str, object]:
+                    prov = (allowed_providers or [preferred_provider or "doko"])[0]
+                    tx_b = len(prompt_text.encode("utf-8"))
+                    rx_b = 512
+                    net_stats = {"requests": 2, "tx_bytes": tx_b, "rx_bytes": rx_b, "total_bytes": tx_b + rx_b}
+                    record_network_usage(tmp, provider=prov, stats=net_stats, ok=True)
+                    return {
+                        "ok": True,
+                        "provider": prov,
+                        "model": f"fake-{prov}",
+                        "text": json.dumps({"summary_ar": f"ملخص بواسطة {prov}", "role_guess": "customer_seller"}, ensure_ascii=False),
+                        "net_bytes": net_stats,
+                    }
+
+            with track_provider_network("doko") as bucket:
+                self.assertEqual(bucket["provider"], "doko")
+                self.assertEqual(bucket["total_bytes"], 0)
+
+            res = backfill_completed_chats(
+                tmp,
+                limit=10,
+                apply=True,
+                allow_api_calls=True,
+                parallel_providers=True,
+                providers=("doko", "shelby"),
+                vision_router=FakeParallelRouter(),
+                export_transcripts=True,
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["candidates"], 4)
+            provs_used = {item["provider"] for item in res["processed"]}
+            self.assertEqual(provs_used, {"doko", "shelby"})
+            self.assertEqual(count_remaining_organizable_chats(tmp)["remaining"], 0)
+
+            net = get_network_usage_summary(tmp)
+            self.assertEqual(net["total_calls_ok"], 4)
+            self.assertGreater(net["total_bytes"], 2000)
+            self.assertIn("doko", net["by_provider"])
+            self.assertIn("shelby", net["by_provider"])
+            self.assertTrue((tmp / "state" / "network_usage.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

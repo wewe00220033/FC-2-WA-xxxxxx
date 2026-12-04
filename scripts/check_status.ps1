@@ -12,14 +12,21 @@ if ($procs) {
     Write-Host "No background WhatsApp_Bridge_Concept processes running (0% quota)." -ForegroundColor Yellow
 }
 
-Write-Host "=== 2. Worker Heartbeat & Live DB Counts ===" -ForegroundColor Cyan
+Write-Host "=== 2. Worker Heartbeat, Organizer & Live DB Counts + Network MB ===" -ForegroundColor Cyan
 $env:WB_ROOT = $Root
 @'
-import os, pathlib, sqlite3
+import json, os, pathlib, sqlite3, sys
 root = pathlib.Path(os.environ["WB_ROOT"])
+sys.path.insert(0, str(root))
+from engines.backfill_organizer import count_remaining_organizable_chats
+from engines.net_meter import get_network_usage_summary
+
 ws = root / "state" / "worker_status.json"
 if ws.is_file():
     print("worker_status.json:", ws.read_text(encoding="utf-8").strip())
+os_p = root / "state" / "organizer_status.json"
+if os_p.is_file():
+    print("organizer_status.json:", os_p.read_text(encoding="utf-8").strip())
 db = root / "state" / "pipeline.db"
 if db.is_file():
     con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
@@ -28,8 +35,11 @@ if db.is_file():
     v_done = con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0]
     i_done = con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0]
     ai_done = con.execute("SELECT COUNT(*) FROM chat_memories WHERE ai_organized_json LIKE '%\"status\": \"done\"%'").fetchone()[0]
-    print(f"text_queue: {tq[1]}/{tq[0]} | media_queue: {mq[1]}/{mq[0]} (remaining={mq[0]-mq[1]}) | voices_done={v_done} | images_done={i_done} | ai_organized_chats={ai_done}")
     con.close()
+    org_rem = count_remaining_organizable_chats(root)
+    print(f"text_queue: {tq[1]}/{tq[0]} | media_queue: {mq[1]}/{mq[0]} (remaining={mq[0]-mq[1]}) | voices_done={v_done} | images_done={i_done} | ai_organized_chats={ai_done} (organizable_done={org_rem['done']}/{org_rem['total_organizable']}, remaining={org_rem['remaining']})")
+net = get_network_usage_summary(root)
+print("network_usage:", json.dumps(net, ensure_ascii=False))
 '@ | python -X utf8 -
 
 Write-Host "=== 3. VAD Runtime (Python 3.12 subprocess: onnxruntime) ===" -ForegroundColor Cyan
