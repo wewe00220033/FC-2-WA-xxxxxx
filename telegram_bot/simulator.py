@@ -228,11 +228,29 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         dom: sum(1 for cue in cues if cue in norm_u)
         for dom, cues in _NON_COIN_DOMAIN_CUES.items()
     }
+    has_buy_verb = any(_normalize_ar(k) in active_u for k in _BUY_STRONG_KW)
+    has_sell_verb = any(_normalize_ar(k) in active_u for k in _SELL_STRONG_KW) or bool(_SELL_COINS_CONTEXT_RE.search(active_u))
+
+    # Do not let a single incidental word like "مضمون / ضمان" hijack an explicit buy/sell coin or account order
+    incidental_safety_only = (
+        domain_hits["safety_assurance"] == 1
+        and (
+            ((has_buy_verb or has_sell_verb) and has_coin_mention)
+            or domain_hits["accounts_sharing"] > 0
+        )
+        and not any(k in norm_u for k in ("بان", "تصفير", "حظر", "ضريبه", "خطر"))
+    )
+    effective_safety_hits = 0 if incidental_safety_only else domain_hits["safety_assurance"]
+
     account_focus = (
         domain_hits["accounts_sharing"] > 0
         and not any(
-            domain_hits[d] > 0
-            for d in ("fut_boosting_challenges", "account_security_recovery", "safety_assurance", "digital_cards_store")
+            [
+                domain_hits["fut_boosting_challenges"] > 0,
+                domain_hits["account_security_recovery"] > 0,
+                effective_safety_hits > 0,
+                domain_hits["digital_cards_store"] > 0,
+            ]
         )
         and not has_coin_amount
     )
@@ -241,13 +259,10 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         or domain_hits["snipe_wholesale"] >= 2
         or domain_hits["fut_boosting_challenges"] > 0
         or domain_hits["account_security_recovery"] > 0
-        or domain_hits["safety_assurance"] > 0
+        or effective_safety_hits > 0
         or domain_hits["transfer_speed"] > 0
         or account_focus
     )
-
-    has_buy_verb = any(_normalize_ar(k) in active_u for k in _BUY_STRONG_KW)
-    has_sell_verb = any(_normalize_ar(k) in active_u for k in _SELL_STRONG_KW) or bool(_SELL_COINS_CONTEXT_RE.search(active_u))
     has_price_kw = any(_normalize_ar(k) in norm_u for k in _PRICE_INQUIRY_KW)
     dual_price_ask = has_price_kw and ("شراء" in norm_u and "بيع" in norm_u) and not has_coin_amount
 
@@ -296,8 +311,9 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         score += sum(3 for kw in strong if _normalize_ar(kw) in target_text)
 
         # Boost specialized intents when their domain-specific Egyptian cues appear
-        if intent in domain_hits and domain_hits[intent] > 0:
-            score += domain_hits[intent] * 4
+        dom_score = effective_safety_hits if intent == "safety_assurance" else domain_hits.get(intent, 0)
+        if dom_score > 0:
+            score += dom_score * 4
 
         if intent == "buy_coins":
             if has_buy_verb and has_coin_mention and not specialized_non_coin:
@@ -316,9 +332,9 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
             if (
                 domain_hits["fut_boosting_challenges"] > 0
                 or domain_hits["account_security_recovery"] > 0
-                or domain_hits["safety_assurance"] > 0
+                or effective_safety_hits > 0
                 or domain_hits["digital_cards_store"] > 0
-            ) and not any(t in norm_u for t in ("برايمري", "سكندري", "فول", "primary", "secondary", "full", "تضمين", "اشتراك")):
+            ) and not any(t in norm_u for t in ("برايمري", "سكندري", "فول", "primary", "secondary", "full", "تضمين", "اشتراك", "اكونت")):
                 score = max(0, score - 4)
 
         if score > best_score:
@@ -382,6 +398,15 @@ def generate_smart_reply(
 
     resolved_intent = (matched_sc or {}).get("intent", "general_support")
     menu_hit = lookup_menu_answer(root_path, user_text, intent=resolved_intent)
+
+    # Record genuinely uncovered questions for owner confirmation in both live-LLM and offline modes
+    if matched_sc is None and menu_hit is None:
+        log_pending_owner_question(
+            root_path,
+            user_id=int(user_id),
+            question_text=user_text,
+            detected_intent=resolved_intent,
+        )
 
     # Smart LLM generation via ChatGPT_Doko <-> ChatGPT_Shelby with 100% Owner Persona Guard
     reply_text = ""
@@ -455,8 +480,17 @@ def generate_smart_reply(
             reply_text = ""
 
     if not reply_text:
+        safe_default_reply = (
+            f"نورتني مكانك {p_cfg['handle']} 👑\n"
+            "ممكن توضحلي طلبك أكتر أو لو حابب خدمة معينة من دول:\n"
+            "🔹 بيع أو شراء كوينز `EA FC` (`PS4/PS5`, `Xbox`, `PC`)\n"
+            "🔹 حسابات وتضمين (`Full / Primary / Secondary / PS Plus`)\n"
+            "🔹 ماتشات `FUT Champions` / كروت ستور / شغل `Snipe` والجملة\n"
+            "وللبدء بسرعة ابعتلي: 1. كونسول ولا كمبيوتر؟ 2. هل الماركت مفتوح؟ 3. كم الكمية لديك؟"
+        )
         if matched_sc:
-            header = (menu_hit or {}).get("answer_ar") or matched_sc.get("smart_reply_ar", "")
+            same_intent_faq = menu_hit if (menu_hit and menu_hit.get("intent") == resolved_intent) else None
+            header = (same_intent_faq or {}).get("answer_ar") or matched_sc.get("smart_reply_ar", "")
             if slots:
                 slot_summary = " | ".join(f"{k}: `{v}`" for k, v in slots.items())
                 missing_map = {
@@ -476,21 +510,12 @@ def generate_smart_reply(
         elif menu_hit:
             reply_text = str(menu_hit.get("answer_ar") or "")
         else:
-            log_pending_owner_question(
-                root_path,
-                user_id=int(user_id),
-                question_text=user_text,
-                detected_intent=resolved_intent,
-            )
-            reply_text = (
-                f"نورتني مكانك {p_cfg['handle']} 👑\n"
-                "ممكن توضحلي طلبك أكتر أو لو حابب خدمة معينة من دول:\n"
-                "🔹 بيع أو شراء كوينز `EA FC` (`PS4/PS5`, `Xbox`, `PC`)\n"
-                "🔹 حسابات وتضمين (`Full / Primary / Secondary / PS Plus`)\n"
-                "🔹 ماتشات `FUT Champions` / كروت ستور / شغل `Snipe` والجملة\n"
-                "وللبدء بسرعة ابعتلي: 1. كونسول ولا كمبيوتر؟ 2. هل الماركت مفتوح؟ 3. كم الكمية لديك؟"
-            )
+            reply_text = safe_default_reply
         persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
+        if not persona_eval["compliant"]:
+            reply_text = safe_default_reply
+            mode_used = "safe_persona_fallback"
+            persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
 
     with _get_user_lock(int(user_id)):
         con = _open_bot_db(bot_db)

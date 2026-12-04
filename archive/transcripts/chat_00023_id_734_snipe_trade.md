@@ -623,13 +623,11 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
 **2) النصوص والأرقام الظاهرة بدقة:**
 
-<box border radius="lg" padding={3} gap={2}>
-  <text color="secondary" size="xs" weight="medium">النص الظاهر في الصورة</text>
+  النص الظاهر في الصورة
   <title size="2xl" tabularNums textAlign="center">8AASLM</title>
   <button block variant="outline" onClick={() => GenUI.copy("8AASLM")}>
     <icon name="copy" size="xs"/> نسخ الكود
   </button>
-</box>
 
 - الكود: `8AASLM`
 - عدد الخانات: 6
@@ -703,15 +701,13 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
 **الرقم الظاهر بوضوح:**
 
-<box border radius="lg" padding={3} gap={2}>
-  <text color="secondary" size="xs">رقم الهاتف المرسل في المحادثة</text>
+  رقم الهاتف المرسل في المحادثة
   
     <title size="xl" color="success" tabularNums>01115613257</title>
     <button size="sm" variant="outline" onClick={() => GenUI.copy("01115613257")}>
       <icon name="copy" size="xs"/> نسخ
     </button>
   
-</box>
 
 **نصوص المحادثة المقروءة:**
 
@@ -766,13 +762,11 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
 ### 2) النصوص والأرقام الظاهرة
 
-<box border radius="lg" padding={3} gap={2}>
-  <text color="secondary" size="xs">النص المستخرج من الصورة</text>
+  النص المستخرج من الصورة
   <title size="2xl" textAlign="center" tabularNums>BSW4Hh</title>
   <button block variant="outline" onClick={() => GenUI.copy("BSW4Hh")}>
     <icon name="copy" size="xs"/> نسخ الكود
   </button>
-</box>
 
 - النص: `BSW4Hh`
 - الحروف الكبيرة: B – S – W – H

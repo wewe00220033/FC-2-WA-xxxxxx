@@ -83,7 +83,7 @@
 اي حد تجيبو  ( PS ) 
 يشتغل راتب شهري
 ً
-ليك 200 ج
+ليك [REDACTED_PRICE]
 ً
 حلو صح
 فين بقي 
@@ -123,8 +123,8 @@ Xbox
                    
 التحويل خلال يومين
 من بعد نقل كوينز 
-متاح فوري اقل من السعر بي 100ج علي كل مليون
-يخصم 2ج لي تحویل Vodafone Cash
+متاح فوري اقل من السعر بي [REDACTED_PRICE] علي كل مليون
+يخصم [REDACTED_PRICE] لي تحویل Vodafone Cash
 يتم خصم [REDACTED_PRICE] رسوم تحويل + عمولة تحويل الشبكة الضريبة عليك
 يخصم 1% InstaPay 
 InstaPay الحد ادني [REDACTED_PRICE]
@@ -5503,7 +5503,7 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - FC26
    - FC 26
    - «ريال للعب» (النص العربي الظاهر أعلى اليمين)
-   - «بـ 299ج بس!» (السعر والعرض المكتوب باللون الأحمر)
+   - «بـ [REDACTED_PRICE] بس!» (السعر والعرض المكتوب باللون الأحمر)
    - PRE-ORDER NOW
    - PS5
    - XBOX
@@ -5525,9 +5525,9 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - EA SPORTS
    - FC26
    - FC 26
-   - السعر: **[REDACTED_PRICE]** (299ج).
+   - السعر: **[REDACTED_PRICE]** ([REDACTED_PRICE]).
    - «لحق العب» (النص الظاهر أعلى اليمين).
-   - «بـ299ج بس!» (النص الأحمر).
+   - «بـ[REDACTED_PRICE] بس!» (النص الأحمر).
    - PRE-ORDER NOW
    - PS5
    - XBOX
@@ -5548,7 +5548,7 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - EA SPORTS
    - FC26
    - «لعبك؟» (النص العربي الظاهر أعلى اليمين).
-   - «بـ299ج بس!» (السعر المعلن: [REDACTED_PRICE]).
+   - «بـ[REDACTED_PRICE] بس!» (السعر المعلن: [REDACTED_PRICE]).
    - Fc 26
    - PRE-ORDER NOW
    - PS5
@@ -5586,7 +5586,7 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - FC26
    - FC 26
    - «لينا اللعب»
-   - «بـ 299ج بس!»
+   - «بـ [REDACTED_PRICE] بس!»
    - PRE-ORDER NOW
    - PS5
    - XBOX
@@ -5754,7 +5754,7 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - Shahd Store Fc
    - FC26 / EA SPORTS FC26
    - النص العربي: «نرجع تاني مسابقة FC26 عند Sha... عرض المزيد»
-   - «ليك لعب بـ 299ج بس!»
+   - «ليك لعب بـ [REDACTED_PRICE] بس!»
    - PRE-ORDER NOW
    - PS5 – XBOX – PC
    - WhatsApp
@@ -5796,7 +5796,7 @@ https://www.facebook.com/share/p/t7usgcPEX1amraas/?mibextid=oFDknk
    - نرجع تاني مسابقة FC26 عند Sha... عرض المزيد
    - 🔥🎮
    - EA SPORTS FC26
-   - بكام؟ 299ج بس!
+   - بكام؟ [REDACTED_PRICE] بس!
    - FC 26
    - PREORDER NOW
    - PS5

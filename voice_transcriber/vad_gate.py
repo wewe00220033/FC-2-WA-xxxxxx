@@ -22,8 +22,10 @@ from __future__ import annotations
 import atexit
 import hashlib
 import json
+import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -137,16 +139,21 @@ def _detect_session_mode(sess: Any) -> str:
     raise ValueError(f"Unsupported Silero ONNX inputs: {sorted(in_names)}")
 
 
-def _get_onnx_session(model_path: pathlib.Path, *, verify_sha256: bool = True) -> tuple[Any, str]:
+def _get_onnx_session(
+    model_path: pathlib.Path,
+    *,
+    verify_sha256: bool = True,
+    expected_sha256: str | None = EXPECTED_ONNX_SHA256,
+) -> tuple[Any, str]:
     key = str(model_path.resolve())
     with _CACHE_LOCK:
         if key in _SESSIONS:
             return _SESSIONS[key]
-        if verify_sha256 and model_path.name == "silero_vad.onnx":
+        if verify_sha256 and expected_sha256:
             digest = _VERIFIED_SHAS.get(key) or _sha256_file(model_path)
-            _VERIFIED_SHAS[key] = digest
-            if digest.lower() != EXPECTED_ONNX_SHA256.lower():
+            if digest.lower() != expected_sha256.lower():
                 raise ValueError(f"onnx_sha256_mismatch:{digest[:12]}")
+            _VERIFIED_SHAS[key] = digest
 
         import onnxruntime as ort  # type: ignore
 
@@ -315,16 +322,44 @@ class _VadDaemonClient:
 
     def _start_locked(self) -> None:
         cmd = [*self.launcher, "-X", "utf8", str(pathlib.Path(__file__).resolve()), "--daemon-stdio"]
-        self._proc = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-        )
+        popen_kwargs: dict[str, Any] = {
+            "stdin": subprocess.PIPE,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.DEVNULL,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+            "bufsize": 1,
+        }
+        if os.name == "nt":
+            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        else:
+            popen_kwargs["start_new_session"] = True
+        self._proc = subprocess.Popen(cmd, **popen_kwargs)
+
+    @staticmethod
+    def _kill_proc_tree(proc: subprocess.Popen[str]) -> None:
+        try:
+            if proc.poll() is not None:
+                return
+            if os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=2.0,
+                    check=False,
+                )
+            else:
+                try:
+                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                except Exception:
+                    proc.kill()
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
 
     def close(self) -> None:
         with self._lock:
@@ -341,11 +376,11 @@ class _VadDaemonClient:
                 pass
             try:
                 if proc.poll() is None:
-                    proc.kill()
+                    self._kill_proc_tree(proc)
                     proc.wait(timeout=2.0)
             except Exception:
                 pass
-            for stream in (proc.stdin, proc.stdout, proc.stderr):
+            for stream in (proc.stdin, proc.stdout):
                 if stream is not None:
                     try:
                         stream.close()
@@ -355,7 +390,9 @@ class _VadDaemonClient:
     def check(self, payload: dict[str, Any], *, timeout_sec: float) -> dict[str, Any]:
         with self._lock:
             for attempt in range(2):
-                if self._proc is None or self._proc.poll() is not None:
+                if self._proc is not None and self._proc.poll() is not None:
+                    self.close()
+                if self._proc is None:
                     self._start_locked()
                 proc = self._proc
                 assert proc is not None and proc.stdin is not None and proc.stdout is not None
@@ -364,10 +401,7 @@ class _VadDaemonClient:
                 def _on_timeout() -> None:
                     nonlocal timed_out
                     timed_out = True
-                    try:
-                        proc.kill()
-                    except Exception:
-                        pass
+                    self._kill_proc_tree(proc)
 
                 timer = threading.Timer(float(timeout_sec), _on_timeout)
                 timer.daemon = True
@@ -376,30 +410,23 @@ class _VadDaemonClient:
                     proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
                     proc.stdin.flush()
                     line = proc.stdout.readline()
+                    if not line.strip():
+                        raise RuntimeError("daemon_empty_response")
+                    parsed = json.loads(line.strip())
+                    if not isinstance(parsed, dict):
+                        raise ValueError("daemon_non_dict")
+                    parsed.setdefault("has_speech", True)
+                    parsed["runtime"] = "subprocess_daemon"
+                    return parsed
                 except Exception:
                     self.close()
+                    if timed_out:
+                        raise subprocess.TimeoutExpired(self.launcher, float(timeout_sec))
                     if attempt == 0:
                         continue
                     raise
                 finally:
                     timer.cancel()
-
-                if timed_out:
-                    self.close()
-                    raise subprocess.TimeoutExpired(self.launcher, float(timeout_sec))
-
-                if not line.strip():
-                    self.close()
-                    if attempt == 0:
-                        continue
-                    raise RuntimeError("daemon_empty_response")
-
-                parsed = json.loads(line.strip())
-                if not isinstance(parsed, dict):
-                    raise ValueError("daemon_non_dict")
-                parsed.setdefault("has_speech", True)
-                parsed["runtime"] = "subprocess_daemon"
-                return parsed
         raise RuntimeError("daemon_unreachable")
 
 
@@ -447,6 +474,15 @@ def check_voice_file_via_subprocess(
                 },
                 timeout_sec=float(timeout_sec),
             )
+        except subprocess.TimeoutExpired:
+            return {
+                "status": "error",
+                "has_speech": True,
+                "speech_ms": 0.0,
+                "max_prob": 0.0,
+                "reason": "daemon_timeout",
+                "runtime": "subprocess_daemon",
+            }
         except Exception:
             # Clean fallback to one-shot subprocess invocation below
             pass

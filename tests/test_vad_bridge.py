@@ -123,6 +123,104 @@ class TestVadSubprocessBridge(unittest.TestCase):
             self.assertTrue(res1.get("has_speech"))
             self.assertTrue(res2.get("has_speech"))
 
+    def test_daemon_handles_heavy_stderr_without_deadlock_and_recovers_from_bad_stdout(self) -> None:
+        script_lines = (
+            "import json, sys\n"
+            "for line in sys.stdin:\n"
+            "  req = json.loads(line)\n"
+            "  if req.get('cmd') == 'quit': break\n"
+            "  sys.stderr.write('WARN ' * 40000); sys.stderr.flush()\n"
+            "  if 'corrupt' in req.get('audio', ''):\n"
+            "    print('NOT_JSON_GARBAGE', flush=True)\n"
+            "    print(json.dumps({'status': 'ok', 'has_speech': False, 'stale': True}), flush=True)\n"
+            "    continue\n"
+            "  print(json.dumps({'status': 'ok', 'has_speech': True, 'audio': req.get('audio')}), flush=True)\n"
+        )
+        client = vad_gate._VadDaemonClient([sys.executable, "-c", script_lines])
+        # Override _start_locked cleanly for test harness without spawning vad_gate.py
+        orig_start = client._start_locked
+
+        def _custom_start() -> None:
+            client._proc = subprocess.Popen(
+                [sys.executable, "-X", "utf8", "-c", script_lines],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                encoding="utf-8",
+                bufsize=1,
+            )
+
+        client._start_locked = _custom_start  # type: ignore[method-assign]
+        try:
+            r1 = client.check({"audio": "a.opus"}, timeout_sec=5.0)
+            self.assertTrue(r1["has_speech"])
+            # Corrupt stdout closes daemon and retries cleanly instead of desyncing next call
+            with self.assertRaises(Exception):
+                client.check({"audio": "corrupt.opus"}, timeout_sec=5.0)
+            r2 = client.check({"audio": "b.opus"}, timeout_sec=5.0)
+            self.assertEqual(r2.get("audio"), "b.opus")
+            self.assertTrue(r2["has_speech"])
+        finally:
+            client.close()
+            _ = orig_start
+
+    def test_sha256_custom_model_name_checked_and_not_poisoned(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            custom_m = pathlib.Path(td) / "silero_vad_custom.onnx"
+            custom_m.write_bytes(b"tampered")
+            with self.assertRaises(ValueError):
+                vad_gate._get_onnx_session(custom_m, verify_sha256=True)
+            key = str(custom_m.resolve())
+            self.assertNotIn(key, vad_gate._VERIFIED_SHAS)
+
+    def test_persistent_daemon_reuses_live_onnx_across_two_real_waves(self) -> None:
+        import math
+        import struct
+
+        launcher = vad_gate._resolve_launcher(["py", "-3.12"])
+        model_p = ROOT / "voice_transcriber" / "models" / "silero_vad.onnx"
+        if not launcher or not model_p.is_file():
+            self.skipTest("py -3.12 or silero_vad.onnx not present")
+
+        probe = subprocess.run(
+            [*launcher, "-c", "import onnxruntime, numpy; print('ok')"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if probe.returncode != 0:
+            self.skipTest("py -3.12 lacks onnxruntime/numpy")
+
+        with tempfile.TemporaryDirectory() as td:
+            wav1 = pathlib.Path(td) / "tone1.wav"
+            wav2 = pathlib.Path(td) / "tone2.wav"
+            frames = b"".join(
+                struct.pack("<h", int(12000 * math.sin(2.0 * math.pi * 440.0 * i / 16000)))
+                for i in range(16000)
+            )
+            for wp in (wav1, wav2):
+                with wave.open(str(wp), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    wf.writeframes(frames)
+
+            r1 = vad_gate.check_voice_file_via_subprocess(
+                wav1, launcher=launcher, model_path=model_p, threshold=0.35, min_speech_ms=450.0, use_daemon=True
+            )
+            key = tuple(launcher)
+            pid1 = vad_gate._DAEMONS[key]._proc.pid  # type: ignore[union-attr]
+            r2 = vad_gate.check_voice_file_via_subprocess(
+                wav2, launcher=launcher, model_path=model_p, threshold=0.35, min_speech_ms=450.0, use_daemon=True
+            )
+            pid2 = vad_gate._DAEMONS[key]._proc.pid  # type: ignore[union-attr]
+            self.assertEqual(pid1, pid2)
+            self.assertEqual(r1.get("status"), "ok")
+            self.assertEqual(r2.get("status"), "ok")
+            self.assertEqual(r1.get("runtime"), "subprocess_daemon")
+            self.assertEqual(r2.get("runtime"), "subprocess_daemon")
+
 
 if __name__ == "__main__":
     unittest.main()

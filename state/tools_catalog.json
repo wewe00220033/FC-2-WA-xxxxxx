@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-04T16:52:50+02:00",
+  "updated_at": "2026-12-04T18:41:39+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -42,7 +42,7 @@
           "note": "دليل الوكلاء وبنية الذاكرة وقفل الدور turn-cancellation"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "sim-studio",
@@ -71,7 +71,7 @@
           "note": "بناء تدفقات وكلاء مع Telegram وWhatsApp"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "activepieces",
@@ -101,7 +101,7 @@
           "note": "أتمتة مفتوحة المصدر بترخيص MIT"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "windmill",
@@ -133,7 +133,7 @@
           "note": "تشغيل سكريبتات بايثون وبوابات الموافقة البشرية"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "happycapy",
@@ -162,7 +162,7 @@
           "note": "ملفات Markdown دائمة للسياق"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "whatsapp-chat-exporter",
@@ -199,7 +199,7 @@
           "note": "الإصدار 0.13.1 المثبّت ومتابعة فرع 0.14.0rc1"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "wa-crypt-tools",
@@ -237,7 +237,7 @@
           "note": "الحزمة الرسمية المثبتة محلياً بدون تسريب المفتاح للقرص"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "whapa",
@@ -274,7 +274,7 @@
           "note": "تأكيد تعطل whamerge.py واعتماد SQLite RO"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "cryptx-extractor",
@@ -303,7 +303,7 @@
           "note": "عارض/مستخرج Crypt15 أوفلاين"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "paid-extractors-benchmark",
@@ -334,7 +334,7 @@
           "note": "معيار مقارنة مدفوع لتجربة تصفية الشاتات والميديا"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "mem0",
@@ -366,7 +366,7 @@
           "note": "نمط ADD/UPDATE/DELETE لحقائق الكيانات"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "graphiti",
@@ -403,7 +403,7 @@
           "note": "البحث الهجين وتاريخ الصلاحية بدون حذف"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "cognee",
@@ -432,7 +432,7 @@
           "note": "ربط الكيانات والوثائق بالرسم المعرفي المحلي"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "letta",
@@ -464,7 +464,7 @@
           "note": "معمارية Core Memory vs Archival Memory"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "chatwoot",
@@ -492,7 +492,7 @@
           "note": "مرجع تصنيف الرسائل والملاحظات بدون جسور حظر"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "gemini-decision-1",
@@ -522,7 +522,7 @@
           "note": "مؤجل بطلب زيزو حتى انتهاء تفريغ طابور الميديا"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "jev-ai-pro",
@@ -552,7 +552,7 @@
           "note": "مؤجل بطلب زيزو حتى إتمام التفريغ والتنظيم"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "litequeue",
@@ -582,7 +582,7 @@
           "note": "طوابير SQLite خفيفة ومستقرة"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "prefect",
@@ -614,7 +614,7 @@
           "note": "أنماط استئناف التدفقات والـ retries"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "dbos-transact",
@@ -643,7 +643,7 @@
           "note": "Durable Execution workflow pattern"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "hatchet",
@@ -675,7 +675,7 @@
           "note": "توزيع الطوابير والتحكم في Rate-Limit"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "langmem",
@@ -707,7 +707,7 @@
           "note": "أنماط ضغط وتحديث ذاكرة الحوارات"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "silero-vad",
@@ -745,7 +745,7 @@
           "note": "أمثلة onnxruntime وخيط واحد"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "lazygit",
@@ -779,7 +779,7 @@
           "note": "اختصارات لوحات 1-4 وSpace للسطر وw لتجاوز الـ hooks وconfig.yml"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "gitui",
@@ -808,7 +808,7 @@
           "note": "بديل Rust منخفض استهلاك الذاكرة"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "textual-tui",
@@ -837,7 +837,7 @@
           "note": "مكتبة Python لبناء لوحات مراقبة TUI"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "whatsapp-msgstore-viewer",
@@ -866,7 +866,7 @@
           "note": "عارض msgstore.db وcrypt14/15 أوفلاين"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "paid-crm-memory-benchmarks",
@@ -898,15 +898,15 @@
           "note": "معيار تجاري مقارنة لبناء بديل مجاني 100% محلياً"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "onnxruntime",
       "name": "ONNX Runtime",
       "category": "استخراج وفك تشفير محادثات واتساب للآلاف",
       "pricing_model": "مفتوح المصدر (MIT)",
-      "source_platform": "GitHub / PyPI",
-      "url": "https://github.com/microsoft/onnxruntime",
+      "source_platform": "Official Docs / PyPI",
+      "url": "https://onnxruntime.ai",
       "role_in_project": "محرك الاستدلال لصوتيات Silero VAD على Python 3.12 (1.32.0) عبر دايمون stdio معزول لغياب wheel الرسمي لـ Python 3.15 (cp315).",
       "adopt_or_replicate": "مثبتة (1.32.0) في بيئة Python 3.12 ويتم استدعاؤها معزولة بوضع fail-open من bridge_worker.py (Python 3.15).",
       "risk_note": "عدم توفر wheel لـ cp315 يحتم عزله في subprocess Python 3.12 دون نقل العامل الرئيسي عن Python 3.15.",
@@ -919,17 +919,17 @@
       "similar_tools": [],
       "evidence_links": [
         {
-          "url": "https://github.com/microsoft/onnxruntime/issues/33271",
-          "source": "GitHub Issue #33271",
-          "note": "توثيق عزل py -3.12 عن بيئة 3.15"
+          "url": "https://onnxruntime.ai",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي ومحرك الاستدلال ONNX Runtime"
         },
         {
           "url": "https://pypi.org/project/onnxruntime/",
           "source": "PyPI",
-          "note": "الإصدار الرسمي 1.32.0 مثبّت في py -3.12"
+          "note": "الإصدار الرسمي 1.32.0 مثبّت في py -3.12 لغياب عجلة cp315 (Issue #33271)"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "imageio-ffmpeg",
@@ -960,7 +960,7 @@
           "note": "الإصدار المثبّت 0.6.0 داخل بيئة py -3.12"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "unsloth-grpo-dpo",
@@ -994,7 +994,7 @@
           "note": "دليل Unsloth لتدريب النماذج المحلية"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "trl-actor-critic",
@@ -1029,7 +1029,7 @@
           "note": "توثيق DPO/GRPO ومقارنة مكافآت المجموعات"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "nemo-guardrails",
@@ -1060,18 +1060,18 @@
           "note": "توثيق Output/Input Rails ومنع الخروج عن النطاق"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "ten-vad",
       "name": "TEN VAD (TEN Framework)",
       "category": "استخراج وفك تشفير محادثات واتساب للآلاف",
-      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "pricing_model": "مفتوح المصدر (Apache-2.0 مع شروط تجارية إضافية)",
       "source_platform": "GitHub",
       "url": "https://github.com/TEN-framework/ten-vad",
       "role_in_project": "كاشف نشاط صوتي فائق السرعة عبر ONNX قابل للمقارنة والقياس لاحقاً مع Silero VAD على الفويسات المصرية القصيرة.",
       "adopt_or_replicate": "مرجع قياس وتوسع مستقبلية بجانب silero-vad دون استبداله حالياً.",
-      "risk_note": "يحتاج اختبار عينة صوتية عربية مصرية قبل أي استبدال لـ Silero VAD.",
+      "risk_note": "يحتاج اختبار عينة صوتية عربية مصرية قبل أي استبدال لـ Silero VAD، مع مراجعة الشروط التجارية الإضافية الخاصة بالمستودع مقارنةً برخصة MIT الصافية في Silero VAD.",
       "updated_at": "2026-12-04T16:52:50+02:00",
       "status": "target",
       "taken": [],
@@ -1090,7 +1090,7 @@
           "note": "كاشف صوتي خفيف عبر ONNX"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     },
     {
       "tool_id": "sherpa-onnx",
@@ -1120,7 +1120,7 @@
           "note": "تشغيل VAD ومعالجة صوتية أوفلاين بـ onnxruntime فقط"
         }
       ],
-      "last_reviewed_at": "2026-12-04T16:52:50+02:00"
+      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
     }
   ]
 }

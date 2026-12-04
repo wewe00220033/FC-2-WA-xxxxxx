@@ -6,9 +6,10 @@ from __future__ import annotations
 import json
 import pathlib
 import re
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
-# Identifiers & domain constants that MUST NEVER be corrupted during redaction
+# Identifiers & domain constants that MUST NEVER be corrupted during redaction.
+# Note: hex hash protection explicitly excludes hyphen/underscore-prefixed API tokens like sk-... / sk-or-v1-...
 SHIELD_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\bchat_\d+\b"),
     re.compile(r"\bWA-\d{4,}\b"),
@@ -18,18 +19,23 @@ SHIELD_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:K|M|B)\b", re.IGNORECASE),
     re.compile(r"\b(?:FC\s*2\d|EA\s*FC|FUT\s*\d*|PS[345]|PlayStation\s*[345]?|Xbox(?:\s*(?:One|Series))?)\b", re.IGNORECASE),
     re.compile(r"\bv\d+\.\d+(?:\.\d+)?\b"),
-    re.compile(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}\b"),
+    re.compile(r"(?<![A-Za-z0-9_-])(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}(?![A-Za-z0-9_-])"),
 ]
 
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 _YEAR_PRICE_BEFORE_RE = re.compile(
-    r"(?:(?<![\w\u0621-\u064A])و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|"
-    r"\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-)\s*)$",
+    r"(?:"
+    r"(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
+    r"|(?:(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
+    r"[^\n.،;]{1,32}?(?:أو|او|و|/|،|,|-|–|إلى|الى|ل)\s*)"
+    r")$",
     re.IGNORECASE,
 )
 _YEAR_CURRENCY_AFTER_RE = re.compile(
-    r"^\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|SAR|AED|KWD|"
-    r"ر\.?\s*س\.?|ريال|درهم|د\.?\s*إ\.?|دينار|\$|£|€)(?![\w\u0621-\u064A])",
+    r"^\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|ج(?![A-Za-z\u0621-\u064A])|"
+    r"EGP|L\.?\s*E\.?|USD|USDT|EUR|GBP|دولار(?:ات)?|يورو|استرليني|"
+    r"SAR|AED|KWD|QAR|OMR|BHD|"
+    r"ر\.?\s*س\.?|ريال|درهم|د\.?\s*إ\.?|دينار|د\.?\s*ك\.?|ر\.?\s*ق\.?|ر\.?\s*ع\.?|\$|£|€)(?![\w\u0621-\u064A])",
     re.IGNORECASE,
 )
 
@@ -44,12 +50,13 @@ _PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{3,5}})"
 _EXPLICIT_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{2,5}})"
 
 _NON_PRICE_SUFFIX = (
-    r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين|"
-    r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|"
+    r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين(?:ز)?|"
+    r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|فريم(?:ات)?\b|"
+    r"ميجا\b|جيجا\b|تيرا\b|فيفا\s*بوينت\b|بوينت\b|"
     r"ساع[ةه]\b|ساعات\b|دقيق[ةه]\b|ثاني[ةه]\b|درج[ةه]\b|يوم\b|ايام\b|أيام\b|شهر\b|سن[ةه]\b|"
-    r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلبات\b|"
+    r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلب(?:ات)?\b|"
     r"عميل\b|عملاء\b|موظف(?:ين)?\b|مستخدم(?:ين)?\b|تاجر\b|تجار\b|صاحب\b|مشترك(?:ين)?\b|لاعب(?:ين)?\b|"
-    r"صور[ةه]?\b|فويس\b|رسا(?:ل[ةه]|ئل)\b|متابع\b|(?:اكونت|أكونت|حساب)(?:ات)?\b)"
+    r"صور[ةه]?\b|فويس\b|رسا(?:ل[ةه]|ئل)\b|متابع(?:ين)?\b|(?:اكونت|أكونت|حساب)(?:ات)?\b)"
 )
 _NON_PRICE_BEFORE_RE = re.compile(
     r"(?:\d+\s*(?:في|ف|×|\*|[xX])\s*\d+\s*|"
@@ -59,33 +66,74 @@ _NON_PRICE_BEFORE_RE = re.compile(
 )
 
 _CURRENCY_SUFFIX = (
-    r"(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|\$|£|€|"
-    r"ر\.?\s*س\.?|ريال(?:\s*سعودي)?|SAR|درهم(?:\s*إماراتي|\s*اماراتي)?|AED|د\.?\s*إ\.?|دينار(?:\s*كويتي)?|KWD)"
+    r"(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|"
+    r"USD|USDT|دولار(?:ات)?|يورو|EUR|استرليني|GBP|\$|£|€|"
+    r"ر\.?\s*س\.?|ريال(?:\s*سعودي)?|SAR|درهم(?:\s*إماراتي|\s*اماراتي)?|AED|د\.?\s*إ\.?|"
+    r"دينار(?:\s*كويتي)?|KWD|د\.?\s*ك\.?|QAR|ر\.?\s*ق\.?|OMR|ر\.?\s*ع\.?|BHD)"
+)
+_SHORT_J_AMOUNT = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{1,5}}(?:[.\u066b]{_DIGIT}{{1,3}})?)"
+
+_TAG_STRIP_RE = re.compile(
+    r"<citation\b[^>]*>.*?</citation>"
+    r"|\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)"
+    r"|(?:\(\s*)?\[{1,2}\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?"
+    r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text)\b[^>]*>",
+    re.IGNORECASE | re.DOTALL,
 )
 
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
-    ("citation_tag", re.compile(r"<citation\b[^>]*>.*?</citation>|</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", re.IGNORECASE | re.DOTALL), ""),
+    ("citation_tag", _TAG_STRIP_RE, ""),
     ("facebook_link", re.compile(rf"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/(?!(?:{_FB_PUBLIC_SECTIONS}))[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_SOCIAL_LINK]"),
     ("national_id", re.compile(r"(?<!\d)[23]\d{13}(?!\d)"), "[REDACTED_NATIONAL_ID]"),
-    ("token", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|\d{8,11}:AA[A-Za-z0-9_-]{25,})\b"), "[REDACTED_TOKEN]"),
+    (
+        "token",
+        re.compile(
+            r"(?<![A-Za-z0-9_-])(?:"
+            r"sk-(?:or-v1-)?[A-Za-z0-9_-]{8,}"
+            r"|AIza[0-9A-Za-z_-]{20,}"
+            r"|gh[pousr]_[A-Za-z0-9]{16,}"
+            r"|github_pat_[A-Za-z0-9_]{20,}"
+            r"|\d{8,11}:AA[A-Za-z0-9_-]{25,}"
+            r")(?![A-Za-z0-9_-])"
+        ),
+        "[REDACTED_TOKEN]",
+    ),
     ("email", re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?!s\.whatsapp\.net\b|g\.us\b|lid\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])", re.IGNORECASE), "[REDACTED_EMAIL]"),
     ("credential", re.compile(r"(\b(?:password|passwd|pwd|pass)\b\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}|((?:باسورد|الباسورد|كلمة\s*السر)\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}", re.IGNORECASE), "[REDACTED_CREDENTIAL]"),
     ("phone_mention", re.compile(r"(?<!\w)@20\d{9,13}(?!\w)"), "[REDACTED_PHONE]"),
     ("egy_mobile", re.compile(r"(?<!\w)(?:\+?20[\s\-]?)?0?1[0125][\d\-\s]{8,10}(?!\w)"), "[REDACTED_PHONE]"),
-    ("cash_price", re.compile(rf"(?<![A-Za-z0-9_.\d]){_DIGIT}[0-9\u0660-\u0669,.\u066b\u066c]*\s*{_CURRENCY_SUFFIX}(?![\w\u0621-\u064A])", re.IGNORECASE), "[REDACTED_PRICE]"),
-    ("cash_price_prefix", re.compile(rf"(?:\$\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?|\b(?:EGP|USD|LE|SAR|AED|KWD|جنيه|ريال|ر\.?\s*س\.?|درهم)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?)(?!\s*[KkMm]\b)", re.IGNORECASE), "[REDACTED_PRICE]"),
+    (
+        "cash_price",
+        re.compile(
+            rf"(?<![A-Za-z0-9_.\d])(?:{_DIGIT}[0-9\u0660-\u0669,.\u066b\u066c]*\s*{_CURRENCY_SUFFIX}(?![\w\u0621-\u064A])"
+            rf"|{_SHORT_J_AMOUNT}\s*ج(?![A-Za-z\u0621-\u064A0-9]))",
+            re.IGNORECASE,
+        ),
+        "[REDACTED_PRICE]",
+    ),
+    (
+        "cash_price_prefix",
+        re.compile(
+            rf"(?:(?:\$|£|€)\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?"
+            rf"|\b(?:EGP|USD|USDT|EUR|GBP|LE|SAR|AED|KWD|QAR|OMR|BHD|جنيه|دولار|يورو|ريال|ر\.?\s*س\.?|درهم|د\.?\s*ك\.?)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?)"
+            rf"(?!\s*[KkMm]\b)",
+            re.IGNORECASE,
+        ),
+        "[REDACTED_PRICE]",
+    ),
     (
         "colloquial_cash_price",
         re.compile(
-            rf"(?<![\w\u0621-\u064A])(و?بسعر\s+|و?التجاري\s+عندي\s+){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*){_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)\s+من\s+){_EXPLICIT_PRICE_NUM}(?=\s+(?:إلى|الى|لـ?|حتى|-|–)\s*(?:{_EXPLICIT_PRICE_NUM}\b|\[REDACTED_PRICE\]))"
+            rf"|(?<![\w\u0621-\u064A])(و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
         ),
         "[REDACTED_PRICE]",
     ),
 ]
 
 _CONJOINED_PRICE_RE = re.compile(
-    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|ل)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
 )
 
 DEFAULT_CLOSED_LEGACY_ALLOWED_RULES: frozenset[str] = frozenset(
@@ -141,8 +189,8 @@ def _shield(text: str) -> tuple[str, list[str]]:
         out = rx.sub(_keep, out)
 
     def _keep_year(m: re.Match[str]) -> str:
-        before = out[max(0, m.start() - 20) : m.start()]
-        after = out[m.end() : min(len(out), m.end() + 24)]
+        before = out[max(0, m.start() - 40) : m.start()]
+        after = out[m.end() : min(len(out), m.end() + 28)]
         if _YEAR_PRICE_BEFORE_RE.search(before) or _YEAR_CURRENCY_AFTER_RE.search(after):
             return m.group(0)
         held.append(m.group(0))
@@ -166,7 +214,7 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
                 if _NON_PRICE_BEFORE_RE.search(before_ctx):
                     return m.group(0)
                 hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
-                prefix = m.group(1) or m.group(2) or ""
+                prefix = m.group(1) or m.group(2) or m.group(3) or ""
                 return prefix + "[REDACTED_PRICE]"
             hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
             prefix = m.group(1) or m.group(2) or ""
@@ -174,7 +222,7 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
 
         subbed = rx.sub(_crepl, text)
         if rule_id == "colloquial_cash_price":
-            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or '200,000، 300,000'
+            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or 'من [REDACTED_PRICE] إلى 500'
             for _ in range(3):
                 prev = subbed
 
@@ -210,8 +258,20 @@ def sanitize_public_text(text: str, *, rules: set[str] | frozenset[str] | None =
     return _unshield(cur, held), hits
 
 
+def _sanitize_json_tree(node: Any, *, rules: set[str], hits_acc: list[SanitizeHit]) -> Any:
+    if isinstance(node, str):
+        cleaned, hits = sanitize_public_text(node, rules=rules)
+        hits_acc.extend(hits)
+        return cleaned
+    if isinstance(node, list):
+        return [_sanitize_json_tree(x, rules=rules, hits_acc=hits_acc) for x in node]
+    if isinstance(node, dict):
+        return {k: _sanitize_json_tree(v, rules=rules, hits_acc=hits_acc) for k, v in node.items()}
+    return node
+
+
 def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = False) -> dict[str, object]:
-    """Scan (and optionally sanitize) `archive/transcripts/*.md` and `archive/knowledge/*.json` safely."""
+    """Scan (and optionally sanitize) all `archive/transcripts/*.md` and `archive/knowledge/*.json` safely."""
     root_path = pathlib.Path(root).resolve()
     rules = active_public_rules(root_path)
     targets: list[pathlib.Path] = []
@@ -219,18 +279,36 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
     k_dir = root_path / "archive" / "knowledge"
     if t_dir.is_dir():
         targets.extend(sorted(t_dir.glob("*.md")))
-    for fname in ("smart_qa_playbook.json", "zizo_persona_style.json"):
-        fp = k_dir / fname
-        if fp.is_file():
-            targets.append(fp)
+    if k_dir.is_dir():
+        targets.extend(sorted(k_dir.glob("*.json")))
 
     findings: list[dict[str, object]] = []
     modified_files: list[str] = []
     for fp in targets:
         raw = fp.read_text(encoding="utf-8")
+        rel = fp.relative_to(root_path).as_posix()
+        if fp.suffix.lower() == ".json":
+            try:
+                parsed = json.loads(raw)
+            except Exception:
+                cleaned, hits = sanitize_public_text(raw, rules=rules)
+                if hits or cleaned != raw:
+                    findings.append({"file": rel, "hits": len(hits), "rules": sorted({h.rule_id for h in hits})})
+                    if apply and cleaned != raw:
+                        fp.write_text(cleaned, encoding="utf-8")
+                        modified_files.append(rel)
+                continue
+            j_hits: list[SanitizeHit] = []
+            cleaned_obj = _sanitize_json_tree(parsed, rules=rules, hits_acc=j_hits)
+            if j_hits:
+                findings.append({"file": rel, "hits": len(j_hits), "rules": sorted({h.rule_id for h in j_hits})})
+                if apply:
+                    fp.write_text(json.dumps(cleaned_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    modified_files.append(rel)
+            continue
+
         cleaned, hits = sanitize_public_text(raw, rules=rules)
         if hits or cleaned != raw:
-            rel = fp.relative_to(root_path).as_posix()
             findings.append({"file": rel, "hits": len(hits), "rules": sorted({h.rule_id for h in hits})})
             if apply and cleaned != raw:
                 fp.write_text(cleaned, encoding="utf-8")

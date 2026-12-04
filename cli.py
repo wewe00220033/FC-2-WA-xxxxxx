@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     p_bo.add_argument("--apply", action="store_true")
     p_bo.add_argument("--live", action="store_true", help="Use live Doko/Shelby providers when --apply is set")
 
-    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 26 intents, persona 100%%, memory lint)")
+    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 28 intents, persona 100%%, memory lint)")
 
     args = parser.parse_args(argv)
 

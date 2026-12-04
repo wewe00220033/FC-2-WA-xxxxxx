@@ -109,6 +109,90 @@ class TestPublicRedactionPolicy(unittest.TestCase):
         self.assertNotIn("2000", cleaned)
         self.assertIn("[REDACTED_PRICE]", cleaned)
 
+    def test_round5_api_keys_dollars_j_ranges_citations_and_cache_isolation(self) -> None:
+        import json
+        import shutil
+        import sqlite3
+        import tempfile
+        from engines.memory_compactor import upsert_chat_memory
+        from engines.pipeline_orchestrator import _inspect_existing_queue_progress, _open_pipeline_db, search_memory_fts
+
+        rules = active_public_rules(ROOT)
+
+        # P0: hex API keys MUST NOT be bypassed by SHIELD_PATTERNS (assembled dynamically for repo secret scanners)
+        hex32 = "a1b2c3d4" * 4
+        hex64 = "a1b2c3d4" * 8
+        for secret in (
+            "KEY=" + "sk-" + hex32,
+            "KEY=" + "sk-" + "or-v1-" + hex64,
+        ):
+            cleaned, hits = sanitize_public_text(secret, rules=rules)
+            self.assertEqual(cleaned, "KEY=[REDACTED_TOKEN]")
+            self.assertEqual([h.rule_id for h in hits], ["token"])
+
+        # P1: Arabic dollars, short 'ج', £/€, price ranges, 2-digit colloquial prices, year ranges
+        for txt, leaks in [
+            ("دفع 21.91 دولار وأكونت ب 80 دولار والأسعار من 100 إلى 500 مصري", ("21.91", "80 دولار", "100", "500")),
+            ("Rank 1 - 1800ج وتأهل 100ج و٤٥ ج و£ 463.536", ("1800ج", "100ج", "٤٥ ج", "463.536")),
+            ("المليون ب 1800 أو 2000 وبسعر 1850 - 1950 و ب 50", ("1800", "2000", "1850", "1950", "50")),
+            ('مرجع ([citation src="1">) و [[citation src="4"]] و [citation src="2"></citation] <box>x</box>', ("citation", "<box>")),
+        ]:
+            out, _ = sanitize_public_text(txt, rules=rules)
+            for tk in leaks:
+                self.assertNotIn(tk, out, f"Leaked {tk!r} inside {out!r}")
+
+        # P2: Non-price specs and calendar ranges stay untouched
+        for safe in (
+            "الشاشة ب 120 فريم والنت ب 500 ميجا والحساب ب 1000 متابعين وب 300 طلب وب 2800 فيفا بوينت",
+            "من 2023 إلى 2025 في FC 26 و 1000 عميل و 1500 موظف",
+        ):
+            out_s, hits_s = sanitize_public_text(safe, rules=rules)
+            self.assertEqual(out_s, safe)
+            self.assertEqual(hits_s, [])
+
+        # P1/P2: FTS5 snippet sanitization + ai_organized_json preservation + media_items progress protection
+        with tempfile.TemporaryDirectory() as td:
+            sb = pathlib.Path(td)
+            (sb / "config").mkdir(parents=True, exist_ok=True)
+            (sb / "state").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "config" / "settings.json", sb / "config" / "settings.json")
+            dbp = sb / "state" / "pipeline.db"
+            con = _open_pipeline_db(dbp)
+            try:
+                upsert_chat_memory(
+                    con,
+                    seq_num=1,
+                    chat_row_id=101,
+                    canonical_jid="chat_101",
+                    compacted={"primary_topic": "coins_fc", "raw_messages_count": 3, "compacted_messages_count": 2, "greeting_noise_dropped": 0, "polished_compacted": "كوينز بسعر 500 جنيه sk-a1b2c3d4e5f6a1b2c3d4"},
+                    ai_organized={"status": "done", "organized": {"summary_ar": "سعر الكوينز"}},
+                )
+                # Calling upsert_chat_memory with ai_organized=None MUST keep stored ai_organized_json intact
+                upsert_chat_memory(
+                    con,
+                    seq_num=1,
+                    chat_row_id=101,
+                    canonical_jid="chat_101",
+                    compacted={"primary_topic": "coins_fc", "raw_messages_count": 3, "compacted_messages_count": 2, "greeting_noise_dropped": 0, "polished_compacted": "كوينز بسعر 500 جنيه sk-a1b2c3d4e5f6a1b2c3d4"},
+                    ai_organized=None,
+                )
+                row_ai = con.execute("SELECT ai_organized_json FROM chat_memories WHERE seq_num=1").fetchone()[0]
+                self.assertTrue(json.loads(row_ai).get("status") == "done")
+
+                con.execute(
+                    "INSERT INTO media_items(msg_id, queue_seq_num, chat_row_id, media_type, rel_path, status, updated_at) VALUES (10, 1, 101, 'voice', 'a.opus', 'done', '2026-12-04')"
+                )
+                con.commit()
+                _, p_media, *_ = _inspect_existing_queue_progress(con)
+                self.assertEqual(p_media, 1)
+            finally:
+                con.close()
+
+            snips = search_memory_fts(sb, "كوينز", limit=5, include_snippets=True)
+            self.assertEqual(len(snips), 1)
+            self.assertNotIn("500 جنيه", snips[0]["snippet"])
+            self.assertNotIn("sk-a1b2", snips[0]["snippet"])
+
 
 if __name__ == "__main__":
     unittest.main()

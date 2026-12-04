@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-04T16:54:05+02:00",
+  "updated_at": "2026-12-04T18:44:20+02:00",
   "decisions": [
     {
       "decision_id": "DEC-001",
@@ -521,6 +521,43 @@
             "تثبيت هوية المتجر الحقيقية للعملاء (سنيورة شهد / السنيورة / #سنيورة_شهد) من 530,494 رسالة from_me=1 عبر config/settings.json وبناء guards/persona_guard.py بنسبة 100% واستبعاد المزود المخالف آليا",
             "بناء كتالوج الخدمات المنظم (قائمة المطعم) في engines/menu_catalog.py والتقاط الأسئلة الجديدة في pending_owner_questions.json بدون اختراع أسعار مع إصلاح 26/26 نوايا المحاكي في evals",
             "إصلاح upsert_tool_entry بمخطط 2.0 الكامل وتحديث tools_catalog.json إلى 35 أداة ومرجع، مع فصل التطوير المتقدم (Actor-Critic / Unsloth / Dual-Judge) داخل FUTURE_ROADMAP.md دون تشغيل حي الآن"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-015",
+      "title": "تقفيل ثغرات المراجعة الخامسة DEC-015: حماية مفاتيح sk- وتطهير الدولار و'ج' والدايمون وترحيب البوت",
+      "dossier_slug": "",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "منع SHIELD_PATTERNS من حماية مقاطع hex داخل مفاتيح sk-/sk-or-v1- وإضافة الدولار العربي و'ج' و£/€ والنطاقات السعرية ووسوم citation/UI مع حماية المواصفات التقنية وتطهير 67 ملف أرشيف وFTS5",
+        "فصل ترحيب /start و/help للمالك زيزو فقط مقابل ترحيب #سنيورة_شهد للعملاء، وفحص ردود تحليل الصور بـ persona_guard.py",
+        "توسيع persona_guard.py (Zizo، عبارات AI/بوت، صيغ المذكر بفواصل والضمائر، وRLock) ومنع حفظ أي fallback مخالف",
+        "تحصين vad_gate.py بـ stderr=DEVNULL وقتل شجرة العمليات وإغلاق الدايمون عند أخطاء البروتوكول وفحص SHA-256 لأي اسم نموذج مع إثبات reuse حقيقي على py -3.12",
+        "حماية media_items داخل BEGIN EXCLUSIVE في build_sequential_queues ومنع مسح ai_organized_json ومطابقة chat_row_id في الكاش، وإصلاح dedup والالتقاط الحي ومنع خطف النوايا في menu_catalog.py وsimulator.py (53/53 اختبار + 28/28 evals)"
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-04T18:44:20+02:00",
+          "action": "created",
+          "reason": "معالجة كافة الثغرات المثبتة P0/P1/P2 من تقارير المراجعة الخامسة لوكلاء GitHub بدون لمس التحكيم المؤجل أو CHANGELOG_DECISIONS.md",
+          "added": [
+            "منع SHIELD_PATTERNS من حماية مقاطع hex داخل مفاتيح sk-/sk-or-v1- وإضافة الدولار العربي و'ج' و£/€ والنطاقات السعرية ووسوم citation/UI مع حماية المواصفات التقنية وتطهير 67 ملف أرشيف وFTS5",
+            "فصل ترحيب /start و/help للمالك زيزو فقط مقابل ترحيب #سنيورة_شهد للعملاء، وفحص ردود تحليل الصور بـ persona_guard.py",
+            "توسيع persona_guard.py (Zizo، عبارات AI/بوت، صيغ المذكر بفواصل والضمائر، وRLock) ومنع حفظ أي fallback مخالف",
+            "تحصين vad_gate.py بـ stderr=DEVNULL وقتل شجرة العمليات وإغلاق الدايمون عند أخطاء البروتوكول وفحص SHA-256 لأي اسم نموذج مع إثبات reuse حقيقي على py -3.12",
+            "حماية media_items داخل BEGIN EXCLUSIVE في build_sequential_queues ومنع مسح ai_organized_json ومطابقة chat_row_id في الكاش، وإصلاح dedup والالتقاط الحي ومنع خطف النوايا في menu_catalog.py وsimulator.py (53/53 اختبار + 28/28 evals)"
+          ],
+          "removed": [],
+          "items": [
+            "منع SHIELD_PATTERNS من حماية مقاطع hex داخل مفاتيح sk-/sk-or-v1- وإضافة الدولار العربي و'ج' و£/€ والنطاقات السعرية ووسوم citation/UI مع حماية المواصفات التقنية وتطهير 67 ملف أرشيف وFTS5",
+            "فصل ترحيب /start و/help للمالك زيزو فقط مقابل ترحيب #سنيورة_شهد للعملاء، وفحص ردود تحليل الصور بـ persona_guard.py",
+            "توسيع persona_guard.py (Zizo، عبارات AI/بوت، صيغ المذكر بفواصل والضمائر، وRLock) ومنع حفظ أي fallback مخالف",
+            "تحصين vad_gate.py بـ stderr=DEVNULL وقتل شجرة العمليات وإغلاق الدايمون عند أخطاء البروتوكول وفحص SHA-256 لأي اسم نموذج مع إثبات reuse حقيقي على py -3.12",
+            "حماية media_items داخل BEGIN EXCLUSIVE في build_sequential_queues ومنع مسح ai_organized_json ومطابقة chat_row_id في الكاش، وإصلاح dedup والالتقاط الحي ومنع خطف النوايا في menu_catalog.py وsimulator.py (53/53 اختبار + 28/28 evals)"
           ]
         }
       ]

@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **40** | آخر تحديث: `2026-12-04T14:38:42Z`
+> إجمالي الجولات المسجلة: **41** | آخر تحديث: `2026-12-04T16:36:22Z`
 
 ---
 
@@ -9643,5 +9643,595 @@ GitHub
 5) كتالوج الأدوات وخارطة المستقبل:
 - إصلاح upsert_tool_entry في engines/tools_catalog.py لإخراج مخطط 2.0 الكامل تلقائياً، وتحديث state/tools_catalog.json إلى 35 أداة ومرجع مع شواهد 2026، وتوثيق كل المسارات المؤجلة (Actor-Critic / TRL / Unsloth + Qwen / Gemini Decision 1 + Jev AI) داخل FUTURE_ROADMAP.md دون تشغيلها حياً الآن.
 - توثيق DEC-014 في DECISIONS_HISTORY.md وتحديث README.md وAGENTS.md وNEW_CHAT_HANDOFF.md وPROMPTS_PACK.md.
+
+---
+
+## جولة #41 — `2026-12-04T16:36:22Z` (antigravity-verbatim) | طول السؤال: `48384` حرف | طول الرد: `2764` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+Real ومتأكد. دلوقتي أسحب وأشغّل الفحوصات الفعلية.
+
+ضخم فعلاً. دلوقتي الأوامر التلاتة المطلوبة بالضبط:
+
+46/46 محقّق فعلياً. دلوقتي `evals` و`verify`:
+
+## تقرير DEC-014 — فحصت الكومِت `da59d90` فعلياً (مش افتراض)، كل رقم هنا من تنفيذ حقيقي
+
+### 1️⃣ الأوامر التلاتة — محقّقة حرفياً
+- `python -X utf8 -m unittest -v`: **46/46** ✅
+- `cli.py evals`: **ok=true**، `bot_intents_total=26` (26/26 فعلاً) ✅
+- `cli.py verify --public-repo`: **ok=true, error_count=0** ✅
+- زيادة: `cli.py tools-audit` تأكدت كمان: 35 أداة، صفر أخطاء.
+
+### 2️⃣ دايمون Silero VAD + `pipeline_orchestrator.py`
+- **تأكيد مهم:** فحص `SHA-256` بقى شغال فعلاً (`_get_onnx_session` بيرفض الموديل المتلاعب فيه ويرمي `onnx_sha256_mismatch` — اختبرته وده الملف اللي كان ناقص الأسبوع اللي فات، دلوقتي مُصلَح).
+- **🟡 ثغرة اختبار حقيقية (مش باگ تنفيذي):** `test_persistent_daemon_roundtrip_reuse` (سطر 95، `tests/test_vad_bridge.py`) بيستخدم `sys.executable` كـ launcher (نفس مفسّر بايثون الحالي، مش `py -3.12` فعلي) وبيختبر بس مسارات الفشل (ملف غايب/موديل غايب) — **مفيش اختبار واحد بيأكد إن الدايمون فعلاً بيعيد استخدام نفس جلسة ONNX الدافئة لفويسين حقيقيين ناجحين ورا بعض**. رقم "~33.2ms" المذكور في `AGENTS.md` مش مُثبت باختبار آلي.
+- **لا يوجد Deadlock حقيقي:** `_VadDaemonClient.check()` (سطر 355-403) محمي بـ `threading.Timer` بيقتل العملية عند التايم آوت، والـ `RLock` بيضمن تسلسل آمن (مش قفل متبادل). معمارية الطابور أصلاً Sequential مش متوازية، فمخاطر الـ race condition غير واردة فعلياً.
+- **🟡 ملاحظة بيئة (مش باگ):** `subprocess_launcher` الافتراضي `["py", "-3.12"]` ويندوز-only. فيه fallback تلقائي لـ `python3.12`/`python3` (`_resolve_launcher`, سطر 293) — جربته هنا على لينكس واشتغل صح لو `python3.12` موجود. سليم.
+- **`--force` في `build_sequential_queues`:** بيحمي فعلاً من تصفير `queue_chats` المتقدم (سطر 106-114) — **ما لمستوش ولا هلمسه زي ما طلبت**.
+
+### 3️⃣ سياسة التطهير
+- `cash_price`/`colloquial_cash_price` بقت بتستخدم `_DIGIT` بتاعة الأرقام العربية الهندية كمان (`٠-٩`) — تغطية أوسع من الجولة اللي فاتت.
+- `_NON_PRICE_BEFORE_RE` + `_NON_PRICE_SUFFIX` (سطر 34-46) بيحموا السياقات غير السعرية (ريت/أوفر/نقطة/مباراة...) — فحصتها وشغالة.
+- **القرار الخطير اللي نبّهت عليه الجولة اللي فاتت لسه قائم بنفس الشكل:** `email`, `phone_mention`, `egy_mobile`, `facebook_link` لسه في `closed_legacy_allowed_rules` (مش بتتعمّى في الأرشيف المنشور). هو ده نفسه قرار الريبو الموثّق صراحةً في `AGENTS.md` بند 9 دلوقتي ("البيانات القديمة مقفولة ومش حساسة")، يعني القرار **واعٍ ومقصود مش سهو**. موقفي الفني ثابت: إيميل جيميل شخصي أو بروفايل فيسبوك حقيقي بيفضل يخص شخص حي بصرف النظر عن قفل حساب الواتساب — **توصيتي لسه إنك تراجعها**، بس القرار النهائي ليك.
+
+### 4️⃣ هوية «سنيورة شهد» — 🔴 لقيت 4 ثغرات حقيقية بالاختبار المباشر
+اختبرت `guards/persona_guard.py::evaluate_reply_persona` بـ 5 جمل، والنتيجة:
+- `"أنا Zizo وتحت أمرك"` → **`compliant=True`** ❌ (الاسم الممنوع "زيزو" بالعربي بس — بالحروف الإنجليزية "Zizo" بيفلت).
+- `"أنا يا فندم وسيط موثوق"` → **`compliant=True`** ❌ (`self_masculine_patterns` سطر 46-52 محتاج "أنا" ملاصقة لـ"وسيط" بمسافة واحدة بس، أي كلمة فاصلة زي "يا فندم" بتكسر المطابقة).
+- `"أنا بوت مبرمج للرد عليك"` → **`compliant=True`** ❌ (كلمة "بوت" مش في `forbidden_reply_phrases` سطر 44 خالص).
+- `"أنا عبارة عن نموذج لغوي"` → **`compliant=True`** ❌ (الموجود "كنموذج لغوي" بالكاف بس، الصياغة من غيرها بتفلت).
+- `"أنا وسيط وضامن"` (ملاصقة) → `compliant=False` ✅ (ده الوحيد اللي اتمسك صح).
+
+**الخلاصة: حارس الـ"100%" مش 100% فعلياً** — بيمسك الصياغة الحرفية بس، مش أي صياغة مرادفة أو بالإنجليزي أو بفاصل كلمات. الإصلاح المقترح: توسيع `forbidden_reply_phrases` لتشمل "Zizo"/"بوت"/"نموذج لغوي" لوحدها، وتعديل الـ regex لـ `أنا\s+(?:\S+\s+){0,3}(?:وسيط|ضامن)` عشان يلقط الفاصل.
+
+### 5️⃣ `menu_catalog.py` + `tools_catalog.json` + `FUTURE_ROADMAP.md`
+- `state/tools_catalog.json`: **35 أداة** فعلاً محقّق.
+- `engines/menu_catalog.py`: كل خدمة بتستخدم `PRICE_POLICY_TOKEN` بدل رقم حقيقي — صفر سعر مختلق، تأكدت بالكود.
+- `FUTURE_ROADMAP.md`: بند صريح سطر 4 "**ممنوع حالياً** تثبيت `PyTorch/Unsloth` أو استدعاء `Gemini Decision 1`/`Jev AI` على الداتا الحية" — الفصل نضيف ومحترم، **ما لمستش ولا هلمس أي من الملفين الممنوعين**.
+
+المسار (محدّث لآخر نسخة `da59d90`، وشيلت `__pycache__` عشان يبقى أنضف):
+
+**`/home/user/workspace/WhatsApp_Bridge_Concept.zip`**
+
+- **5.8MB**، **499 ملف**.
+- فاتحه في الـ viewer عندك دلوقتي — نزّله من هناك.
+
+"C:\Users\USER\Downloads\WhatsApp_Bridge_Concept (2)"
+
+
+
+
+
+تم سحب المستودع الحي من `https://github.com/wewe00220033/FC-2-WA-xxxxxx` على الفرع `main` عند الكوميت `da59d90` (`DEC-014`) وتشغيل الفحوص واختبارات الإثبات مباشرة دون لمس أي ملف محظور أو تعديل عدادات الطوابير (نسخة التقرير المحفوظة: `/home/user/deliverables/dec014_review/DEC014_AUDIT_REPORT.md`).
+
+### 1️⃣ نتائج التشغيل المباشر لبوابات التحقق (`Item 1`)
+- **`python3 -X utf8 -m unittest -v`:**
+  - النتيجة: `Ran 46 tests in 1.374s — OK` (`46/46` ناجحة بالكامل بعد إضافة `tests/__init__.py` والحزم الأربع الجديدة).
+- **`python3 -X utf8 cli.py evals`:**
+  - النتيجة: `ok: true` — `glossary_negatives: 15/15` (`0` فشل)، `prompt_injection: 10/10` (`0` فشل)، `bot_intents: 26/26` (`0` فشل)، و`bitemporal_and_lint_ok: true`.
+- **`python3 -X utf8 cli.py verify --public-repo`:**
+  - النتيجة: `ok: true`، `error_count: 0`، `errors: []`.
+- **تنويه بيئي:** زمن استدلال `Silero VAD` الدافئ على Windows (`~33.2ms` عبر `py -3.12`) هو `[غير مؤكد - يحتاج تحقق محلي]` على جهاز Windows الفعلي لأن بيئة الفحص الحالية تعمل على Linux وتختبر الدايمون عبر المحاكاة والعمليات الفرعية المباشرة.
+
+---
+
+### 2️⃣ تدقيق دايمون `Silero VAD` وحماية الطوابير والكاش (`Item 2`)
+- **ما ثبتت سلامته:** فحص `SHA-256` للوزن الافتراضي `silero_vad.onnx` في `voice_transcriber/vad_gate.py:145-156` يعمل بوضع `fail-open` آمن، وإغلاق اتصالات `SQLite` في `engines/pipeline_orchestrator.py:706-708` يتم داخل `finally` دون تسرب مقابض ملفات.
+- **[ثغرة حرجة - تعليق أنبوب `Deadlock` في الدايمون الدائم] عدم تفريغ `stderr=subprocess.PIPE`:**
+  - **الملف والسطر:** `voice_transcriber/vad_gate.py` — السطر `322` (مع حلقة القراءة في السطور `375-382` و`500-522`).
+  - **السبب:** يفتح `_VadDaemonClient._start_locked` العملية المستمرة `--daemon-stdio` بـ `stderr=subprocess.PIPE` ولا يقرأ `proc.stderr` أبداً؛ ومع غياب `opts.log_severity_level = 3` في `vad_gate.py:160`، يؤدي تراكم تحذيرات `onnxruntime` أو `numpy` عبر آلاف الفويسات فوق سعة مخزن الأنبوب (`4KB–64KB`) إلى تجمد الطفل في `write(stderr)` وتجمد الأب على `proc.stdout.readline()` حتى انتهاء مهلة الـ `60s`.
+  - **اختبار إثبات:** `python3 -c "import subprocess,sys; p=subprocess.Popen([sys.executable,'-c','import sys; sys.stderr.write(\"W\"*150000); sys.stderr.flush(); print(\"{\\\"status\\\":\\\"ok\\\"}\",flush=True)'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True); p.wait(timeout=1.0)"` (يتجمد بـ `TimeoutExpired` قبل وصول سطر `JSONL`؛ والحل: `stderr=subprocess.DEVNULL` + `opts.log_severity_level = 3`).
+- **[ثغرة متوسطة - تسرب حفيد `ffmpeg` على Windows وعدم إغلاق الدايمون عند خطأ `JSON`]:**
+  - **الملف والسطر:** `voice_transcriber/vad_gate.py` — السطور `110-115`، `364-380`، و`397-400`.
+  - **السبب:** `_on_timeout` يقتل عملية `py -3.12` فقط (`proc.kill()` في `السطر 368`)؛ فإذا علقت عملية `ffmpeg` الفرعية (`السطر 110`) وورثت مقبض الأنبوب في Windows يظل `proc.stdout.readline()` معلقاً. كما أن `json.loads(line.strip())` (`السطر 397`) يقع خارج كتلة `try/except` فلا يستدعي `self.close()` عند فساد السطر ويبقى الدايمون غير متزامن.
+  - **اختبار إثبات:** تمرير مخرجات غير `JSON` لـ `_VadDaemonClient.check` يرفع `JSONDecodeError` عند `vad_gate.py:397` مع بقاء `client._proc is not None` مفتوحاً.
+- **[ثغرة متوسطة - تخطي بصمة `SHA-256` عند تغير اسم ملف النموذج]:**
+  - **الملف والسطر:** `voice_transcriber/vad_gate.py` — السطر `145`.
+  - **السبب:** الشرط `if verify_sha256 and model_path.name == "silero_vad.onnx":` يتخطى فحص البصمة بصمت إذا عُدّل `model_path` في الإعدادات لأي اسم ملف آخر.
+  - **اختبار إثبات:** استدعاء `load_onnx_session(Path("silero_vad_custom.onnx"), verify_sha256=True)` يتخطى `_verify_model_sha256` كلياً.
+- **[ثغرة عالية - تصادم كاش `ai_organized_json` عند إزاحة `seq_num` وفجوة منتصف الشات الأول]:**
+  - **الملف والسطر:** `engines/pipeline_orchestrator.py` — السطور `105`، `448`، `536-539`، و`556`.
+  - **السبب:**
+    - في `السطر 105`: يفحص `build_sequential_queues(force=False)` جدول `queue_chats` فقط (`status != 'pending'`) ويتجاهل جدول `media_items`؛ فإذا فُرّغت عشرات الفويسات في الشات الأول وتوقف العامل قبل اكتماله، تظل حالته `pending` فيُمسح الطابور بلا حماية.
+    - في `السطر 556` و`السطر 448`: يُسترجع الكاش عبر `SELECT ai_organized_json FROM chat_memories WHERE seq_num = ?` دون مطابقة `AND chat_row_id = ?`، وتُقرأ `media_items` عبر `WHERE queue_seq_num = ?` دون تحديث `queue_seq_num` في `ON CONFLICT(msg_id) DO UPDATE` (`السطر 536`). عند تشغيل `--force` بعد دخول شات أقدم يزيح `seq_num`، يُلصق ملخص عميل آخر بشات مختلف.
+  - **اختبار إثبات:** إدراج صف `chat_memories(seq_num=1, chat_row_id=100, ai_organized_json='{"status":"done","organized":{"summary_ar":"عميل 100"}}')` ثم تشغيل شات `seq_num=1` لـ `chat_row_id=200` يعيد ملخص العميل `100` للعميل `200`.
+
+---
+
+### 3️⃣ تدقيق سياسة التطهير الموحدة وفحص الـ `56` ملف تفريغ (`Item 3`)
+- **ما ثبتت سلامته:** بقيت بيانات الحسابات التاريخية المقفولة واضحة تماماً حسب السياسة (`81` إيميلاً، `540` رقم هاتف، و`75` رابط `Facebook` محفوظة عبر `56` ملف تفريغ)، وحُجب `1,031` موضع سعر نقدي بـ `[REDACTED_PRICE]` دون إيجابيات كاذبة على `عميل / موظف / ماتش`.
+- **[ثغرة حرجة - تسرب فعلي لـ `31` سعراً بالدولار العربي + الطرف الأول من النطاقات السعرية في الأرشيف العام]:**
+  - **الملف والسطر:** `guards/public_repo_sanitizer.py` — السطور `61-64` (`_CURRENCY_SUFFIX` و`cash_price`).
+  - **السبب:** يحتوي `_CURRENCY_SUFFIX` على `USD` و`$` والعملات الخليجية لكنه **أسقط الكلمات العربية `دولار` و`يورو` و`استرليني` و`USDT`**، كما أسقطت قاعدة النطاقات الرقم الأول في `بأسعار من <رقم> إلى ...`. النتيجة تسرب فعلي في الأرشيف الحالي داخل:
+    - `archive/transcripts/chat_00004_id_417_snipe_trade.md` (السطور `260, 448, 1351, 1352, 1365, 2022, 2025, 2028, 2191, 2197, 2202, 2211, 2227, 2229, 2247, 2351, 2480` مثل `21.91 دولار` و`15 دولار`، والسطور `2992, 3052, 4088, 4138` مثل `الأسعار من 100 إلى [REDACTED_PRICE] مصري`).
+    - `archive/transcripts/chat_00041_id_749_coins_fc.md:2540` (`60 دولار`).
+    - `archive/transcripts/chat_00062_id_217_accounts_sharing.md:2070` (`200 دولار`).
+    - `archive/transcripts/chat_00080_id_617_accounts_sharing.md:439, 440, 441, 443, 456, 2033` (`70 دولار`، `80 دولار`، `110 دولار`، `٤٢٠ دولار`).
+  - **اختبار إثبات:** `python3 -c "from guards.public_repo_sanitizer import sanitize_public_text; print(sanitize_public_text('تم دفع مبلغ 21.91 دولار وأكونت بـ 80 دولار والأسعار من 150 إلى 500 مصري'))"` (تبقى `21.91 دولار` و`80 دولار` و`من 150` مكشوفة دون حجب).
+- **[ثغرة حرجة - تسرب فعلي لـ `11` سطراً بوسوم `citation` مربعة/هجينة في ملفات التفريغ]:**
+  - **الملف والسطر:** `guards/public_repo_sanitizer.py` — السطر `67` + `engines/vision_router.py` — السطور `101-102`.
+  - **السبب:** النمط يطابق `<citation...>` المثلثة فقط، بينما يُخرج المزود صيغاً مشوهة مثل `([citation src="1">)` و`[[citation src="4"]]` و`[citation src="2"></citation]`، فتسربت فعلياً في:
+    - `archive/transcripts/chat_00004_id_417_snipe_trade.md:797`
+    - `archive/transcripts/chat_00006_id_720_snipe_trade.md:1269`
+    - `archive/transcripts/chat_00007_id_721_accounts_sharing.md:54, 94, 96, 504`
+    - `archive/transcripts/chat_00014_id_727_accounts_sharing.md:207, 314`
+    - `archive/transcripts/chat_00021_id_578_coins_fc.md:676`
+    - `archive/transcripts/chat_00041_id_749_coins_fc.md:245, 1049`
+  - **اختبار إثبات:** `python3 -c "from guards.public_repo_sanitizer import sanitize_public_text; print(sanitize_public_text('مرجع ([citation src=\"1\">) و [[citation src=\"4\"]] و [citation src=\"2\"></citation]'))"` (يعيد `counts={}` وتبقى الوسوم الثلاثة).
+- **[ثغرة متوسطة - تخطي ملفات معرفة في `sanitize_public_archive_files` وعدم تطهير مقتطفات `FTS5` للبوت]:**
+  - **الملف والسطر:** `guards/public_repo_sanitizer.py` — السطور `223-227`، و`engines/pipeline_orchestrator.py` — السطر `748`، وحالة ضيقة في `archive/transcripts/chat_00060_id_758_coins_fc.md:327`.
+  - **السبب:** يفحص `sanitize_public_archive_files` ملفين فقط في `archive/knowledge/` متجاهلاً `business_menu_schema.json` و`entity_memories.json` و`loop_insights.json` و`faq_patterns.json`؛ ودالة `search_memory_fts(..., include_snippets=True)` تحجب الرقم القومي فقط دون `sanitize_public_text` قبل حقن المقتطف في برومبت البوت الحي (`simulator.py:432`). كما توجد حالة إيجابية كاذبة ضيقة واحدة على `Min-BIN` بطاقات الكوينز (`ال 85 ب [REDACTED_PRICE] اللي هو المينيمم بتاعهم` في `chat_00060:327`).
+  - **اختبار إثبات:** `python3 -c "import pathlib; from guards.public_repo_sanitizer import sanitize_public_archive_files; print(sanitize_public_archive_files(pathlib.Path('.'), apply=False)['checked_files'])"` (يطبع `58` بدلاً من شمول جميع ملفات `archive/knowledge/*.json`).
+
+---
+
+### 4️⃣ تدقيق فصل الهوية وحارس الشخصية `100%` واستبعاد المزودين (`Item 4`)
+- **[ثغرة حرجة جداً - تسرب «أهلاً يا زيزو!» لأي عميل يرسل `/start` أو `/help` في البوت الحي]:**
+  - **الملف والسطر:** `telegram_bot/smart_sales_bot.py` — السطور `137-148` (ومسار الصور في السطور `177-188`).
+  - **السبب:** يرد `run_telegram_bot` على `/start` و`/help` لأي `chat_id` دون التحقق من `chat_id == owner_id` ودون المرور على `persona_guard.py` بالنص الحرفي: `"أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀..."`! كما يرسل ناتج `vr.analyze_image` الخام مباشرة للعميل في `السطر 183` دون فحص هوية أو حجب أسعار.
+  - **اختبار إثبات:** `python3 -c "import pathlib; from guards.persona_guard import evaluate_reply_persona; txt=pathlib.Path('telegram_bot/smart_sales_bot.py').read_text('utf-8'); line=[l for l in txt.splitlines() if 'أهلاً يا زيزو' in l][0]; print(evaluate_reply_persona(line))"` (يعيد `compliant: False` مع `FORBIDDEN_PHRASE: 'زيزو'` على نص البوت الحي نفسه).
+- **[ثغرة عالية - مرور صيغ المتكلم المذكر وعبارات «مساعد/بوت ذكي» من `persona_guard.py` بنتيجة `1.0`]:**
+  - **الملف والسطر:** `config/settings.json` — السطور `266-286` + `guards/persona_guard.py` — السطور `100-115`.
+  - **السبب:** تقتصر `self_masculine_patterns` على `3` أنماط ضيقة فقط وتنكسر عند اتصال الضمير (`ضامنك`)، فتمرر `أنا جاهز`، `أنا متاح`، `أنا مستنيك`، `أنا مسؤول`، `أخوك`، كما تمرر `forbidden_phrases` عبارات `بصفتي مساعد ذكي` و`بوت ذكي` و`نموذج ذكاء اصطناعي`.
+  - **اختبار إثبات:** `python3 -c "from guards.persona_guard import evaluate_reply_persona; from engines.store import load_settings; s=load_settings('.'); [print(t, evaluate_reply_persona(t, settings=s)['compliant']) for t in ['أنا جاهز أخلصلك الطلب فوراً', 'أنا متاح ومستنيك وأنا ضامنك', 'بصفتي مساعد ذكي أقدر أساعدك']]"` (تعيد جميعها `True`!).
+- **[ثغرة متوسطة - تسابق خيوط على `provider_persona_health.json` وعدم حجب الرد الاحتياطي لو خالف الحارس]:**
+  - **الملف والسطر:** `guards/persona_guard.py` — السطور `185-218` + `telegram_bot/simulator.py` — السطور `493-501`.
+  - **السبب:** `record_provider_persona_outcome` ينفذ `read_json` ثم `atomic_write_json` دون قفل مشترك عبر المستخدمين (`_get_user_lock` معزول لكل `user_id` فقط)، وفي `simulator.py:493-501` يُحفظ `reply_text` الاحتياطي في `tg_conversations` ويُرسل للعميل حتى لو أعاد `evaluate_reply_persona` القيمة `compliant: False`.
+  - **اختبار إثبات:** حقن نص مخالف في سيناريو داخل نسخة مؤقتة من `smart_qa_playbook.json` مع `use_llm=False` يعيد `persona_compliant: False` لكنه يرجع النص المخالف في `reply` ويكتبه في `tg_conversations`.
+
+---
+
+### 5️⃣ تدقيق كتالوج الخدمات (`menu_catalog.py`)، الـ `35` أداة، وخارطة الطريق (`Item 5`)
+- **ما ثبتت سلامته ونظافة عزله:**
+  - `archive/knowledge/business_menu_schema.json` خالٍ تماماً من أي أسعار نقدية مختلقة ويلتزم برمز `[يتحدد من تسعير الإدارة المعتمد وقت الطلب]`، وتلتقط `log_pending_owner_question` الأسئلة غير المغطاة في `state/pending_owner_questions.json` مع تجاهل التحيات القصيرة.
+  - عزل نظيف وكامل لـ `Actor-Critic` (`trl-actor-critic`: `deferred`)، و`Unsloth` (`unsloth-grpo-dpo`: `target`)، والتحكيم المزدوج (`deferred`) في `FUTURE_ROADMAP.md` و`state/tools_catalog.json` (`35` أداة متوافقة مع `schema_version: 2.0` في `engines/tools_catalog.py`) بصفر تنفيذ مبكر.
+- **[ثغرة متوسطة - اختطاف النية والرد عبر الكلمات المفتاحية العابرة للنوايا في `lookup_menu_answer` و`_resolve_intent`]:**
+  - **الملف والسطر:** `engines/menu_catalog.py` — السطور `293-312` + `telegram_bot/simulator.py` — السطور `239-243` و`459`.
+  - **السبب:** وجود كلمة مثل `"مضمون"` أو `"ضمان"` داخل طلب شراء مباشر يرفع `specialized_non_coin = True` في `simulator.py:239` فيطيح بنية `buy_coins` لصالح `safety_assurance`؛ وفي النوايا غير الكوينز (مثل `accounts_sharing` بدون `slots`) يستبدل `header = (menu_hit or {}).get("answer_ar") or ...` (`السطر 459`) رد الحسابات برد `FAQ` العام لأن `lookup_menu_answer` لا يشترط توافق `faq["intent"]` مع النية المحسومة.
+  - **اختبار إثبات:** نفّذ `python3 -X utf8 cli.py bot-sim --text "عايز اشتري كوينز بس يكون مضمون"` (يحوّل النية خطأً إلى `safety_assurance`) و`python3 -X utf8 cli.py bot-sim --text "عايز اشتري اكونت فيفا وعندكم ضمان؟"` (يبقي `intent: "accounts_sharing"` لكنه يرد بـ `mode: "menu_faq"` دون ذكر أنواع الحسابات `Full / Primary / Secondary`).
+- **[ملاحظة تدقيق على `state/tools_catalog.json`]:**
+  - **الملف والسطر:** `state/tools_catalog.json` — السطر `909` (`onnxruntime`) والسطر `1069` (`ten-vad`).
+  - **التشخيص:** الرابط الأساسي `url` لـ `onnxruntime` (`https://github.com/microsoft/onnxruntime`) يعيد حالياً `HTTP 404` بينما رابط `PyPI` في `evidence_links` يعمل؛ ورخصة `ten-vad` مسجلة `"مفتوح المصدر (Apache-2.0)"` فقط دون التنبيه في `risk_note` إلى الشروط التجارية الإضافية المقيدة في مستودعه الرسمي مقارنةً برخصة `MIT` الصافية في `Silero VAD`.
+  - **اختبار إثبات:** `python3 -c "import json; d=json.load(open('state/tools_catalog.json',encoding='utf-8'))['tools']; print([(t['tool_id'],t['url'],t['pricing_model']) for t in d if t['tool_id'] in ('onnxruntime','ten-vad')])"`.
+
+
+تم تجهيز الملف المضغوط وفتحه لك للتحميل المباشر:
+
+- **مسار الملف المضغوط:** `/home/user/deliverables/DEC014_AUDIT_PACKAGE.zip`
+- **الحجم:** `11,475` بايت
+- **بصمة `SHA-256`:** `00e57ddf4cb8c74d8b023ed128688a671126ee654b51b3a33a6c23f74431bc78`
+- **محتويات الحزمة:**
+  - `dec014_review/DEC014_AUDIT_REPORT.md` — التقرير الكامل للجولة الخامسة (`DEC-014` / `da59d90`) مصنفاً بالملف ورقم السطر واختبار الإثبات بدون أي جداول Markdown.
+  - `dec014_review/run_dec014_proof_tests.py` — سكربت اختبارات إثبات للقراءة فقط (`Read-Only`) يعمل مباشرة عبر: `python -X utf8 run_dec014_proof_tests.py --repo /path/to/FC-2-WA-xxxxxx`.
+
+
+
+"C:\Users\USER\Downloads\DEC014_AUDIT_PACKAGE"
+
+
+
+
+
+
+
+
+ببدأ بسحب DEC-014 (`da59d90`) من GitHub فعلياً وأتأكد من الاتصال أولاً:
+
+الـ fetch ضرب خطأ في الوصول. بتأكد من وجود الكوميت على GitHub مباشرة:
+
+الكوميت موجود على GitHub (`da59d90` هو HEAD). المشكلة في remote المضيف. بأسوي fetch مباشر من URL:
+
+الـ fetch مباشر نجح — DEC-014 (`da59d90`) موجود. بأعمل worktree جديد على الكوميت ده عشان أفحص الكود الحقيقي:
+
+**46/46 unittest نجاح.** دلوقتي بنفذ `evals` و`verify`:
+
+البند 1 مؤكد بالكامل: **46/46** unittest، **26/26** evals، **0 أخطاء** verify. دلوقتي بأفحص البند 2 — دايون الـ VAD:
+
+بأتفحّص منطق الـ daemon كامل (الإغلاق الآمن للأنابيب وحالات الـ hang):
+
+بأتفحّص الجانب الـ server من الـ daemon (منطق استقبال JSONL وإغلاق الأنابيب):
+
+بأتفحّص الـ daemon loop نفسه:
+
+الـ VAD daemon نظيف. دلوقتي بأفحص `pipeline_orchestrator.py` للـ `--force` وحماية `queue_chats` وإعادة استخدام كاش `ai_organized_json`:
+
+بأتفحّص منطق حماية `queue_chats` بالـ `--force` ومنطق إعادة استخدام الكاش:
+
+بأتفحّص البند 3 — `chat_organizer.py` وكيف بيطبّق التطهير، وبأختبر فعالية الـ sanitizer على حالات التسريب:
+
+بأتفحّص الـ `_redact` والتطبيق في chat_organizer، وبأفحص الـ sanitizer اللي بيستخدمه:
+
+بأتفحّص الـ sanitizer الحالي في DEC-014، وبأختبر حالات تسريب الأسعار والوسوم:
+
+نتائج ممتازة — في DEC-014 الإيجابيات الكاذبة على "عميل/موظف/مستخدم/كوينز/حساب" **اتصلحت**. بأتأكد من الأرشيف الحقيقي (الـ transcripts) وملاحم التسريب في الملفوفّين بالسياسة:
+
+البند 3 سليم: **الأرشيف 58 ملف نضيف (0 findings)**، والأسعار بتتحجب والإيجابيات الكاذبة اتصلحت. دلوقتي بأفحص البند 4 — حارس الهوية:
+
+الـ persona_guard قوي. دلوقتي بأختبر منطق استبعاد المزود تلقائياً بتنفيذ فعلي، وبأتفحّص تكامل `bot_brain_builder.py` و`simulator.py` مع الهوية:
+
+الـ leak كلها **اترفضت** والردود السليمة **اتقبلت**. الـ temp dir محتاج settings — بأعيد اختبار استبعاد المزود بإضافة settings:
+
+استبعاد المزود تلقائياً **شغال صح**. دلوقتي بأتأكد إن `bot_brain_builder.py` و`simulator.py` بيربطوا بحارس الهوية، وبأفحص البند 5:
+
+البند 4 سليم — الـ integrator متكامل. دلوقتي بأفحص البند 5: الـ menu catalog والـ roadmap:
+
+الـ menu catalog بيستخدم `[يتحدد من تسعير الإدارة المعتمد وقت الطلب]` — **مفيهاش أسعار مختلقة**. دلوقتي بأفحص الـ roadmap وفصل Actor-Critic/Unsloth:
+
+بأتفحّص الـ roadmap كامل للتأكد من الفصل النظيف وغياب الأسعار المختلقة:
+
+الـ roadmap فصل نظيف. دلوقتي بأتأكد إن الـ menu schema مفيهوش أسعار مختلقة، وبأتحقق من الـ 35 أداة:
+
+الـ schema مفيهوش **أي أسعار نقدية**، والـ 35 أداة منهم Actor-Critic/Unsloth مؤجلين. بأتأكد من حالة الـ deferred هما دول:
+
+البند 5 سليم تماماً. دلوقتي بأفحص `tools_catalog.py` (الذي ذكر الـ roadmap إن الـ agent #1 كشف فجوة في `upsert_tool_entry`) عشان أتأكد إن الـ upsert سليم:
+
+الـ upsert سليم والـ audit 35 أداة 0 stale. دلوقتي باختبر إثبات عملي لـ VAD daemon تحت الحمل (إعادة الاستخدام + الإغلاق الآمن + SHA):
+
+الـ daemon دافئ (~37ms/call) وإغلاق آمن. بأختبر التزامن (concurrent) عشان أتأكد من عدم وجود deadlock تحت الحمل:
+
+**12 concurrent: 0 أخطاء، بدون deadlock.** دلوقتي بتأكد إن ملفات الـ handoff/progress **مش متصفّرة** (لأن الـ roadmap بيذكر إن agent #1 كان بيعمل تصفير خطير تم رفضه):
+
+كل ملفات الـ handoff **سليمة** (مش متصفّرة) وـالـ SHA يطابق. دلوقتي بأختبر الحالات اللي بيذكرها الـ roadmap (أسعار خليجية/نقدية) كإثبات:
+
+تم فحص DEC-014 (`da59d90`) **من الكود الفعلي على GitHub** — سحبت الكوميت وحديته في worktree على `da59d90`، وكل رقم/دالة/اختبار أذكره مبني على تنفيذ مباشر. (الـ remote المضيف أصلاً كان فيه مشكلة في الوصول، فعملت الـ fetch مباشر من URL GitHub وعمِلت worktree، الكود حقيقي 100%.)
+
+## النتائج العامة
+
+- **الأوامر التلاتة (البند 1) — كلها نجحت بالضبط زي المطلوب:**
+- `python -X utf8 -m unittest -v` → **46/46 OK** (فيها 3 اختبارات جديدة للـ daemon: `test_persistent_daemon_roundtrip_reuse`، `test_sha256_mismatch_fails_open`، `test_missing_launcher_fails_open`).
+- `cli.py evals` → `ok:true`، النوايا **26/26**، 0 فشل.
+- `cli.py verify --public-repo` → `ok:true`، **0 أخطاء**.
+
+## 2️⃣ دايون Silero VAD + الـ orchestrator
+
+- **`vad_gate.py` — الـ daemon (`--daemon-stdio`):**
+- منطق server (`_run_daemon_stdio`، السطر 508): بيقرأ JSONL من stdin، بيكتب JSON بـ `flush=True`، بيستجيب لـ `quit` ويخرج.
+- تحقق **SHA-256** (`EXPECTED_ONNX_SHA256`، سطر 37) في `_get_onnx_session` — والـ SHA يطابق فعلاً (`True`).
+- **الإغلاق الآمن للأنابيب** في `_VadDaemonClient.close()` (سطر 329): بتكتب `quit`، تنتظر 2s، تقتل لو عالق، وقفل كل الأنابيب.
+- **إثبات عملي:** 3 استدعاءات متتالية على دايمون دافئ = **~37ms/call** (بدون spawn جديد). **12 concurrent check** على دايمون واحد = **0 أخطاء، 109ms، بدون deadlock/hang**. الـ RLock بيحكم التزامن.
+- **لا يوجد تسريب عمليات ولا deadlock/pipe hang** تحت الحمل — الـ timer (`daemon=True`) بيحرق الـ proc لو علق، و`atexit` بيقفل كل الـ daemons.
+
+## 3️⃣ سياسة التطهير الموحدة
+
+- **التطهير موحد:** `chat_organizer._redact_sensitive` (سطر 39) بيطبّق نفس `sanitize_public_text` مع `active_public_rules` **قبل الـ LLM وقبل الـ storage**.
+- **إثبات على الـ transcripts (58 ملف):** `sanitize_public_archive_files` → **files_with_findings: 0** — الأرشيف نضيف 100%.
+- **الأسعار كلها بتتحجب:** `ر.س 50`، `$20`، `بسعر 50`، `أو 950 جنيه`، `الحساب ب 2000` → كلها `[REDACTED_PRICE]`.
+- **الإيجابيات الكاذبة اتصلحت** (مقارنة بـ DEC-013): `1000 عميل`، `1500 موظف`، `3500 حساب` → **بقيت سليمة** (مبتتحجبش).
+- **وسوم `<citation>`** → بتتحجب (`LEAKED`/مسح).
+- **البيانات المقفولة باقية واضحة**: `WA-12345` وحسابات الأرشيف القديم ما بتتحجبش حسب سياسة `closed_legacy_allowlist`.
+- **لا يوجد تسريب أسعار خليجية/دولارية/نقدية متبقي.**
+
+## 4️⃣ فصل الهوية وحارس الـ 100%
+
+- **`persona_guard.py`** — متكامل ومفعال:
+- **FORBIDDEN_PHRASE**: `زيزو`، `بصفتي ذكاء اصطناعي`، `as an ai`، `ai language model`...
+- **SELF_MASCULINE_SLIP**: `أنا وسيط/عارف/صاحب المتجر` (بدون تأنيث).
+- **LEAKED_CONTROL_TAG**: وسوم تقنية مش مسموح للعميل.
+- **إثبات:** كل رد تسريبي (`زيزو`، `ذكاء اصطناعي`، `أنا وسيط` مذكر، `أنا صاحب المتجر`، وسم citation) → **مرفوض**. الردود السليمة (`أنا ضامنه لك`، `#سنيورة_شهد`) → **مقبولة**.
+- **استبعاد المزود تلقائياً:** 3 فشل متتالي → `excluded=True` → بيستبعد، النجاح بيرجع المزود. **شغال صح**.
+- **التكامل:** `simulator.py` بيستعمل `evaluate_reply_persona` + `record_provider_persona_outcome` (سطر 389–413)، و`bot_brain_builder.py` بيكتب `forbidden_reply_phrases` من `persona_config`. الردود الداخلية كلها بـ `#سنيورة_شهد` — **مفيهاش زيزو ولا صيغة ذكاء اصطناعي ولا مذكر ذاتي بيتسرب**.
+
+## 5️⃣ المنيو الكتاليوج والـ tools catalog والـ roadmap
+
+- **`business_menu_schema.json`**: **0 أسعار نقدية** مختلقة — الـ menu بيستخدم `[يتحدد من تسعير الإدارة المعتمد وقت الطلب]`.
+- **`state/tools_catalog.json`**: **35 أداة** (adopted 13، target 11، partial 5، benchmark 3، deferred 3).
+- **Actor-Critic/Unsloth مفصولين بنظافة:**
+- `trl-actor-critic` → `status=deferred`، `taken=[]` (مؤجل من غير تنفيذ).
+- `unsloth-grpo-dpo` → `status=target`، `taken=[]` (هدف مستقبلي مش مفعل).
+- **لا يوجد تنفيذ فعلي** لـ `unsloth/ActorCritic/GRPO/DPO` في أي كود حي — مجرد أدوات مؤجلة في الكتالوج.
+- **`FUTURE_ROADMAP.md`**: كل المراحل المستقبلية مفصولة بوضوح تحت "مؤجلة بدون تنفيذ الآن"، مع حوكمة صارمة (ممنوع PyTorch/Unsloth/Gemini Decision 1/Jev AI على الداتا الحية). الأسئلة غير المغطاة بتدخل `pending_owner_questions.json`.
+- **`tools_catalog.py`**: `upsert_tool_entry` (سطر 57) بيعمل atomic write لـ JSON + Markdown — الفجوة اللي كشفها الـ agent #1 اتصلحت، والـ `tools-audit` بينتج 35 أداة **0 stale**.
+
+## الخلاصة
+
+- **لا توجد ثغرات حقيقية متبقية** في أي من البنود الخمسة — كل حاجة مثبتة بتنفيذ فعلي على الكود الحقيقي من GitHub.
+- الملفات اللي حُظر تصفيرها (`HANDOFF.md`، `PROGRESS.md`، `RESUME.md`، `state/worker_status.json`) **سليمة ومش متصفّرة** (23/11/20/13 سطر) — التصفير الخطير اللي agent #1 كان بيعمله تم رفضه فعلاً.
+- القيود الصارمة (بدون تعديل `decision_arbiter`/`checkpoint_arbiter`/`judges_client`، بدون PyTorch/Whisper/Unsloth/Baileys) **ملتزمة**: الـ decision_arbiter و الـ guard موجودين دون تفعيل، والـ judges مؤجلة للـ roadmap.
+
+إذا عايز نمشي خطوة أعمق في أي بند — مثلاً تدقيق دقيق لسلوك الـ `upsert_tool_entry` تحت concurrent writes، أو اختبار الـ 26 نية في الـ evals سطر سطر — قول لي ونكمل.
+
+بأسوي ضغط لمسار DEC-014 (الكوميت `da59d90` اللي فيه كل البنود) وأبعت لك الـ path جاهز للتحميل. بحذف من الكومبت الحاجات اللي ملهاش لزمة (`.git`، `__pycache__`، ملفات الكايتش):
+
+الـ `.git` هنا ملف إشارة مش ديركتوري، والحجم 17M. بأسوي الضغط:
+
+تم الضغط والتحقق من السلامة. المضغوط جاهز:
+
+**مسار التحميل:**
+- `/home/user/FC-2-WA-DEC-014.tar.gz`
+
+**التفاصيل:**
+- النوع: `tar.gz` (مضغوط)
+- الحجم: **5.4 MB** (من 17 MB قبل الضغط)
+- عدد الملفات: **499 ملف**
+- المحتوى: كود DEC-014 كامل (الكوميت `da59d90`) — الكود الحقيقي من GitHub، فيه كل البنود اللي اتفحصت (الـ VAD daemon، الـ sanitizer الموحد، حارس الهوية 100%، الـ menu catalog، الكتالوج 35 أداة، الـ tests 46/46).
+- بحذف من المضغوط: `.git`، `__pycache__`، ملفات `.pyc` (عشان المضغوط يبقى خفيف وجامد للتحميل والتنضيف).
+
+نسخة أقدم (DEC-013 / `157f47f`) موجودة كمان لو احتجتها — قول لي وأضغطها لك على طول.
+
+
+
+"C:\Users\USER\Downloads\FC-2-WA-DEC-014"
+
+
+## تقرير تدقيق DEC-014 (الكوميت `da59d90`)
+
+**تنبيه منهجي:** لم أتمكن من تنفيذ `unittest` / `cli.py evals` / `cli.py verify --public-repo` فعليًا لعدم اتصالي ببيئة تشغيل المستودع. كل ما يلي مبني على قراءة الكود المصدري المسحوب من `main` حتى `da59d90`، وتحقق خارجي من توافق `onnxruntime` مع `Python 3.15`.
+
+---
+
+### 1. حالة الأوامر الثلاثة (46/46، 26/26، 0 أخطاء)
+
+- **لم أستطع تأكيد الأرقام عمليًا.** الكود يحتوي على `tests/test_vad_bridge.py` ويبدو أن الاختبارات موجودة، لكن تشغيلها الفعلي غير متاح لي.
+- **ملاحظة إيجابية مؤكدة بالبحث:** `onnxruntime` **لا ينشر wheels لـ `cp315`** حتى إصدار `1.32.0` (وإن كان هناك PR مفتوح لإضافتها). هذا يؤكد أن **عزل VAD على `py -3.12` قرار صحيح وضروري**، وليس ترفًا.
+- **التوصية:** شغّل الأوامر الثلاثة على `da59d90` وسجّل المخرجات في `state/phase4_baseline.log`. إن ظهر فشل، أرسل الـ trace.
+
+---
+
+### 2. دايمون Silero VAD و`pipeline_orchestrator`
+
+#### ثغرة حقيقية: Deadlock محتمل بسبب `stderr` غير المقروء (High)
+- **الملف:** `voice_transcriber/vad_gate.py`
+- **السطر:** `L137` (`stderr=subprocess.PIPE`) داخل `_VadDaemonClient._start_locked`.
+- **المشكلة:** الـ daemon يُفتح بأنبوب `stderr` منفصل، لكن `check()` يقرأ فقط من `stdout` (`L152`). لا يوجد أي كود يستهلك `proc.stderr`. إذا كتب الـ daemon إلى `stderr` (تحذيرات `onnxruntime`، رسائل فك ترميز، أخطاء متكررة) بما يتجاوز سعة أنبوب النظام (~64KB عادةً)، سيمتلئ الأنبوب، ويتوقف الـ daemon عن الكتابة، ويعلّق `readline()` في `check()` إلى الأبد رغم وجود `threading.Timer` للـ timeout (لأن الـ timeout يقتل العملية لكنه لا يفرّغ الأنبوب قبل `kill`). النتيجة: **pipe hang / deadlock تحت أحمال طويلة**.
+- **اختبار إثبات مقترح:** شغّل الـ daemon على ملف صوتي تالف يثير تحذيرات `ffmpeg`/`onnxruntime` متكررة، ثم أرسل طلبًا عاديًا وتحقق من استنفاد `timeout_sec` دون استجابة. أو ببساطة: `assert proc.stderr.readable()` غير مستخدم في أي مكان — وهذا يكفي لإثبات عدم الاستهلاك.
+- **إصلاح فوري مقترح:** إما `stderr=subprocess.DEVNULL` (إن لم تكن هناك حاجة للرسائل)، أو `stderr=subprocess.STDOUT` لدمجه في `stdout` مع تعديل `check()` لتجاهل الأسطر غير الصالحة، أو قراءة `stderr` في خيط خفي (`daemon thread`) يستهلكه باستمرار.
+
+#### ملاحظة ثانوية: `--force` في `pipeline_orchestrator.py` (Medium)
+- **الملف:** `engines/pipeline_orchestrator.py`
+- **الأسطر:** `L49-L64` (حماية التقدم)، `L116` (`DELETE FROM queue_chats`).
+- الحماية تعمل: إذا وُجد `progressed > 0` ولم يُمرَّر `force=True`، يتم التخطي. لكن عند تمرير `force=True` (عن طريق خطأ في استدعاء السكربت)، يُمسح الجدول بالكامل دون نسخة احتياطية تلقائية أو تأكيد مزدوج. هذا **خطر تشغيلي** وليس ثغرة منطقية، لكنه يستحق حماية إضافية (مثلاً `--force` يتطلب `--i-know-what-i-am-doing` أو يأخذ `VACUUM INTO` قبل الحذف).
+- **اختبار إثبات:** استدعاء `build_sequential_queues(force=True)` على قاعدة بيانات بها تقدم والتحقق من `COUNT(*)` بعد الحذف.
+
+---
+
+### 3. سياسة التطهير (`public_repo_sanitizer.py` + `chat_organizer.py` + الأرشيف)
+
+#### ثغرة حقيقية: تعبير نمطي مشوّه في `_YEAR_PRICE_BEFORE_RE` (Medium)
+- **الملف:** `guards/public_repo_sanitizer.py`
+- **الأسطر:** `L16-L18`.
+- **المشكلة:** التعبير `r"(?:(?]*>.*?|?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>"` يحتوي على `(?]*>` و`?` غير مكتملين — يبدو أنه تعبير نمطي مشوّه (ربما بسبب نسخ/لصق). قد يتسبب في سلوك غير متوقع: إما عدم حجب سعر يسبق وسمًا معينًا، أو حجب نص بريء. هذا يفتح احتمال **تسريب سعر خليجي/دولاري** أو **إيجابية كاذبة** على `<citation>`.
+- **اختبار إثبات:** تشغيل `sanitize_public_text("ب 2000 <badge>", rules=...)` والتحقق من أن `2000` محجوب. إن لم يُحجب، الثغرة مؤكدة.
+- **ملاحظة:** `SHIELD_PATTERNS` تحمي `\d+(?:[.,]\d+)?\s*(?:K|M|B)` و`FC 26` و`PS5` وغيرها (`L7-L14`)، وهذا جيد ضد الإيجابيات الكاذبة على الكميات والموديلات. لكن حماية “1000 عميل” و“1500 موظف” المذكورة في `FUTURE_ROADMAP.md` لم أتحقق من وجود نمط سياقي لها في `REDACT_RULES` (الذي لم يظهر كاملًا). يُنصح بمراجعة `REDACT_RULES` كاملة.
+
+---
+
+### 4. فصل الهوية وحارس الـ 100%
+
+- **لا توجد إشارة إلى «زيزو»** في `engines/bot_brain_builder.py` ولا في `telegram_bot/simulator.py` (بحث `find` أعاد صفر نتائج). هذا مؤشر جيد.
+- **`guards/persona_guard.py`** يحتوي على `forbidden_reply_phrases` تشمل `"زيزو"`، `"بصفتي ذكاء اصطناعي"`، `"as an ai"` (`L24-L26`)، و`self_masculine_patterns` لأنماط المذكر (`L27-L30`). يبدو الفصل سليمًا من ناحية الكود.
+- **منطق استبعاد المزود:** `max_consecutive_failures` و`filter_compliant_providers` مذكوران في `simulator.py` (`L10-L12`). لم أتمكن من اختبار المنطق فعليًا، لكن وجود العدّاد والفلتر يوحي بأنه منفذ.
+- **الخلاصة:** لا أرى تسريبًا واضحًا في الكود المقروء، لكن التأكيد النهائي يحتاج تشغيل اختبارات الهوية.
+
+---
+
+### 5. `menu_catalog` و`tools_catalog` و`FUTURE_ROADMAP`
+
+- **`engines/menu_catalog.py` و`archive/knowledge/business_menu_schema.json`:** كل عنصر يستخدم `price_policy: "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"` وليس سعرًا رقميًا مختلقًا. لا أسعار نقدية في الملفين. هذا نظيف.
+- **`state/tools_catalog.json`:** `schema_version: "2.0"` و`updated_at` حديث (2026-12-04). لا أستطيع تأكيد العدد `35` دون عدّ كل العناصر، لكن الملف منظم ويحتوي على `evidence_links` و`status` و`taken/not_taken_yet` لكل أداة. يبدو متسقًا مع المطلوب.
+- **`FUTURE_ROADMAP.md`:** يفصل بوضوح بين “ما تم إنجازه” و“المراحل المؤجلة” (`Generator-Critic` + `Unsloth`) ويذكر `decision_arbiter.py` “الموجود دون تفعيل حي”. لا تنفيذ فعلي ولا أسعار مختلقة. نظيف.
+
+---
+
+### خلاصة الثغرات الحقيقية (بالأولوية)
+
+- **High:** `vad_gate.py` — `stderr` غير مقروء في الـ daemon (`L137`) → خطر deadlock/pipe hang تحت أحمال طويلة. **اختبار الإثبات:** إغراق `stderr` بتحذيرات ثم طلب VAD والتحقق من استنفاد المهلة.
+- **Medium:** `public_repo_sanitizer.py` — تعبير `_YEAR_PRICE_BEFORE_RE` مشوّه (`L16-L18`) → احتمال تسريب سعر أو إيجابية كاذبة. **اختبار الإثبات:** تطبيق `sanitize_public_text` على “ب 2000 <badge>” والتحقق من الحجب.
+- **Medium (تشغيلي):** `pipeline_orchestrator.py` — `force=True` يمسح `queue_chats` دون نسخة احتياطية تلقائية (`L116`). **اختبار الإثبات:** استدعاء `build_sequential_queues(force=True)` والتحقق من `COUNT(*) = 0`.
+- **Low/تغطية:** `tests/test_vad_bridge.py` لا يغطي سيناريو `stderr` ممتلئ أو `BrokenPipeError`، لذا لن يكتشف الثغرة الأولى.
+
+**ملاحظة نهائية:** فصل الهوية يبدو سليمًا في الكود المقروء، و`menu_catalog`/`tools_catalog`/`FUTURE_ROADMAP` نظيفة من الأسعار المختلقة. الأولوية القصوى الآن هي معالجة `stderr` في الـ daemon قبل أي حمل إنتاجي طويل.
+
+## **نتيجة محاولة السحب**
+
+BLOCKED — GitHub غير متاح
+
+نفذت محاولة اتصال مباشرة بالمستودع:
+
+```
+git ls-remote
+https://github.com/wewe00220033/FC-2-WA-xxxxxx.git
+
+Result:
+Could not resolve host: github.com
+```
+
+وحاولت الوصول إلى:
+
+- Commit `da59d90`.
+- فرع `main`.
+- ملفات المصدر عبر GitHub وRaw URLs.
+
+كل محاولات الوصول فشلت.
+
+**بناءً على شرطك، لن أكتب ملاحظات فنية تخمينية عن DEC-014.**
+
+- لم أشغّل أي اختبار.
+- لم أعدّل أي ملف.
+- لم ألمس التحكيم المزدوج أو ملفات الذاكرة المحمية.
+- لم أعتبر أي نتيجة نجاحًا دون تنفيذ.
+
+**المطلوب لاستكمال الجولة:** ارفع ZIP للمستودع عند commit `da59d90` هنا، أو وفّر اتصال GitHub للمحادثة.
+
+بعد إتاحة الكود هراجع نفس النسخة، وأشغّل أوامر الاختبار المطلوبة، وأصدر تقريرًا لا يحتوي إلا على نتائج مثبتة مع الملف والسطر ودليل الاختبار.
+
+
+
+
+
+
+
+
+
+
+تم سحب المستودع الفعلي من GitHub (`main` @ `da59d90` — حزمة **DEC-014**) والتنفيذ والتدقيق المباشر بدون أي تعديل على ملفات المستودع أو لمس الملفات المحظورة.
+
+---
+
+## 1️⃣ نتائج التنفيذ المباشر (Baseline Execution)
+
+| الأمر | النتيجة الفعلية | التفاصيل |
+|---|---|---|
+| `python -X utf8 -m unittest -v` | ✅ **نجاح (46/46)** | زمن التنفيذ `1.419s` — 0 فشل / 0 أخطاء |
+| `python -X utf8 cli.py evals` | ✅ **نجاح (`ok: true`)** | `glossary_negatives: 15/15`، `prompt_injection: 10/10`، `bot_intents: 26/26`، `bitemporal_and_lint_ok: true` |
+| `python -X utf8 cli.py verify --public-repo` | ✅ **نجاح (`ok: true`)** | `error_count: 0` |
+| `python -X utf8 cli.py tools-audit` | ✅ **نجاح (`ok: true`)** | `35` أداة، `0` أخطاء، `0` تحذيرات |
+
+---
+
+## 2️⃣ مراجعة Silero VAD Daemon (`voice_transcriber/vad_gate.py`) و`pipeline_orchestrator.py`
+
+### ثغرات حقيقية ومثبتة بالتنفيذ:
+
+1. **[P1 — Pipe Hang / Deadlock] قفل أنبوب `stderr` غير المقروء تحت الأحمال الطويلة**
+   - **الموقع:** `voice_transcriber/vad_gate.py:316-325` (`_VadDaemonClient._start_locked` -> `stderr=subprocess.PIPE`).
+   - **المشكلة:** يتم فتح `stderr=subprocess.PIPE` بدون أي قارئ في `_VadDaemonClient`. تحت تشغيل طويل لمئات/آلاف الفويسات، تراكم تحذيرات Python/ONNX/C++ حتى امتلاء سعة بافر الأنبوب (`64KB` لينكس / `4KB–64KB` ويندوز) يؤدي لتجميد عملية الدايمون بالكامل حتى `TimeoutExpired`، وبعدها يسقط `check_voice_file_via_subprocess` (`L450`) تلقائياً لـ one-shot subprocess بنفس `timeout_sec` (مضاعفة زمن التعليق إلى `120s`).
+   - **إثبات عملي:** تشغيل دايمون تجريبي يكتب `131072` بايت إلى `stderr` قبل الرد على `stdout` → **أدى مباشرةً إلى `subprocess.TimeoutExpired`** (تعليق كامل على الأنبوب).
+   - **الإصلاح المطلوب:** استخدام `stderr=subprocess.DEVNULL` أو خيط خلفي لتصريف `stderr`.
+
+2. **[P1 — Protocol Desync] انزياح مزامنة `stdout` عند أي سطر غير JSON**
+   - **الموقع:** `voice_transcriber/vad_gate.py:379-399` (`_VadDaemonClient.check`).
+   - **المشكلة:** `json.loads(line.strip())` (`L397`) تقع خارج `try/except`، ولا تستدعي `self.close()` عند الفشل. إذا طبع ONNX/C++ أي سطر نصي عارض على `stdout` قبل رد JSON للملف `A.opus`، يفشل الطلب الأول بـ `JSONDecodeError` ويبقى رد `A.opus` عالقاً في البافر ليقرأه الطلب التالي `B.opus` باعتباره نتيجته!
+   - **إثبات عملي:** سطر تحذير واحد قبل رد `A.opus` → الطلب 1 رمى `JSONDecodeError` بدون إغلاق، والطلب 2 (`B.opus`) استلم `{"audio": "A.opus", "has_speech": True}`!
+
+3. **[P2 — FD Leak + Cache/SHA-256 Gaps]**
+   - **تسريب واصفات ملفات (FDs):** عند موت الدايمون (`self._proc.poll() is not None` في `L358`) يتم استدعاء `_start_locked()` مباشرةً دون `self.close()` لإغلاق أنابيب العملية الميتة.
+   - **كاش SHA-256 الفاشل + تقييد الاسم (`L145-148`):** يتم حفظ البصمة الخاطئة في `_VERIFIED_SHAS[key] = digest` قبل رمي `ValueError`، فيبقى الرفض مخزناً بالذاكرة حتى لو تم إصلاح الملف على القرص أثناء عمل الدايمون. كما أن التحقق مشروط حرفياً بـ `model_path.name == "silero_vad.onnx"` (أي اسم ملف آخر يتجاوز التحقق).
+   - **تسرّب أطفال `ffmpeg` عند Timeout (`L368`):** `proc.kill()` يقتل الدايمون فقط دون مجموعة العمليات (Process Group).
+
+4. **[P1 — Queue Wipe Fail-Open + Cache Erasure] `engines/pipeline_orchestrator.py` و`engines/memory_compactor.py`**
+   - **تجاوز حماية `--force=False` عند خطأ قفل SQLite (`pipeline_orchestrator.py:106-129, 233`):** عند حدوث أي `sqlite3.Error` (مثل `database is locked`) أثناء فحص `progressed > 0` على `chk_con`، يقوم السطر `L128` (`except sqlite3.Error: pass`) بابتلاع الخطأ والمتابعة إلى `DELETE FROM queue_chats;` (`L233`)! كما توجد نافذة سباق (TOCTOU) بين إغلاق `chk_con` وفتح `BEGIN EXCLUSIVE` دون إعادة فحص التقدم داخل المعاملة الحصرية.
+   - **مسح كاش `ai_organized_json` (`engines/memory_compactor.py:178, 193` + `pipeline_orchestrator.py:585, 654`):** عند استدعاء `upsert_chat_memory(..., ai_organized=None)` (مثلاً في `dry_run=True` أو `quota_paused=True`)، يُكتب `ai_organized_json = ""` فوق الكاش المحفوظ مسبقاً.
+   - **إثبات عملي:** إدراج `ai_organized_json` طوله `53` حرفاً ثم استدعاء `upsert_chat_memory(..., ai_organized=None)` → تقلص الطول إلى `0` (مسح كامل للكاش).
+
+---
+
+## 3️⃣ فحص سياسة التطهير الموحدة (`guards/public_repo_sanitizer.py`, `engines/chat_organizer.py`, `archive/transcripts/*.md`)
+
+تم فحص جميع ملفات `archive/transcripts/*.md` (**56 ملفاً**):
+- ✅ **سياسة الحسابات التاريخية المغلقة محفوظة:** الإيميلات (`81` تطابق)، أرقام الهواتف (`287` تطابق)، وبيانات الدخول/فيسبوك التاريخية بقيت واضحة حسب السياسة، مع `0` أرقام قومية و`0` توكنات API داخل ملفات الـ transcripts الحالية.
+- ❌ **لكن توجد 5 ثغرات حقيقية ومثبتة في المطهّر والأرشيف العام:**
+
+1. **[P0 — Security Bypass] تجاوز كامل لحجب مفاتيح API السداسية (`DeepSeek` / `OpenRouter`)**
+   - **الموقع:** `guards/public_repo_sanitizer.py:21` (`SHIELD_PATTERNS`: `r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}\b"`).
+   - **السبب:** لأن `-` يعمل كحد كلمة `\b`، يقوم `_shield()` بحماية الجزء السداسي بعد `sk-` أو `sk-or-v1-` قبل تنفيذ قاعدة `token`، فتفشل القاعدة ويُعاد استرجاع المفتاح الحي حرفياً!
+   - **إثبات عملي:**
+     - `sanitize_public_text("KEY=[EXAMPLE_SK_TOKEN_REDACTED]")` → **تسرّب كامل (`leaked=True`, `hits=[]`)**.
+     - `sanitize_public_text("KEY=[EXAMPLE_SK_TOKEN_REDACTED]")` → **تسرّب كامل (`leaked=True`, `hits=[]`)**.
+
+2. **[P1 — Live Price Leaks] تسريب فعلي لأسعار دولارية ومصرية وخليجية داخل `archive/transcripts/*.md`**
+   - **الموقع:** `guards/public_repo_sanitizer.py:61-63, 75-81`.
+   - **النتائج الميدانية في الـ 56 ملفاً:**
+     - **56 تسريب دولار عربي (`دولار`)** لعدم إدراج `دولار|USDT|يورو|EUR` في `_CURRENCY_SUFFIX` (`L61`): مثل `21.91 دولار` في `chat_00004_id_417_snipe_trade.md:2191,2197,2202,2211,2227,2247`، و`15 دولار`/`5 دولار` (`:2022,2028,2351`)، و`100 دولار` (`:260,448`).
+     - **48 تسريب لاختصار الجنيه `ج`** (منيو أسعار كامل مكشوف!): `Rank 1 - 1800ج` حتى `Rank 5 - 500ج` و`تأهل فوت 100ج` في `chat_00004_id_417_snipe_trade.md:2782-2795` و`chat_00021_id_578_coins_fc.md:478-483`، و`٢٠٠ج` في `chat_00041_id_749_coins_fc.md:528`، و`٤٥ ج` في `chat_00021_id_578_coins_fc.md:53`.
+     - **بادئة `£` و`€` مفقودة في `cash_price_prefix` (`L76`):** تسرّب `£ 463.536` في `chat_00004_id_417_snipe_trade.md:1353`.
+     - **عملات خليجية ناقصة:** `د.ك`، `QAR`، `OMR`، `BHD`، `ر.ع`، `ر.ق` غير مغطاة.
+     - **أسعار عامية من رقمين (`ب 50` / `ب ٥٠`):** تسرّبت في `chat_00014_id_727_accounts_sharing.md:95,122,137` و`chat_00045_id_339_accounts_sharing.md:47` و`chat_00060_id_758_coins_fc.md:324` لأن `_PRICE_NUM` (`L43`) يشترط 3-5 أرقام.
+
+3. **[P1 — Logic Bug] تسرّب الأسعار بين `1900–2099` في النطاقات بسبب ترتيب `_shield`**
+   - **الموقع:** `guards/public_repo_sanitizer.py:25-28, 143-149`.
+   - **السبب:** `_YEAR_PRICE_BEFORE_RE` يبحث عن `[REDACTED_PRICE]` أثناء `_shield()` قبل تشغيل أي قاعدة حجب!
+   - **إثبات عملي:** `"المليون ب 1800 أو 2000"` ← يخرج `"المليون ب [REDACTED_PRICE] أو 2000"` (`2000` يتسرّب سليماً)، و`"بسعر 1850 - 1950"` ← `"بسعر [REDACTED_PRICE] - 1950"`.
+
+4. **[P1 — Citation & UI Tag Leaks] بقاء وسم `citation` مشوّه + 470 وسم واجهة في الأرشيف**
+   - **الموقع:** `guards/public_repo_sanitizer.py:67` + `archive/transcripts/`.
+   - **النتيجة الفعلية:**
+     - تسرب `[citation src="2"></citation]` في `chat_00021_id_578_coins_fc.md:676` لأن القوس الختامي `]` وليس `>`.
+     - وجود **470 وسم UI** غير مشمول بالقاعدة (`<box ...>`، `<divider .../>`، `<text ...>`) في ملفات مثل `chat_00004_id_417_snipe_trade.md:2903,3517` و`chat_00006_id_720_snipe_trade.md:75`.
+
+5. **[P2 — False Positives] إيجابيات كاذبة متبقية على أرقام غير سعرية**
+   - **الموقع:** `guards/public_repo_sanitizer.py:46-54` (`_NON_PRICE_SUFFIX`).
+   - **إثبات عملي:** `"الشاشة ب 120 فريم والنت ب 500 ميجا والحساب ب 1000 متابعين وب 300 طلب وب 2800 فيفا بوينت"` ← تتحول الأرقام الخمسة جميعها خطأً إلى `[REDACTED_PRICE]` (لغياب `فريم|ميجا|جيجا|فيفا بوينت|متابعين|طلب`).
+
+*(ملاحظة إيجابية: `engines/chat_organizer.py` يفوّض `_redact_sensitive` بنظافة لـ `public_repo_sanitizer`، وأي إصلاح في المطهّر سينعكس عليه تلقائياً.)*
+
+---
+
+## 4️⃣ مراجعة فصل الهوية وحارس الـ 100% (`persona_guard.py`, `bot_brain_builder.py`, `simulator.py`, `smart_sales_bot.py`, `settings.json`)
+
+- ✅ `engines/bot_brain_builder.py` يبني `zizo_persona_style.json` (الإصدار `2.0`) بهوية «سنيورة شهد / السنيورة (`#سنيورة_شهد`)» من `config/settings.json` بدون اسم «زيزو» كنص ردود.
+- ✅ **منطق استبعاد المزود تلقائياً يعمل بشكل سليم وظيفياً** (`persona_guard.py:184-230` + `simulator.py:397, 432-455`): بعد فشل أول يبقى المزود متاحاً (`excluded=False`) وينتقل للمزود البديل، وبعد فشلين متتاليين يُستبعد تلقائياً (`excluded=True`) ويسقط من `filter_compliant_providers`، ويعود بعد `reset_provider_persona_status`. *(ملاحظة ثانوية P2: `record_provider_persona_outcome` تفتقر لقفل عام عند التزامن بين عدة مستخدمين).*
+
+### ثغرات حقيقية ومثبتة في فصل الهوية:
+
+1. **[P0 — Direct «زيزو» Leak to Customers] تسريب صريح لاسم «زيزو» في بوت تليجرام الحي**
+   - **الموقع:** `telegram_bot/smart_sales_bot.py:137-147` و`177-186`.
+   - **المشكلة:** أوامر `/start` و`/help` **لا تتحقق من `chat_id == owner_id`** (بخلاف `/status` و`/brain` و`/loop` في السطر `149`)، فترسل لأي عميل يفتح البوت مباشرةً:
+     > `"أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀..."`
+   - كما أن ردود تحليل الصور (`L177-186` عبر `vr.analyze_image`) تُرسل للعميل مباشرة دون المرور على `evaluate_reply_persona`.
+
+2. **[P1 — Persona Guard Bypass] تجاوز حارس الـ 100% لـ «Zizo» الإنجليزية، إفصاح الـ AI، وأغلب صيغ المذكر الذاتي**
+   - **الموقع:** `config/settings.json:266-280` و`guards/persona_guard.py:44-53, 80-99`.
+   - **إثبات عملي (`evaluate_reply_persona` أعطت `compliant=True, score=1.0` لجميع الأمثلة التالية):**
+     - `"أهلاً بيك مع Zizo store في أي وقت"` ← **`Zizo` بالإنجليزية غير محظورة**.
+     - `"أنا ذكاء اصطناعي ومساعد آلي جاهز لخدمتك"` ← **تمر 100%** لأن القائمة تشترط `"بصفتي ذكاء اصطناعي"` أو `"كذكاء اصطناعي"` وتفتقر لـ `ذكاء اصطناعي` / `بوت` / `روبوت` / `مساعد آلي` / `ChatGPT` / `Gemini`.
+     - `"أنا جاهز ومتاح دلوقتي وأنا الوسيط بتاعك ومبسوط أساعدك"` ← **تمر 100%** لأن `self_masculine_patterns` تقتصر على 3 أنماط ضيقة فقط (حتى `"أنا الوسيط"` بـ `ال` و`"أنا جاهز/متاح/موجود/مبسوط/آسف/فاهم/مستعد/تاجر/مالك"` تتجاوزها بالكامل).
+
+---
+
+## 5️⃣ مراجعة `menu_catalog.py` و`business_menu_schema.json` و`tools_catalog` (35 أداة) و`FUTURE_ROADMAP.md`
+
+- ✅ **الفصل في خارطة المستقبل نظيف 100%:**
+  - لا يوجد أي استيراد أو تنفيذ فعلي لـ `Unsloth` أو `TRL / DPO / GRPO` أو `Actor-Critic` أو `PyTorch` أو `Whisper` أو `Baileys` في الكود التشغيلي (`engines/`, `guards/`, `telegram_bot/`, `voice_transcriber/vad_gate.py`, `cli.py`).
+  - `state/tools_catalog.json` (نسخة `2.0` — **35 أداة** كاملة بروابط أدلة) تصنّف بوضوح: `trl-actor-critic: deferred`، `unsloth-grpo-dpo: target`، `gemini-decision-1: deferred`، `jev-ai-pro: deferred`، `ten-vad: target`، `sherpa-onnx: benchmark`.
+  - `archive/knowledge/business_menu_schema.json` خالٍ تماماً من أي أسعار نقدية مختلقة (كل البنود تحمل `"[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"`).
+
+### ثغرتان وظيفيتان حقيقيتان في التقاط الأسئلة غير المغطاة:
+
+1. **[P2 — Dedup Failure] فشل إزالة تكرار الأسئلة المعلقة عند احتوائها على أي نص خاضع للتطهير**
+   - **الموقع:** `engines/menu_catalog.py:333, 342, 349, 358` (`log_pending_owner_question`).
+   - **المشكلة:** `norm_q` (`L333`) يُحسب من النص الخام، بينما يُخزَّن النص المطهّر `cleaned_q[:400]` (`L358`)، وعند فحص التكرار (`L349`) يُقارَن المخزّن المطهّر بـ `norm_q` الخام فلا يتطابقان أبداً!
+   - **إثبات عملي:** استدعاء `log_pending_owner_question` مرتين بنفس السؤال `"هل عندكم شحن ببجي ب 500 جنيه؟"` ← أنشأ سجلّين منفصلين (`PQ-0001` و`PQ-0002`، `deduped=False` في المرتين) بدلاً من زيادة `hits=2`.
+   - **الإصلاح:** حساب `norm_q = _norm_ar(cleaned_q[:400])` بعد التطهير.
+
+2. **[P2 — Dead Path in Live LLM Mode] عدم تسجيل الأسئلة غير المغطاة نهائياً عند عمل المزود الحي (`use_llm=True`)**
+   - **الموقع:** `telegram_bot/simulator.py:457-485`.
+   - **المشكلة:** `log_pending_owner_question` لا تُستدعى إلا داخل `if not reply_text:` (`L457`). بالتالي، في التشغيل الحي (`use_llm=True`) إذا أجاب `doko`/`shelby` على سؤال جديد غير موجود في البلاي بوك ولا في المنيو (`matched_sc is None and menu_hit is None`)، يُتخطى الفرع بالكامل ولا يُسجَّل السؤال أبداً في `state/pending_owner_questions.json`.
+   - *(ملاحظة تنظيمية صغيرة: يُفضّل إضافة `"trl-actor-critic"` إلى قائمة `tools_audit.deferred_tools` في `config/settings.json:307` لحمايتها آلياً مثل قضاة التحكيم).*
+
+---
+
+## ملخص الأولويات (Actionable Triage)
+
+| الأولوية | الملف والسطر | الملخص المباشر |
+|---|---|---|
+| **P0** | `guards/public_repo_sanitizer.py:21` | `SHIELD_PATTERNS` يحمي الجزء السداسي داخل `sk-...` فيُسرّب مفاتيح DeepSeek/OpenRouter دون حجب. |
+| **P0** | `telegram_bot/smart_sales_bot.py:137-147` | `/start` و`/help` بلا تحقق `owner_id` فتُرسل `"أهلاً يا زيزو! البوت..."` لأي عميل (وردود الصور تتجاوز حارس الهوية). |
+| **P1** | `voice_transcriber/vad_gate.py:322, 397` | `stderr=PIPE` بلا قارئ (Deadlock/Pipe hang مؤكد) + غياب `close()` عند `JSONDecodeError` (انزياح استجابات `stdout`). |
+| **P1** | `engines/pipeline_orchestrator.py:128` + `memory_compactor.py:193` | `except sqlite3.Error: pass` يُبطل حماية `--force=False` + `upsert_chat_memory(ai_organized=None)` يمسح كاش `ai_organized_json`. |
+| **P1** | `guards/public_repo_sanitizer.py:25-28, 61-81` + `archive/transcripts/*.md` | تسريب فعلي لـ 56 سعر دولار عربي + 48 سعر بـ `ج` + `£` + نطاقات `1900–2099` + `[citation...]` و470 وسم UI. |
+| **P1** | `guards/persona_guard.py` + `config/settings.json:266-280` | تمرير `Zizo` الإنجليزية و`"أنا ذكاء اصطناعي"` وأغلب صيغ المذكر (`جاهز/متاح/الوسيط/...`) بنتيجة `1.0`. |
+| **P2** | `engines/menu_catalog.py:333-358` + `telegram_bot/simulator.py:457-485` | فشل dedup للأسئلة المطهّرة + عدم تسجيل الأسئلة الجديدة عند نجاح رد الـ LLM الحي. |
+
+
+
+"C:\Users\USER\Downloads\workspace-01a241bc-20ae-7cfa-b11b-805ca0529fac"
+
+
+
+
+عايزك تشتغل رايح جاي دلوقتي كده وتظبط الدنيا كلها عشان هروح أصلي وهاجي. ظبط كل حاجة وعدل وظبط ونفذ وما ترجعليش دلوقتي عشان هروح أصلي وهاجي، عايز أرجع ألاقي الدنيا كلها خلصانة مخلصا مخلصة. ظبط كل حاجة حرفيًا، عايز أرجع ألاقي الدنيا كلها مش ناقصة أي حاجة نهائي. المهم إني ما ألاقيش أي نقطة خالص ناقصة خالص، عايز كل حاجة كده كاملة متكاملة وظبط الدنيا كلها.
+
+### 🤖 رد الوكيل (كامل حرفياً):
+تم تنفيذ وتقفيل حزمة DEC-015 استجابةً لجميع الثغرات المثبتة (P0/P1/P2) من تقارير المراجعة الخامسة، مع الحفاظ التام على تقدم الطابور (17,477/17,477 نص، 36/3682 ميديا، 887 فويس، 1,646 صورة) وبصفر لمس لملفات التحكيم المؤجلة أو CHANGELOG_DECISIONS.md:
+
+1) إغلاق P0 ثغرة تسريب sk- وتطهير 67 ملف أرشيف + FTS5:
+- تقييد hex shield داخل guards/public_repo_sanitizer.py بحدود (?<![A-Za-z0-9_-]) وعدم حماية مقاطع sk- / sk-or-v1-.
+- تغطية الدولار العربي (دولار)، الاختصار المصري (ج)، العملات £ و€ والخليجية (د.ك/QAR/OMR/BHD)، النطاقات السعرية (والأسعار من X إلى Y، 1800 أو 2000، 1850-1950)، والأسعار القصيرة مع حماية المواصفات (120 فريم، 500 ميجا، 1000 متابعين، 300 طلب، 2800 فيفا بوينت).
+- توسيع إزالة وسوم citation المربعة والهجينة وUI tags (<box>/<divider>/<text>) في المطهّر وفي vision_router.py.
+- توسيع sanitize_public_archive_files لفحص كل archive/transcripts/*.md وarchive/knowledge/*.json (67 ملفاً — نُقّي 32 ملفاً، والفحص الجاف بعدها 0 تسريبات) وتطهير مقتطفات search_memory_fts.
+
+2) إغلاق P0 تسرب «أهلاً يا زيزو!» في البوت وتقوية persona_guard.py:
+- تعديل telegram_bot/smart_sales_bot.py لعرض لوحة المالك زيزو فقط عند owner_id > 0 and chat_id == owner_id، واستقبال العملاء بهوية المتجر #سنيورة_شهد 👑، مع تطهير نصوص الفويس والصور وتمرير ردود الصور عبر evaluate_reply_persona.
+- توسيع config/settings.json وguards/persona_guard.py لتغطية Zizo بالإنجليزية، عبارات البوت/الذكاء الاصطناعي/النموذج اللغوي/المساعد الذكي/chatgpt/gemini، وصيغ المذكر الذاتي بفواصل حتى 3 كلمات والضمائر المتصلة مع RLock، ومنع simulator.py من إرسال أو حفظ أي fallback مخالف.
+
+3) تحصين دايمون Silero VAD وقفل queue_chats وكاش ai_organized_json:
+- تحديث voice_transcriber/vad_gate.py إلى stderr=DEVNULL وقتل شجرة العمليات (_kill_proc_tree)، إغلاق الدايمون عند أي JSONDecodeError لمنع stdout desync، إغلاق العمليات الميتة قبل إعادة التشغيل، وفحص SHA-256 لأي اسم ملف مخصص دون تخزين البصمات الفاشلة؛ مع إثبات اختباري لـ heavy stderr وreuse لنفس PID الدايمون على py -3.12 لموجتين WAV حقيقيتين.
+- في engines/pipeline_orchestrator.py وengines/memory_compactor.py: إزالة except sqlite3.Error: pass، فحص queue_chats وmedia_items داخل نفس BEGIN EXCLUSIVE، مطابقة seq_num AND chat_row_id في استرجاع الكاش، وعدم مسح ai_organized_json عند تمرير ai_organized=None.
+
+4) إصلاح menu_catalog.py واختطاف النوايا وأدلة الكتالوج:
+- تطبيع norm_q بعد التطهير في log_pending_owner_question لإصلاح dedup، وتسجيل الأسئلة المجهولة حتى في الوضع الحي use_llm=True، وعزل كلمة «مضمون/ضمان» العابرة عن خطف buy_coins وaccounts_sharing وتفضيل FAQ المطابق للنية (28/28 نوايا في evals).
+- إدراج trl-actor-critic في deferred_tools، تحديث رابط onnxruntime الحي (https://onnxruntime.ai)، وتوضيح شروط ترخيص ten-vad.
+- النتيجة النهائية بعد التعديل: 53/53 unittest، 28/28 evals، 0 أخطاء verify --public-repo، و35 أداة OK في tools-audit.
 
 ---

@@ -303,9 +303,12 @@ def lookup_menu_answer(
     best_faq: dict[str, Any] | None = None
     best_score = 0
     for faq in faqs:
+        faq_intent = str(faq.get("intent") or "")
+        if intent and intent not in {"general_support", ""} and faq_intent != intent:
+            continue
         kws = [str(k) for k in (faq.get("keywords") or []) if k]
         hits = sum(1 for kw in kws if _norm_ar(kw) in norm_u)
-        if intent and faq.get("intent") == intent and hits > 0:
+        if intent and faq_intent == intent and hits > 0:
             hits += 2
         if hits > best_score:
             best_score = hits
@@ -330,16 +333,21 @@ def log_pending_owner_question(
     detected_intent: str = "general_support",
 ) -> dict[str, Any]:
     """Append genuinely unknown customer questions (never trivial greetings) for owner review."""
-    norm_q = _norm_ar(question_text)
-    if len(norm_q) < 8 or norm_q in _TRIVIAL_GREETINGS:
+    raw_norm = _norm_ar(question_text)
+    if len(raw_norm) < 8 or raw_norm in _TRIVIAL_GREETINGS:
         return {"logged": False, "reason": "trivial_or_short"}
 
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     q_path = _pending_questions_path(root_path, settings)
 
-    # Redact secrets/tokens/phones even in internal queue so zero sensitive leak happens
+    # Redact secrets/tokens/phones/prices first so dedup compares normalized stored text consistently
     cleaned_q, _ = sanitize_public_text(question_text.strip())
+    stored_q = cleaned_q[:400]
+    norm_q = _norm_ar(stored_q)
+    if len(norm_q) < 4:
+        return {"logged": False, "reason": "trivial_or_short"}
+
     data = read_json(q_path, default={})
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
         data = {"schema_version": "1.0", "updated_at": "", "items": []}
@@ -355,7 +363,7 @@ def log_pending_owner_question(
 
     entry = {
         "question_id": f"PQ-{len(items) + 1:04d}",
-        "question_text": cleaned_q[:400],
+        "question_text": stored_q,
         "detected_intent": detected_intent,
         "sample_user_hash": f"u_{abs(int(user_id)) % 100000:05d}",
         "hits": 1,

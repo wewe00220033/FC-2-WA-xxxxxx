@@ -9,9 +9,12 @@ from __future__ import annotations
 
 import pathlib
 import re
+import threading
 from typing import Any
 
 from engines.store import atomic_write_json, load_settings, now_iso, read_json
+
+_SCORES_LOCK = threading.RLock()
 
 _LEAK_TAG_RE = re.compile(
     r"</?(?:citation|badge|AsyncImage|row|col|card|metric|system|developer|untrusted_chat_data|untrusted_customer_message)\b",
@@ -42,14 +45,31 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
         ),
         "forbidden_reply_phrases": list(
             raw.get("forbidden_reply_phrases")
-            or ["زيزو", "بصفتي ذكاء اصطناعي", "كذكاء اصطناعي", "كنموذج لغوي", "as an ai", "ai language model"]
+            or [
+                "زيزو",
+                "zizo",
+                "ذكاء اصطناعي",
+                "نموذج لغوي",
+                "مساعد ذكي",
+                "مساعد آلي",
+                "روبوت",
+                "chatgpt",
+                "gemini",
+                "as an ai",
+                "ai language model",
+            ]
+        ),
+        "forbidden_reply_patterns": list(
+            raw.get("forbidden_reply_patterns")
+            or [
+                r"(?:^|\s)(?:انا|أنا|بصفتي|بصفتى|اعتبرني)\s+(?:[^\s.،!؟\n]+\s+){0,3}(?:مجرد\s+)?(?:بوت|bot)(?![ةه\w\u0621-\u064A])"
+            ]
         ),
         "self_masculine_patterns": list(
             raw.get("self_masculine_patterns")
             or [
-                r"\b(?:انا|أنا)\s+(?:وسيط|ضامن)(?!ه|ة)\b",
-                r"\b(?:انا|أنا)\s+(?:مش\s+)?(?:عارف|متأكد)(?!ه|ة)\b",
-                r"\b(?:انا|أنا)\s+صاحب\s+المتجر\b",
+                r"(?:^|\s)(?:انا|أنا)\s+(?:[^\s.،!؟\n]+\s+){0,3}(?:مش\s+|غير\s+)?(?:ال)?(?:وسيط|ضامن|جاهز|متاح|موجود|مبسوط|اسف|آسف|عارف|فاهم|متأكد|متاكد|مستعد|مستني|مسؤول|تاجر|مالك|صاحب\s+المتجر)(?![ةه\w\u0621-\u064A])",
+                r"(?:^|\s)(?:انا\s+|أنا\s+)?(?:وسيطك|ضامنك|اخوك|أخوك|مستنيك)(?![ةه\w\u0621-\u064A])",
             ]
         ),
         "min_compliance_score": float(raw.get("min_compliance_score", 1.0)),
@@ -85,17 +105,31 @@ def evaluate_reply_persona(
                     }
                 )
 
-        for pat_str in cfg["self_masculine_patterns"]:
+        for fpat_str in cfg["forbidden_reply_patterns"]:
             try:
-                pat = re.compile(str(pat_str))
+                fpat = re.compile(str(fpat_str), re.IGNORECASE)
             except re.error:
                 continue
-            m = pat.search(raw)
+            fm = fpat.search(norm_reply) or fpat.search(raw)
+            if fm:
+                violations.append(
+                    {
+                        "code": "FORBIDDEN_IDENTITY_CLAIM",
+                        "detail": f"ادعاء آلي/مخالف لهوية {cfg['owner_name']}: {fm.group(0).strip()!r}",
+                    }
+                )
+
+        for pat_str in cfg["self_masculine_patterns"]:
+            try:
+                pat = re.compile(str(pat_str), re.IGNORECASE)
+            except re.error:
+                continue
+            m = pat.search(norm_reply) or pat.search(raw)
             if m:
                 violations.append(
                     {
                         "code": "SELF_MASCULINE_SLIP",
-                        "detail": f"صيغة مذكر ذاتية تخالف أسلوب {cfg['owner_name']}: {m.group(0)!r}",
+                        "detail": f"صيغة مذكر ذاتية تخالف أسلوب {cfg['owner_name']}: {m.group(0).strip()!r}",
                     }
                 )
 
@@ -198,49 +232,51 @@ def record_provider_persona_outcome(
     p_cfg = persona_config(cfg_all)
     threshold = int(p_cfg["max_consecutive_failures"])
 
-    path = _scores_path(root_path, cfg_all)
-    ledger = load_persona_scores(root_path, settings=cfg_all)
-    providers = ledger.setdefault("providers", {})
-    rec = providers.setdefault(
-        provider,
-        {
-            "passes": 0,
-            "failures": 0,
-            "consecutive_failures": 0,
-            "excluded": False,
-            "last_violations": [],
-            "updated_at": "",
-        },
-    )
-    if passed:
-        rec["passes"] = int(rec.get("passes", 0)) + 1
-        rec["consecutive_failures"] = 0
-        rec["excluded"] = False
-        rec["last_violations"] = []
-    else:
-        rec["failures"] = int(rec.get("failures", 0)) + 1
-        rec["consecutive_failures"] = int(rec.get("consecutive_failures", 0)) + 1
-        rec["excluded"] = int(rec["consecutive_failures"]) >= threshold
-        rec["last_violations"] = [str(v.get("code", "") + ":" + v.get("detail", ""))[:120] for v in (violations or [])[:5]]
-    rec["updated_at"] = now_iso()
-    ledger["updated_at"] = rec["updated_at"]
-    atomic_write_json(path, ledger)
-    return dict(rec)
+    with _SCORES_LOCK:
+        path = _scores_path(root_path, cfg_all)
+        ledger = load_persona_scores(root_path, settings=cfg_all)
+        providers = ledger.setdefault("providers", {})
+        rec = providers.setdefault(
+            provider,
+            {
+                "passes": 0,
+                "failures": 0,
+                "consecutive_failures": 0,
+                "excluded": False,
+                "last_violations": [],
+                "updated_at": "",
+            },
+        )
+        if passed:
+            rec["passes"] = int(rec.get("passes", 0)) + 1
+            rec["consecutive_failures"] = 0
+            rec["excluded"] = False
+            rec["last_violations"] = []
+        else:
+            rec["failures"] = int(rec.get("failures", 0)) + 1
+            rec["consecutive_failures"] = int(rec.get("consecutive_failures", 0)) + 1
+            rec["excluded"] = int(rec["consecutive_failures"]) >= threshold
+            rec["last_violations"] = [str(v.get("code", "") + ":" + v.get("detail", ""))[:120] for v in (violations or [])[:5]]
+        rec["updated_at"] = now_iso()
+        ledger["updated_at"] = rec["updated_at"]
+        atomic_write_json(path, ledger)
+        return dict(rec)
 
 
 def reset_provider_persona_status(root: str | pathlib.Path, provider: str | None = None) -> dict[str, Any]:
     """Manually re-enable one or all excluded providers after prompt/model tuning."""
     root_path = pathlib.Path(root).resolve()
     cfg_all = load_settings(root_path)
-    path = _scores_path(root_path, cfg_all)
-    ledger = load_persona_scores(root_path, settings=cfg_all)
-    providers = ledger.setdefault("providers", {})
-    targets = [provider] if provider else list(providers.keys())
-    for p in targets:
-        if p in providers and isinstance(providers[p], dict):
-            providers[p]["consecutive_failures"] = 0
-            providers[p]["excluded"] = False
-            providers[p]["updated_at"] = now_iso()
-    ledger["updated_at"] = now_iso()
-    atomic_write_json(path, ledger)
-    return ledger
+    with _SCORES_LOCK:
+        path = _scores_path(root_path, cfg_all)
+        ledger = load_persona_scores(root_path, settings=cfg_all)
+        providers = ledger.setdefault("providers", {})
+        targets = [provider] if provider else list(providers.keys())
+        for p in targets:
+            if p in providers and isinstance(providers[p], dict):
+                providers[p]["consecutive_failures"] = 0
+                providers[p]["excluded"] = False
+                providers[p]["updated_at"] = now_iso()
+        ledger["updated_at"] = now_iso()
+        atomic_write_json(path, ledger)
+        return ledger

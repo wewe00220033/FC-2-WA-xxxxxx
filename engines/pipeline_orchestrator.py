@@ -82,6 +82,39 @@ def _open_pipeline_db(db_path: pathlib.Path) -> sqlite3.Connection:
     return con
 
 
+def _inspect_existing_queue_progress(con: sqlite3.Connection) -> tuple[int, int, int, int, int, int]:
+    """Return (progressed_chats, progressed_media, total_q, text_cnt, media_cnt, biz_cnt) safely."""
+    has_qc = int(
+        con.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='queue_chats'").fetchone()[0]
+    )
+    has_mi = int(
+        con.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='media_items'").fetchone()[0]
+    )
+    progressed_chats = (
+        int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE status != 'pending'").fetchone()[0])
+        if has_qc
+        else 0
+    )
+    progressed_media = (
+        int(
+            con.execute(
+                "SELECT COUNT(*) FROM media_items WHERE status IN ('done', 'untranscribable_empty')"
+            ).fetchone()[0]
+        )
+        if has_mi
+        else 0
+    )
+    total_q = int(con.execute("SELECT COUNT(*) FROM queue_chats").fetchone()[0]) if has_qc else 0
+    text_cnt = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue'").fetchone()[0]) if has_qc else 0
+    media_cnt = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue'").fetchone()[0]) if has_qc else 0
+    biz_cnt = (
+        int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND priority_tier=1").fetchone()[0])
+        if has_qc
+        else 0
+    )
+    return progressed_chats, progressed_media, total_q, text_cnt, media_cnt, biz_cnt
+
+
 def build_sequential_queues(
     root: str | pathlib.Path,
     *,
@@ -91,7 +124,7 @@ def build_sequential_queues(
     """
     Merge @lid chats via jid_map (25,340+ rows) and assign strict oldest-first sequential
     numbers (01, 02, 03...) across dual queues: text_queue and media_queue.
-    Refuses to wipe an already-progressed `queue_chats` table unless `force=True`.
+    Refuses to wipe an already-progressed queue or completed media cache unless `force=True`.
     """
     import json
 
@@ -106,27 +139,18 @@ def build_sequential_queues(
     if (not force) and pipe_db_path.is_file():
         chk_con = sqlite3.connect(f"file:{pipe_db_path.as_posix()}?mode=ro", uri=True)
         try:
-            has_qc = chk_con.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='queue_chats'"
-            ).fetchone()[0]
-            if has_qc:
-                progressed = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE status != 'pending'").fetchone()[0])
-                if progressed > 0:
-                    total_q = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats").fetchone()[0])
-                    text_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue'").fetchone()[0])
-                    media_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue'").fetchone()[0])
-                    biz_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND priority_tier=1").fetchone()[0])
-                    return {
-                        "pipeline_db": str(pipe_db_path),
-                        "skipped_existing_queues": True,
-                        "progressed_chats": progressed,
-                        "total_canonical_chats": total_q,
-                        "text_queue_count": text_cnt,
-                        "media_queue_count": media_cnt,
-                        "business_media_priority_count": biz_cnt,
-                    }
-        except sqlite3.Error:
-            pass
+            p_chats, p_media, total_q, text_cnt, media_cnt, biz_cnt = _inspect_existing_queue_progress(chk_con)
+            if p_chats > 0 or p_media > 0:
+                return {
+                    "pipeline_db": str(pipe_db_path),
+                    "skipped_existing_queues": True,
+                    "progressed_chats": p_chats,
+                    "progressed_media_items": p_media,
+                    "total_canonical_chats": total_q,
+                    "text_queue_count": text_cnt,
+                    "media_queue_count": media_cnt,
+                    "business_media_priority_count": biz_cnt,
+                }
         finally:
             chk_con.close()
     src_con = sqlite3.connect(f"file:{src_db}?mode=ro", uri=True)
@@ -230,6 +254,19 @@ def build_sequential_queues(
     merged_lids_total = 0
     try:
         p_con.execute("BEGIN EXCLUSIVE;")
+        p_chats, p_media, total_q, text_cnt_ex, media_cnt_ex, biz_cnt_ex = _inspect_existing_queue_progress(p_con)
+        if (not force) and (p_chats > 0 or p_media > 0):
+            p_con.rollback()
+            return {
+                "pipeline_db": str(pipe_db_path),
+                "skipped_existing_queues": True,
+                "progressed_chats": p_chats,
+                "progressed_media_items": p_media,
+                "total_canonical_chats": total_q,
+                "text_queue_count": text_cnt_ex,
+                "media_queue_count": media_cnt_ex,
+                "business_media_priority_count": biz_cnt_ex,
+            }
         p_con.execute("DELETE FROM queue_chats;")
         rows_to_insert: list[tuple[Any, ...]] = []
         for idx, rec in enumerate(ordered, 1):
@@ -446,8 +483,9 @@ def run_queue_batch(
             if has_mm:
                 existing_mi: dict[int, tuple[str, str, str, str, str]] = {}
                 for mi_id, mi_st, mi_raw, mi_pol, mi_prov, mi_mod in p_con.execute(
-                    "SELECT msg_id, status, raw_text, polished_text, provider, model FROM media_items WHERE queue_seq_num = ?",
-                    (int(seq_num),),
+                    "SELECT msg_id, status, raw_text, polished_text, provider, model FROM media_items "
+                    "WHERE queue_seq_num = ? OR chat_row_id = ?",
+                    (int(seq_num), int(cid)),
                 ).fetchall():
                     existing_mi[int(mi_id)] = (str(mi_st), str(mi_raw), str(mi_pol), str(mi_prov), str(mi_mod))
 
@@ -534,6 +572,8 @@ def run_queue_batch(
                                     raw_text, polished_text, provider, model, error_note, updated_at
                                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                                 ON CONFLICT(msg_id) DO UPDATE SET
+                                    queue_seq_num = excluded.queue_seq_num,
+                                    chat_row_id = excluded.chat_row_id,
                                     status = excluded.status, raw_text = excluded.raw_text,
                                     polished_text = excluded.polished_text, provider = excluded.provider,
                                     model = excluded.model, error_note = excluded.error_note,
@@ -582,8 +622,8 @@ def run_queue_batch(
                 if chat_organize_fn is None:
                     try:
                         mem_row = p_con.execute(
-                            "SELECT ai_organized_json FROM chat_memories WHERE seq_num = ?",
-                            (int(seq_num),),
+                            "SELECT ai_organized_json FROM chat_memories WHERE seq_num = ? AND chat_row_id = ?",
+                            (int(seq_num), int(cid)),
                         ).fetchone()
                         if mem_row and mem_row[0]:
                             cached_org = json.loads(str(mem_row[0]))
@@ -753,7 +793,10 @@ def search_memory_fts(
                 "compacted_count": int(r[4]),
             }
             if include_snippets:
-                item["snippet"] = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", str(r[5] or "")[:240])
+                from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
+
+                safe_snip, _ = sanitize_public_text(str(r[5] or "")[:240], rules=active_public_rules(root_path))
+                item["snippet"] = safe_snip
             out.append(item)
         return out
     finally:

@@ -69,11 +69,10 @@
 
 ## 2) استخراج كل البيانات الظاهرة
 
-<box border radius="lg" padding={3} gap={3}>
   **النص الإنجليزي الظاهر بالصورة:**
 
-  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
-  <divider color="subtle"/>
+  [REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash
+  
   **البيانات المستخرجة بدقة:**
 
   | البيان | القيمة |
@@ -90,13 +89,12 @@
   | التطبيق | Ana Vodafone App |
   | رابط الخدمة | http://vf.eg/vfcash |
 
-  <divider color="subtle"/>
+  
   **المنصة:** Vodafone Cash – مصر.
 
   **حساب المرسل:** غير ظاهر بالصورة.
 
   **اسم المستلم:** غير ظاهر بالصورة.
-</box>
 
 ## 3) الملخص التجاري لصاحب الشغل
 
@@ -348,11 +346,10 @@
 
 ## 2) استخراج كل البيانات الظاهرة
 
-<box border radius="lg" padding={3} gap={3}>
   **النص الإنجليزي الظاهر بالصورة:**
 
-  <text color="default" size="sm">[REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash</text>
-  <divider color="subtle"/>
+  [REDACTED_PRICE] was successfully transferred to 01094591331. transfer fee is [REDACTED_PRICE]. your current wallet balance is [REDACTED_PRICE]. Trx date: 11-06-23 00:57 Trx ID 003650933946. View your transaction history on Ana Vodafone App to track your spending: http://vf.eg/vfcash
+  
   **البيانات المستخرجة بدقة:**
 
   | البيان | القيمة |
@@ -369,13 +366,12 @@
   | التطبيق | Ana Vodafone App |
   | رابط الخدمة | http://vf.eg/vfcash |
 
-  <divider color="subtle"/>
+  
   **المنصة:** Vodafone Cash – مصر.
 
   **حساب المرسل:** غير ظاهر بالصورة.
 
   **اسم المستلم:** غير ظاهر بالصورة.
-</box>
 
 ## 3) الملخص التجاري لصاحب الشغل
 
@@ -1266,5 +1262,5 @@
 
 ## ملاحظات مهمة
 
-- **الرقم 18-1 مش متوافق مع نظام الـ Finals المنشور**: الـ Finals فيه حد أقصى **15 ماتش** في الجولة، وده معناه إن الشاشة دي ممكن تكون من نظام مختلف أو من جولة سابقة أو إن العداد اتعرض بشكل مختلف. [[citation src="1"]] لازم تتأكد من الأرقام قبل ما تعتمد عليها في أي قرار تجاري.
+- **الرقم 18-1 مش متوافق مع نظام الـ Finals المنشور**: الـ Finals فيه حد أقصى **15 ماتش** في الجولة، وده معناه إن الشاشة دي ممكن تكون من نظام مختلف أو من جولة سابقة أو إن العداد اتعرض بشكل مختلف. لازم تتأكد من الأرقام قبل ما تعتمد عليها في أي قرار تجاري.
 - **تحقق من الحساب قبل أي تعامل**: الصورة مش فيها اسم اللاعب ولا الـ Gamertag ولا المنصة، فمايصحش تربطها بحساب معين من غير دليل إضافي.

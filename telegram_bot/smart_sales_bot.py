@@ -19,6 +19,8 @@ if str(ROOT) not in sys.path:
 
 from engines.store import load_settings, read_json, resolve_cfg_path  # noqa: E402
 from engines.vision_router import VisionRouter  # noqa: E402
+from guards.persona_guard import evaluate_reply_persona, persona_config  # noqa: E402
+from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text  # noqa: E402
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 
 
@@ -135,14 +137,31 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                     _tg_post(token, "sendChatAction", {"chat_id": chat_id, "action": "typing"}, timeout=10)
 
                     if text in {"/start", "/help"}:
-                        reply = (
-                            "أهلاً يا زيزو! البوت الذكي التجريبي شغّال ومربوط باللوب وذاكرة FTS5 🚀\n\n"
-                            "أوامر المتابعة الخاصة بيك:\n"
-                            "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
-                            "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
-                            "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
-                            "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
-                        )
+                        if owner_id > 0 and chat_id == owner_id:
+                            reply = (
+                                "أهلاً يا زيزو! لوحة تحكم المتجر شغّالة ومربوطة باللوب وذاكرة FTS5 🚀\n\n"
+                                "أوامر المتابعة الخاصة بيك:\n"
+                                "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
+                                "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
+                                "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
+                                "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
+                            )
+                        else:
+                            p_cfg = persona_config(settings)
+                            q_txt = "\n".join(p_cfg["onboarding_questions"])
+                            cand_welcome = (
+                                f"أهلاً بحضرتك في متجر {p_cfg['store_name']} ({p_cfg['handle']}) 👑\n"
+                                "أنا تحت أمرك في بيع وشراء كوينز EA FC، الحسابات والتضمين (Full / Primary / Secondary)، "
+                                "ومباريات FUT Champions وكروت الستور.\n\n"
+                                "عشان نبدأ فوراً بدون أي تأخير، ابعتلي:\n"
+                                f"{q_txt}"
+                            )
+                            chk = evaluate_reply_persona(cand_welcome, settings=settings, intent="welcome")
+                            reply = (
+                                cand_welcome
+                                if chk["compliant"]
+                                else f"نورتني مكانك {p_cfg['handle']} 👑\n{q_txt}"
+                            )
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         continue
 
@@ -166,10 +185,11 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                             vres = process_voice_item_guarded(vp, allow_api_calls=True)
                         spoken = (vres.get("polished") or vres.get("raw") or "").strip()
                         if spoken:
+                            safe_spoken, _ = sanitize_public_text(spoken, rules=active_public_rules(root_path))
                             ans = generate_smart_reply(root_path, user_id=chat_id, user_text=spoken, use_llm=True)
-                            reply = f"🎧 اللي فهمته من الفويس:\n«{spoken}»\n\n💬 الرد:\n{ans['reply']}"
+                            reply = f"🎧 اللي وصلني من الفويس:\n«{safe_spoken}»\n\n💬 الرد:\n{ans['reply']}"
                         else:
-                            reply = f"⚠️ تعذر تفريغ الفويس لحظياً ({vres.get('error', 'quota')}). ابعتلي رسالة نصية وهساعدك فوراً!"
+                            reply = "⚠️ تعذر تفريغ الفويس لحظياً؛ ابعتلي الرسالة كتابةً وهساعدك فوراً — #سنيورة_شهد 👑"
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         print(f"[BOT] Voice reply sent to chat_id={chat_id}", flush=True)
                         continue
@@ -178,12 +198,20 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         best_photo = msg["photo"][-1]
                         with tempfile.TemporaryDirectory() as tmpd:
                             ip = _tg_download_file(token, best_photo["file_id"], pathlib.Path(tmpd) / "tg_photo.jpg")
-                            q_img = caption or "افحص هذه الصورة/الإيصال بدقة واستخرج التفاصيل المفيدة للرد على العميل بالعامية المصرية."
+                            q_img = caption or "افحصي هذه الصورة/الإيصال بدقة واستخرجي التفاصيل المفيدة للرد على العميل بالعامية المصرية الأنثوية بأسلوب سنيورة شهد."
                             v_ans = vr.analyze_image(ip, question=q_img)
                         if v_ans.get("status") == "done":
-                            reply = f"👁️ قراءة الصورة ({v_ans.get('provider')}):\n{v_ans.get('text')}"
+                            raw_v_txt = str(v_ans.get("text") or "").strip()
+                            safe_v_txt, _ = sanitize_public_text(raw_v_txt, rules=active_public_rules(root_path))
+                            cand_photo_reply = f"﮼تمام ✅ استلمت الصورة وده الملخص:\n{safe_v_txt}\n\n#سنيورة_شهد 👑"
+                            p_chk = evaluate_reply_persona(cand_photo_reply, settings=settings, intent="photo_analysis")
+                            reply = (
+                                cand_photo_reply
+                                if p_chk["compliant"]
+                                else "﮼تمام ✅ استلمت الصورة وجاري مراجعة التفاصيل والرد عليك فوراً — نورتني مكانك #سنيورة_شهد 👑"
+                            )
                         else:
-                            reply = "⚠️ تعذر قراءة الصورة حالياً من المزودين؛ ابعتلي التفاصيل نصاً وهساعدك فوراً."
+                            reply = "⚠️ تعذر قراءة الصورة حالياً؛ ابعتلي التفاصيل كتابةً وهساعدك فوراً — #سنيورة_شهد 👑"
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         print(f"[BOT] Photo reply ({v_ans.get('provider')}) sent to chat_id={chat_id}", flush=True)
                         continue

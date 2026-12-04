@@ -55,13 +55,47 @@ class TestMenuCatalog(unittest.TestCase):
             skip = log_pending_owner_question(troot, user_id=101, question_text="السلام عليكم")
             self.assertFalse(skip["logged"])
 
-            # Genuine unknown question gets logged and deduped
-            r1 = log_pending_owner_question(troot, user_id=101, question_text="بتشحنوا شدات ببجي باليورو؟")
-            r2 = log_pending_owner_question(troot, user_id=202, question_text="بتشحنوا شدات ببجي باليورو؟")
+            # Genuine unknown question with price redaction gets logged and deduped reliably
+            r1 = log_pending_owner_question(troot, user_id=101, question_text="هل عندكم شحن ببجي ب 500 جنيه؟")
+            r2 = log_pending_owner_question(troot, user_id=202, question_text="هل عندكم شحن ببجي ب 500 جنيه؟")
             self.assertTrue(r1["logged"])
             self.assertFalse(r1["deduped"])
             self.assertTrue(r2["deduped"])
             self.assertEqual(r2["hits"], 2)
+
+    def test_safety_keyword_does_not_hijack_buy_or_accounts_and_live_llm_logs_unknown(self) -> None:
+        from unittest import mock
+        from telegram_bot.simulator import generate_smart_reply
+
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = self._prep_temp_root(tmp)
+            sync_business_menu_catalog(troot)
+            shutil.copy2(
+                ROOT / "archive" / "knowledge" / "smart_qa_playbook.json",
+                troot / "archive" / "knowledge" / "smart_qa_playbook.json",
+            )
+
+            res_buy = generate_smart_reply(troot, user_id=301, user_text="عايز اشتري كوينز بس يكون مضمون", use_llm=False)
+            self.assertEqual(res_buy["intent"], "buy_coins")
+
+            res_acc = generate_smart_reply(troot, user_id=302, user_text="عايز اشتري اكونت فيفا وعندكم ضمان؟", use_llm=False)
+            self.assertEqual(res_acc["intent"], "accounts_sharing")
+            self.assertIn("Primary", res_acc["reply"])
+
+            class FakeRouter:
+                def ask_text_with_failover(self, prompt_text: str, *, preferred_provider=None, allowed_providers=None):
+                    return {
+                        "ok": True,
+                        "text": "﮼تمام ✅ نورتني مكانك #سنيورة_شهد 👑 هراجعلك التفاصيل الخاصة بالطلب وأردلك فوراً.",
+                        "provider": "doko",
+                    }
+
+            with mock.patch("engines.vision_router.VisionRouter.from_project", return_value=FakeRouter()):
+                generate_smart_reply(troot, user_id=303, user_text="بتشحنوا جواهر فري فاير بالفيزا؟", use_llm=True)
+
+            pq_doc = json.loads((troot / "state" / "pending_owner_questions.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(pq_doc["items"]), 1)
+            self.assertIn("فري فاير", pq_doc["items"][0]["question_text"])
 
 
 if __name__ == "__main__":

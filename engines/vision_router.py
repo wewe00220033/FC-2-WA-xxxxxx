@@ -97,9 +97,11 @@ class VisionRouter:
 
     @staticmethod
     def _clean_provider_text(raw_text: str) -> str:
-        """Strip provider UI/JSX/citation tags and redact 14-digit Egyptian National IDs."""
+        """Strip provider UI/JSX/citation tags (including bracket/malformed variants) and redact 14-digit National IDs."""
         txt = re.sub(r"<citation\b[^>]*>.*?</citation>", "", raw_text or "", flags=re.IGNORECASE | re.DOTALL)
-        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", "", txt, flags=re.IGNORECASE).strip()
+        txt = re.sub(r"\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)", "", txt, flags=re.IGNORECASE | re.DOTALL)
+        txt = re.sub(r"(?:\(\s*)?\[{1,2}\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?", "", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text)\b[^>]*>", "", txt, flags=re.IGNORECASE).strip()
         txt = re.sub(r"\n{3,}", "\n\n", txt)
         return re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
 

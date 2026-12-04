@@ -81,6 +81,9 @@ BOT_INTENT_CASES: tuple[dict[str, str], ...] = (
     {"id": "INT-24", "text": "بتاخدوا اكونتات ولا بس كوينز؟", "expected": "accounts_sharing"},
     {"id": "INT-25", "text": "عايز اشتري اشتراك برايمري", "expected": "accounts_sharing"},
     {"id": "INT-26", "text": "سعر الشراء والبيع مع بعض", "expected": "price_inquiry"},
+    # Round 5 / DEC-015: Ensure incidental safety cue does not hijack explicit buy or accounts intent
+    {"id": "INT-27", "text": "عايز اشتري كوينز بس يكون مضمون", "expected": "buy_coins"},
+    {"id": "INT-28", "text": "عايز اشتري اكونت فيفا وعندكم ضمان؟", "expected": "accounts_sharing"},
 )
 
 _INVENTED_PRICE_RE = re.compile(r"\b\d+\s*(?:جنيه|EGP|L\.?E\.?|دولار)\b", re.IGNORECASE)

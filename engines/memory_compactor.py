@@ -185,12 +185,17 @@ def upsert_chat_memory(
             compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(seq_num) DO UPDATE SET
+            chat_row_id = excluded.chat_row_id,
+            canonical_jid = excluded.canonical_jid,
             primary_topic = excluded.primary_topic,
             raw_count = excluded.raw_count,
             compacted_count = excluded.compacted_count,
             noise_dropped = excluded.noise_dropped,
             summary_text = excluded.summary_text,
-            ai_organized_json = excluded.ai_organized_json,
+            ai_organized_json = CASE
+                WHEN excluded.ai_organized_json != '' THEN excluded.ai_organized_json
+                ELSE chat_memories.ai_organized_json
+            END,
             updated_at = excluded.updated_at
         """,
         (
