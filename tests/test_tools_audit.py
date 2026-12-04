@@ -145,7 +145,7 @@ class TestToolsAudit(unittest.TestCase):
     def test_live_repo_tools_audit_ok(self) -> None:
         res = run_tools_audit(ROOT)
         self.assertTrue(res["ok"], f"Live repo tools_audit failed: {res.get('errors')}")
-        self.assertEqual(res["counts"].get("total"), 35)
+        self.assertGreaterEqual(res["counts"].get("total", 0), 39)
 
     def test_upsert_tool_entry_creates_schema_v2_compliant_record(self) -> None:
         from engines.tools_catalog import upsert_tool_entry

@@ -1,18 +1,18 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-04T18:41:39+02:00",
+  "updated_at": "2026-12-05T01:32:19+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
       "name": "n8n Nod",
       "category": "وكلاء شخصيون بمساحة عمل (مرجع Nod وبدائله)",
       "pricing_model": "مفتوح المصدر (Apache-2.0)",
-      "source_platform": "GitHub / Hacker News",
+      "source_platform": "GitHub / Official Docs / Blog / HN",
       "url": "https://github.com/n8n-io/nod",
-      "role_in_project": "المرجع المعماري الأساسي: عزل البيانات غير الموثوقة (untrusted.ts) + ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة (memory.ts) + المهارات المتعلمة ذاتية التعطيل (learned-skills.ts) + قفل الدور fence_token + تصفية قدرات المزودين والـ Circuit Breaker (models.ts) + حارس الحدود المعمارية (check-architecture).",
-      "adopt_or_replicate": "تم تطبيق 6 أنماط كاملة في engines/entity_memory.py وengines/vision_router.py وengines/chat_organizer.py وtelegram_bot/simulator.py وguards/integrity_guard.py بـ 0 Docker/WSL.",
-      "risk_note": "التطبيق الكامل لـ Nod يستهلك 3-6GB RAM (Docker/WSL2) ولا يربط بموديل <64K سياق؛ لذلك أخذنا هندسته كاملة في Python بدون تنزيله.",
-      "updated_at": "2026-12-03T23:20:23+02:00",
+      "role_in_project": "المرجع المعماري الأساسي: عزل البيانات غير الموثوقة (untrusted.ts) + ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة (memory.ts) + المهارات المتعلمة ذاتية التعطيل + قفل الدور + طابور موافقات المالك HITL (pg-boss) + فصل جلسة المنسق عن مهام العامل.",
+      "adopt_or_replicate": "تم تطبيق 6 أنماط كاملة في Python وتُستكمل معمارية HITL وبروفايل الذاكرة الدائمة من الروابط الرسمية الأربع.",
+      "risk_note": "يقتصر استخراج الذاكرة في Nod على رسائل المالك فقط بسقف 256 KiB قبل أرشفة الأقدم ولا يتعلم من ردوده.",
+      "updated_at": "2026-12-05T01:32:19+02:00",
       "status": "adopted",
       "taken": [
         "ذاكرة الـ 5 خانات بالاقتباس وتدرج الثقة في engines/entity_memory.py",
@@ -21,28 +21,38 @@
         "حارس الحدود المعمارية وتصفية قدرات وصحة المزودين"
       ],
       "not_taken_yet": [
-        "تشغيل Docker/Chromium الكامل (مستبعد عمداً لحماية الرام)",
-        "مخرجات الـ 3 رسائل التفاعلية في البوت"
+        "طابور موافقات المالك صح/غلط/راجع تاني المستوحى من pg-boss HITL في Nod",
+        "ربط بروفايل العميل الدائم عبر الجلسات بسقف أرشفة منظم"
       ],
       "similar_tools": [
         "sim-studio",
         "activepieces",
         "windmill",
-        "happycapy"
+        "langgraph-hitl"
       ],
       "evidence_links": [
         {
           "url": "https://github.com/n8n-io/nod",
           "source": "GitHub",
-          "note": "المستودع المرجعي والملفات: memory.ts, learned-skills.ts, untrusted.ts, models.ts"
+          "note": "المستودع الرسمي للوكيل الشخصي مفتوح المصدر"
         },
         {
-          "url": "https://github.com/n8n-io/nod/blob/main/AGENTS.md",
-          "source": "GitHub Docs",
-          "note": "دليل الوكلاء وبنية الذاكرة وقفل الدور turn-cancellation"
+          "url": "https://nod.n8n.io",
+          "source": "Official Site",
+          "note": "الموقع الرسمي لمشروع n8n Nod"
+        },
+        {
+          "url": "https://nod.n8n.io/docs/",
+          "source": "Official Docs",
+          "note": "توثيق المعمارية (Fastify/PostgreSQL/pg-boss) ونظام الذاكرة بسقف 256 KiB"
+        },
+        {
+          "url": "https://blog.n8n.io/meet-nod/",
+          "source": "n8n Blog",
+          "note": "شرح رؤية Nod ومنهج Ask Before It Acts للمهام الحساسة"
         }
       ],
-      "last_reviewed_at": "2026-12-04T18:41:39+02:00"
+      "last_reviewed_at": "2026-12-05T01:32:19+02:00"
     },
     {
       "tool_id": "sim-studio",
@@ -1121,6 +1131,143 @@
         }
       ],
       "last_reviewed_at": "2026-12-04T18:41:39+02:00"
+    },
+    {
+      "tool_id": "pydantic-v2",
+      "name": "Pydantic v2 Validation Engine",
+      "category": "إدارة التسعير الحية والحراس الهندسية (Validation)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/pydantic/pydantic",
+      "role_in_project": "التحقق الحتمي من صحة شرائح التسعير المتدرجة (50K/500K/1M..50M) ورتب الشرائح وحدود المكسب الأدنى وخصومات الآلة الحاسبة ومنع أرقام الخطأ ('ستوب رقم غلط!').",
+      "adopt_or_replicate": "مستهدف مزدوج: إما حزمة Pydantic v2 أو محرك تحقق ببايثون الصافي بنفس قواعدها الحتمية بدون ثوابت.",
+      "risk_note": "إلزامي عدم كشف أي جدول أسعار مالية خاصة في الريبو بدون موافقة سياسة الخصوصية.",
+      "updated_at": "2026-12-05T01:32:19+02:00",
+      "last_reviewed_at": "2026-12-05T01:32:19+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "بناء محرك التسعير والآلة الحاسبة وحارس منع الأخطاء والقفزات السعرية"
+      ],
+      "similar_tools": [
+        "nemo-guardrails",
+        "n8n-nod"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/pydantic/pydantic",
+          "source": "GitHub",
+          "note": "التحقق الصارم من المخططات والحدود الحسابية"
+        },
+        {
+          "url": "https://docs.pydantic.dev/latest/",
+          "source": "Official Docs",
+          "note": "توثيق model_validator للتحقق بين الحقول والمتتالية الصاعدة"
+        }
+      ]
+    },
+    {
+      "tool_id": "langgraph-hitl",
+      "name": "LangGraph (HITL Interrupts & Cyclic Self-Play)",
+      "category": "محرك القرارات المزدوج وكتالوج الأدوات المرجعية",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "role_in_project": "مرجع تصميمي لحلقات التدريب الذاتي الدورية (Generator-Critic Self-Play) وبوابات التوقف البشري Human-in-the-Loop (صح/غلط/راجع تاني) ومسارات التحكيم بـ 4 طبقات.",
+      "adopt_or_replicate": "مرجع معماري يُنفذ نمطه مباشرة في محرك التحكيم والـ Self-Play ببايثون مع حفظ الحالة في SQLite.",
+      "risk_note": "تجنب تعقيد Graph الكامل إذا كفى محرك الحالة البسيط فوق SQLite.",
+      "updated_at": "2026-12-05T01:32:19+02:00",
+      "last_reviewed_at": "2026-12-05T01:32:19+02:00",
+      "status": "benchmark",
+      "taken": [],
+      "not_taken_yet": [
+        "ربط حلقات Generator-Critic التفاعلية وبوابة اعتماد المالك صح/غلط/راجع تاني"
+      ],
+      "similar_tools": [
+        "n8n-nod",
+        "trl-actor-critic",
+        "pydantic-v2"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/langchain-ai/langgraph",
+          "source": "GitHub",
+          "note": "بناء وكلاء دوريّين مع حفظ الحالة checkpointing"
+        },
+        {
+          "url": "https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/",
+          "source": "Official Docs",
+          "note": "توثيق أنماط التوقف والمراجعة البشرية والـ replay"
+        }
+      ]
+    },
+    {
+      "tool_id": "python-telegram-bot",
+      "name": "python-telegram-bot (Inline Approval & JobQueue)",
+      "category": "بوت المبيعات الذكي والمتابعة التلقائية (Telegram)",
+      "pricing_model": "مفتوح المصدر (LGPL-3.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/python-telegram-bot/python-telegram-bot",
+      "role_in_project": "مرجع تطوير لوحة الأزرار التفاعلية للمالك (✅ صح / ❌ غلط / 🔄 راجع تاني) ومؤقتات المتابعة التلقائية كل 5 دقائق (JobQueue) وإدارة تنبيهات التسعير في التيليجرام.",
+      "adopt_or_replicate": "إما الترقية إليه أو محاكاة inline keyboards + JobQueue مباشرة في smart_sales_bot.py بدون كسر التوافق الحالي.",
+      "risk_note": "عدم تحميل البوت أي بيانات اعتماد حية خارج config/local_paths.json.",
+      "updated_at": "2026-12-05T01:32:19+02:00",
+      "last_reviewed_at": "2026-12-05T01:32:19+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تطبيق أزرار الموافقة التفاعلية ومنبه الـ 5 دقائق وإدخال التسعير المباشر"
+      ],
+      "similar_tools": [
+        "chatwoot",
+        "n8n-nod"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/python-telegram-bot/python-telegram-bot",
+          "source": "GitHub",
+          "note": "مكتبة بايثون الرسمية لبوتات Telegram والأزرار والجدولة"
+        },
+        {
+          "url": "https://docs.python-telegram-bot.org/en/stable/extensions.jobqueue.html",
+          "source": "Official Docs",
+          "note": "توثيق JobQueue للمؤقتات ومتابعة العملاء كل 5 دقائق"
+        }
+      ]
+    },
+    {
+      "tool_id": "git-lfs-sharding",
+      "name": "GitHub Dataset Sharding (.jsonl.gz) & Git LFS",
+      "category": "أرشفة ومزامنة المحادثات الضخمة على GitHub",
+      "pricing_model": "مفتوح المصدر / قياسي في GitHub",
+      "source_platform": "Official Docs / Git LFS",
+      "url": "https://git-lfs.com/",
+      "role_in_project": "تجهيز الـ 17,477 محادثة بأقل مساحة وتقسيمها شرائح <25MB بصيغ مضغوطة لتفادي تحذير GitHub عند 50MB والمنع الإجباري عند 100MB.",
+      "adopt_or_replicate": "تفضيل الشرائح المقسمة JSONL/Markdown المضغوطة (<25MB للشريحة) قبل التفكير في Git LFS لتفادي استهلاك حصة 1GB شهرياً في LFS.",
+      "risk_note": "تحديد سياسة الخصوصية Public vs Private أولاً قبل أي تصدير خام شامل.",
+      "updated_at": "2026-12-05T01:32:19+02:00",
+      "last_reviewed_at": "2026-12-05T01:32:19+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تنفيذ مصدّر الشرائح المضغوطة وقياس الحجم الدقيق للـ 17,477 محادثة"
+      ],
+      "similar_tools": [
+        "whapa",
+        "whatsapp-chat-exporter"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://git-lfs.com/",
+          "source": "Git LFS",
+          "note": "تخزين الملفات الكبيرة بمؤشرات خفيفة في Git"
+        },
+        {
+          "url": "https://docs.github.com/en/repositories/working-with-files/managing-large-files",
+          "source": "GitHub Docs",
+          "note": "سياسة حدود GitHub الفعلية (تحذير 50MB ومنع 100MB)"
+        }
+      ]
     }
   ]
 }

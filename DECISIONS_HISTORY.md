@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **18** | آخر تحديث: `2026-12-04T22:57:06+02:00`
+> عدد القرارات: **19** | آخر تحديث: `2026-12-05T01:32:55+02:00`
 
 ---
 
@@ -166,6 +166,10 @@
   - chat_00045:109
   - and
   - chat_00065:250 --dossier 02-pipeline-and-qa.md
+- **`DEC-019` — Persist Complete Open Backlog (OPEN_BACKLOG_360 + Dossiers), Sync Rayeh Gay (48 Turns), and Upgrade Tools Catalog (39)** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Log missing verbatim Rayeh Gay turns 46-48 into CONVERSATION_QA.md and state/qa_history.json before any further engineering work
+  - Record all 16 user business & AI architecture requirements explicitly as OPEN decisions/needs_clarification inside dossiers 01, 03, 04, 06 and OPEN_BACKLOG_360.md without premature closure or IDE quota-burning archive searches (assigning discount % and PC/PS/Xbox tag extraction to Doko/Shelby)
+  - Upgrade n8n-nod tool entry with all 4 official URLs (nod.n8n.io, github.com/n8n-io/nod, nod.n8n.io/docs/, blog.n8n.io/meet-nod/) and register pydantic-v2, langgraph-hitl, python-telegram-bot, and git-lfs-sharding bringing verified catalog to 39 tools
 
 ---
 
@@ -495,5 +499,17 @@
     - chat_00045:109
     - and
     - chat_00065:250 --dossier 02-pipeline-and-qa.md
+
+---
+
+### `DEC-019` — Persist Complete Open Backlog (OPEN_BACKLOG_360 + Dossiers), Sync Rayeh Gay (48 Turns), and Upgrade Tools Catalog (39)
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T01:32:55+02:00` (`created`)
+  - السبب/التوضيح: User explicitly instructed saving all newly discussed systems (Calculator fees, Tiered/VIP Stop-Guard pricing, GAN Self-Play, Customer 360 profiles, 5m follow-ups, Backup codes Bold check, Coin drift audit, 4-layer escalation, HITL approval buttons, 17k sharding & network meter) into open project files and updating Rayeh Gay + Tools before further discussion
+  - ➕ تمت إضافة: Log missing verbatim Rayeh Gay turns 46-48 into CONVERSATION_QA.md and state/qa_history.json before any further engineering work, Record all 16 user business & AI architecture requirements explicitly as OPEN decisions/needs_clarification inside dossiers 01, 03, 04, 06 and OPEN_BACKLOG_360.md without premature closure or IDE quota-burning archive searches (assigning discount % and PC/PS/Xbox tag extraction to Doko/Shelby), Upgrade n8n-nod tool entry with all 4 official URLs (nod.n8n.io, github.com/n8n-io/nod, nod.n8n.io/docs/, blog.n8n.io/meet-nod/) and register pydantic-v2, langgraph-hitl, python-telegram-bot, and git-lfs-sharding bringing verified catalog to 39 tools
+  - البنود المعتمدة في `v1`:
+    - Log missing verbatim Rayeh Gay turns 46-48 into CONVERSATION_QA.md and state/qa_history.json before any further engineering work
+    - Record all 16 user business & AI architecture requirements explicitly as OPEN decisions/needs_clarification inside dossiers 01, 03, 04, 06 and OPEN_BACKLOG_360.md without premature closure or IDE quota-burning archive searches (assigning discount % and PC/PS/Xbox tag extraction to Doko/Shelby)
+    - Upgrade n8n-nod tool entry with all 4 official URLs (nod.n8n.io, github.com/n8n-io/nod, nod.n8n.io/docs/, blog.n8n.io/meet-nod/) and register pydantic-v2, langgraph-hitl, python-telegram-bot, and git-lfs-sharding bringing verified catalog to 39 tools
 
 ---

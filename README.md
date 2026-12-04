@@ -35,6 +35,7 @@
 - تنفيذ التقفيل النهائي لحزمة المراجعة السادسة (`DEC-016`): إصلاح `NameError: settings` داخل `run_telegram_bot` في `smart_sales_bot.py` مع اختبار تنفيذي فعلي بالـ mock؛ تطهير `summary_text` قبل الحفظ في `chat_memories_fts` (`upsert_chat_memory`) وحصر احتفاظ `ai_organized_json` بشرط تطابق `chat_row_id`؛ قصر جمع `slots` في `simulator.py` على رسائل العميل فقط (`r[0] == 'user'`) وحماية الطلبات ذات الكلمتين للأمان (`امان ومضمون` -> `29/29` في `evals`)؛ توسيع إزالة وسوم GenUI (`<button>`, `<icon>`, `<title>`, `[citation]...[/citation]`) وإغلاق نطاق `لـ` والكسور العشرية (`11.5`) وحماية `OVR` وتطهير الـ `7` ملفات المتأثرة؛ وتغطية فواصل/ترقيم `persona_guard.py` وعبارات `Claude/Anthropic/مساعد افتراضي` وقفل `RLock` في `menu_catalog.py` مع نجاح `53/53` اختبار وحدة و`0` تسريبات.
 - تنفيذ حزمة الاستكمال والتنقية السابعة (`DEC-017`): إضافة `requirements.txt` وتمرير استيراد `requests` الاختياري في `smart_sales_bot.py` لتعمل كافة الاختبارات الـ `55/55` حتى في الاستنساخ النظيف بدون تثبيت حزم خارجية؛ وإغلاق كافة الحالات الحدية الباقية في `public_repo_sanitizer.py` (`السعر : *2,550*` في `chat_00059`، نطاق الفواصل `والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200.` في `chat_00021`، عروض فئات الحسابات `FULL/Primary/Secondary/Standard/Ultimate`، إيموجي `💵/🦈`، نقطة نهاية السطر `.` في `_NO_MORE_NUM`، وتوحيد `_TAG_STRIP_RE` في `vision_router.py` لـ `<Cite>/<Link>/<RelatedSearchTerms>/<grid>/[[src:3]]`) مع استعادة `Ederson 88 OVR` من سجل `da59d90` وتطهير كامل الـ `67` ملف أرشيف ومعرفة (`0` تسريبات) وإضافة اختباري `/help` وغياب `requests`.
 - تنفيذ حزمة التقفيل الثامنة للأزواج العكسية وأسعار المسافات (`DEC-018`): سد تسرب الحد الأدنى للأزواج المقترنة بـ`و`/`-`/`بين` مثل `(100 و[REDACTED_PRICE])` في `chat_00004:790` و`بين 1100 و[REDACTED_PRICE]` في `chat_00041:1953` و`4700-/3700-/350-`، وإغلاق أسعار المسافات `5 900، 5 800` في `chat_00065:250` وأسعار الرانك `1 800 / 2 650` و`رانك ١ ٥٠٠` و`Price: 500` و`بـ"500"` مع تقييد `_CONJOINED_PRICE_RE`/`_REV_CONJOINED_PRICE_RE` بمسافات نفس السطر `[ \t]*` وحماية `MC 94` و`Total/Start/Buy Now Price` لـ Futbin (`17` ملفاً مطهّرة مجدداً، `0/67` مخالفات، `56/56` اختبار وحدة).
+- توثيق حزمة المتطلبات المفتوحة الشاملة وتحديث الأدوات (`DEC-019`): مزامنة سجل «رايح جاي» (`48` دوراً في `CONVERSATION_QA.md`)، وتسجيل كل تفاصيل التسعير والآلة الحاسبة (استخراج النسب بالمزودين لحماية الكوتة) وبروفايلات العملاء 360° والتدريب الذاتي `GAN` والتحقق بـ 4 طبقات وبوابة موافقة المالك (`صح/غلط/راجع تاني`) ومتابعة الـ 5 دقائق وبروتوكول الأكواد الـ 6 ومراقبة الكوينز وإتاحة الـ 17,477 محادثة بأقل مساحة وعداد النت داخل `OPEN_BACKLOG_360.md` وخانات `open_decisions`/`needs_clarification` بالدوسيهات (مفتوحة بدون قفل قسري)، مع ترقية كتالوج الأدوات إلى `39` أداة بروابط `n8n-nod` الأربعة الرسمية (`nod.n8n.io`, `/docs/`, `blog.n8n.io/meet-nod/`).
 
 ## 📁 الملفات الجديدة
 - `config/settings.json`
@@ -97,7 +98,7 @@
 - `tests/test_vad_bridge.py`, `tests/test_public_redaction_policy.py`, `tests/test_backfill_full_messages.py`, `tests/test_tools_audit.py`
 - `guards/persona_guard.py`, `engines/menu_catalog.py`, `archive/knowledge/business_menu_schema.json`, `FUTURE_ROADMAP.md`
 - `tests/__init__.py`, `tests/test_persona_guard.py`, `tests/test_menu_catalog.py`
-- `requirements.txt`
+- `requirements.txt`, `OPEN_BACKLOG_360.md`
 
 ## 🐛 سجل المشاكل
 | #رقم | [TAG] | وصف المشكلة | الأعراض | السبب | الحل | الحالة |

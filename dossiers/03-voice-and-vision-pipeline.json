@@ -4,7 +4,7 @@
   "title": "خط تفريغ الفويسات وقراءة الصور (Gemini بدون Whisper)",
   "summary": "ربط معالجة الفويسات والصور بالمنظومة ومزوديك الحاليين بلا حدود وبدون تكرار كود.",
   "status": "ACTIVE",
-  "updated_at": "2026-12-03T08:01:00+02:00",
+  "updated_at": "2026-12-05T01:32:19+02:00",
   "sections": {
     "confirmed": [
       {
@@ -38,13 +38,26 @@
         "text": "تفعيل Gate 1 (completeness_gate) وGate 2 (integrity_guard + validate_public_repo_ready) وGate 3 (checkpoint_arbiter_guard) مع قفل صارم على dry_run=True لحين إذن التشغيل الحي."
       }
     ],
-    "open_decisions": [],
+    "open_decisions": [
+      {
+        "entry_id": "VV-O1",
+        "timestamp": "2026-12-05",
+        "source": "فويسات زيزو (J47+J48)",
+        "text": "إضافة عدّاد فعلي بالبايت/ميجابايت لاستهلاك الإنترنت للمزودين (Doko/Shelby) على 17,477 محادثة و3,646 ميديا، ومعالجة الدفعات في سياق ذاكرة موحد بلا إعادة شرح كل شات جديد وبحث أقل صيغة حجم للرفع (JSONL/Shards < 25MB)."
+      }
+    ],
     "needs_clarification": [
       {
         "entry_id": "VV-Q1",
         "timestamp": "2026-12-03",
         "source": "مطلوب تحديده",
         "text": "[مطلوب تحديده: تحديد أسماء المزودين المفضلين لقراءة الصور من D:/SMS/.hRhR_gateway-service]"
+      },
+      {
+        "entry_id": "VV-Q2",
+        "timestamp": "2026-12-05",
+        "source": "توجيه مفتوح يحتاج مواءمة Guard",
+        "text": "[مطلوب حسم التوافق الأمني والحجمي: رغبة المالك في نشر كامل الـ 17,477 محادثة وجدول التسعير والهوامش على GitHub Public الآن بأقل مساحة ثم تحويل المستودع لـ Private فقط بعد تمام التدريب الذاتي 100% — مقابل حدود GitHub 50MB/100MB وحارس verify --public-repo]"
       }
     ],
     "rejected": [

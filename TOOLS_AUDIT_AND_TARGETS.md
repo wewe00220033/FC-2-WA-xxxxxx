@@ -157,14 +157,14 @@
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `35` | **آخر تحديث للكتالوج:** `2026-12-04T18:41:39+02:00`
-- **التوزيع حسب الحالة:** `adopted=13` | `partial=5` | `target=11` | `deferred=3` | `benchmark=3`
+- **إجمالي الأدوات المسجلة:** `39` | **آخر تحديث للكتالوج:** `2026-12-05T01:32:19+02:00`
+- **التوزيع حسب الحالة:** `adopted=13` | `partial=5` | `target=14` | `deferred=3` | `benchmark=4`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki
   - `whapa` (`adopted` | `2` روابط موثقة): https://github.com/B16f00t/whapa, https://github.com/B16f00t/whapa/issues/251
   - `graphiti` (`adopted` | `2` روابط موثقة): https://github.com/getzep/graphiti, https://help.getzep.com/graphiti
-  - `n8n-nod` (`adopted` | `2` روابط موثقة): https://github.com/n8n-io/nod, https://github.com/n8n-io/nod/blob/main/AGENTS.md
+  - `n8n-nod` (`adopted` | `4` روابط موثقة): https://github.com/n8n-io/nod, https://nod.n8n.io, https://nod.n8n.io/docs/, https://blog.n8n.io/meet-nod/
   - `wa-crypt-tools` (`adopted` | `2` روابط موثقة): https://github.com/ElDavoo/wa-crypt-tools, https://pypi.org/project/wa-crypt-tools/
   - `lazygit` (`target` | `2` روابط موثقة): https://github.com/jesseduffield/lazygit, https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings
 <!-- TOOLS_AUDIT_AUTO_END -->
