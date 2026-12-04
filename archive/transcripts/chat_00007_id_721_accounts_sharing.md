@@ -1490,7 +1490,7 @@ ter Stegen بتقييم 94 بالشكل ده بيشبه نسخة TOTS من FIFA 
 - لا يوجد إثبات دفع أو تحويل مالي في الصورة.
 - لا يوجد تأكيد ظاهر إن الخدمة اتنفذت أو إن العميل دفع.
 
-**التصنيف التجاري النهائي:** `Xbox FUT Rank Boost – Rank 3 – Price: 500 – Urgent / Same Day`
+**التصنيف التجاري النهائي:** `Xbox FUT Rank Boost – Rank 3 – Price: [REDACTED_PRICE] – Urgent / Same Day`
 
 ### [صورة] رسالة `#26231` (`done` — `shelby`)
 ## 1) نوع الصورة

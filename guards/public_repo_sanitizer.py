@@ -52,8 +52,10 @@ _THOUSANDS_NUM = rf"{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+"
 _CASH_THOUSANDS = rf"{_NONZERO_DIGIT}{_DIGIT}{{0,2}}[,،\u066b\u066c]{_DIGIT}{{3}}"
 _PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{3,5}})"
 _EXPLICIT_PRICE_NUM = rf"(?:{_CASH_THOUSANDS}|{_NONZERO_DIGIT}{_DIGIT}{{1,4}}(?:[.\u066b]{_DIGIT}{{1,2}})?){_NO_MORE_NUM}"
+_SPACE_THOUSANDS = rf"{_NONZERO_DIGIT}[ \t]{_DIGIT}{{3}}{_NO_MORE_NUM}"
 _TIER_PRICE_NUM = rf"(?:{_CASH_THOUSANDS}|{_NONZERO_DIGIT}{_DIGIT}{{2,4}}(?:[.\u066b]{_DIGIT}{{1,2}})?){_NO_MORE_NUM}"
 _MD_WRAP = r"[*_`~]*"
+_RANK_NUM = r"[1-8\u0661-\u0668]"
 _SHIELD_PLAT = r"(?:\s*(?:\x00SH\d+LD\x00|[pPsS]{2}[45](?:[,/][45])?|[,/45]))+"
 
 _NON_PRICE_SUFFIX = (
@@ -138,11 +140,12 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "colloquial_cash_price",
         re.compile(
-            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)(?:[^\n.!؟]{{0,45}}?)\s+من\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}\s+(?:إلى|الى|لـ?|حتى|لحد|-|–)\s*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
-            rf"|(?<![\w\u0621-\u064A])(من\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}\s+(?:إلى|الى|لـ?|حتى|لحد|-|–)\s*\[REDACTED_PRICE\])"
-            rf"|(?<![\w\u0621-\u064A])((?:و?ب?(?:الأسعار|الاسعار|بسعر|سعر(?:ه|ها|هم)?|السعر(?:\s+(?:الظاهر|المعروض))?))(?:\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي))?\s*[:=]\s*{_MD_WRAP}|(?:بسعر|والسعر|سعر)\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي)\s*[:=]?\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])((?:و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*){_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)(?:[^\n.!؟]{{0,45}}?)(?:\s+(?:من|بين|زي|مثل|بقيم)\s*\(?|\s+السوق\s+\(){_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?!(?:{_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}{_EXPLICIT_PRICE_NUM}){_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
+            rf"|(?<![\w\u0621-\u064A])((?:من|بين)\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}\[REDACTED_PRICE\])"
+            rf"|(?<![\w\u0621-\u064A])((?:و?ب?(?:الأسعار|الاسعار|بسعر|سعر(?:ه|ها|هم)?|السعر(?:\s+(?:الظاهر|المعروض))?|مع\s+السعر|مقابل\s+مبلغ|بمبلغ|مبلغ))(?:\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي))?\s*[:=]?\s*{_MD_WRAP}|(?i:(?<!Total\s)(?<!Start\s)(?<!Starting\s)(?<!Buy\sNow\s)(?<!Bid\s)(?<!Max\s)(?<!Min\s)\bPrice\s*[:=]\s*{_MD_WRAP})|(?:بسعر|والسعر|سعر)\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي)\s*[:=]?\s*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])((?:و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*)[\"']?{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])((?:(?:اسعار|أسعار)\s+{_RANK_NUM}|(?:(?i:Rank)|رانك)\s+{_RANK_NUM})(?:\s*(?:يخدو|[:=\-–—])\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
             rf"|(?<![\w\u0621-\u064A])(و?(?:(?:\x00SH\d+LD\x00\s+)?(?i:FULL(?:\s+ULTIMATE)?|PRIMARY|SECONDARY|STANDARD|ULTIMATE)|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:{_SHIELD_PLAT})?(?:\s*[:=—\-]\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?![ \t]+\d{{3,4}}\b)"
             rf"|(?<![\w\u0621-\u064A]){_TIER_PRICE_NUM}(?={_MD_WRAP}[ \t]+(?:برايمري|سكندري|فول\b|ستاندر|التيمت|ألتيمت|التميت|(?i:Primary|Secondary|Ultimate)\b))"
         ),
@@ -151,11 +154,11 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
 ]
 
 _CONJOINED_PRICE_RE = re.compile(
-    rf"(\[REDACTED_PRICE\]{_MD_WRAP}\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?|حتى|لحد)\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
-    rf"|(\[REDACTED_PRICE\]{_MD_WRAP}(?:\s+[^\n.،;]{{1,25}})?[،,]\s*و\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+    rf"(\[REDACTED_PRICE\][\"']?{_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?|حتى|لحد)[ \t]*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})"
+    rf"|(\[REDACTED_PRICE\]{_MD_WRAP}(?:[ \t]+[^\n.،;]{{1,25}})?[،,][ \t]*و[ \t]*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})"
 )
-_REV_SLASH_PRICE_RE = re.compile(
-    rf"(?<![\w\u0621-\u064A]){_TIER_PRICE_NUM}(?!\s*\(?{_NON_PRICE_SUFFIX})(?=\s*/\s*\[REDACTED_PRICE\])"
+_REV_CONJOINED_PRICE_RE = re.compile(
+    rf"(?<![\w\u0621-\u064A])(\(?{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|—|إلى|الى|لـ?|حتى|لحد)[ \t]*{_MD_WRAP}\[REDACTED_PRICE\])"
 )
 _LEFTOVER_DEC_PRICE_RE = re.compile(rf"\[REDACTED_PRICE\][.\u066b]{_DIGIT}{{1,2}}\b")
 
@@ -246,13 +249,14 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
         subbed = rx.sub(_crepl, text)
         if rule_id == "colloquial_cash_price":
             subbed = _LEFTOVER_DEC_PRICE_RE.sub("[REDACTED_PRICE]", subbed)
-            def _rev_repl(m: re.Match[str]) -> str:
-                hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
-                return "[REDACTED_PRICE]"
-            subbed = _REV_SLASH_PRICE_RE.sub(_rev_repl, subbed)
-            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or 'من [REDACTED_PRICE] لـ 2300'
-            for _ in range(3):
+            for _ in range(8):
                 prev = subbed
+
+                def _rev_repl(m: re.Match[str]) -> str:
+                    hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
+                    return (m.group(1) or "") + "[REDACTED_PRICE]"
+
+                subbed = _REV_CONJOINED_PRICE_RE.sub(_rev_repl, subbed)
 
                 def _conj_repl(m: re.Match[str]) -> str:
                     hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))

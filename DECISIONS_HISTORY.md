@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **17** | آخر تحديث: `2026-12-04T22:37:11+02:00`
+> عدد القرارات: **18** | آخر تحديث: `2026-12-04T22:57:06+02:00`
 
 ---
 
@@ -90,6 +90,82 @@
   - Close all remaining price regex false negatives in guards/public_repo_sanitizer.py: colon/equals Markdown wrappers (chat_00059 السعر : *2,550*), gap-words range phrases (chat_00021 والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200., لحد, من X لـ [REDACTED_PRICE]), account-sharing tier prices (FULL/Primary/Secondary/Standard/Ultimate + ps4/ps5 shielded tokens + Arabic tiers + _YEAR_PRICE_BEFORE_RE for 2000/2050), emoji cash prefixes (💵/🦈), and trailing slash-to-redacted pairs
   - Fix _NO_MORE_NUM boundary so end-of-sentence periods after ranges match cleanly while multi-comma million Futbin Coin totals and backup codes/OVR stay untouched; unify VisionRouter._clean_provider_text onto single-source _TAG_STRIP_RE adding Cite/Link/RelatedSearchTerms/suggestions/grid/caption/[[src:...]] and restore Ederson 88 OVR from da59d90 history in chat_00067
   - Add regression tests for /help customer branch, no-requests import/reload, chat_00059/chat_00021/tier/Cite redaction, and Futbin preservation (54/54 unittest, 29/29 evals, 0 public errors, 35 clean tools)
+- **`DEC-018` — Close Reverse Price Pairs, Space-Separated Thousands, and Rank Prices Safely** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Add symmetric same-line _REV_CONJOINED_PRICE_RE and (من|بين) price-pair rules to close leaked lower bounds such as (100 و[REDACTED_PRICE]) in chat_00004:790, بين 1100 و[REDACTED_PRICE] in chat_00041:1953, and 4700-/3700-/350- ranges without touching single-digit Rank labels
+  - Add _SPACE_THOUSANDS (5 900، 5 800 after بـ in chat_00065:250), Rank price cues (اسعار 1 800 و 2 650 in chat_00045:109 and رانك ١ ٥٠٠), quote-wrapped بـ" 500\,
+  - and
+  - standalone
+  - Price:
+  - while
+  - excluding
+  - Futbin
+  - Start/Starting/Buy
+  - Now/Total
+  - Price
+  - coin
+  - auction
+  - labels Restrict
+  - conjoined
+  - separator
+  - whitespace
+  - to
+  - horizontal
+  - [
+  - \t]*
+  - so
+  - multi-line
+  - bullet
+  - lists
+  - never
+  - bridge
+  - across
+  - newlines
+  - into
+  - card
+  - ratings
+  - like
+  - MC
+  - 94;
+  - scrub
+  - all
+  - 17
+  - affected
+  - archive
+  - transcripts
+  - to
+  - 0/67
+  - violations
+  - and
+  - add
+  - test_dec018_symmetric_pairs_space_thousands_and_multiline_safety
+  - (56/56
+  - unittest) --reason Round-8
+  - verification
+  - on
+  - a4d249e
+  - confirmed
+  - 55/55
+  - without
+  - requests
+  - and
+  - zero
+  - chat_00059/chat_00021/Cite
+  - leaks,
+  - while
+  - catching
+  - reverse-pair
+  - leaks
+  - in
+  - chat_00004:790
+  - and
+  - chat_00041:1953
+  - plus
+  - space-separated
+  - thousands
+  - in
+  - chat_00045:109
+  - and
+  - chat_00065:250 --dossier 02-pipeline-and-qa.md
 
 ---
 
@@ -336,5 +412,88 @@
     - Close all remaining price regex false negatives in guards/public_repo_sanitizer.py: colon/equals Markdown wrappers (chat_00059 السعر : *2,550*), gap-words range phrases (chat_00021 والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200., لحد, من X لـ [REDACTED_PRICE]), account-sharing tier prices (FULL/Primary/Secondary/Standard/Ultimate + ps4/ps5 shielded tokens + Arabic tiers + _YEAR_PRICE_BEFORE_RE for 2000/2050), emoji cash prefixes (💵/🦈), and trailing slash-to-redacted pairs
     - Fix _NO_MORE_NUM boundary so end-of-sentence periods after ranges match cleanly while multi-comma million Futbin Coin totals and backup codes/OVR stay untouched; unify VisionRouter._clean_provider_text onto single-source _TAG_STRIP_RE adding Cite/Link/RelatedSearchTerms/suggestions/grid/caption/[[src:...]] and restore Ederson 88 OVR from da59d90 history in chat_00067
     - Add regression tests for /help customer branch, no-requests import/reload, chat_00059/chat_00021/tier/Cite redaction, and Futbin preservation (54/54 unittest, 29/29 evals, 0 public errors, 35 clean tools)
+
+---
+
+### `DEC-018` — Close Reverse Price Pairs, Space-Separated Thousands, and Rank Prices Safely
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-04T22:57:06+02:00` (`created`)
+  - ➕ تمت إضافة: Add symmetric same-line _REV_CONJOINED_PRICE_RE and (من|بين) price-pair rules to close leaked lower bounds such as (100 و[REDACTED_PRICE]) in chat_00004:790, بين 1100 و[REDACTED_PRICE] in chat_00041:1953, and 4700-/3700-/350- ranges without touching single-digit Rank labels, Add _SPACE_THOUSANDS (5 900، 5 800 after بـ in chat_00065:250), Rank price cues (اسعار 1 800 و 2 650 in chat_00045:109 and رانك ١ ٥٠٠), quote-wrapped بـ" 500\,, and, standalone, Price:, while, excluding, Futbin, Start/Starting/Buy, Now/Total, Price, coin, auction, labels Restrict, conjoined, separator, whitespace, to, horizontal, [, \t]*, so, multi-line, bullet, lists, never, bridge, across, newlines, into, card, ratings, like, MC, 94;, scrub, all, 17, affected, archive, transcripts, to, 0/67, violations, and, add, test_dec018_symmetric_pairs_space_thousands_and_multiline_safety, (56/56, unittest) --reason Round-8, verification, on, a4d249e, confirmed, 55/55, without, requests, and, zero, chat_00059/chat_00021/Cite, leaks,, while, catching, reverse-pair, leaks, in, chat_00004:790, and, chat_00041:1953, plus, space-separated, thousands, in, chat_00045:109, and, chat_00065:250 --dossier 02-pipeline-and-qa.md
+  - البنود المعتمدة في `v1`:
+    - Add symmetric same-line _REV_CONJOINED_PRICE_RE and (من|بين) price-pair rules to close leaked lower bounds such as (100 و[REDACTED_PRICE]) in chat_00004:790, بين 1100 و[REDACTED_PRICE] in chat_00041:1953, and 4700-/3700-/350- ranges without touching single-digit Rank labels
+    - Add _SPACE_THOUSANDS (5 900، 5 800 after بـ in chat_00065:250), Rank price cues (اسعار 1 800 و 2 650 in chat_00045:109 and رانك ١ ٥٠٠), quote-wrapped بـ" 500\,
+    - and
+    - standalone
+    - Price:
+    - while
+    - excluding
+    - Futbin
+    - Start/Starting/Buy
+    - Now/Total
+    - Price
+    - coin
+    - auction
+    - labels Restrict
+    - conjoined
+    - separator
+    - whitespace
+    - to
+    - horizontal
+    - [
+    - \t]*
+    - so
+    - multi-line
+    - bullet
+    - lists
+    - never
+    - bridge
+    - across
+    - newlines
+    - into
+    - card
+    - ratings
+    - like
+    - MC
+    - 94;
+    - scrub
+    - all
+    - 17
+    - affected
+    - archive
+    - transcripts
+    - to
+    - 0/67
+    - violations
+    - and
+    - add
+    - test_dec018_symmetric_pairs_space_thousands_and_multiline_safety
+    - (56/56
+    - unittest) --reason Round-8
+    - verification
+    - on
+    - a4d249e
+    - confirmed
+    - 55/55
+    - without
+    - requests
+    - and
+    - zero
+    - chat_00059/chat_00021/Cite
+    - leaks,
+    - while
+    - catching
+    - reverse-pair
+    - leaks
+    - in
+    - chat_00004:790
+    - and
+    - chat_00041:1953
+    - plus
+    - space-separated
+    - thousands
+    - in
+    - chat_00045:109
+    - and
+    - chat_00065:250 --dossier 02-pipeline-and-qa.md
 
 ---

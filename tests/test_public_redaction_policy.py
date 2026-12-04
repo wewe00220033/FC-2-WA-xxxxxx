@@ -265,6 +265,29 @@ class TestPublicRedactionPolicy(unittest.TestCase):
         self.assertEqual(p_out, preserve)
         self.assertEqual(p_hits, [])
 
+    def test_dec018_symmetric_pairs_space_thousands_and_multiline_safety(self) -> None:
+        rules = active_public_rules(ROOT)
+        leak_samples = [
+            ("بأسعار أقل من السوق (100 و[REDACTED_PRICE]) وبأربع فئات أسعار بين 1100 و[REDACTED_PRICE]", ("100", "1100")),
+            ("`4700-[REDACTED_PRICE]` و `ArabUnitedSnipe1 350-[REDACTED_PRICE]` و سعر *2,000* و بـ\"500\" و Price: 500", ("4700", "350", "2,000", "500")),
+            ("بأسعار أقل من السوق (100 و 250) وأسعار بين 1100 و 1500", ("100", "250", "1100", "1500")),
+            ("والطلب بـ 5 900، 5 800 و اسعار 1 800 و 2 650 و رانك ١ ٥٠٠", ("5 900", "5 800", "800", "650", "٥٠٠")),
+        ]
+        for raw, leaks in leak_samples:
+            out, _ = sanitize_public_text(raw, rules=rules)
+            for lk in leaks:
+                self.assertNotIn(lk, out, f"Leaked {lk!r} inside {out!r}")
+
+        # Must NEVER cross newlines to corrupt MC 94 or touch Futbin auction coin labels / single-digit Ranks
+        safe_multiline = (
+            "  - MC 93 و MC 94\n"
+            "  - [REDACTED_PRICE]، وZAG 91\n"
+            "Start Price: 453,000 و Buy Now Price: 454,000 و Total Price: 910,000 و بين 4,300 و 12,000 coin و Rank 1 - [REDACTED_PRICE]"
+        )
+        m_out, m_hits = sanitize_public_text(safe_multiline, rules=rules)
+        self.assertEqual(m_out, safe_multiline)
+        self.assertEqual(m_hits, [])
+
 
 if __name__ == "__main__":
     unittest.main()

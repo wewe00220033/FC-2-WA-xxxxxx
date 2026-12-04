@@ -126,7 +126,7 @@ Xbox
   - 9:05:06 PM: Miss، Boga 75 بـ **[REDACTED_PRICE]** (Other user won the card).
   - 9:05:10 PM: Miss، Harit 76 بـ **[REDACTED_PRICE]** (Other user won the card).
   - 9:05:11 PM: Success، Diop 77 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
-- **Search Results:** Boga(75) سعر **1100** status **403**، Diop(77) سعر **1100** status **200**، Harit(76) سعر **350** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
+- **Search Results:** Boga(75) سعر **[REDACTED_PRICE]** status **403**، Diop(77) سعر **[REDACTED_PRICE]** status **200**، Harit(76) سعر **[REDACTED_PRICE]** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
 - **الفوتر:** Developed with JS by Mohamed Galal، FUT Heroes © 2021 v1.0.0.
 
 **3) الملخص التجاري:** الصورة دي لبوت شراء تلقائي بيشتغل على الـ Web App ومكسب حوالي **30495** كوين في جلسة واحدة، وده مخالف لقواعد EA اللي بتمنع الـ bots والـ auto-buyers وممكن يوصل لحظر الحساب أو منع الـ Transfer Market. ولو صاحب الشغل بيعتمد على الحسابات دي، فالمخاطرة على الحسابات والكوينز كبيرة جدًا.
@@ -221,7 +221,7 @@ Xbox
   - 9:05:06 PM: Miss، Boga 75 بـ **[REDACTED_PRICE]** (Other user won the card).
   - 9:05:10 PM: Miss، Harit 76 بـ **[REDACTED_PRICE]** (Other user won the card).
   - 9:05:11 PM: Success، Diop 77 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
-- **Search Results:** Boga(75) سعر **1100** status **403**، Diop(77) سعر **1100** status **200**، Harit(76) سعر **350** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
+- **Search Results:** Boga(75) سعر **[REDACTED_PRICE]** status **403**، Diop(77) سعر **[REDACTED_PRICE]** status **200**، Harit(76) سعر **[REDACTED_PRICE]** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
 - **الفوتر:** Developed with JS by Mohamed Galal، FUT Heroes © 2021 v1.0.0.
 
 **3) الملخص التجاري:** الصورة دي لبوت شراء تلقائي بيشتغل على الـ Web App ومكسب حوالي **30495** كوين في جلسة واحدة، وده مخالف لقواعد EA اللي بتمنع الـ bots والـ auto-buyers وممكن يوصل لحظر الحساب أو منع الـ Transfer Market. ولو صاحب الشغل بيعتمد على الحسابات دي، فالمخاطرة على الحسابات والكوينز كبيرة جدًا.
