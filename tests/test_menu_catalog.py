@@ -78,6 +78,15 @@ class TestMenuCatalog(unittest.TestCase):
             res_buy = generate_smart_reply(troot, user_id=301, user_text="عايز اشتري كوينز بس يكون مضمون", use_llm=False)
             self.assertEqual(res_buy["intent"], "buy_coins")
 
+            res_buy2 = generate_smart_reply(troot, user_id=304, user_text="عايز اشتري مليون كوينز PS5 بس يكون امان ومضمون", use_llm=False)
+            self.assertEqual(res_buy2["intent"], "buy_coins")
+
+            # Multi-turn conversation must NOT harvest slots from assistant's own welcome/menu reply
+            t1 = generate_smart_reply(troot, user_id=305, user_text="عايز اشتري كوينز", use_llm=False)
+            self.assertEqual(t1["slots"], {})
+            t2 = generate_smart_reply(troot, user_id=305, user_text="عايز اشتري كوينز النهارده", use_llm=False)
+            self.assertEqual(t2["slots"], {})
+
             res_acc = generate_smart_reply(troot, user_id=302, user_text="عايز اشتري اكونت فيفا وعندكم ضمان؟", use_llm=False)
             self.assertEqual(res_acc["intent"], "accounts_sharing")
             self.assertIn("Primary", res_acc["reply"])

@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import pathlib
 import re
+import threading
 from typing import Any
+
+_PENDING_Q_LOCK = threading.RLock()
 
 from engines.store import atomic_write_json, load_settings, now_iso, read_json
 from guards.persona_guard import persona_config
@@ -348,30 +351,31 @@ def log_pending_owner_question(
     if len(norm_q) < 4:
         return {"logged": False, "reason": "trivial_or_short"}
 
-    data = read_json(q_path, default={})
-    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
-        data = {"schema_version": "1.0", "updated_at": "", "items": []}
+    with _PENDING_Q_LOCK:
+        data = read_json(q_path, default={})
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            data = {"schema_version": "1.0", "updated_at": "", "items": []}
 
-    items: list[dict[str, Any]] = data["items"]
-    for item in items:
-        if _norm_ar(str(item.get("question_text") or "")) == norm_q:
-            item["hits"] = int(item.get("hits", 1)) + 1
-            item["last_seen_at"] = now_iso()
-            data["updated_at"] = item["last_seen_at"]
-            atomic_write_json(q_path, data)
-            return {"logged": True, "deduped": True, "hits": item["hits"], "path": str(q_path)}
+        items: list[dict[str, Any]] = data["items"]
+        for item in items:
+            if _norm_ar(str(item.get("question_text") or "")) == norm_q:
+                item["hits"] = int(item.get("hits", 1)) + 1
+                item["last_seen_at"] = now_iso()
+                data["updated_at"] = item["last_seen_at"]
+                atomic_write_json(q_path, data)
+                return {"logged": True, "deduped": True, "hits": item["hits"], "path": str(q_path)}
 
-    entry = {
-        "question_id": f"PQ-{len(items) + 1:04d}",
-        "question_text": stored_q,
-        "detected_intent": detected_intent,
-        "sample_user_hash": f"u_{abs(int(user_id)) % 100000:05d}",
-        "hits": 1,
-        "status": "pending_owner_answer",
-        "created_at": now_iso(),
-        "last_seen_at": now_iso(),
-    }
-    items.append(entry)
-    data["updated_at"] = entry["created_at"]
-    atomic_write_json(q_path, data)
-    return {"logged": True, "deduped": False, "question_id": entry["question_id"], "path": str(q_path)}
+        entry = {
+            "question_id": f"PQ-{len(items) + 1:04d}",
+            "question_text": stored_q,
+            "detected_intent": detected_intent,
+            "sample_user_hash": f"u_{abs(int(user_id)) % 100000:05d}",
+            "hits": 1,
+            "status": "pending_owner_answer",
+            "created_at": now_iso(),
+            "last_seen_at": now_iso(),
+        }
+        items.append(entry)
+        data["updated_at"] = entry["created_at"]
+        atomic_write_json(q_path, data)
+        return {"logged": True, "deduped": False, "question_id": entry["question_id"], "path": str(q_path)}

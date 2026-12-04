@@ -107,6 +107,7 @@ def _format_loop_tail(root_path: pathlib.Path) -> str:
 
 def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
     root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
     token, owner_id = _load_bot_cfg(root_path)
     pid_path = root_path / "state" / "telegram_bot.pid"
     pid_path.parent.mkdir(parents=True, exist_ok=True)

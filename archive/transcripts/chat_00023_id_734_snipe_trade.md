@@ -624,10 +624,10 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 **2) النصوص والأرقام الظاهرة بدقة:**
 
   النص الظاهر في الصورة
-  <title size="2xl" tabularNums textAlign="center">8AASLM</title>
-  <button block variant="outline" onClick={() => GenUI.copy("8AASLM")}>
-    <icon name="copy" size="xs"/> نسخ الكود
-  </button>
+  8AASLM
+   GenUI.copy("8AASLM")}>
+     نسخ الكود
+  
 
 - الكود: `8AASLM`
 - عدد الخانات: 6
@@ -703,10 +703,10 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 
   رقم الهاتف المرسل في المحادثة
   
-    <title size="xl" color="success" tabularNums>01115613257</title>
-    <button size="sm" variant="outline" onClick={() => GenUI.copy("01115613257")}>
-      <icon name="copy" size="xs"/> نسخ
-    </button>
+    01115613257
+     GenUI.copy("01115613257")}>
+       نسخ
+    
   
 
 **نصوص المحادثة المقروءة:**
@@ -763,10 +763,10 @@ Arena Esports بتدير بطولات FIFA 23 من خلال Discord، وبتعت
 ### 2) النصوص والأرقام الظاهرة
 
   النص المستخرج من الصورة
-  <title size="2xl" textAlign="center" tabularNums>BSW4Hh</title>
-  <button block variant="outline" onClick={() => GenUI.copy("BSW4Hh")}>
-    <icon name="copy" size="xs"/> نسخ الكود
-  </button>
+  BSW4Hh
+   GenUI.copy("BSW4Hh")}>
+     نسخ الكود
+  
 
 - النص: `BSW4Hh`
 - الحروف الكبيرة: B – S – W – H

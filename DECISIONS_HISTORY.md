@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **15** | آخر تحديث: `2026-12-04T18:44:20+02:00`
+> عدد القرارات: **16** | آخر تحديث: `2026-12-04T21:30:34+02:00`
 
 ---
 
@@ -80,6 +80,11 @@
   - توسيع persona_guard.py (Zizo، عبارات AI/بوت، صيغ المذكر بفواصل والضمائر، وRLock) ومنع حفظ أي fallback مخالف
   - تحصين vad_gate.py بـ stderr=DEVNULL وقتل شجرة العمليات وإغلاق الدايمون عند أخطاء البروتوكول وفحص SHA-256 لأي اسم نموذج مع إثبات reuse حقيقي على py -3.12
   - حماية media_items داخل BEGIN EXCLUSIVE في build_sequential_queues ومنع مسح ai_organized_json ومطابقة chat_row_id في الكاش، وإصلاح dedup والالتقاط الحي ومنع خطف النوايا في menu_catalog.py وsimulator.py (53/53 اختبار + 28/28 evals)
+- **`DEC-016` — التقفيل النهائي DEC-016: إصلاح NameError في البوت، تطهير FTS5، عزل slots، ووسوم GenUI** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - إضافة settings = load_settings(root_path) داخل run_telegram_bot في smart_sales_bot.py لإغلاق P0 NameError على /start والصور مع اختبار تنفيذي كامل بالـ mock
+  - تطهير summary_text في upsert_chat_memory قبل الحفظ في FTS5 وحصر بقاء ai_organized_json بشرط تطابق chat_row_id
+  - قصر استخراج slots في simulator.py على رسائل العميل فقط (r[0] == 'user') وعزل كلمات الاطمئنان عن خطف الطلبات الصريحة (29/29 نوايا في evals)
+  - توسيع _TAG_STRIP_RE و_LEAK_TAG_RE لوسوم button/icon/title و[citation]...[/citation]، دعم لـ في النطاقات والكسور العشرية وOVR، وإغلاق ثغرات الترقيم والفواصل وقفل RLock في menu_catalog.py مع تطهير الأرشيف
 
 ---
 
@@ -300,5 +305,18 @@
     - توسيع persona_guard.py (Zizo، عبارات AI/بوت، صيغ المذكر بفواصل والضمائر، وRLock) ومنع حفظ أي fallback مخالف
     - تحصين vad_gate.py بـ stderr=DEVNULL وقتل شجرة العمليات وإغلاق الدايمون عند أخطاء البروتوكول وفحص SHA-256 لأي اسم نموذج مع إثبات reuse حقيقي على py -3.12
     - حماية media_items داخل BEGIN EXCLUSIVE في build_sequential_queues ومنع مسح ai_organized_json ومطابقة chat_row_id في الكاش، وإصلاح dedup والالتقاط الحي ومنع خطف النوايا في menu_catalog.py وsimulator.py (53/53 اختبار + 28/28 evals)
+
+---
+
+### `DEC-016` — التقفيل النهائي DEC-016: إصلاح NameError في البوت، تطهير FTS5، عزل slots، ووسوم GenUI
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-04T21:30:34+02:00` (`created`)
+  - السبب/التوضيح: تقفيل آخر ثغرات P0/P1/P2 المثبتة في تقارير مراجعة DEC-015 والاستعداد لإغلاق مرحلة المراجعات الخارجية على أساس صلب 100%
+  - ➕ تمت إضافة: إضافة settings = load_settings(root_path) داخل run_telegram_bot في smart_sales_bot.py لإغلاق P0 NameError على /start والصور مع اختبار تنفيذي كامل بالـ mock, تطهير summary_text في upsert_chat_memory قبل الحفظ في FTS5 وحصر بقاء ai_organized_json بشرط تطابق chat_row_id, قصر استخراج slots في simulator.py على رسائل العميل فقط (r[0] == 'user') وعزل كلمات الاطمئنان عن خطف الطلبات الصريحة (29/29 نوايا في evals), توسيع _TAG_STRIP_RE و_LEAK_TAG_RE لوسوم button/icon/title و[citation]...[/citation]، دعم لـ في النطاقات والكسور العشرية وOVR، وإغلاق ثغرات الترقيم والفواصل وقفل RLock في menu_catalog.py مع تطهير الأرشيف
+  - البنود المعتمدة في `v1`:
+    - إضافة settings = load_settings(root_path) داخل run_telegram_bot في smart_sales_bot.py لإغلاق P0 NameError على /start والصور مع اختبار تنفيذي كامل بالـ mock
+    - تطهير summary_text في upsert_chat_memory قبل الحفظ في FTS5 وحصر بقاء ai_organized_json بشرط تطابق chat_row_id
+    - قصر استخراج slots في simulator.py على رسائل العميل فقط (r[0] == 'user') وعزل كلمات الاطمئنان عن خطف الطلبات الصريحة (29/29 نوايا في evals)
+    - توسيع _TAG_STRIP_RE و_LEAK_TAG_RE لوسوم button/icon/title و[citation]...[/citation]، دعم لـ في النطاقات والكسور العشرية وOVR، وإغلاق ثغرات الترقيم والفواصل وقفل RLock في menu_catalog.py مع تطهير الأرشيف
 
 ---

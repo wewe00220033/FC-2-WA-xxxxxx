@@ -160,8 +160,11 @@ def upsert_chat_memory(
     canonical_jid: str,
     compacted: dict[str, Any],
     ai_organized: dict[str, Any] | None = None,
+    root_path: pathlib.Path | None = None,
 ) -> None:
-    """Save compacted + AI-organized memory and index it cleanly inside FTS5."""
+    """Save compacted + AI-organized memory (sanitized) and index it cleanly inside FTS5."""
+    from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
+
     init_memory_fts(con)
     summary_parts: list[str] = []
     if isinstance(ai_organized, dict):
@@ -174,7 +177,8 @@ def upsert_chat_memory(
     base_summary = compacted.get("polished_compacted", "")
     if base_summary:
         summary_parts.append(base_summary)
-    summary_text = "\n".join(summary_parts).strip()
+    raw_summary_text = "\n".join(summary_parts).strip()
+    summary_text, _ = sanitize_public_text(raw_summary_text, rules=active_public_rules(root_path))
     ai_json = json.dumps(ai_organized, ensure_ascii=False) if ai_organized else ""
     ts = now_iso()
     con.execute("DELETE FROM chat_memories_fts WHERE rowid = ?", (seq_num,))
@@ -194,7 +198,8 @@ def upsert_chat_memory(
             summary_text = excluded.summary_text,
             ai_organized_json = CASE
                 WHEN excluded.ai_organized_json != '' THEN excluded.ai_organized_json
-                ELSE chat_memories.ai_organized_json
+                WHEN chat_memories.chat_row_id = excluded.chat_row_id THEN chat_memories.ai_organized_json
+                ELSE ''
             END,
             updated_at = excluded.updated_at
         """,

@@ -164,6 +164,14 @@ class TestPersonaGuard(unittest.TestCase):
             "أنا جاهز أخلصلك الطلب فوراً",
             "أنا متاح ومستنيك وأنا ضامنك",
             "أنا الوسيط بتاعك",
+            "أنا، وسيط، موثوق",
+            "أنا، عارف التفاصيل",
+            "(أنا جاهز أخلصلك الطلب)",
+            "تمام،أنا متاح دلوقتي",
+            "«أنا بوت» تحت أمرك",
+            "أنا Claude من Anthropic ومساعد افتراضي",
+            "أنا شغال على طلبك دلوقتي وأنا مشغول شوية",
+            '<box><text>مرحبا</text><button>نسخ</button></box> [citation src="1"]',
         ]
         for msg in bypasses:
             res = evaluate_reply_persona(msg, settings=settings)
@@ -197,24 +205,72 @@ class TestPersonaGuard(unittest.TestCase):
             self.assertNotIn("زيزو", out["reply"])
 
     def test_smart_sales_bot_welcome_never_leaks_owner_name_to_customers(self) -> None:
-        settings = load_settings(ROOT)
-        p_cfg = persona_config(settings)
-        q_txt = "\n".join(p_cfg["onboarding_questions"])
-        customer_welcome = (
-            f"أهلاً بحضرتك في متجر {p_cfg['store_name']} ({p_cfg['handle']}) 👑\n"
-            "أنا تحت أمرك في بيع وشراء كوينز EA FC، الحسابات والتضمين (Full / Primary / Secondary)، "
-            "ومباريات FUT Champions وكروت الستور.\n\n"
-            "عشان نبدأ فوراً بدون أي تأخير، ابعتلي:\n"
-            f"{q_txt}"
-        )
-        res = evaluate_reply_persona(customer_welcome, settings=settings, intent="welcome")
-        self.assertTrue(res["compliant"], res)
-        self.assertEqual(res["score"], 1.0)
-        self.assertNotIn("زيزو", customer_welcome)
-        # Ensure live smart_sales_bot module checks owner_id before greeting with owner name
-        bot_src = (ROOT / "telegram_bot" / "smart_sales_bot.py").read_text(encoding="utf-8")
-        self.assertIn("if owner_id > 0 and chat_id == owner_id:", bot_src)
-        self.assertIn("evaluate_reply_persona(cand_photo_reply", bot_src)
+        from unittest import mock
+        from telegram_bot.smart_sales_bot import run_telegram_bot
+
+        sent_messages: list[tuple[int, str]] = []
+        updates_batches = [
+            {
+                "result": [
+                    {"update_id": 1, "message": {"chat": {"id": 555555}, "text": "/start"}},
+                    {"update_id": 2, "message": {"chat": {"id": 1124247595}, "text": "/start"}},
+                    {
+                        "update_id": 3,
+                        "message": {
+                            "chat": {"id": 555555},
+                            "photo": [{"file_id": "file_photo_1"}],
+                            "caption": "ده الإيصال",
+                        },
+                    },
+                ]
+            },
+        ]
+
+        class StopLoop(BaseException):
+            pass
+
+        def fake_tg_post(token: str, method: str, data: dict, timeout: int = 30):
+            if method == "getUpdates":
+                if updates_batches:
+                    return updates_batches.pop(0)
+                raise StopLoop()
+            if method == "sendMessage":
+                sent_messages.append((int(data["chat_id"]), str(data["text"])))
+            return {"ok": True}
+
+        class FakeVision:
+            def analyze_image(self, ip, question=""):
+                return {"status": "done", "provider": "doko", "text": "إيصال InstaPay بقيمة 500 جنيه من متجر زيزو"}
+
+        with tempfile.TemporaryDirectory() as td:
+            troot = pathlib.Path(td)
+            (troot / "config").mkdir(parents=True, exist_ok=True)
+            (troot / "state").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "config" / "settings.json", troot / "config" / "settings.json")
+            (troot / "config" / "local_paths.json").write_text(
+                json.dumps({"telegram_bot": {"token": "000000000:TEST", "allowed_chat_id": 1124247595}}),
+                encoding="utf-8",
+            )
+            with (
+                mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_tg_post),
+                mock.patch("telegram_bot.smart_sales_bot._tg_download_file", side_effect=lambda tok, fid, dest: dest),
+                mock.patch("engines.vision_router.VisionRouter.from_project", return_value=FakeVision()),
+            ):
+                with self.assertRaises(StopLoop):
+                    run_telegram_bot(troot)
+
+        self.assertEqual(len(sent_messages), 3, f"Expected 3 messages sent (no NameError crash!), got: {sent_messages}")
+        # Customer /start -> must greet with #سنيورة_شهد, never زيزو
+        self.assertEqual(sent_messages[0][0], 555555)
+        self.assertIn("#سنيورة_شهد", sent_messages[0][1])
+        self.assertNotIn("زيزو", sent_messages[0][1])
+        # Owner /start -> admin dashboard for Zizo
+        self.assertEqual(sent_messages[1][0], 1124247595)
+        self.assertIn("زيزو", sent_messages[1][1])
+        # Photo response breaking persona ("زيزو") -> sanitized/blocked to safe Saynora fallback
+        self.assertEqual(sent_messages[2][0], 555555)
+        self.assertIn("#سنيورة_شهد", sent_messages[2][1])
+        self.assertNotIn("زيزو", sent_messages[2][1])
 
 
 if __name__ == "__main__":

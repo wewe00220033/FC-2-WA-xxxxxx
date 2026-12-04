@@ -242,7 +242,7 @@ Xbox و  ( PS )
     الكود الأول – جهة الشمال
     
       **`rFLqSb`**
-      <button size="sm" variant="ghost" onClick={() => GenUI.copy("rFLqSb")}><icon name="copy" size="xs"/> نسخ</button>
+       GenUI.copy("rFLqSb")}> نسخ
     
   
   
@@ -250,7 +250,7 @@ Xbox و  ( PS )
     الكود الثاني – جهة اليمين
     
       **`Kg72Sr`**
-      <button size="sm" variant="ghost" onClick={() => GenUI.copy("Kg72Sr")}><icon name="copy" size="xs"/> نسخ</button>
+       GenUI.copy("Kg72Sr")}> نسخ
     
   
 
@@ -1027,10 +1027,10 @@ Xbox و  ( PS )
 **2) النصوص والأرقام الظاهرة بدقة**
 
   الكود الظاهر بالصورة
-  <title size="2xl" tabularNums textAlign="center">2RLe5v</title>
-  <button block variant="outline" onClick={() => GenUI.copy("2RLe5v")}>
-    <icon name="copy" size="xs"/> نسخ الكود
-  </button>
+  2RLe5v
+   GenUI.copy("2RLe5v")}>
+     نسخ الكود
+  
 
 - النص: `2RLe5v`
 - عدد الخانات: 6
@@ -1052,10 +1052,10 @@ Xbox و  ( PS )
 **2) النصوص والأرقام الظاهرة بدقة**
 
   النص المستخرج كما يظهر بالصورة
-  <title size="2xl" textAlign="center" weight="bold">gT2CFs</title>
-  <button block variant="outline" onClick={() => GenUI.copy("gT2CFs")}>
-    <icon name="copy" size="xs"/> نسخ النص
-  </button>
+  gT2CFs
+   GenUI.copy("gT2CFs")}>
+     نسخ النص
+  
 
 - النص: `gT2CFs`
 - عدد الأحرف: 6
@@ -1335,7 +1335,7 @@ Xbox و  ( PS )
 
 ## 2) استخراج النصوص والأرقام
 
-  <title size="xl" color="success" textAlign="center">عملية ناجحة</title>
+  عملية ناجحة
   تفاصيل الإيصال
   
   | البيان | القيمة الظاهرة |
@@ -1352,7 +1352,7 @@ Xbox و  ( PS )
   
   
     **إجمالي الخصم**
-    <title color="success" size="2xl" tabularNums>[REDACTED_PRICE]</title>
+    [REDACTED_PRICE]
   
 
 ## 3) الملخص التجاري لصاحب الشغل

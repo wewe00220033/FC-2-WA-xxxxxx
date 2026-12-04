@@ -698,6 +698,7 @@ def run_queue_batch(
                     canonical_jid=f"chat_{cid}",
                     compacted=compacted,
                     ai_organized=organized_res,
+                    root_path=root_path,
                 )
             if not (queue_name == "media_queue" and dry_run) and not quota_paused:
                 if report["gate_1_passed"] or dry_run:

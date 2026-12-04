@@ -422,11 +422,11 @@
 النص الوحيد المقروء بوضوح:
 
   النص الظاهر بالصورة
-  <title size="2xl" textAlign="center" tabularNums>UJAZRU</title>
+  UJAZRU
   
-    <button size="sm" variant="outline" onClick={() => GenUI.copy("UJAZRU")}>
-      <icon name="copy" size="xs"/> نسخ الكود
-    </button>
+     GenUI.copy("UJAZRU")}>
+       نسخ الكود
+    
   
 
 - **UJAZRU**: كود مكوّن من 6 حروف إنجليزية كبيرة.
@@ -809,11 +809,11 @@
 النص الوحيد المقروء بوضوح:
 
   النص الظاهر بالصورة
-  <title size="2xl" textAlign="center" tabularNums>UJAZRU</title>
+  UJAZRU
   
-    <button size="sm" variant="outline" onClick={() => GenUI.copy("UJAZRU")}>
-      <icon name="copy" size="xs"/> نسخ الكود
-    </button>
+     GenUI.copy("UJAZRU")}>
+       نسخ الكود
+    
   
 
 - **UJAZRU**: كود مكوّن من 6 حروف إنجليزية كبيرة.
@@ -2208,7 +2208,7 @@ OK
 **رابعاً: أسعار اللاعب**
 
   السعر الرئيسي الظاهر
-  <title size="2xl" color="success" tabularNums>2,610,000</title>
+  2,610,000
   Coins – السعر المعروض على Futbin
   
   - 2,635,000
@@ -2385,7 +2385,7 @@ OK
   
   
     **Total deducted amount**
-    <title color="success" size="xl" tabularNums>[REDACTED_PRICE]</title>
+    [REDACTED_PRICE]
   
 
 ## 3) الملخص (Time)
@@ -2406,7 +2406,7 @@ OK
   
   
     **Total deducted amount**
-    <title color="success" size="xl" tabularNums>[REDACTED_PRICE]</title>
+    [REDACTED_PRICE]
   
 
 ## 3) الملخص التجاري لصاحب الشغل

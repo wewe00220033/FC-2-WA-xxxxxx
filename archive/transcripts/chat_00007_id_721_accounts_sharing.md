@@ -1172,15 +1172,15 @@ ter Stegen بتقييم 94 بالشكل ده بيشبه نسخة TOTS من FIFA 
 
 **الرموز الاحتياطية الظاهرة بالصورة:**
 
-  <title size="lg">Backup Codes</title>
+  Backup Codes
   <grid columns={2} gap={3}>
     {#each ["kYQEDD","r7dKPM","32yNCV","3hmRY4","QPXqS9","UqkWBv","SedudK","494GW7"] as code}
       <grid-item>
         
-          <title size="xl" tabularNums>{code}</title>
-          <button size="sm" color="secondary" variant="ghost" onClick={() => GenUI.copy(code)}>
-            <icon name="copy" size="xs"/> نسخ
-          </button>
+          {code}
+           GenUI.copy(code)}>
+             نسخ
+          
         
       </grid-item>
     {/each}
@@ -1456,18 +1456,18 @@ ter Stegen بتقييم 94 بالشكل ده بيشبه نسخة TOTS من FIFA 
 
   
     رقم مصري
-    <title size="xl" color="success" tabularNums>01558562927</title>
-    <button size="sm" variant="outline" block onClick={() => GenUI.copy("01558562927")}>
-      <icon name="copy" size="xs"/> نسخ الرقم
-    </button>
+    01558562927
+     GenUI.copy("01558562927")}>
+       نسخ الرقم
+    
   
   
   
     رقم دولي – مفتاح العراق +964
-    <title size="xl" tabularNums>+9647857728187</title>
-    <button size="sm" variant="outline" block onClick={() => GenUI.copy("+9647857728187")}>
-      <icon name="copy" size="xs"/> نسخ الرقم
-    </button>
+    +9647857728187
+     GenUI.copy("+9647857728187")}>
+       نسخ الرقم
+    
   
 
 آخر رسالة من الطرف الآخر: **كلمني**.
@@ -1979,13 +1979,13 @@ Progress: 20/25
     <grid-item>
       
         FULL
-        <title size="2xl" color="success" tabularNums>2400</title>
+        2400
       
     </grid-item>
     <grid-item>
       
         Primary
-        <title size="2xl" tabularNums>850</title>
+        850
         Secondary: 650
       
     </grid-item>

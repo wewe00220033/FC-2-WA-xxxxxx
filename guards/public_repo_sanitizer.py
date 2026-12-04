@@ -47,11 +47,12 @@ _FB_PUBLIC_SECTIONS = (
 _DIGIT = r"[0-9\u0660-\u0669]"
 _THOUSANDS_NUM = rf"{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+"
 _PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{3,5}})"
-_EXPLICIT_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{2,5}})"
+_EXPLICIT_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{2,5}}(?:[.\u066b]{_DIGIT}{{1,2}})?)"
 
 _NON_PRICE_SUFFIX = (
     r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين(?:ز)?|"
     r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|فريم(?:ات)?\b|"
+    r"OVR\b|اوفر\b|أوفر\b|ريت\b|"
     r"ميجا\b|جيجا\b|تيرا\b|فيفا\s*بوينت\b|بوينت\b|"
     r"ساع[ةه]\b|ساعات\b|دقيق[ةه]\b|ثاني[ةه]\b|درج[ةه]\b|يوم\b|ايام\b|أيام\b|شهر\b|سن[ةه]\b|"
     r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلب(?:ات)?\b|"
@@ -75,9 +76,10 @@ _SHORT_J_AMOUNT = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{1,5}}(?:[.\u066b]{_DIGIT}{{1,
 
 _TAG_STRIP_RE = re.compile(
     r"<citation\b[^>]*>.*?</citation>"
+    r"|\[citation\b[^\]]*\].*?\[/citation\]"
     r"|\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)"
-    r"|(?:\(\s*)?\[{1,2}\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?"
-    r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text)\b[^>]*>",
+    r"|(?:\(\s*)?\[{1,2}\s*/?\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?"
+    r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text|button|icon|title)\b[^>]*>",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -133,8 +135,9 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
 ]
 
 _CONJOINED_PRICE_RE = re.compile(
-    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|ل)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
 )
+_LEFTOVER_DEC_PRICE_RE = re.compile(rf"\[REDACTED_PRICE\][.\u066b]{_DIGIT}{{1,2}}\b")
 
 DEFAULT_CLOSED_LEGACY_ALLOWED_RULES: frozenset[str] = frozenset(
     {
@@ -222,7 +225,8 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
 
         subbed = rx.sub(_crepl, text)
         if rule_id == "colloquial_cash_price":
-            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or 'من [REDACTED_PRICE] إلى 500'
+            subbed = _LEFTOVER_DEC_PRICE_RE.sub("[REDACTED_PRICE]", subbed)
+            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or 'من [REDACTED_PRICE] لـ 2300'
             for _ in range(3):
                 prev = subbed
 

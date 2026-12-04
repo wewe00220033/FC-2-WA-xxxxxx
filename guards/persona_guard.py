@@ -17,7 +17,8 @@ from engines.store import atomic_write_json, load_settings, now_iso, read_json
 _SCORES_LOCK = threading.RLock()
 
 _LEAK_TAG_RE = re.compile(
-    r"</?(?:citation|badge|AsyncImage|row|col|card|metric|system|developer|untrusted_chat_data|untrusted_customer_message)\b",
+    r"</?(?:citation|badge|AsyncImage|row|col|card|metric|system|developer|untrusted_chat_data|untrusted_customer_message|box|divider|text|button|icon|title)\b"
+    r"|\[{1,2}\s*/?\s*citation\b",
     re.IGNORECASE,
 )
 
@@ -52,8 +53,11 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
                 "نموذج لغوي",
                 "مساعد ذكي",
                 "مساعد آلي",
+                "مساعد افتراضي",
                 "روبوت",
                 "chatgpt",
+                "claude",
+                "anthropic",
                 "gemini",
                 "as an ai",
                 "ai language model",
@@ -62,14 +66,14 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
         "forbidden_reply_patterns": list(
             raw.get("forbidden_reply_patterns")
             or [
-                r"(?:^|\s)(?:انا|أنا|بصفتي|بصفتى|اعتبرني)\s+(?:[^\s.،!؟\n]+\s+){0,3}(?:مجرد\s+)?(?:بوت|bot)(?![ةه\w\u0621-\u064A])"
+                r"(?<![\w\u0621-\u064A])(?:انا|أنا|بصفتي|بصفتى|اعتبرني)[\s،,;:\-ـ]+(?:[^\s.،!؟\n]+[\s،,;:\-ـ]+){0,3}(?:مجرد[\s،,;:\-ـ]+)?(?:بوت|bot)(?![ةه\w\u0621-\u064A])"
             ]
         ),
         "self_masculine_patterns": list(
             raw.get("self_masculine_patterns")
             or [
-                r"(?:^|\s)(?:انا|أنا)\s+(?:[^\s.،!؟\n]+\s+){0,3}(?:مش\s+|غير\s+)?(?:ال)?(?:وسيط|ضامن|جاهز|متاح|موجود|مبسوط|اسف|آسف|عارف|فاهم|متأكد|متاكد|مستعد|مستني|مسؤول|تاجر|مالك|صاحب\s+المتجر)(?![ةه\w\u0621-\u064A])",
-                r"(?:^|\s)(?:انا\s+|أنا\s+)?(?:وسيطك|ضامنك|اخوك|أخوك|مستنيك)(?![ةه\w\u0621-\u064A])",
+                r"(?<![\w\u0621-\u064A])(?:انا|أنا)[\s،,;:\-ـ]+(?:[^\s.،!؟\n]+[\s،,;:\-ـ]+){0,3}(?:مش[\s،,;:\-ـ]+|غير[\s،,;:\-ـ]+)?(?:ال)?(?:وسيط|ضامن|جاهز|متاح|موجود|مبسوط|اسف|آسف|عارف|فاهم|متأكد|متاكد|مستعد|مستني|مستعجل|مسؤول|تاجر|مالك|شغال|مشغول|متابع|بايع|شاري|صاحب\s+المتجر)(?![ةه\w\u0621-\u064A])",
+                r"(?<![\w\u0621-\u064A])(?:(?:انا|أنا)[\s،,;:\-ـ]+)?(?:وسيطك|ضامنك|اخوك|أخوك|مستنيك)(?![ةه\w\u0621-\u064A])",
             ]
         ),
         "min_compliance_score": float(raw.get("min_compliance_score", 1.0)),

@@ -1774,7 +1774,7 @@
 
 3) **الملخص التجاري:**
 
-   الإعلان بيقدم خدمة FUT Champions مقابل أسعار بالجنيه المصري، والأسعار بتبدأ من [REDACTED_PRICE] لـ 9 Wins وبتوصل لـ [REDACTED_PRICE] لـ 14 Wins.
+   الإعلان بيقدم خدمة FUT Champions مقابل أسعار بالجنيه المصري، والأسعار بتبدأ من [REDACTED_PRICE] لـ 9 Wins وبتوصل لـ [REDACTED_PRICE] لـ [REDACTED_PRICE] Wins.
 
    الرتب الأعلى من 16 إلى 19 Wins متاحة حسب الطلب، مع توفير وسائل دفع متعددة تشمل Visa وMasterCard وCrypto وPayPal وFawry وVodafone Cash.
 

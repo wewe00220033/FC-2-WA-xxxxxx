@@ -231,14 +231,14 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
     has_buy_verb = any(_normalize_ar(k) in active_u for k in _BUY_STRONG_KW)
     has_sell_verb = any(_normalize_ar(k) in active_u for k in _SELL_STRONG_KW) or bool(_SELL_COINS_CONTEXT_RE.search(active_u))
 
-    # Do not let a single incidental word like "مضمون / ضمان" hijack an explicit buy/sell coin or account order
+    # Do not let incidental reassurance words like "مضمون / ضمان / امان" hijack an explicit buy/sell coin or account order
     incidental_safety_only = (
-        domain_hits["safety_assurance"] == 1
+        domain_hits["safety_assurance"] > 0
         and (
             ((has_buy_verb or has_sell_verb) and has_coin_mention)
             or domain_hits["accounts_sharing"] > 0
         )
-        and not any(k in norm_u for k in ("بان", "تصفير", "حظر", "ضريبه", "خطر"))
+        and not any(k in norm_u for k in ("بان", "تصفير", "حظر", "ضريبه", "خطر", "هل الشغل", "الشغل مضمون"))
     )
     effective_safety_hits = 0 if incidental_safety_only else domain_hits["safety_assurance"]
 
@@ -372,7 +372,7 @@ def generate_smart_reply(
             con.close()
 
     hist = list(reversed(hist_rows))
-    combined_ctx = " ".join(r[1] for r in hist)
+    combined_ctx = " ".join(r[1] for r in hist if r[0] == "user")
     slots = extract_order_slots(combined_ctx)
 
     # Match best playbook scenario without list-order sell_coins bias (fallback to BASE_SCENARIOS when playbook absent)
