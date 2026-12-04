@@ -70,8 +70,9 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 
 ---
 
-## 🛠️ تحديثات الحوكمة والتدقيق (`DEC-013`)
+## 🛠️ تحديثات الحوكمة والتدقيق (`DEC-013` + `DEC-014`)
 
-- **تدقيق الأدوات الديناميكي الإلزامي:** شغّل `python -X utf8 cli.py tools-audit --sync` (ومعه `--mark-reviewed` بعد أي فحص/تحديث جديد) للتأكد من استيفاء `state/tools_catalog.json` (`30` أداة) للشواهد ومزامنة الملخص الآلي داخل `TOOLS_AUDIT_AND_TARGETS.md`.
-- **جسر Silero VAD الآمن (`Python 3.15` <-> `Python 3.12`):** العامل الرئيسي يعمل على `Python 3.15`، وتُمرر فحوصات `silero_vad.onnx` في `voice_transcriber/vad_gate.py` عبر subprocess معزول (`py -3.12`) مع `fail-open` كامل لأن `onnxruntime` لا يملك wheel على `3.15`.
-- **سياسة تنقية الأرشيف التاريخي (`guards.public_redaction_rules`):** تحافظ `archive/transcripts/*.md` على إيميلات وهواتف وباسوردات وروابط فيسبوك الحسابات المقفولة القديمة غير مقنّعة، وتنحصر التنقية في وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط.
+- **تدقيق الأدوات الديناميكي الإلزامي:** شغّل `python -X utf8 cli.py tools-audit --sync` (ومعه `--mark-reviewed` بعد أي فحص/تحديث جديد) للتأكد من استيفاء `state/tools_catalog.json` (`35` أداة ومرجع بحزمة `DEC-014`) للشواهد ومزامنة الملخص الآلي داخل `TOOLS_AUDIT_AND_TARGETS.md`.
+- **جسر Silero VAD الدائم (`Python 3.15` <-> `Python 3.12`):** العامل الرئيسي يعمل على `Python 3.15`، وتُمرر فحوصات `silero_vad.onnx` في `voice_transcriber/vad_gate.py` عبر دايمون `stdio` معزول (`py -3.12`) مع فحص بصمة `SHA-256` و`fail-open` كامل (متوسط ~`33.2ms` للفويس الدافئ).
+- **سياسة تنقية الأرشيف التاريخي (`guards.public_redaction_rules` + `engines/chat_organizer.py`):** تحافظ `archive/transcripts/*.md` على إيميلات وهواتف وباسوردات وروابط فيسبوك الحسابات المقفولة القديمة غير مقنّعة، وتنحصر التنقية الموحدة في وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط (`ر.س` / `$20` / `بسعر 50` / `ب 2000` / `أو 950`) مع حماية سياقات الأرقام غير السعرية (`1000 عميل`, `1500 موظف`).
+- **الهوية الحقيقية للمتجر وحارس الـ `100%` (`guards/persona_guard.py`) وقائمة المطعم (`engines/menu_catalog.py`):** المتحدث التجاري المعتمد لعملاء واتساب وتليجرام هو **«سنيورة شهد / السنيورة (`#سنيورة_شهد`)»** (المستخلص من `530,494` رسالة `from_me=1`) وليس «زيزو»؛ وأي مزود يخالف الهوية أو يستخدم صيغة مذكر ذاتية أو ذكاء اصطناعي متكرر يُستبعد تلقائياً. وتُجمع الأسئلة الجديدة خارج الكتالوج (`business_menu_schema.json`) في `state/pending_owner_questions.json` بدون اختراع أسعار، بينما تبقى مكونات التطوير المتقدمة (`Actor-Critic / Unsloth / Gemini Decision 1 / Jev AI`) موثقة كمراحل مستقبلية بدون تنفيذ حي في [`FUTURE_ROADMAP.md`](FUTURE_ROADMAP.md).

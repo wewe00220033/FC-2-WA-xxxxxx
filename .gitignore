@@ -21,6 +21,7 @@ state/*.db-shm
 state/*.pid
 state/*.lock
 state/*.log
+state/provider_persona_scores.json
 state/queue_reports/
 *.env
 .env*

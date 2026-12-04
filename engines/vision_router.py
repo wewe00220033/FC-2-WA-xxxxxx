@@ -129,8 +129,17 @@ class VisionRouter:
             h["consecutive_failures"] = int(h.get("consecutive_failures", 0)) + 1
             h["last_error"] = msg[:140]
 
-    def _provider_sequence(self, preferred_provider: str | None = None, *, capability: str | None = None) -> list[str]:
+    def _provider_sequence(
+        self,
+        preferred_provider: str | None = None,
+        *,
+        capability: str | None = None,
+        allowed_providers: list[str] | None = None,
+    ) -> list[str]:
         order = self._available_order()
+        if allowed_providers is not None:
+            allowed_set = set(allowed_providers)
+            order = [p for p in order if p in allowed_set]
         if capability:
             order = [p for p in order if capability in self._capabilities.get(p, {"vision", "text"})]
         if preferred_provider in ("doko", "shelby") and preferred_provider in order:
@@ -233,10 +242,12 @@ class VisionRouter:
         prompt_text: str,
         *,
         preferred_provider: str | None = None,
+        allowed_providers: list[str] | None = None,
     ) -> dict[str, Any]:
         """Ask Doko <-> Shelby for smart text generation / chat organization with pacing and failover."""
         errors: list[str] = []
-        for prov in self._provider_sequence(preferred_provider, capability="text"):
+        seq = self._provider_sequence(preferred_provider, capability="text", allowed_providers=allowed_providers)
+        for prov in seq:
             try:
                 mod = self._load_provider(prov)
                 if mod is None or not hasattr(mod, "ask"):

@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-04T16:54:53+02:00",
+  "store_name": "السنيورة",
+  "owner_name": "سنيورة شهد",
+  "handle": "#سنيورة_شهد",
+  "pricing_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]",
+  "onboarding_questions": [
+    "1. كونسول ولا كمبيوتر؟",
+    "2. هل الماركت مفتوح؟",
+    "3. كم الكمية لديك؟"
+  ],
+  "payment_channels": [
+    "InstaPay",
+    "Vodafone Cash",
+    "Etisalat Cash",
+    "Orange Cash",
+    "WE Pay",
+    "Telda",
+    "Bank Transfer",
+    "USDT"
+  ],
+  "categories": [
+    {
+      "category_id": "coins_fc",
+      "title_ar": "شراء وبيع كوينز EA FC (PS4 / PS5 / Xbox / PC)",
+      "items": [
+        {
+          "item_id": "coins_buy",
+          "name_ar": "شراء كوينز للعميل",
+          "intent": "buy_coins",
+          "platforms": [
+            "PS4/PS5",
+            "Xbox",
+            "PC"
+          ],
+          "transfer_modes": [
+            "فوري (~ساعة واحدة)",
+            "عادي (~24 ساعة)"
+          ],
+          "required_slots": [
+            "platform",
+            "amount",
+            "transfer_type"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        },
+        {
+          "item_id": "coins_sell",
+          "name_ar": "بيع كوينز لينا (عملاء وتجار)",
+          "intent": "sell_coins",
+          "platforms": [
+            "PS4/PS5",
+            "Xbox",
+            "PC"
+          ],
+          "transfer_modes": [
+            "فوري (~ساعة بعد النقل)",
+            "عادي (~24 ساعة - أسبوع حسب الاتفاق)"
+          ],
+          "required_slots": [
+            "platform",
+            "amount",
+            "transfer_type",
+            "payment_method"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        }
+      ]
+    },
+    {
+      "category_id": "accounts_sharing",
+      "title_ar": "حسابات الألعاب والتضمين واشتراكات الستور",
+      "items": [
+        {
+          "item_id": "acc_full",
+          "name_ar": "Full Account (إيميل أساسي كامل)",
+          "intent": "accounts_sharing",
+          "platforms": [
+            "PS4",
+            "PS5",
+            "Xbox"
+          ],
+          "required_slots": [
+            "platform",
+            "account_tier"
+          ],
+          "security_requirement": "تجهيز Backup Codes وتأمين الإيميل بعد التسليم",
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        },
+        {
+          "item_id": "acc_primary",
+          "name_ar": "Primary Share (تفعيل رئيسي)",
+          "intent": "accounts_sharing",
+          "platforms": [
+            "PS4",
+            "PS5",
+            "Xbox"
+          ],
+          "required_slots": [
+            "platform",
+            "account_tier"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        },
+        {
+          "item_id": "acc_secondary",
+          "name_ar": "Secondary Share (تفعيل ثانوي)",
+          "intent": "accounts_sharing",
+          "platforms": [
+            "PS4",
+            "PS5",
+            "Xbox"
+          ],
+          "required_slots": [
+            "platform",
+            "account_tier"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        },
+        {
+          "item_id": "acc_ps_plus",
+          "name_ar": "اشتراكات PlayStation Plus & EA Play",
+          "intent": "accounts_sharing",
+          "platforms": [
+            "PS4",
+            "PS5"
+          ],
+          "required_slots": [
+            "platform"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        }
+      ]
+    },
+    {
+      "category_id": "fut_boosting_challenges",
+      "title_ar": "لعب ماتشات FUT Champions والتحديات",
+      "items": [
+        {
+          "item_id": "fut_champs",
+          "name_ar": "Champions Finals (Rank 1 - 5) & Division Rivals & Squad Battles & SBC",
+          "intent": "fut_boosting_challenges",
+          "platforms": [
+            "PS4/PS5",
+            "Xbox",
+            "PC"
+          ],
+          "required_slots": [
+            "platform"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        }
+      ]
+    },
+    {
+      "category_id": "digital_cards_store",
+      "title_ar": "بطاقات الشحن وكروت الستور والوساطة",
+      "items": [
+        {
+          "item_id": "gift_cards",
+          "name_ar": "Razer Gold / PSN / Xbox / Google Play / iTunes",
+          "intent": "digital_cards_store",
+          "regions": [
+            "US",
+            "UAE",
+            "Global"
+          ],
+          "required_slots": [
+            "payment_method"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        }
+      ]
+    },
+    {
+      "category_id": "snipe_wholesale",
+      "title_ar": "تجارة الجملة والسنايب وشغل الـ Web App",
+      "items": [
+        {
+          "item_id": "snipe_stock",
+          "name_ar": "استلام استوكات التجار والموردين يومياً",
+          "intent": "snipe_wholesale",
+          "platforms": [
+            "Xbox",
+            "PC",
+            "PS4/PS5"
+          ],
+          "required_slots": [
+            "platform"
+          ],
+          "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+        }
+      ]
+    }
+  ],
+  "faq_entries": [
+    {
+      "faq_id": "faq-mediation-guarantee",
+      "intent": "safety_assurance",
+      "keywords": [
+        "ضمان",
+        "مضمون",
+        "وسيطه",
+        "وسيط",
+        "امان",
+        "امانكم",
+        "نصب"
+      ],
+      "question_ar": "هل الشغل مضمون وبوساطة؟",
+      "answer_ar": "نورتني مكانك #سنيورة_شهد 👑\nانا وسيطه ومش بسلم ولا بحاسب غير لما اضمن حق الطرفين 🛡️\nالتحويلات بتتم بطرق مجربة مع مراعاة أمان الأكونت وضريبة سوق EA 5%."
+    },
+    {
+      "faq_id": "faq-transfer-modes",
+      "intent": "transfer_speed",
+      "keywords": [
+        "الفرق بين",
+        "عادي ولا فوري",
+        "فوري ولا عادي",
+        "بياخد وقت",
+        "مدة التحويل",
+        "قد ايه"
+      ],
+      "question_ar": "الفرق بين التحويل العادي والفوري؟",
+      "answer_ar": "عندنا نظامين شغل واضحين يا غالي:\n🔹 **الفوري:** تسليم سريع خلال ساعة تقريباً وتحويل الحساب بعد النقل على طول.\n🔹 **العادي:** بياخد حتى 24 ساعة (أو حسب جدول التسوية الأسبوعي للموردين) وبشروط تسعير مختلفة.\nحددلي بس:\n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+    },
+    {
+      "faq_id": "faq-payment-methods",
+      "intent": "payment_methods",
+      "keywords": [
+        "طرق الدفع",
+        "بتستلموا على ايه",
+        "بتحولوا على ايه",
+        "انستاباي",
+        "فودافون",
+        "تيلدا",
+        "usdt"
+      ],
+      "question_ar": "إيه طرق الدفع والاستلام المتاحة؟",
+      "answer_ar": "﮼تمام ✅ متاح معانا كل القنوات المعتمدة:\n🔹 InstaPay\n🔹 Vodafone Cash / Etisalat Cash / Orange Cash / WE Pay\n🔹 Telda وتحويل بنكي مباشر\n🔹 USDT (Crypto)\nاول ما تأكدلي الكمية والمنصة ابعتلك بيانات التحويل المعتمدة حالاً."
+    },
+    {
+      "faq_id": "faq-onboarding-checklist",
+      "intent": "sell_coins",
+      "keywords": [
+        "اول مره",
+        "ازاي ابيع",
+        "الشروط",
+        "خطوات البيع",
+        "المطلوب ايه"
+      ],
+      "question_ar": "إيه الخطوات والشروط المطلوبة للبدء؟",
+      "answer_ar": "أهلاً بيك في #سنيورة_شهد 👑 عشان أبدأ معاك فوراً بدون أي تأخير، جاوبني على الـ 3 نقط دول:\n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟\nوهقولك بعدها فوراً أنسب طريقة تحويل والتسعير المعتمد النهارده."
+    }
+  ],
+  "telemetry_summary": {
+    "platforms": {
+      "xbox": 131039,
+      "pc": 74989,
+      "playstation": 10324
+    },
+    "payment_channels": {
+      "instapay": 46749,
+      "usdt_crypto": 32191,
+      "telda": 10857,
+      "vodafone_cash": 8445,
+      "mobile_wallet_generic": 9029,
+      "bank_transfer": 2232,
+      "etisalat_cash": 1648,
+      "paypal": 1303,
+      "orange_cash": 68
+    },
+    "faq_patterns_count": 6
+  },
+  "pending_questions_file": "state/pending_owner_questions.json"
+}

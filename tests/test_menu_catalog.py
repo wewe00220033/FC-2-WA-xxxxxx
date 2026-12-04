@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""Tests for DEC-014 Structured Restaurant-Menu Catalog & Pending Question Queue."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import shutil
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+from engines.menu_catalog import (  # noqa: E402
+    PRICE_POLICY_TOKEN,
+    log_pending_owner_question,
+    lookup_menu_answer,
+    sync_business_menu_catalog,
+)
+
+
+class TestMenuCatalog(unittest.TestCase):
+    def _prep_temp_root(self, tmp: str) -> pathlib.Path:
+        troot = pathlib.Path(tmp)
+        (troot / "config").mkdir(parents=True, exist_ok=True)
+        (troot / "archive" / "knowledge").mkdir(parents=True, exist_ok=True)
+        (troot / "state").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "config" / "settings.json", troot / "config" / "settings.json")
+        return troot
+
+    def test_sync_menu_catalog_generates_structured_schema_without_cash_prices(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = self._prep_temp_root(tmp)
+            res = sync_business_menu_catalog(troot)
+            self.assertTrue(res["ok"])
+            self.assertGreaterEqual(res["categories_count"], 5)
+            menu_path = pathlib.Path(res["menu_file"])
+            doc = json.loads(menu_path.read_text(encoding="utf-8"))
+            self.assertEqual(doc["owner_name"], "سنيورة شهد")
+            self.assertEqual(doc["store_name"], "السنيورة")
+            self.assertEqual(doc["pricing_policy"], PRICE_POLICY_TOKEN)
+
+    def test_lookup_menu_answer_and_pending_question_dedup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = self._prep_temp_root(tmp)
+            sync_business_menu_catalog(troot)
+
+            hit = lookup_menu_answer(troot, "إيه الفرق بين التحويل العادي والفوري؟")
+            self.assertIsNotNone(hit)
+            assert hit is not None
+            self.assertEqual(hit["intent"], "transfer_speed")
+            self.assertIn("كونسول ولا كمبيوتر", hit["answer_ar"])
+
+            # Trivial greetings must not clutter pending queue
+            skip = log_pending_owner_question(troot, user_id=101, question_text="السلام عليكم")
+            self.assertFalse(skip["logged"])
+
+            # Genuine unknown question gets logged and deduped
+            r1 = log_pending_owner_question(troot, user_id=101, question_text="بتشحنوا شدات ببجي باليورو؟")
+            r2 = log_pending_owner_question(troot, user_id=202, question_text="بتشحنوا شدات ببجي باليورو؟")
+            self.assertTrue(r1["logged"])
+            self.assertFalse(r1["deduped"])
+            self.assertTrue(r2["deduped"])
+            self.assertEqual(r2["hits"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

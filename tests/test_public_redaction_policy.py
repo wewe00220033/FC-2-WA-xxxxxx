@@ -81,6 +81,34 @@ class TestPublicRedactionPolicy(unittest.TestCase):
             self.assertEqual(cleaned, text, f"False price redaction on {text!r} -> {cleaned!r}")
             self.assertEqual(hits, [])
 
+    def test_round4_leaks_and_false_positives_fixed(self) -> None:
+        rules = active_public_rules(ROOT)
+        # 1. Year-like 4-digit numbers used with price preposition (ب 2000) & chained alternatives (أو 950)
+        for sample, forbidden in [
+            ("الفول ب 2000 والبرايمري ب 950", ("2000", "950")),
+            ("فئة $20 بسعر 76 ر.س وكارت 100 ب 285 ريال", ("$20", "76 ر.س", "285 ريال")),
+            ("متاح بسعر 50.", ("بسعر 50",)),
+            ("Primary ب 900 أو 950", ("900", "950")),
+        ]:
+            cleaned, _ = sanitize_public_text(sample, rules=rules)
+            for token in forbidden:
+                self.assertNotIn(token, cleaned, f"Leaked {token!r} in {cleaned!r}")
+            self.assertIn("[REDACTED_PRICE]", cleaned)
+
+        # 2. Non-price count nouns (1000 عميل / 1500 موظف) must not be redacted as prices
+        non_price = "بيلعب ب 1000 عميل وبيشتغل ب 1500 موظف"
+        cleaned_np, hits_np = sanitize_public_text(non_price, rules=rules)
+        self.assertEqual(cleaned_np, non_price)
+        self.assertEqual(hits_np, [])
+
+    def test_chat_organizer_redaction_delegates_to_unified_policy(self) -> None:
+        from engines.chat_organizer import _redact_sensitive
+
+        cleaned = _redact_sensitive("legacy@example.com — الفول ب 2000", root_path=ROOT)
+        self.assertIn("legacy@example.com", cleaned)
+        self.assertNotIn("2000", cleaned)
+        self.assertIn("[REDACTED_PRICE]", cleaned)
+
 
 if __name__ == "__main__":
     unittest.main()

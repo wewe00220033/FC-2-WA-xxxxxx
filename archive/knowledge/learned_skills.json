@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-03T18:32:23+02:00",
+  "updated_at": "2026-12-04T15:56:53+02:00",
   "skills": [
     {
       "skill_id": "SK-001",
@@ -13,12 +13,12 @@
       "gotchas": [
         "لا تتخطَّ أخطاء 503 أو paused_quota — تلك تبقى مؤجلة لإعادة المحاولة."
       ],
-      "successes": 0,
+      "successes": 1,
       "failures": 0,
       "stale": false,
       "history": [],
       "created_at": "2026-12-03T18:32:23+02:00",
-      "updated_at": "2026-12-03T18:32:23+02:00"
+      "updated_at": "2026-12-04T15:56:53+02:00"
     },
     {
       "skill_id": "SK-002",

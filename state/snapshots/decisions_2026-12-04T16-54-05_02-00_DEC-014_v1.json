@@ -1,0 +1,492 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-03T23:22:53+02:00",
+  "decisions": [
+    {
+      "decision_id": "DEC-001",
+      "title": "بنية الذاكرة الحيّة والملفات في D:\\WhatsApp_Bridge_Concept",
+      "dossier_slug": "04-crm-and-data-linking",
+      "status": "ACTIVE",
+      "current_version": 2,
+      "active_items": [
+        "نظام دوسيهات JSON + Markdown بست خانات واضحة (مؤكد / مفتوح / يحتاج توضيح / مستبعد / الوضع الحالي / الأدلة).",
+        "ملف رايح جاي حي (CONVERSATION_QA.md) يحفظ كل كلام زيزو وكل رد للوكيل حرفياً بالكامل بدون أي اختصار (بدعم sync-transcript).",
+        "إضافة ملفات الحوكمة AGENTS.md وPROGRESS.md وRESUME.md وTOOLS_AND_REFERENCES.md وPROMPTS_PACK.md.",
+        "كل الإعدادات والتصنيفات ديناميكية في config/settings.json بدون ثوابت في الكود."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T01:49:13+02:00",
+          "action": "created",
+          "reason": "طلب زيزو الصريح لبناء ذاكرة حية وتصنيفات كاملة",
+          "added": [
+            "نظام دوسيهات JSON + Markdown بست خانات واضحة (مؤكد / مفتوح / يحتاج توضيح / مستبعد / الوضع الحالي / الأدلة).",
+            "ملف رايح جاي لحظي مستقل (CONVERSATION_QA.md) يسجل كل سؤال/فويس وإجابة.",
+            "كل الإعدادات والتصنيفات ديناميكية في config/settings.json بدون ثوابت في الكود."
+          ],
+          "removed": [],
+          "items": [
+            "نظام دوسيهات JSON + Markdown بست خانات واضحة (مؤكد / مفتوح / يحتاج توضيح / مستبعد / الوضع الحالي / الأدلة).",
+            "ملف رايح جاي لحظي مستقل (CONVERSATION_QA.md) يسجل كل سؤال/فويس وإجابة.",
+            "كل الإعدادات والتصنيفات ديناميكية في config/settings.json بدون ثوابت في الكود."
+          ]
+        },
+        {
+          "version": 2,
+          "timestamp": "2026-12-03T02:21:08+02:00",
+          "action": "revised",
+          "reason": "طلب زيزو الصريح بمنع اختصار كلامه أو كلام الوكيل وإضافة ملفات AGENTS وPROGRESS وRESUME والكتالوج والبرومبتات.",
+          "added": [
+            "ملف رايح جاي حي (CONVERSATION_QA.md) يحفظ كل كلام زيزو وكل رد للوكيل حرفياً بالكامل بدون أي اختصار (بدعم sync-transcript).",
+            "إضافة ملفات الحوكمة AGENTS.md وPROGRESS.md وRESUME.md وTOOLS_AND_REFERENCES.md وPROMPTS_PACK.md."
+          ],
+          "removed": [
+            "ملف رايح جاي لحظي مستقل (CONVERSATION_QA.md) يسجل كل سؤال/فويس وإجابة."
+          ],
+          "items": [
+            "نظام دوسيهات JSON + Markdown بست خانات واضحة (مؤكد / مفتوح / يحتاج توضيح / مستبعد / الوضع الحالي / الأدلة).",
+            "ملف رايح جاي حي (CONVERSATION_QA.md) يحفظ كل كلام زيزو وكل رد للوكيل حرفياً بالكامل بدون أي اختصار (بدعم sync-transcript).",
+            "إضافة ملفات الحوكمة AGENTS.md وPROGRESS.md وRESUME.md وTOOLS_AND_REFERENCES.md وPROMPTS_PACK.md.",
+            "كل الإعدادات والتصنيفات ديناميكية في config/settings.json بدون ثوابت في الكود."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-002",
+      "title": "محركات التفريغ وقراءة الصور",
+      "dossier_slug": "03-voice-and-vision-pipeline",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "استبعاد محرك Whisper (faster_whisper / openai-whisper) نهائياً.",
+        "ربط خط التفريغ بمنظومة التفريغ الصوتي الذكي (Gemini) ومزودين قراءة الصور في D:\\SMS\\.hRhR_gateway-service."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T01:49:13+02:00",
+          "action": "created",
+          "reason": "اختيار زيزو الصريح في الفويس الثاني والإجابة A3",
+          "added": [
+            "استبعاد محرك Whisper (faster_whisper / openai-whisper) نهائياً.",
+            "ربط خط التفريغ بمنظومة التفريغ الصوتي الذكي (Gemini) ومزودين قراءة الصور في D:\\SMS\\.hRhR_gateway-service."
+          ],
+          "removed": [],
+          "items": [
+            "استبعاد محرك Whisper (faster_whisper / openai-whisper) نهائياً.",
+            "ربط خط التفريغ بمنظومة التفريغ الصوتي الذكي (Gemini) ومزودين قراءة الصور في D:\\SMS\\.hRhR_gateway-service."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-003",
+      "title": "مراحل التنفيذ وسلامة الحساب",
+      "dossier_slug": "02-whatsapp-safe-extraction",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "المرحلة 1: بناء مجلد الذاكرة والتصنيفات والحراس وتوثيق باقي الفويسات أولاً قبل لمس الموبايل.",
+        "تجنب التصدير اليدوي شات بشات وتجنب المكتبات غير الرسمية المعرضة للحظر."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T01:49:13+02:00",
+          "action": "created",
+          "reason": "اختيار زيزو A4 وطلب أأمن طريقة بالبحث الموثق",
+          "added": [
+            "المرحلة 1: بناء مجلد الذاكرة والتصنيفات والحراس وتوثيق باقي الفويسات أولاً قبل لمس الموبايل.",
+            "تجنب التصدير اليدوي شات بشات وتجنب المكتبات غير الرسمية المعرضة للحظر."
+          ],
+          "removed": [],
+          "items": [
+            "المرحلة 1: بناء مجلد الذاكرة والتصنيفات والحراس وتوثيق باقي الفويسات أولاً قبل لمس الموبايل.",
+            "تجنب التصدير اليدوي شات بشات وتجنب المكتبات غير الرسمية المعرضة للحظر."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-004",
+      "title": "تصنيف العملاء والتجار والجروبات بنظام ID مستقل",
+      "dossier_slug": "04-crm-and-data-linking",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "إعطاء كل رقم أو جروب معرف تسلسلي ثابت (WA-000001) لا يتغير عند إعادة التصنيف.",
+        "ملف مستقل لكل كيان داخل مجلد تصنيفه مع فهرس مركزي archive/registry.json."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T01:49:13+02:00",
+          "action": "created",
+          "reason": "توجيه زيزو في الفويس الثالث بتصنيف العملاء/المستهدفين/التجار/الجروبات",
+          "added": [
+            "إعطاء كل رقم أو جروب معرف تسلسلي ثابت (WA-000001) لا يتغير عند إعادة التصنيف.",
+            "ملف مستقل لكل كيان داخل مجلد تصنيفه مع فهرس مركزي archive/registry.json."
+          ],
+          "removed": [],
+          "items": [
+            "إعطاء كل رقم أو جروب معرف تسلسلي ثابت (WA-000001) لا يتغير عند إعادة التصنيف.",
+            "ملف مستقل لكل كيان داخل مجلد تصنيفه مع فهرس مركزي archive/registry.json."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-005",
+      "title": "نظام تاريخ القرارات التراكمي وضبط RTL بالمهارة",
+      "dossier_slug": "04-crm-and-data-linking",
+      "status": "ACTIVE",
+      "current_version": 2,
+      "active_items": [
+        "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback بدون حذف.",
+        "تعديل مهارة prompt-cowboy لضمان بدء الأسئلة والاختيارات بحرف عربي ومنع انقلاب اتجاه RTL.",
+        "إلزام المهارة بسياسة البحث الخارجي المستمر (GitHub / Reddit / Hacker News) وإشارة التحديث بالإيموجيز ونصيحة الريفريش."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T01:49:13+02:00",
+          "action": "created",
+          "reason": "توجيه زيزو في الفويس الثالث لضمان الباك أب التاريخي وحل مشكلة شقلبة RTL",
+          "added": [
+            "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback.",
+            "تعديل مهارة prompt-cowboy لضمان بدء الأسئلة والاختيارات بحرف عربي ومنع انقلاب اتجاه RTL."
+          ],
+          "removed": [],
+          "items": [
+            "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback.",
+            "تعديل مهارة prompt-cowboy لضمان بدء الأسئلة والاختيارات بحرف عربي ومنع انقلاب اتجاه RTL."
+          ]
+        },
+        {
+          "version": 2,
+          "timestamp": "2026-12-03T02:21:08+02:00",
+          "action": "revised",
+          "reason": "توجيه زيزو لإضافة البحث الدائم عن الأدوات وإشارة التحديث في أول وآخر الرسالة بالمهارة.",
+          "added": [
+            "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback بدون حذف.",
+            "إلزام المهارة بسياسة البحث الخارجي المستمر (GitHub / Reddit / Hacker News) وإشارة التحديث بالإيموجيز ونصيحة الريفريش."
+          ],
+          "removed": [
+            "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback."
+          ],
+          "items": [
+            "الاحتفاظ بتاريخ القرارات بترتيب الأقدم فوق والأحدث تحته مع Snapshots وRollback بدون حذف.",
+            "تعديل مهارة prompt-cowboy لضمان بدء الأسئلة والاختيارات بحرف عربي ومنع انقلاب اتجاه RTL.",
+            "إلزام المهارة بسياسة البحث الخارجي المستمر (GitHub / Reddit / Hacker News) وإشارة التحديث بالإيموجيز ونصيحة الريفريش."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-006",
+      "title": "بوابة الإجماع المزدوج (Gemini Decision 1 + Jev AI) وتحليل ما بعد السحب",
+      "dossier_slug": "06-dual-decision-and-tools",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "استخدام Gemini Decision 1 + Jev AI (jev-ai.pro) بالتوازي لتقييم قرارات التصنيف والردود والأسعار.",
+        "الاعتماد التلقائي فقط عند تطابق القرار وتجاوز عتبات الثقة والاحتمالية وهامش التفوق، وإلا تصعيد لمحكم ذكاء اصطناعي ثالث.",
+        "تجهيز مخططات archive/knowledge لتعدين الأسئلة المتكررة وتدقيق ردود صاحب الأكونت (الصح والغلط) والأسعار وسياق الجلسات."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T02:21:08+02:00",
+          "action": "created",
+          "reason": "طلب زيزو في الفويس الرابع لربط Gemini Decision 1 ومزود جيف مع التحليل المستمر لما بعد سحب الشاتات.",
+          "added": [
+            "استخدام Gemini Decision 1 + Jev AI (jev-ai.pro) بالتوازي لتقييم قرارات التصنيف والردود والأسعار.",
+            "الاعتماد التلقائي فقط عند تطابق القرار وتجاوز عتبات الثقة والاحتمالية وهامش التفوق، وإلا تصعيد لمحكم ذكاء اصطناعي ثالث.",
+            "تجهيز مخططات archive/knowledge لتعدين الأسئلة المتكررة وتدقيق ردود صاحب الأكونت (الصح والغلط) والأسعار وسياق الجلسات."
+          ],
+          "removed": [],
+          "items": [
+            "استخدام Gemini Decision 1 + Jev AI (jev-ai.pro) بالتوازي لتقييم قرارات التصنيف والردود والأسعار.",
+            "الاعتماد التلقائي فقط عند تطابق القرار وتجاوز عتبات الثقة والاحتمالية وهامش التفوق، وإلا تصعيد لمحكم ذكاء اصطناعي ثالث.",
+            "تجهيز مخططات archive/knowledge لتعدين الأسئلة المتكررة وتدقيق ردود صاحب الأكونت (الصح والغلط) والأسعار وسياق الجلسات."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-007",
+      "title": "سحب واتساب بيزنس وملفات FC وتجهيز فك Crypt15 الأوفلاين",
+      "dossier_slug": "02-whatsapp-safe-extraction",
+      "status": "ACTIVE",
+      "current_version": 2,
+      "active_items": [
+        "قصر السحب بالكامل على واتساب بيزنس (com.whatsapp.w4b) فقط، واستبعاد WhatsApp العادي وWhatsApp2Plus نهائياً.",
+        "اعتماد أداة بحث Everything الفوري (Voidtools Everything / أمر ev عبر CLI) للبحث الشامل عن ملفات FC 24/25/26 على الجهاز.",
+        "حفظ كل النسخ المسحوبة والمفكوكة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة.",
+        "تم تنفيذ فك التشفير المحلي بنجاح بأمر decrypt_w4b.ps1 ومفتاح الـ 64 خانة في الذاكرة فقط: msgstore.db (1.87 GB / 2,012,069,888 بايت، 21,222 شات، 1,386,407 رسالة من 2023-03-15 حتى 2026-12-03) وتصدير 20,520 ملف HTML و20,501 ملف JSON إلى extracted/w4b/exported.",
+        "اعتماد ADB_LIBUSB=1 مع adb.exe الحديث (37.0.0) للتعرف على واجهة WinUsb لموبايل Honor (VID_339B) وتوجيه السكربت pull_w4b_media.ps1 لسحب باقي Voice Notes وImages بمجرد موافقة زيزو على رسالة السماح على شاشة الموبايل.",
+        "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T04:53:07+02:00",
+          "action": "created",
+          "reason": "تنفيذ أمر زيزو الصريح في الجولة 18 بعد حفظ مفتاح الـ 64 خانة وتوصيل الموبايل عبر USB MTP.",
+          "added": [
+            "قصر السحب بالكامل على واتساب بيزنس (com.whatsapp.w4b) فقط، واستبعاد WhatsApp العادي وWhatsApp2Plus نهائياً.",
+            "اعتماد أداة بحث Everything الفوري (Voidtools Everything / أمر ev عبر CLI) للبحث الشامل عن ملفات FC 24/25/26 على الجهاز.",
+            "حفظ كل النسخ المسحوبة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة بسبب توكنات أرشيف قديم غير مستخدم.",
+            "تثبيت wa-crypt-tools وWhatsApp-Chat-Exporter أوفلاين وتجهيز سكربت decrypt_w4b.ps1 لفك تشفير Crypt15 محلياً في الذاكرة بقراءة مفتاح الـ 64 خانة من جهاز زيزو فقط بدون كتابته في أي ملف أو شات.",
+            "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة الموجودة عرضياً على الموبايل/الجهاز (freefollower و@snipe12_bot)."
+          ],
+          "removed": [],
+          "items": [
+            "قصر السحب بالكامل على واتساب بيزنس (com.whatsapp.w4b) فقط، واستبعاد WhatsApp العادي وWhatsApp2Plus نهائياً.",
+            "اعتماد أداة بحث Everything الفوري (Voidtools Everything / أمر ev عبر CLI) للبحث الشامل عن ملفات FC 24/25/26 على الجهاز.",
+            "حفظ كل النسخ المسحوبة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة بسبب توكنات أرشيف قديم غير مستخدم.",
+            "تثبيت wa-crypt-tools وWhatsApp-Chat-Exporter أوفلاين وتجهيز سكربت decrypt_w4b.ps1 لفك تشفير Crypt15 محلياً في الذاكرة بقراءة مفتاح الـ 64 خانة من جهاز زيزو فقط بدون كتابته في أي ملف أو شات.",
+            "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة الموجودة عرضياً على الموبايل/الجهاز (freefollower و@snipe12_bot)."
+          ]
+        },
+        {
+          "version": 2,
+          "timestamp": "2026-12-03T05:22:08+02:00",
+          "action": "revised",
+          "reason": "الجولة 20: نجاح فك تشفير Crypt15 بالكامل محلياً + تشخيص سبب اختفاء ADB على Honor وحله بـ ADB_LIBUSB=1.",
+          "added": [
+            "حفظ كل النسخ المسحوبة والمفكوكة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة.",
+            "تم تنفيذ فك التشفير المحلي بنجاح بأمر decrypt_w4b.ps1 ومفتاح الـ 64 خانة في الذاكرة فقط: msgstore.db (1.87 GB / 2,012,069,888 بايت، 21,222 شات، 1,386,407 رسالة من 2023-03-15 حتى 2026-12-03) وتصدير 20,520 ملف HTML و20,501 ملف JSON إلى extracted/w4b/exported.",
+            "اعتماد ADB_LIBUSB=1 مع adb.exe الحديث (37.0.0) للتعرف على واجهة WinUsb لموبايل Honor (VID_339B) وتوجيه السكربت pull_w4b_media.ps1 لسحب باقي Voice Notes وImages بمجرد موافقة زيزو على رسالة السماح على شاشة الموبايل.",
+            "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة."
+          ],
+          "removed": [
+            "حفظ كل النسخ المسحوبة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة بسبب توكنات أرشيف قديم غير مستخدم.",
+            "تثبيت wa-crypt-tools وWhatsApp-Chat-Exporter أوفلاين وتجهيز سكربت decrypt_w4b.ps1 لفك تشفير Crypt15 محلياً في الذاكرة بقراءة مفتاح الـ 64 خانة من جهاز زيزو فقط بدون كتابته في أي ملف أو شات.",
+            "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة الموجودة عرضياً على الموبايل/الجهاز (freefollower و@snipe12_bot)."
+          ],
+          "items": [
+            "قصر السحب بالكامل على واتساب بيزنس (com.whatsapp.w4b) فقط، واستبعاد WhatsApp العادي وWhatsApp2Plus نهائياً.",
+            "اعتماد أداة بحث Everything الفوري (Voidtools Everything / أمر ev عبر CLI) للبحث الشامل عن ملفات FC 24/25/26 على الجهاز.",
+            "حفظ كل النسخ المسحوبة والمفكوكة محلياً داخل D:\\WhatsApp_Bridge_Concept\\extracted مع استثناء هذا المجلد في guards.skip_scan_dirs لمنع كسر حارس السلامة.",
+            "تم تنفيذ فك التشفير المحلي بنجاح بأمر decrypt_w4b.ps1 ومفتاح الـ 64 خانة في الذاكرة فقط: msgstore.db (1.87 GB / 2,012,069,888 بايت، 21,222 شات، 1,386,407 رسالة من 2023-03-15 حتى 2026-12-03) وتصدير 20,520 ملف HTML و20,501 ملف JSON إلى extracted/w4b/exported.",
+            "اعتماد ADB_LIBUSB=1 مع adb.exe الحديث (37.0.0) للتعرف على واجهة WinUsb لموبايل Honor (VID_339B) وتوجيه السكربت pull_w4b_media.ps1 لسحب باقي Voice Notes وImages بمجرد موافقة زيزو على رسالة السماح على شاشة الموبايل.",
+            "فصل أصول FC 26 / FC 25 الحقيقية (FC26_sale_coins_Bot وfc26_bot.db وfc26_admin.db وFC26_IMPERIAL_EDITION.csv) عن البوتات غير المرتبطة."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-008",
+      "title": "اكتمال سحب ميديا واتساب بيزنس عبر ADB وتعدين المعرفة وفهرسة الكيانات",
+      "dossier_slug": "04-crm-and-data-linking",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "إتمام سحب كامل ميديا WhatsApp Business فقط (com.whatsapp.w4b) عبر USB ADB + ADB_LIBUSB=1: إجمالي 35,754 ملفاً بحجم 2,618.29 MB (بينها 20,114 صورة و12,834 فويس .opus و1,311 ستيكر والمستندات والفيديوهات).",
+        "بناء محرك تعدين المعرفة الأوفلاين (engines/knowledge_miner.py + cli.py mine-knowledge) وتشغيله على msgstore.db (21,222 محادثة و1,386,407 رسالة) وتعبئة archive/knowledge/ الأربعة إحصائياً بدون أسعار نقدية أو كشف أسرار.",
+        "حصر 8,329 محادثة كوينز/FC مباشرة وتسجيل أول 14 جروب تجاري (WA-000001..WA-000014) وأعلى 25 حساب كوينز (WA-000015..WA-000039) داخل archive/ بحماية الأسعار والخصوصية.",
+        "بناء الفهرس الزمني للميديا لأهم 100 محادثة كوينز (coin_media_manifest.json): 10,000 عنصر فويس وصورة منها 9,999 متوفرة فعلياً على القرص (99.99%) جاهزة للتفريغ التدريجي عبر منظومة Gemini.",
+        "إلزام أمني: حجب مفتاح الـ 64 خانة المرسل في الجولة 21 داخل سجل CONVERSATION_QA وعدم حفظه على القرص نهائياً مع تنبيه زيزو لتغييره كما خطط."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T05:32:31+02:00",
+          "action": "created",
+          "reason": "تنفيذ تفويض زيزو الكامل في الجولة 21 بعد السماح بـ ADB على الموبايل.",
+          "added": [
+            "إتمام سحب كامل ميديا WhatsApp Business فقط (com.whatsapp.w4b) عبر USB ADB + ADB_LIBUSB=1: إجمالي 35,754 ملفاً بحجم 2,618.29 MB (بينها 20,114 صورة و12,834 فويس .opus و1,311 ستيكر والمستندات والفيديوهات).",
+            "بناء محرك تعدين المعرفة الأوفلاين (engines/knowledge_miner.py + cli.py mine-knowledge) وتشغيله على msgstore.db (21,222 محادثة و1,386,407 رسالة) وتعبئة archive/knowledge/ الأربعة إحصائياً بدون أسعار نقدية أو كشف أسرار.",
+            "حصر 8,329 محادثة كوينز/FC مباشرة وتسجيل أول 14 جروب تجاري (WA-000001..WA-000014) وأعلى 25 حساب كوينز (WA-000015..WA-000039) داخل archive/ بحماية الأسعار والخصوصية.",
+            "بناء الفهرس الزمني للميديا لأهم 100 محادثة كوينز (coin_media_manifest.json): 10,000 عنصر فويس وصورة منها 9,999 متوفرة فعلياً على القرص (99.99%) جاهزة للتفريغ التدريجي عبر منظومة Gemini.",
+            "إلزام أمني: حجب مفتاح الـ 64 خانة المرسل في الجولة 21 داخل سجل CONVERSATION_QA وعدم حفظه على القرص نهائياً مع تنبيه زيزو لتغييره كما خطط."
+          ],
+          "removed": [],
+          "items": [
+            "إتمام سحب كامل ميديا WhatsApp Business فقط (com.whatsapp.w4b) عبر USB ADB + ADB_LIBUSB=1: إجمالي 35,754 ملفاً بحجم 2,618.29 MB (بينها 20,114 صورة و12,834 فويس .opus و1,311 ستيكر والمستندات والفيديوهات).",
+            "بناء محرك تعدين المعرفة الأوفلاين (engines/knowledge_miner.py + cli.py mine-knowledge) وتشغيله على msgstore.db (21,222 محادثة و1,386,407 رسالة) وتعبئة archive/knowledge/ الأربعة إحصائياً بدون أسعار نقدية أو كشف أسرار.",
+            "حصر 8,329 محادثة كوينز/FC مباشرة وتسجيل أول 14 جروب تجاري (WA-000001..WA-000014) وأعلى 25 حساب كوينز (WA-000015..WA-000039) داخل archive/ بحماية الأسعار والخصوصية.",
+            "بناء الفهرس الزمني للميديا لأهم 100 محادثة كوينز (coin_media_manifest.json): 10,000 عنصر فويس وصورة منها 9,999 متوفرة فعلياً على القرص (99.99%) جاهزة للتفريغ التدريجي عبر منظومة Gemini.",
+            "إلزام أمني: حجب مفتاح الـ 64 خانة المرسل في الجولة 21 داخل سجل CONVERSATION_QA وعدم حفظه على القرص نهائياً مع تنبيه زيزو لتغييره كما خطط."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-009",
+      "title": "اعتماد معمارية الطابور المتسلسل المزدوج والحراس الثلاثة ودمج voice_transcriber وتجهيز الريبو العام",
+      "dossier_slug": "03-voice-and-vision-pipeline",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "دمج حسابات @lid عبر jid_map (663 دمجاً) وبناء طابوري text_queue (17,477 شات) وmedia_queue (3,682 شات) بالأقدم أولاً داخل state/pipeline.db مع تشغيل دفعة Dry-Run آمنة (0 طلبات API حية).",
+        "اعتماد 3 حراس مستقلين (completeness_gate + integrity_guard/validate_public_repo_ready + checkpoint_arbiter_guard) ومحرك ضغط الذاكرة memory_compactor مع SQLite FTS5.",
+        "استنساخ وتطوير voice_transcriber/ محلياً بدون لمس النسخة الأصلية: تحديث glossary.json لـ 76 مصطلحاً إنجليزياً وتجارياً وإصلاح MIME لـ .opus وbridge_worker.py (ممنوع محرك الصوت القديم، Gemini فقط).",
+        "توثيق أن كل الأرقام والحسابات والإيميلات القديمة في الأرشيف مقفولة ومتوقفة تماماً واستبعاد extracted/ (~4.7 GB) عبر .gitignore بسبب مساحة GitHub تمهيداً لرفع النسخة العامة على FC-2-WA-xxxxxx."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T08:00:24+02:00",
+          "action": "created",
+          "reason": "تنفيذ موافقة زيزو (نفّذ) في الجولة 24 بعد تأكيد إغلاق كل الحسابات والأرقام القديمة.",
+          "added": [
+            "دمج حسابات @lid عبر jid_map (663 دمجاً) وبناء طابوري text_queue (17,477 شات) وmedia_queue (3,682 شات) بالأقدم أولاً داخل state/pipeline.db مع تشغيل دفعة Dry-Run آمنة (0 طلبات API حية).",
+            "اعتماد 3 حراس مستقلين (completeness_gate + integrity_guard/validate_public_repo_ready + checkpoint_arbiter_guard) ومحرك ضغط الذاكرة memory_compactor مع SQLite FTS5.",
+            "استنساخ وتطوير voice_transcriber/ محلياً بدون لمس النسخة الأصلية: تحديث glossary.json لـ 76 مصطلحاً إنجليزياً وتجارياً وإصلاح MIME لـ .opus وbridge_worker.py (ممنوع محرك الصوت القديم، Gemini فقط).",
+            "توثيق أن كل الأرقام والحسابات والإيميلات القديمة في الأرشيف مقفولة ومتوقفة تماماً واستبعاد extracted/ (~4.7 GB) عبر .gitignore بسبب مساحة GitHub تمهيداً لرفع النسخة العامة على FC-2-WA-xxxxxx."
+          ],
+          "removed": [],
+          "items": [
+            "دمج حسابات @lid عبر jid_map (663 دمجاً) وبناء طابوري text_queue (17,477 شات) وmedia_queue (3,682 شات) بالأقدم أولاً داخل state/pipeline.db مع تشغيل دفعة Dry-Run آمنة (0 طلبات API حية).",
+            "اعتماد 3 حراس مستقلين (completeness_gate + integrity_guard/validate_public_repo_ready + checkpoint_arbiter_guard) ومحرك ضغط الذاكرة memory_compactor مع SQLite FTS5.",
+            "استنساخ وتطوير voice_transcriber/ محلياً بدون لمس النسخة الأصلية: تحديث glossary.json لـ 76 مصطلحاً إنجليزياً وتجارياً وإصلاح MIME لـ .opus وbridge_worker.py (ممنوع محرك الصوت القديم، Gemini فقط).",
+            "توثيق أن كل الأرقام والحسابات والإيميلات القديمة في الأرشيف مقفولة ومتوقفة تماماً واستبعاد extracted/ (~4.7 GB) عبر .gitignore بسبب مساحة GitHub تمهيداً لرفع النسخة العامة على FC-2-WA-xxxxxx."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-010",
+      "title": "تفعيل منظومة الـ Loop اللانهائي وموجه الصور المزدوج وبوت التليجرام الذكي الحي وعزل المفاتيح",
+      "dossier_slug": "03-voice-and-vision-pipeline",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py.",
+        "بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.",
+        "ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.",
+        "بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py)."
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T08:46:37+02:00",
+          "action": "created",
+          "reason": "اعتماد زيزو النهائي للخطة في الجولة 26 (نفّذ + توكل على الله) وإرسال مسارات مفاتيح Gemini ومزودَي الصور وتوكن البوت التجريبي معزولين محلياً.",
+          "added": [
+            "عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py.",
+            "بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.",
+            "ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.",
+            "بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py)."
+          ],
+          "removed": [],
+          "items": [
+            "عزل مفاتيح الصوت (keys-1.json -> voice_transcriber/keys.json لعدد 28 مفتاح) ومسارات مزودي الصور وتوكن البوت في config/local_paths.json الممنوع من Git، مع إضافة بصمة الأسرار الحية وكشف توكنات تليجرام لـ integrity_guard.py.",
+            "بناء موجه الصور المزدوج بـ Failover لحظي (engines/vision_router.py: ChatGPT_Doko <-> ChatGPT_Shelby) وإصلاح فك حزمة 4 قيم في voice_transcriber/bridge_worker.py وإضافة دور fc_business في voice_transcriber/roles.json.",
+            "ترتيب الأولوية في pipeline_orchestrator.py لإنهاء 17,477 شات نصي أولاً ثم 3,631 شات ميديا تجاري بالأقدم أولاً ثم الباقي، مع حفظ حالة كل فويس وصورة في media_items لاستئناف فوري عند الكوتة.",
+            "بناء عقل وبوت التليجرام الذكي الحي (engines/bot_brain_builder.py + telegram_bot/simulator.py + telegram_bot/smart_sales_bot.py على @Quotefromyour_bot) وتشغيل العامل اللانهائي engines/infinite_worker.py وجدولة دورة مراجعة وتطوير ورفع GitHub كل 30 دقيقة (engines/loop_reviewer.py)."
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-011",
+      "title": "تفعيل منظم المحادثات المزدوج Doko/Shelby + حزمة أنماط n8n-io/nod الكاملة + ملف جرد الأدوات",
+      "dossier_slug": "",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+        "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+        "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+        "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T18:32:24+02:00",
+          "action": "created",
+          "reason": "توجيه زيزو باستغلال Doko/Shelby للمحادثات واستيراد كل ما ينفع من n8n-io/nod وتحديث البرومبتات والأدوات بالكامل",
+          "added": [
+            "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+            "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+            "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+            "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
+          ],
+          "removed": [],
+          "items": [
+            "تفعيل ChatGPT_Doko <-> ChatGPT_Shelby في تنظيم وهيكلة المحادثات كاملة (engines/chat_organizer.py + FTS5 + archive/transcripts) وإصلاح استدعاء Doko.ask الافتراضي",
+            "تفعيل دور fc_business في voice_transcriber/settings.json وbridge_worker.py مع أولوية gemini-3.5-transcribe ومنع تعارض sys.path",
+            "تطبيق أنماط n8n-io/nod الستة كاملة في Python: ذاكرة 5 خانات بالاقتباس وتدرج الثقة (entity_memory.py)، المهارات المتعلمة ذاتية التعطيل عند فشلين (learned_skills)، حاجز untrusted، قفل الدور fence_token، مراقبة قدرات/صحة المزودين، وحارس الحدود المعمارية (integrity_guard.py)",
+            "إطلاق دليل التشغيل اليدوي RUN_GUIDE.md وسكربتات scripts/*.ps1 (0% كوتة IDE) + خطة مراجعة الوكلاء AGENT_REVIEW_PLAN.md + PROMPTS_PACK v2.0 + ملف جرد الأدوات TOOLS_AUDIT_AND_TARGETS.md"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-012",
+      "title": "إغلاق ثغرات المراجعة المزدوجة + تطهير الريبو العام + حزمة المرحلة الثانية (VAD بدون PyTorch / WHAPA Read-Only / الذاكرة ثنائية الزمن / Evals)",
+      "dossier_slug": "",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py",
+        "إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter",
+        "فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)",
+        "إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)"
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T21:51:51+02:00",
+          "action": "created",
+          "reason": "اعتماد زيزو لتنفيذ مخرجات الوكلاء الخارجيين وتأكيد سياسة أن الأرقام والإيميلات والباسوردات والأكواد وروابط فيسبوك التاريخية مغلقة ومتوقفة تماماً",
+          "added": [
+            "تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py",
+            "إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter",
+            "فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)",
+            "إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)"
+          ],
+          "removed": [],
+          "items": [
+            "تثبيت القاعدة المؤكدة للـ GitHub العام: جميع الأرقام والإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية في الأرشيف مغلقة ومتوقفة تماماً مع منع أي أسرار أو أسعار نقدية حية وتطهير المخرجات عبر public_repo_sanitizer.py",
+            "إصلاح تعارض مفتاح البوابة الثالثة (checkpoint_arbiter_guard status) وتشديد decision_arbiter.py وقفل صلاحيات بوت تليجرام owner_id > 0 ومنع هدر صور الترحيب التلقائي وتنقية citation من VisionRouter",
+            "فك حجب voice_transcriber/roles.json وsettings.json من .gitignore وحراستهما في integrity_guard + ترقية القاموس لـ 135 قاعدة مع دعم then=apply + إضافة بوابة Silero ONNX بدون PyTorch (vad_gate.py)",
+            "إضافة قارئ WHAPA الآمن (whapa_readonly.py بدون whamerge) والذاكرة ثنائية الزمن (bitemporal_memory.py + 60d memory-lint) وحاجز untrusted_fence.py وحارس PROMPTS_PACK v2.1 مع مصفوفة evals (35+ حالة)"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "DEC-013",
+      "title": "جسر Silero VAD على Python 3.12 مع استعادة الأرشيف التاريخي وتنظيم الشاتات الكاملة وحوكمة جرد الأدوات",
+      "dossier_slug": "",
+      "status": "ACTIVE",
+      "current_version": 1,
+      "active_items": [
+        "عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py",
+        "استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية)",
+        "ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج",
+        "دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20",
+        "إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync"
+      ],
+      "history": [
+        {
+          "version": 1,
+          "timestamp": "2026-12-03T23:22:53+02:00",
+          "action": "created",
+          "reason": "تلافي غياب wheel لـ onnxruntime على Python 3.15 وتنفيذ سياسة زيزو للأرشيف التاريخي وإكمال التنظيم الكامل للمحادثات وفرض شواهد الأدوات",
+          "added": [
+            "عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py",
+            "استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية)",
+            "ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج",
+            "دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20",
+            "إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync"
+          ],
+          "removed": [],
+          "items": [
+            "عزل فحص silero_vad.onnx في subprocess بايثون 3.12 (onnxruntime 1.32.0 + imageio-ffmpeg) مع بقاء العامل والمشروع على Python 3.15 بوضع fail-open وتغطية tests/test_vad_bridge.py",
+            "استعادة 20 ملف archive/transcripts/*.md من 495266b بسياسة closed_legacy_allowed_rules (إبقاء الإيميلات والأرقام والباسوردات وروابط الفيسبوك المقفولة مع تنقية citations والرقم القومي والتوكنات والأسعار فقط) وترقية colloquial_cash_price (200,000 + الأرقام العربية الهندية وسياق الوحدات غير السعرية)",
+            "ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج",
+            "دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20",
+            "إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync"
+          ]
+        }
+      ]
+    }
+  ]
+}

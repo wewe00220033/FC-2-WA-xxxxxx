@@ -145,7 +145,34 @@ class TestToolsAudit(unittest.TestCase):
     def test_live_repo_tools_audit_ok(self) -> None:
         res = run_tools_audit(ROOT)
         self.assertTrue(res["ok"], f"Live repo tools_audit failed: {res.get('errors')}")
-        self.assertEqual(res["counts"].get("total"), 30)
+        self.assertEqual(res["counts"].get("total"), 35)
+
+    def test_upsert_tool_entry_creates_schema_v2_compliant_record(self) -> None:
+        from engines.tools_catalog import upsert_tool_entry
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = pathlib.Path(td)
+            self._make_sandbox(tmp)
+            (tmp / "TOOLS_AND_REFERENCES.md").write_text("", encoding="utf-8")
+            cfg_p = tmp / "config" / "settings.json"
+            cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+            cfg["paths"] = {"tools_json": "state/tools_catalog.json", "tools_md": "TOOLS_AND_REFERENCES.md"}
+            cfg_p.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+
+            res = upsert_tool_entry(
+                tmp,
+                tool_id="example-new-tool",
+                name="Example New Tool",
+                category="Benchmarks",
+                pricing_model="MIT",
+                source_platform="GitHub",
+                url="https://github.com/example/new-tool",
+                role_in_project="اختبار توافق مخطط 2.0",
+                adopt_or_replicate="مرجع اختباري فقط",
+            )
+            self.assertEqual(res["total_tools"], 3)
+            audit = run_tools_audit(tmp)
+            self.assertTrue(audit["ok"], f"New entry failed audit: {audit.get('errors')}")
 
 
 if __name__ == "__main__":

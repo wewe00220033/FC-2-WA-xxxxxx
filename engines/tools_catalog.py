@@ -37,11 +37,17 @@ def render_tools_markdown(state: dict[str, Any]) -> str:
         lines.append(f"## 📂 {cat_name}")
         lines.append("")
         for item in items:
-            lines.append(f"- **`{item['tool_id']}` — {item['name']}** (`{item['pricing_model']}` | المصدر: `{item['source_platform']}`)")
+            tid = item.get("tool_id", "unknown")
+            tname = item.get("name", tid)
+            pmodel = item.get("pricing_model", "-")
+            splat = item.get("source_platform", "-")
+            lines.append(f"- **`{tid}` — {tname}** (`{pmodel}` | المصدر: `{splat}`)")
             if item.get("url"):
                 lines.append(f"  - الرابط: {item['url']}")
-            lines.append(f"  - الفائدة في مشروعنا: {item['role_in_project']}")
-            lines.append(f"  - هل نقدر نسحبه / نقلده؟: {item['adopt_or_replicate']}")
+            if item.get("role_in_project"):
+                lines.append(f"  - الفائدة في مشروعنا: {item['role_in_project']}")
+            if item.get("adopt_or_replicate"):
+                lines.append(f"  - هل نقدر نسحبه / نقلده؟: {item['adopt_or_replicate']}")
             if item.get("risk_note"):
                 lines.append(f"  - تحذير/قيد: {item['risk_note']}")
         lines.extend(["", "---", ""])
@@ -60,36 +66,76 @@ def upsert_tool_entry(
     role_in_project: str,
     adopt_or_replicate: str,
     risk_note: str = "",
+    status: str | None = None,
+    taken: list[str] | None = None,
+    not_taken_yet: list[str] | None = None,
+    similar_tools: list[str] | None = None,
+    evidence_links: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Add or update an external tool/reference entry atomically and sync Markdown."""
+    """Add or update an external tool/reference entry atomically with full v2.0 audit defaults."""
     settings = load_settings(root)
     json_path = resolve_cfg_path(root, settings, "tools_json")
     md_path = resolve_cfg_path(root, settings, "tools_md")
 
-    state = read_json(json_path, default={"schema_version": "1.0", "updated_at": "", "tools": []})
+    state = read_json(json_path, default={"schema_version": "2.0", "updated_at": "", "tools": []})
+    state["schema_version"] = state.get("schema_version") or "2.0"
     tools: list[dict[str, Any]] = state.get("tools", [])
     ts = now_iso()
 
-    record = {
+    clean_url = url.strip()
+    clean_source = source_platform.strip()
+    clean_role = role_in_project.strip()
+
+    record: dict[str, Any] = {
         "tool_id": tool_id.strip(),
         "name": name.strip(),
         "category": category.strip(),
         "pricing_model": pricing_model.strip(),
-        "source_platform": source_platform.strip(),
-        "url": url.strip(),
-        "role_in_project": role_in_project.strip(),
+        "source_platform": clean_source,
+        "url": clean_url,
+        "role_in_project": clean_role,
         "adopt_or_replicate": adopt_or_replicate.strip(),
         "risk_note": risk_note.strip(),
         "updated_at": ts,
+        "last_reviewed_at": ts,
     }
+    if status is not None:
+        record["status"] = status.strip()
+    if taken is not None:
+        record["taken"] = list(taken)
+    if not_taken_yet is not None:
+        record["not_taken_yet"] = list(not_taken_yet)
+    if similar_tools is not None:
+        record["similar_tools"] = list(similar_tools)
+    if evidence_links is not None:
+        record["evidence_links"] = list(evidence_links)
 
     replaced = False
     for idx, existing in enumerate(tools):
         if existing.get("tool_id") == record["tool_id"]:
-            tools[idx] = {**existing, **record}
+            merged = {**existing, **record}
+            merged.setdefault("status", "target")
+            merged.setdefault("taken", [])
+            merged.setdefault("not_taken_yet", [])
+            merged.setdefault("similar_tools", [])
+            if not merged.get("evidence_links") and clean_url:
+                merged["evidence_links"] = [{"url": clean_url, "source": clean_source or "Reference", "note": clean_role[:120]}]
+            else:
+                merged.setdefault("evidence_links", [])
+            tools[idx] = merged
             replaced = True
             break
     if not replaced:
+        record.setdefault("status", "target")
+        record.setdefault("taken", [])
+        record.setdefault("not_taken_yet", [])
+        record.setdefault("similar_tools", [])
+        if "evidence_links" not in record:
+            record["evidence_links"] = (
+                [{"url": clean_url, "source": clean_source or "Reference", "note": clean_role[:120]}]
+                if clean_url
+                else []
+            )
         tools.append(record)
 
     state["tools"] = tools

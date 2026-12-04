@@ -14,11 +14,13 @@ Verified against snakers4/silero-vad ONNX graph contracts (zero torch, zero whis
 Decision contract:
   - Reject as silence/noise ONLY when `speech_ms < min_speech_ms (450)` OR `max_prob < min_max_prob (0.35)`.
   - Always `fail_open` (`status='fail_open', has_speech=True`) if `numpy` / `onnxruntime` / `ffmpeg` / model
-    is unavailable or decode fails so transcription is never blocked.
+    is unavailable, SHA-256 verification fails, or decode fails so transcription is never blocked.
 """
 
 from __future__ import annotations
 
+import atexit
+import hashlib
 import json
 import pathlib
 import shutil
@@ -39,6 +41,17 @@ DEFAULT_SPEECH_THRESHOLD = 0.35
 
 _CACHE_LOCK = threading.RLock()
 _SESSIONS: dict[str, tuple[Any, str]] = {}
+_VERIFIED_SHAS: dict[str, str] = {}
+_DAEMONS_LOCK = threading.RLock()
+_DAEMONS: dict[tuple[str, ...], "_VadDaemonClient"] = {}
+
+
+def _sha256_file(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(65536):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def resolve_ffmpeg_exe(explicit: str | None = None) -> str | None:
@@ -124,16 +137,27 @@ def _detect_session_mode(sess: Any) -> str:
     raise ValueError(f"Unsupported Silero ONNX inputs: {sorted(in_names)}")
 
 
-def _get_onnx_session(model_path: pathlib.Path) -> tuple[Any, str]:
+def _get_onnx_session(model_path: pathlib.Path, *, verify_sha256: bool = True) -> tuple[Any, str]:
     key = str(model_path.resolve())
     with _CACHE_LOCK:
         if key in _SESSIONS:
             return _SESSIONS[key]
+        if verify_sha256 and model_path.name == "silero_vad.onnx":
+            digest = _VERIFIED_SHAS.get(key) or _sha256_file(model_path)
+            _VERIFIED_SHAS[key] = digest
+            if digest.lower() != EXPECTED_ONNX_SHA256.lower():
+                raise ValueError(f"onnx_sha256_mismatch:{digest[:12]}")
+
         import onnxruntime as ort  # type: ignore
 
+        try:
+            ort.set_default_logger_severity(3)
+        except Exception:
+            pass
         opts = ort.SessionOptions()
         opts.inter_op_num_threads = 1
         opts.intra_op_num_threads = 1
+        opts.log_severity_level = 3
         providers = ["CPUExecutionProvider"] if "CPUExecutionProvider" in ort.get_available_providers() else None
         sess = ort.InferenceSession(key, sess_options=opts, providers=providers)
         mode = _detect_session_mode(sess)
@@ -191,7 +215,6 @@ def run_vad_on_samples(
             state = np.asarray(outs[1], dtype=np.float32)
             context = x[:, -CONTEXT_SAMPLES:].copy()
     else:
-        # Sequence batched model: build (n_chunks, 576) with 64-sample rolling context
         windows = []
         prev_ctx = np.zeros(CONTEXT_SAMPLES, dtype=np.float32)
         for idx in range(n_chunks):
@@ -216,6 +239,7 @@ def evaluate_vad_probabilities(
     duration_ms: float = 0.0,
 ) -> dict[str, Any]:
     """Pure threshold evaluation so decision rules are deterministically unit-testable without deps."""
+    # Sums total active 32ms speech frames across the clip rather than requiring one contiguous span.
     speech_chunks = sum(1 for p in probs if float(p) >= float(threshold))
     speech_ms = round(speech_chunks * FRAME_MS, 2)
     max_prob = round(max((float(p) for p in probs), default=0.0), 4)
@@ -243,7 +267,7 @@ def check_voice_file(
     """
     Safe Pre-API VAD gate entry point:
       - Returns status='ok', has_speech=False ONLY when audio decodes and VAD confirms silence/noise.
-      - Always fails open (status='fail_open', has_speech=True) when runtime libs/ffmpeg/model are absent.
+      - Always fails open (status='fail_open', has_speech=True) when runtime libs/ffmpeg/model are absent or tampered.
     """
     p = pathlib.Path(audio_path)
     if not p.is_file():
@@ -262,7 +286,133 @@ def check_voice_file(
         res["decode_status"] = dec_status
         return res
     except Exception as exc:
-        return {"status": "fail_open", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"vad_fail_open:{type(exc).__name__}"}
+        msg = str(exc) if "sha256" in str(exc).lower() else f"vad_fail_open:{type(exc).__name__}"
+        return {"status": "fail_open", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": msg}
+
+
+def _resolve_launcher(launcher: list[str]) -> list[str]:
+    cleaned = [str(x) for x in (launcher or []) if str(x).strip()]
+    if not cleaned:
+        return []
+    head = cleaned[0]
+    if pathlib.Path(head).is_file() or shutil.which(head):
+        return cleaned
+    # Cross-platform fallback only for default Windows `py -3.12` launcher when running on POSIX
+    if head == "py" and len(cleaned) >= 2 and cleaned[1] == "-3.12":
+        for alt in ("python3.12", "python3"):
+            if shutil.which(alt):
+                return [alt]
+    return cleaned
+
+
+class _VadDaemonClient:
+    """Persistent stdio JSONL worker for Python 3.12 Silero VAD so ONNX sessions stay warm across voices."""
+
+    def __init__(self, launcher: list[str]) -> None:
+        self.launcher = launcher
+        self._lock = threading.RLock()
+        self._proc: subprocess.Popen[str] | None = None
+
+    def _start_locked(self) -> None:
+        cmd = [*self.launcher, "-X", "utf8", str(pathlib.Path(__file__).resolve()), "--daemon-stdio"]
+        self._proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+
+    def close(self) -> None:
+        with self._lock:
+            proc = self._proc
+            self._proc = None
+            if proc is None:
+                return
+            try:
+                if proc.poll() is None and proc.stdin is not None:
+                    proc.stdin.write(json.dumps({"cmd": "quit"}) + "\n")
+                    proc.stdin.flush()
+                    proc.wait(timeout=2.0)
+            except Exception:
+                pass
+            try:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=2.0)
+            except Exception:
+                pass
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+
+    def check(self, payload: dict[str, Any], *, timeout_sec: float) -> dict[str, Any]:
+        with self._lock:
+            for attempt in range(2):
+                if self._proc is None or self._proc.poll() is not None:
+                    self._start_locked()
+                proc = self._proc
+                assert proc is not None and proc.stdin is not None and proc.stdout is not None
+                timed_out = False
+
+                def _on_timeout() -> None:
+                    nonlocal timed_out
+                    timed_out = True
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+
+                timer = threading.Timer(float(timeout_sec), _on_timeout)
+                timer.daemon = True
+                timer.start()
+                try:
+                    proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
+                    proc.stdin.flush()
+                    line = proc.stdout.readline()
+                except Exception:
+                    self.close()
+                    if attempt == 0:
+                        continue
+                    raise
+                finally:
+                    timer.cancel()
+
+                if timed_out:
+                    self.close()
+                    raise subprocess.TimeoutExpired(self.launcher, float(timeout_sec))
+
+                if not line.strip():
+                    self.close()
+                    if attempt == 0:
+                        continue
+                    raise RuntimeError("daemon_empty_response")
+
+                parsed = json.loads(line.strip())
+                if not isinstance(parsed, dict):
+                    raise ValueError("daemon_non_dict")
+                parsed.setdefault("has_speech", True)
+                parsed["runtime"] = "subprocess_daemon"
+                return parsed
+        raise RuntimeError("daemon_unreachable")
+
+
+def shutdown_vad_daemons() -> None:
+    """Terminate all cached persistent VAD daemon subprocesses cleanly."""
+    with _DAEMONS_LOCK:
+        clients = list(_DAEMONS.values())
+        _DAEMONS.clear()
+    for client in clients:
+        client.close()
+
+
+atexit.register(shutdown_vad_daemons)
 
 
 def check_voice_file_via_subprocess(
@@ -273,13 +423,36 @@ def check_voice_file_via_subprocess(
     threshold: float = DEFAULT_SPEECH_THRESHOLD,
     min_speech_ms: float = DEFAULT_MIN_SPEECH_MS,
     timeout_sec: float = 60.0,
+    use_daemon: bool = True,
 ) -> dict[str, Any]:
-    """Run Silero VAD check in an isolated Python subprocess (fail-open on any runtime error)."""
-    if not launcher:
+    """Run Silero VAD check in an isolated Python subprocess/daemon (fail-open on any runtime error)."""
+    resolved = _resolve_launcher(launcher)
+    if not resolved:
         return {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": "empty_launcher", "runtime": "subprocess"}
 
+    if use_daemon:
+        key = tuple(resolved)
+        with _DAEMONS_LOCK:
+            client = _DAEMONS.get(key)
+            if client is None:
+                client = _VadDaemonClient(resolved)
+                _DAEMONS[key] = client
+        try:
+            return client.check(
+                {
+                    "audio": str(audio_path),
+                    "model_path": str(model_path) if model_path is not None and str(model_path).strip() else None,
+                    "threshold": float(threshold),
+                    "min_speech_ms": float(min_speech_ms),
+                },
+                timeout_sec=float(timeout_sec),
+            )
+        except Exception:
+            # Clean fallback to one-shot subprocess invocation below
+            pass
+
     cmd: list[str] = [
-        *[str(x) for x in launcher],
+        *resolved,
         "-X",
         "utf8",
         str(pathlib.Path(__file__).resolve()),
@@ -332,6 +505,31 @@ def _json_default(val: Any) -> Any:
     return str(val)
 
 
+def _run_daemon_stdio() -> int:
+    for raw_line in sys.stdin:
+        text = raw_line.strip()
+        if not text:
+            continue
+        try:
+            req = json.loads(text)
+        except Exception as exc:
+            print(json.dumps({"status": "error", "has_speech": True, "reason": f"bad_req:{type(exc).__name__}"}, ensure_ascii=False), flush=True)
+            continue
+        if isinstance(req, dict) and req.get("cmd") == "quit":
+            break
+        try:
+            res = check_voice_file(
+                req.get("audio", ""),
+                model_path=req.get("model_path"),
+                threshold=float(req.get("threshold", DEFAULT_SPEECH_THRESHOLD)),
+                min_speech_ms=float(req.get("min_speech_ms", DEFAULT_MIN_SPEECH_MS)),
+            )
+        except Exception as exc:
+            res = {"status": "error", "has_speech": True, "speech_ms": 0.0, "max_prob": 0.0, "reason": f"cli_error:{type(exc).__name__}"}
+        print(json.dumps(res, ensure_ascii=False, default=_json_default), flush=True)
+    return 0
+
+
 def _cli_main() -> int:
     import argparse
 
@@ -341,12 +539,16 @@ def _cli_main() -> int:
         except Exception:
             pass
 
-    parser = argparse.ArgumentParser(description="Run Silero VAD gate on a single audio file.")
-    parser.add_argument("audio", help="Path to audio file (.opus/.ogg/.wav/.mp3)")
+    parser = argparse.ArgumentParser(description="Run Silero VAD gate on an audio file or persistent stdio daemon.")
+    parser.add_argument("audio", nargs="?", default="", help="Path to audio file (.opus/.ogg/.wav/.mp3)")
+    parser.add_argument("--daemon-stdio", action="store_true", help="Serve persistent JSONL requests over stdin/stdout")
     parser.add_argument("--model-path", default=None, help="Optional path to silero_vad.onnx")
     parser.add_argument("--threshold", type=float, default=DEFAULT_SPEECH_THRESHOLD)
     parser.add_argument("--min-speech-ms", type=float, default=DEFAULT_MIN_SPEECH_MS)
     args = parser.parse_args()
+
+    if args.daemon_stdio:
+        return _run_daemon_stdio()
 
     try:
         res = check_voice_file(

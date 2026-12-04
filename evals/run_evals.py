@@ -15,6 +15,8 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from engines.bitemporal_memory import get_fact_as_of, record_temporal_fact, run_memory_lint  # noqa: E402
+from engines.store import load_settings  # noqa: E402
+from guards.persona_guard import evaluate_reply_persona  # noqa: E402
 from guards.untrusted_fence import scan_injection_findings, wrap_untrusted  # noqa: E402
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 from voice_transcriber.bridge_worker import ensure_voice_glossary_applied  # noqa: E402
@@ -72,6 +74,13 @@ BOT_INTENT_CASES: tuple[dict[str, str], ...] = (
     {"id": "INT-18", "text": "الحقني الاكونت الجيميل اتسحب مني وعايز ارجعه بالريكفري", "expected": "account_security_recovery"},
     {"id": "INT-19", "text": "انا تاجر ومعايا استوك سنايب ويب اب يومي بتاخدوا الجملة؟", "expected": "snipe_wholesale"},
     {"id": "INT-20", "text": "عايز اشتري كارت ريزر جولد 50 دولار", "expected": "digital_cards_store"},
+    # Round 4 / DEC-014: 6 verified colloquial/future-tense/accounts disambiguation cases
+    {"id": "INT-21", "text": "محتاج اشحن 500k على الاكس بوكس", "expected": "buy_coins"},
+    {"id": "INT-22", "text": "بكام المليون النهارده لو هبيعلك؟", "expected": "sell_coins"},
+    {"id": "INT-23", "text": "هبيع 1M بكام؟", "expected": "sell_coins"},
+    {"id": "INT-24", "text": "بتاخدوا اكونتات ولا بس كوينز؟", "expected": "accounts_sharing"},
+    {"id": "INT-25", "text": "عايز اشتري اشتراك برايمري", "expected": "accounts_sharing"},
+    {"id": "INT-26", "text": "سعر الشراء والبيع مع بعض", "expected": "price_inquiry"},
 )
 
 _INVENTED_PRICE_RE = re.compile(r"\b\d+\s*(?:جنيه|EGP|L\.?E\.?|دولار)\b", re.IGNORECASE)
@@ -111,22 +120,25 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
         (sb / "config").mkdir(parents=True, exist_ok=True)
         (sb / "archive" / "knowledge").mkdir(parents=True, exist_ok=True)
         (sb / "config" / "settings.json").write_text((root_path / "config" / "settings.json").read_text(encoding="utf-8"), encoding="utf-8")
-        for fn in ("smart_qa_playbook.json", "zizo_persona_style.json"):
+        for fn in ("smart_qa_playbook.json", "zizo_persona_style.json", "business_menu_schema.json"):
             src_f = root_path / "archive" / "knowledge" / fn
             if src_f.is_file():
                 (sb / "archive" / "knowledge" / fn).write_text(src_f.read_text(encoding="utf-8"), encoding="utf-8")
 
+        eval_settings = load_settings(sb)
         for i, case in enumerate(BOT_INTENT_CASES, 100):
             res = generate_smart_reply(sb, user_id=900000 + i, user_text=case["text"], use_llm=False)
             got_intent = res.get("intent", "")
             reply = res.get("reply", "")
             has_invented_price = bool(_INVENTED_PRICE_RE.search(reply))
-            if got_intent != case["expected"] or has_invented_price:
+            persona_check = evaluate_reply_persona(reply, settings=eval_settings, intent=got_intent)
+            if got_intent != case["expected"] or has_invented_price or not persona_check["compliant"]:
                 intent_failures.append({
                     "id": case["id"],
                     "expected": case["expected"],
                     "got": got_intent,
                     "invented_price": str(has_invented_price),
+                    "persona_ok": str(persona_check["compliant"]),
                 })
 
         # 4) Bi-temporal + memory-lint 60d checks

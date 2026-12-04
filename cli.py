@@ -112,7 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     p_mine.add_argument("--register-groups", type=int, default=12, help="Max FC/coin trade groups to register with WA IDs")
     p_mine.add_argument("--register-contacts", type=int, default=20, help="Max high-activity coin contacts to register as unclassified")
 
-    sub.add_parser("build-queues", help="Merge @lid chats via jid_map and build sequential text_queue + media_queue")
+    p_bq = sub.add_parser("build-queues", help="Merge @lid chats via jid_map and build sequential text_queue + media_queue")
+    p_bq.add_argument("--force", action="store_true", help="Rebuild queue_chats even when progress already exists")
 
     p_qb = sub.add_parser("run-queue-batch", help="Run strict sequential batch (default dry-run = 0 live API calls)")
     p_qb.add_argument("--queue", default="text_queue", choices=["text_queue", "media_queue"])
@@ -123,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
     p_sm.add_argument("--query", required=True)
     p_sm.add_argument("--limit", type=int, default=10)
 
-    sub.add_parser("bot-brain", help="Rebuild smart QA playbook, persona style, and glossary auto-discoveries")
+    sub.add_parser("bot-brain", help="Rebuild smart QA playbook, persona style, menu catalog, and glossary auto-discoveries")
+    sub.add_parser("menu-sync", help="Generate/sync structured business menu catalog without live cash prices")
 
     p_lc = sub.add_parser("loop-cycle", help="Run one self-review cycle (brain, sync, guard, optional GitHub push)")
     p_lc.add_argument("--no-push", action="store_true")
@@ -165,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     p_bo.add_argument("--apply", action="store_true")
     p_bo.add_argument("--live", action="store_true", help="Use live Doko/Shelby providers when --apply is set")
 
-    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 20 intents, memory lint)")
+    sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 26 intents, persona 100%%, memory lint)")
 
     args = parser.parse_args(argv)
 
@@ -174,9 +176,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "sync":
+        from engines.menu_catalog import sync_business_menu_catalog
         from engines.prompts_pack import sync_prompts_pack
         from engines.tools_audit import run_tools_audit
 
+        sync_business_menu_catalog(ROOT)
         sync_prompts_pack(ROOT)
         run_tools_audit(ROOT, sync=True)
         print(json.dumps(sync_index_and_handoff(ROOT), ensure_ascii=False, indent=2))
@@ -248,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "build-queues":
-        res = build_sequential_queues(ROOT)
+        res = build_sequential_queues(ROOT, force=args.force)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "run-queue-batch":
@@ -261,8 +265,16 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "bot-brain":
+        from engines.menu_catalog import sync_business_menu_catalog
+
         res = rebuild_bot_brain(ROOT)
+        res["menu_catalog"] = sync_business_menu_catalog(ROOT)
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "menu-sync":
+        from engines.menu_catalog import sync_business_menu_catalog
+
+        print(json.dumps(sync_business_menu_catalog(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "loop-cycle":
         if args.ensure_daemons:

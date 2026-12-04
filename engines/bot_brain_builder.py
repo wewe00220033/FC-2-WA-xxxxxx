@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 import pathlib
 import re
@@ -11,14 +12,15 @@ from typing import Any
 
 from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
+from guards.persona_guard import persona_config
 from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 
 BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "sell_coins",
         "title": "بيع كوينز لينا (العميل بيبيع)",
-        "keywords": ["ابيع", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "ابيعهم", "عاوز ابيع", "عايز ابيع"],
-        "strong_keywords": ["ابيع", "عاوز ابيع", "عايز ابيع", "معايا كوينز", "عندي كوينز", "عندى كوينز", "تشتري", "بتاخدوا"],
+        "keywords": ["ابيع", "هبيع", "هبيعلك", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "ابيعهم", "هبيعهم", "عاوز ابيع", "عايز ابيع"],
+        "strong_keywords": ["ابيع", "هبيع", "هبيعلك", "هبيعهم", "عاوز ابيع", "عايز ابيع", "معايا كوينز", "عندي كوينز", "عندى كوينز", "تشتري", "بتاخدوا"],
         "required_slots": ["platform", "amount", "transfer_type", "payment_method"],
         "smart_reply_ar": (
             "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\n"
@@ -32,8 +34,8 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "buy_coins",
         "title": "شراء كوينز مننا (العميل بيشتري)",
-        "keywords": ["اشتري", "شراء", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "عاوز اشتري", "عايز اشتري", "كوينز", "عاوز كوين"],
-        "strong_keywords": ["اشتري", "أشتري", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "شراء كوينز"],
+        "keywords": ["اشتري", "هشتري", "اشحن", "هشحن", "شراء", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "عاوز اشتري", "عايز اشتري", "كوينز", "عاوز كوين"],
+        "strong_keywords": ["اشتري", "أشتري", "هشتري", "اشحن", "هشحن", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "شراء كوينز"],
         "required_slots": ["platform", "amount", "transfer_type"],
         "smart_reply_ar": (
             "تحت أمرك يا كبير! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
@@ -72,7 +74,8 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
     {
         "intent": "accounts_sharing",
         "title": "حسابات وتضمين (Full / Primary / Secondary / PS Plus / Backup Codes)",
-        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "تضمين", "حساب", "ستور", "امبريال", "بلس", "backup", "كود", "تجاري", "بري اوردر", "pre order"],
+        "keywords": ["فول", "برايمري", "سكندري", "primary", "secondary", "full", "اكونت", "اكونتات", "تضمين", "حساب", "حسابات", "اشتراك", "ستور", "امبريال", "بلس", "backup", "كود", "تجاري", "بري اوردر", "pre order"],
+        "strong_keywords": ["برايمري", "سكندري", "فول", "اكونت", "اكونتات", "تضمين", "اشتراك", "بلس", "حسابات"],
         "required_slots": ["platform", "account_tier"],
         "smart_reply_ar": (
             "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n"
@@ -163,11 +166,14 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     text_chats_done = 0
     media_chats_done = 0
     sample_voice_insights: list[str] = []
+    owner_voice_insights: list[str] = []
     sample_vision_insights: list[str] = []
     sample_chat_cues: list[str] = []
+    mined_from_me_phrases: list[str] = []
     ai_organized_count = 0
     ai_faq_cues: list[str] = []
     ai_reply_audits: list[str] = []
+    msg_db = resolve_cfg_path(root_path, settings, "extracted_dir") / "w4b" / "decrypted" / "msgstore.db"
 
     pub_rules = active_public_rules(root_path)
 
@@ -186,6 +192,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             return {k: _sanitize_nested(v) for k, v in obj.items()}
         return obj
 
+    voice_candidates: list[tuple[int, str, str]] = []
     if pipe_db.is_file():
         con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
         try:
@@ -195,19 +202,25 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             text_chats_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status='complete'").fetchone()[0])
             media_chats_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status='complete'").fetchone()[0])
 
-            for mtype, txt in con.execute(
-                "SELECT media_type, polished_text FROM media_items WHERE status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 60"
+            for mid, rel_p, txt in con.execute(
+                "SELECT msg_id, rel_path, polished_text FROM media_items "
+                "WHERE media_type='voice' AND status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 300"
             ).fetchall():
                 clean_raw = str(txt).strip().replace("\n", " ")[:220]
                 clean = _clean_pub_str(clean_raw)
-                if mtype == "voice":
-                    voices_done += 1
+                norm_rel = str(rel_p or "").replace("\\", "/")
+                if clean:
+                    voice_candidates.append((int(mid), norm_rel, clean))
                     if len(sample_voice_insights) < 12:
                         sample_voice_insights.append(clean)
-                elif mtype == "image":
-                    images_done += 1
-                    if len(sample_vision_insights) < 12:
-                        sample_vision_insights.append(clean)
+
+            for (txt_img,) in con.execute(
+                "SELECT polished_text FROM media_items "
+                "WHERE media_type='image' AND status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 20"
+            ).fetchall():
+                clean_img = _clean_pub_str(str(txt_img).strip().replace("\n", " ")[:220])
+                if clean_img and len(sample_vision_insights) < 12:
+                    sample_vision_insights.append(clean_img)
 
             voices_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
             images_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
@@ -249,6 +262,41 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         finally:
             con.close()
 
+    if msg_db.is_file():
+        con_msg = sqlite3.connect(f"file:{msg_db}?mode=ro", uri=True)
+        try:
+            phrase_ctr: Counter[str] = Counter()
+            for (txt_me,) in con_msg.execute(
+                "SELECT text_data FROM message WHERE from_me=1 AND text_data IS NOT NULL "
+                "AND length(text_data) BETWEEN 3 AND 110 ORDER BY _id DESC LIMIT 40000"
+            ).fetchall():
+                t = " ".join(str(txt_me).split())
+                tl = t.lower()
+                if not t or "http" in tl or "ipn.eg" in tl or "instapay" in tl or "@" in t:
+                    continue
+                if re.search(r"(?:\+?\d[\d\-\s]{7,}|password|pass\b)", tl):
+                    continue
+                clean_t = _clean_pub_str(t)
+                if clean_t and "[REDACTED" not in clean_t:
+                    phrase_ctr[clean_t] += 1
+            mined_from_me_phrases = [p for p, _ in phrase_ctr.most_common(12)]
+
+            if voice_candidates:
+                mids = [mid for mid, _, _ in voice_candidates]
+                placeholders = ",".join("?" for _ in mids)
+                from_me_ids = {
+                    int(r[0])
+                    for r in con_msg.execute(
+                        f"SELECT _id FROM message WHERE _id IN ({placeholders}) AND from_me = 1",
+                        mids,
+                    ).fetchall()
+                }
+                for mid, _rel, clean_txt in voice_candidates:
+                    if mid in from_me_ids and len(owner_voice_insights) < 10:
+                        owner_voice_insights.append(clean_txt)
+        finally:
+            con_msg.close()
+
     # Merge scenario frequencies dynamically from live FTS summaries & FAQs
     playbook_scenarios: list[dict[str, Any]] = []
     for sc in BASE_SCENARIOS:
@@ -276,22 +324,38 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     }
     atomic_write_json(playbook_path, playbook)
 
+    p_cfg = persona_config(settings)
+    merged_sigs: list[str] = []
+    for phrase in [*p_cfg["signature_phrases"], *(owner_audit.get("top_phrases") or []), *mined_from_me_phrases]:
+        sp = _clean_pub_str(str(phrase).strip())
+        if sp and sp not in merged_sigs and "[REDACTED" not in sp:
+            merged_sigs.append(sp)
+        if len(merged_sigs) >= 15:
+            break
+
     persona = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "updated_at": now_iso(),
-        "owner_name": "زيزو",
-        "dialect": "عامية مصرية ذكية، ودودة، واضحة ومختصرة بدون كلام آلي جامد",
+        "owner_name": p_cfg["owner_name"],
+        "store_name": p_cfg["store_name"],
+        "handle": p_cfg["handle"],
+        "role_ar": p_cfg["role_ar"],
+        "dialect": p_cfg["dialect"],
         "core_principles": [
-            "الرد بذكاء وسياق من المحادثة السابقة مش رد محفوظ بارد",
-            "سؤال العميل بوضوح عن النواقص الأساسية فقط (المنصة، الكمية، التحويل عادي أم فوري، وسيلة الدفع)",
-            "استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل الكلام المصري (PS5, Xbox, PC, InstaPay, Vodafone Cash, Telda, USDT, Primary, Secondary, Full Account)",
-            "عدم اختراع أسعار نهائية مالية غير موجودة في قاعدة البيانات؛ لو السؤال عن تسعير حي يُلخّص المتاح أو يُحوّل الطلب لمراجعة المالك",
+            f"الرد بصيغة المتحدثة الأنثوية الواثقة بلسان «{p_cfg['owner_name']}» ({p_cfg['store_name']}) وليس أي هوية أخرى أو كلام آلي",
+            "الرد بذكاء وسياق من المحادثة السابقة مع استيفاء الأسئلة الأساسية (المنصة/كونسول أم كمبيوتر، حالة الماركت، الكمية، التحويل عادي أم فوري)",
+            "استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل العامية المصرية (PS4/PS5, Xbox, PC, InstaPay, Vodafone Cash, Telda, USDT, Primary, Secondary, Full Account)",
+            "عدم اختراع أسعار نهائية مالية غير موجودة في قاعدة التسعير؛ لو السؤال خارج الكتالوج أو تسعير حي يُحوّل لمراجعة الإدارة",
         ],
+        "onboarding_questions": p_cfg["onboarding_questions"],
+        "forbidden_reply_phrases": p_cfg["forbidden_reply_phrases"],
         "owner_reply_stats": {
             "total_owner_messages": owner_audit.get("total_owner_messages", 0),
-            "top_signature_phrases": _sanitize_nested(owner_audit.get("top_phrases", [])[:15]),
+            "top_signature_phrases": merged_sigs,
+            "mined_from_me_top_phrases": _sanitize_nested(mined_from_me_phrases),
         },
-        "recent_voice_style_samples": _sanitize_nested(sample_voice_insights[:8]),
+        "owner_voice_style_samples": _sanitize_nested(owner_voice_insights[:8]),
+        "recent_voice_style_samples": _sanitize_nested((owner_voice_insights or sample_voice_insights)[:8]),
     }
     atomic_write_json(persona_path, persona)
 

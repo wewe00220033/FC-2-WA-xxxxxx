@@ -86,10 +86,12 @@ def build_sequential_queues(
     root: str | pathlib.Path,
     *,
     db_path: pathlib.Path | None = None,
+    force: bool = False,
 ) -> dict[str, Any]:
     """
     Merge @lid chats via jid_map (25,340+ rows) and assign strict oldest-first sequential
     numbers (01, 02, 03...) across dual queues: text_queue and media_queue.
+    Refuses to wipe an already-progressed `queue_chats` table unless `force=True`.
     """
     import json
 
@@ -101,6 +103,32 @@ def build_sequential_queues(
         raise FileNotFoundError(f"Decrypted msgstore.db not found: {src_db}")
 
     pipe_db_path = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if (not force) and pipe_db_path.is_file():
+        chk_con = sqlite3.connect(f"file:{pipe_db_path.as_posix()}?mode=ro", uri=True)
+        try:
+            has_qc = chk_con.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='queue_chats'"
+            ).fetchone()[0]
+            if has_qc:
+                progressed = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE status != 'pending'").fetchone()[0])
+                if progressed > 0:
+                    total_q = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats").fetchone()[0])
+                    text_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue'").fetchone()[0])
+                    media_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue'").fetchone()[0])
+                    biz_cnt = int(chk_con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND priority_tier=1").fetchone()[0])
+                    return {
+                        "pipeline_db": str(pipe_db_path),
+                        "skipped_existing_queues": True,
+                        "progressed_chats": progressed,
+                        "total_canonical_chats": total_q,
+                        "text_queue_count": text_cnt,
+                        "media_queue_count": media_cnt,
+                        "business_media_priority_count": biz_cnt,
+                    }
+        except sqlite3.Error:
+            pass
+        finally:
+            chk_con.close()
     src_con = sqlite3.connect(f"file:{src_db}?mode=ro", uri=True)
     try:
         # 1. Load jid_map (lid_row_id -> jid_row_id) dynamically if present
@@ -551,18 +579,32 @@ def run_queue_batch(
 
             organized_res: dict[str, Any] | None = None
             if (not dry_run) and allow_api_calls and report["gate_1_passed"] and (media_notes or compacted.get("raw_messages_count", 0) > 0):
-                vr_org = None if chat_organize_fn is not None else _get_cached_vision_router(root_path)
-                organized_res = organize_chat_with_providers(
-                    seq_num=int(seq_num),
-                    chat_row_id=int(cid),
-                    combined_messages=combined_msgs,
-                    compacted=compacted,
-                    media_notes=media_notes,
-                    allow_api_calls=True,
-                    ask_fn=chat_organize_fn,
-                    vision_router=vr_org,
-                    root_path=root_path,
-                )
+                if chat_organize_fn is None:
+                    try:
+                        mem_row = p_con.execute(
+                            "SELECT ai_organized_json FROM chat_memories WHERE seq_num = ?",
+                            (int(seq_num),),
+                        ).fetchone()
+                        if mem_row and mem_row[0]:
+                            cached_org = json.loads(str(mem_row[0]))
+                            if isinstance(cached_org, dict) and cached_org.get("status") == "done" and isinstance(cached_org.get("organized"), dict):
+                                organized_res = cached_org
+                    except Exception:
+                        organized_res = None
+
+                if organized_res is None:
+                    vr_org = None if chat_organize_fn is not None else _get_cached_vision_router(root_path)
+                    organized_res = organize_chat_with_providers(
+                        seq_num=int(seq_num),
+                        chat_row_id=int(cid),
+                        combined_messages=combined_msgs,
+                        compacted=compacted,
+                        media_notes=media_notes,
+                        allow_api_calls=True,
+                        ask_fn=chat_organize_fn,
+                        vision_router=vr_org,
+                        root_path=root_path,
+                    )
                 report["chat_organizer"] = {
                     "status": organized_res.get("status", "local_fallback"),
                     "provider": organized_res.get("provider", "local"),

@@ -106,8 +106,10 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 
 ---
 
-## 7️⃣ مستجدات `DEC-013` التشغيلية والحوكمة
+## 7️⃣ مستجدات `DEC-013` + `DEC-014` التشغيلية والحوكمة
 
-- **تدقيق الأدوات الدوري (`cli.py tools-audit --sync`):** أداة تدقيق ديناميكية تتحقق من `state/tools_catalog.json` (`30` أداة)، الشواهد (`>=2` للأدوات المحورية)، بقاء `gemini-decision-1` و`jev-ai-pro` بحالة `deferred`، ومزامنة `TOOLS_AUDIT_AND_TARGETS.md` آلياً (`cli.py sync` يشغّلها تلقائياً).
-- **تشغيل Silero VAD عبر subprocess `Python 3.12`:** العامل الأساسي يبقى على `Python 3.15` بينما يستدعي `vad_gate.py` بيئة `py -3.12` (`onnxruntime 1.32.0` + `imageio-ffmpeg`) بوضع `fail-open` كامل.
-- **سياسة تنقية الأرشيف المقفول (`guards/public_repo_sanitizer.py`):** تُترك الإيميلات والأرقام والباسوردات وروابط الفيسبوك التاريخية المقفولة واضحة في `archive/transcripts/*.md` بينما تُزال وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط (شاملةً `200,000` والأرقام الهندية `[0-9٠-٩]`).
+- **تدقيق الأدوات الدوري (`cli.py tools-audit --sync`):** أداة تدقيق ديناميكية تتحقق من `state/tools_catalog.json` (`35` أداة ومرجع)، الشواهد (`>=2` للأدوات المحورية)، بقاء `gemini-decision-1` و`jev-ai-pro` بحالة `deferred`، ومزامنة `TOOLS_AUDIT_AND_TARGETS.md` آلياً (`cli.py sync` يشغّلها تلقائياً بجانب `menu-sync` و`prompts-pack --sync`).
+- **تشغيل Silero VAD عبر دايمون `Python 3.12` دائم:** العامل الأساسي يبقى على `Python 3.15` بينما يحفظ `vad_gate.py` دايمون `py -3.12` (`--daemon-stdio` + فحص `SHA-256` للنموذج و`fail-open` كامل)، ما يخفض فحص الـ `.opus` الدافئ إلى `~33.2ms`.
+- **حماية الطابور وإعادة استخدام الكاش في `pipeline_orchestrator.py`:** `build-queues` ترفض مسح تقدم `queue_chats` إلا بوجود `--force`، وتعيد `run_queue_batch` استخدام `ai_organized_json` المخزن عند `chat_organize_fn is None`.
+- **سياسة تنقية الأرشيف المقفول الموحدة (`guards/public_repo_sanitizer.py` + `engines/chat_organizer.py`):** تُترك الإيميلات والأرقام والباسوردات وروابط الفيسبوك التاريخية المقفولة واضحة في `archive/transcripts/*.md` بينما تُزال وسوم `<citation>` والأرقام القومية والتوكنات والأسعار النقدية فقط (شاملةً `ر.س`, `$20`, `بسعر 50`, `ب 2000`, `أو 950`, `200,000`, والأرقام الهندية) بدون مسّ أرقام غير سعرية مثل `1000 عميل` و`1500 موظف`.
+- **الهوية الحقيقية للمتجر وحارس الـ `100%` (`guards/persona_guard.py`) وقائمة المطعم (`engines/menu_catalog.py`):** صوت المتجر للعملاء هو **«سنيورة شهد / السنيورة (`#سنيورة_شهد`)»** (وليس «زيزو»)؛ والحارس يستبعد المزود المخالف تلقائياً بعد مخالفتين متتاليتين. كما تم إصلاح كل الـ `26/26` نوايا مصرية في `simulator.py` + `evals` مع حفظ الأسئلة الجديدة خارج القائمة في `state/pending_owner_questions.json` وتأجيل `Actor-Critic / Unsloth / Dual-Judge` في [`FUTURE_ROADMAP.md`](FUTURE_ROADMAP.md).

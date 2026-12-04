@@ -97,10 +97,12 @@ def process_voice_item_guarded(
     _ensure_vt_env(VT_DIR)
     # Optional Zero-PyTorch Pre-API Silero VAD check: fail-open unless decoded audio strictly confirms no speech
     try:
-        from engines.store import load_settings
+        import json as _json
         import vad_gate  # type: ignore
 
-        vad_cfg = load_settings(VT_DIR.parent).get("voice_vad_gate", {})
+        _settings_path = VT_DIR.parent / "config" / "settings.json"
+        _settings = _json.loads(_settings_path.read_text(encoding="utf-8")) if _settings_path.is_file() else {}
+        vad_cfg = (_settings.get("voice_vad_gate") if isinstance(_settings, dict) else None) or {}
         if bool(vad_cfg.get("enabled", True)):
             raw_model_path = vad_cfg.get("model_path")
             model_path = (
@@ -111,7 +113,10 @@ def process_voice_item_guarded(
             threshold = float(vad_cfg.get("threshold", 0.35))
             min_speech_ms = float(vad_cfg.get("min_speech_ms", 450.0))
             runtime = str(vad_cfg.get("runtime", "auto")).strip().lower()
-            has_ort = importlib.util.find_spec("onnxruntime") is not None
+            has_ort = (
+                importlib.util.find_spec("onnxruntime") is not None
+                and importlib.util.find_spec("numpy") is not None
+            )
             if runtime == "inprocess" or (runtime == "auto" and has_ort):
                 vad_res = vad_gate.check_voice_file(
                     audio_path,
@@ -135,6 +140,7 @@ def process_voice_item_guarded(
                     "status": "untranscribable_empty",
                     "raw": "",
                     "polished": "[فويس صامت / ضوضاء بدون كلام بشري (Silero VAD)]",
+                    "provider": "silero_vad",
                     "model": "silero_vad_onnx",
                     "key_label": "",
                     "error": str(vad_res.get("reason") or "vad_no_speech"),

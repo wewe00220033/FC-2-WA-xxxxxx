@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **13** | آخر تحديث: `2026-12-03T23:22:53+02:00`
+> عدد القرارات: **14** | آخر تحديث: `2026-12-04T16:54:05+02:00`
 
 ---
 
@@ -68,6 +68,12 @@
   - ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج
   - دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20
   - إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync
+- **`DEC-014` — حزمة الجيل الاحترافي DEC-014: دايمون Silero VAD، تطهير التسعير الموحد، هوية سنيورة شهد 100%، قائمة المطعم، وخارطة المستقبل** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - ترقية voice_transcriber/vad_gate.py بدايمون py -3.12 دائم (~33.2ms دافئ) وفحص SHA-256 لنموذج ONNX، مع حماية queue_chats من المسح بدون --force وإضافة tests/__init__.py
+  - توحيد guards/public_repo_sanitizer.py مع _redact_sensitive في chat_organizer.py لحجب ر.س و وبسعر و2000 دون مس 1000 عميل/1500 موظف وتطهير 58 ملف أرشيف
+  - تثبيت هوية المتجر الحقيقية للعملاء (سنيورة شهد / السنيورة / #سنيورة_شهد) من 530,494 رسالة from_me=1 عبر config/settings.json وبناء guards/persona_guard.py بنسبة 100% واستبعاد المزود المخالف آليا
+  - بناء كتالوج الخدمات المنظم (قائمة المطعم) في engines/menu_catalog.py والتقاط الأسئلة الجديدة في pending_owner_questions.json بدون اختراع أسعار مع إصلاح 26/26 نوايا المحاكي في evals
+  - إصلاح upsert_tool_entry بمخطط 2.0 الكامل وتحديث tools_catalog.json إلى 35 أداة ومرجع، مع فصل التطوير المتقدم (Actor-Critic / Unsloth / Dual-Judge) داخل FUTURE_ROADMAP.md دون تشغيل حي الآن
 
 ---
 
@@ -260,5 +266,19 @@
     - ترقية engines/backfill_organizer.py لقراءة رسائل msgstore.db الكاملة بوضع mode=ro + كاش media_items وتشغيل دفعة منظمة 20/20 بـ Doko وتحديث bot-brain بتطهير كامل للخارج
     - دمج محسّنات مطابقة النوايا المصرية في telegram_bot/simulator.py وتوسيع التقييم في evals/run_evals.py إلى 20/20
     - إطلاق منظومة تدقيق الأدوات الديناميكية engines/tools_audit.py + guards/tools_audit_guard.py وترقية state/tools_catalog.json إلى schema 2.0 (30 أداة بشواهد موثقة وإبقاء gemini-decision-1 وjev-ai-pro بحالة deferred) وربط cli.py tools-audit --sync
+
+---
+
+### `DEC-014` — حزمة الجيل الاحترافي DEC-014: دايمون Silero VAD، تطهير التسعير الموحد، هوية سنيورة شهد 100%، قائمة المطعم، وخارطة المستقبل
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-04T16:54:05+02:00` (`created`)
+  - السبب/التوضيح: تطبيق الإصلاحات المثبتة من مراجعة الجولة الرابعة والحفاظ على مرونة الكود والحوكمة وفصل الهوية الحقيقية للمتجر مع ترك التحكيم المزدوج والتدريب المحلي مؤجلا لما بعد الإطلاق
+  - ➕ تمت إضافة: ترقية voice_transcriber/vad_gate.py بدايمون py -3.12 دائم (~33.2ms دافئ) وفحص SHA-256 لنموذج ONNX، مع حماية queue_chats من المسح بدون --force وإضافة tests/__init__.py, توحيد guards/public_repo_sanitizer.py مع _redact_sensitive في chat_organizer.py لحجب ر.س و وبسعر و2000 دون مس 1000 عميل/1500 موظف وتطهير 58 ملف أرشيف, تثبيت هوية المتجر الحقيقية للعملاء (سنيورة شهد / السنيورة / #سنيورة_شهد) من 530,494 رسالة from_me=1 عبر config/settings.json وبناء guards/persona_guard.py بنسبة 100% واستبعاد المزود المخالف آليا, بناء كتالوج الخدمات المنظم (قائمة المطعم) في engines/menu_catalog.py والتقاط الأسئلة الجديدة في pending_owner_questions.json بدون اختراع أسعار مع إصلاح 26/26 نوايا المحاكي في evals, إصلاح upsert_tool_entry بمخطط 2.0 الكامل وتحديث tools_catalog.json إلى 35 أداة ومرجع، مع فصل التطوير المتقدم (Actor-Critic / Unsloth / Dual-Judge) داخل FUTURE_ROADMAP.md دون تشغيل حي الآن
+  - البنود المعتمدة في `v1`:
+    - ترقية voice_transcriber/vad_gate.py بدايمون py -3.12 دائم (~33.2ms دافئ) وفحص SHA-256 لنموذج ONNX، مع حماية queue_chats من المسح بدون --force وإضافة tests/__init__.py
+    - توحيد guards/public_repo_sanitizer.py مع _redact_sensitive في chat_organizer.py لحجب ر.س و وبسعر و2000 دون مس 1000 عميل/1500 موظف وتطهير 58 ملف أرشيف
+    - تثبيت هوية المتجر الحقيقية للعملاء (سنيورة شهد / السنيورة / #سنيورة_شهد) من 530,494 رسالة from_me=1 عبر config/settings.json وبناء guards/persona_guard.py بنسبة 100% واستبعاد المزود المخالف آليا
+    - بناء كتالوج الخدمات المنظم (قائمة المطعم) في engines/menu_catalog.py والتقاط الأسئلة الجديدة في pending_owner_questions.json بدون اختراع أسعار مع إصلاح 26/26 نوايا المحاكي في evals
+    - إصلاح upsert_tool_entry بمخطط 2.0 الكامل وتحديث tools_catalog.json إلى 35 أداة ومرجع، مع فصل التطوير المتقدم (Actor-Critic / Unsloth / Dual-Judge) داخل FUTURE_ROADMAP.md دون تشغيل حي الآن
 
 ---

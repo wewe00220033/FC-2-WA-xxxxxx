@@ -8,6 +8,7 @@ import pathlib
 import re
 from typing import Any, Callable
 
+from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 from guards.untrusted_fence import wrap_untrusted
 
 CHAT_ORGANIZER_PROMPT = (
@@ -34,18 +35,12 @@ CHAT_ORGANIZER_PROMPT = (
 )
 
 
-def _redact_sensitive(text: str) -> str:
-    """Pre-LLM & Pre-Storage redaction of National IDs, tokens, emails, raw credentials, phones, and FB URLs."""
-    cleaned = text or ""
-    cleaned = re.sub(r"<citation\b[^>]*>.*?</citation>", "", cleaned, flags=re.IGNORECASE | re.DOTALL)
-    cleaned = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation)\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", cleaned)
-    cleaned = re.sub(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b", "[REDACTED_TOKEN]", cleaned)
-    cleaned = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{8,})\b", "[REDACTED_TOKEN]", cleaned)
-    cleaned = re.sub(r"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/[^\s\"'<>]+", "[REDACTED_SOCIAL_LINK]", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"(?<!\w)@20\d{9,13}(?!\w)", "[REDACTED_PHONE]", cleaned)
-    cleaned = re.sub(r"(?i)(\b(?:password|passwd|pwd)\b\s*[:=]\s*)\S+", r"\1[REDACTED_CREDENTIAL]", cleaned)
-    cleaned = re.sub(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?!s\.whatsapp\.net\b|g\.us\b|lid\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])", "[REDACTED_EMAIL]", cleaned)
+def _redact_sensitive(text: str, *, root_path: pathlib.Path | None = None) -> str:
+    """Unified Pre-LLM & Pre-Storage redaction delegated to guards/public_repo_sanitizer."""
+    if not text:
+        return ""
+    rules = active_public_rules(root_path)
+    cleaned, _ = sanitize_public_text(text, rules=rules)
     return cleaned
 
 
@@ -55,6 +50,7 @@ def build_chat_digest(
     compacted: dict[str, Any],
     media_notes: list[dict[str, Any]],
     max_chars: int = 10000,
+    root_path: pathlib.Path | None = None,
 ) -> str:
     """Construct a bounded chronological chat digest combining text, voices, images, and cues."""
     lines: list[str] = [
@@ -65,11 +61,11 @@ def build_chat_digest(
     if cues:
         lines.append("- إشارات اتفاق/تحويل بارزة:")
         for c in cues[:8]:
-            lines.append(f"  * {_redact_sensitive(str(c))}")
+            lines.append(f"  * {_redact_sensitive(str(c), root_path=root_path)}")
 
     formatted: list[str] = []
     for m in combined_messages:
-        txt = _redact_sensitive((m.get("text_data") or "").strip())
+        txt = _redact_sensitive((m.get("text_data") or "").strip(), root_path=root_path)
         if not txt:
             continue
         who = "أنا" if m.get("from_me") else "الطرف"
@@ -87,7 +83,7 @@ def build_chat_digest(
         lines.append("- خلاصة الميديا المستخرجة:")
         for item in media_notes[:20]:
             tag = "فويس" if item.get("media_type") == "voice" else "صورة"
-            m_txt = _redact_sensitive(str(item.get("polished_text") or item.get("raw_text") or "").strip())
+            m_txt = _redact_sensitive(str(item.get("polished_text") or item.get("raw_text") or "").strip(), root_path=root_path)
             if m_txt:
                 lines.append(f"  * [{tag} #{item.get('msg_id')}] {m_txt[:350]}")
 
@@ -99,9 +95,9 @@ def build_chat_digest(
     return wrap_untrusted(digest, tag_name="untrusted_chat_data")
 
 
-def parse_organizer_response(raw_text: str) -> dict[str, Any]:
+def parse_organizer_response(raw_text: str, *, root_path: pathlib.Path | None = None) -> dict[str, Any]:
     """Parse structured JSON returned by Doko/Shelby with resilient plain-text fallback."""
-    cleaned = _redact_sensitive((raw_text or "").strip())
+    cleaned = _redact_sensitive((raw_text or "").strip(), root_path=root_path)
     candidate = cleaned
     fence_m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL | re.IGNORECASE)
     if fence_m:
@@ -135,27 +131,32 @@ def parse_organizer_response(raw_text: str) -> dict[str, Any]:
 
     def _as_list(val: Any) -> list[str]:
         if isinstance(val, list):
-            return [_redact_sensitive(str(x).strip()) for x in val if str(x).strip()][:15]
+            return [_redact_sensitive(str(x).strip(), root_path=root_path) for x in val if str(x).strip()][:15]
         if isinstance(val, str) and val.strip():
-            return [_redact_sensitive(val.strip())]
+            return [_redact_sensitive(val.strip(), root_path=root_path)]
         return []
 
     return {
-        "summary_ar": _redact_sensitive(str(parsed.get("summary_ar") or "").strip()),
+        "summary_ar": _redact_sensitive(str(parsed.get("summary_ar") or "").strip(), root_path=root_path),
         "role_guess": str(parsed.get("role_guess") or "general").strip() or "general",
         "platforms": _as_list(parsed.get("platforms")),
         "payment_methods": _as_list(parsed.get("payment_methods")),
         "transfer_speed": str(parsed.get("transfer_speed") or "غير محدد").strip() or "غير محدد",
         "supplier_cues": _as_list(parsed.get("supplier_cues")),
         "faq_cues": _as_list(parsed.get("faq_cues")),
-        "reply_audit": _redact_sensitive(str(parsed.get("reply_audit") or "").strip()),
+        "reply_audit": _redact_sensitive(str(parsed.get("reply_audit") or "").strip(), root_path=root_path),
         "suggested_terms": _as_list(parsed.get("suggested_terms")),
         "organized_sections": _as_list(parsed.get("organized_sections")),
     }
 
 
-def _build_local_fallback(compacted: dict[str, Any], media_notes: list[dict[str, Any]]) -> dict[str, Any]:
-    cues = [_redact_sensitive(str(c)) for c in (compacted.get("decision_cues") or [])[:6]]
+def _build_local_fallback(
+    compacted: dict[str, Any],
+    media_notes: list[dict[str, Any]],
+    *,
+    root_path: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    cues = [_redact_sensitive(str(c), root_path=root_path) for c in (compacted.get("decision_cues") or [])[:6]]
     topic = str(compacted.get("primary_topic") or "general")
     summary = (
         f"تنظيم محلي للمحادثة (التصنيف: {topic}) بإجمالي {compacted.get('raw_messages_count', 0)} رسالة "
@@ -224,7 +225,7 @@ def organize_chat_with_providers(
             "status": "empty",
             "provider": "local",
             "model": "",
-            "organized": _build_local_fallback(compacted, media_notes),
+            "organized": _build_local_fallback(compacted, media_notes, root_path=root_path),
             "error": "",
         }
 
@@ -233,7 +234,7 @@ def organize_chat_with_providers(
             "status": "local_compacted",
             "provider": "local",
             "model": "",
-            "organized": _build_local_fallback(compacted, media_notes),
+            "organized": _build_local_fallback(compacted, media_notes, root_path=root_path),
             "error": "",
         }
 
@@ -241,6 +242,7 @@ def organize_chat_with_providers(
         combined_messages=combined_messages,
         compacted=compacted,
         media_notes=media_notes,
+        root_path=root_path,
     )
     prompt = f"{CHAT_ORGANIZER_PROMPT}محادثة #{seq_num} (chat_{chat_row_id}):\n{digest}"
 
@@ -260,7 +262,7 @@ def organize_chat_with_providers(
         res = {"ok": False, "text": "", "error": f"{type(exc).__name__}:{str(exc)[:140]}"}
 
     if isinstance(res, dict) and res.get("ok") and str(res.get("text") or "").strip():
-        organized = parse_organizer_response(str(res["text"]))
+        organized = parse_organizer_response(str(res["text"]), root_path=root_path)
         return {
             "status": "done",
             "provider": str(res.get("provider") or "doko_or_shelby"),
@@ -274,6 +276,6 @@ def organize_chat_with_providers(
         "status": "local_fallback",
         "provider": "local_fallback",
         "model": "",
-        "organized": _build_local_fallback(compacted, media_notes),
+        "organized": _build_local_fallback(compacted, media_notes, root_path=root_path),
         "error": err_msg,
     }

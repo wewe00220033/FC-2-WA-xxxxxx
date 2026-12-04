@@ -15,13 +15,23 @@ SHIELD_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\bDEC-\d{2,}\b"),
     re.compile(r"\b(?:g|SK|FCT)-\d{3,6}\b|\bg_\d{3}\b"),
     re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?\b"),
-    # Protect standalone 4-digit years only when not immediately followed by a cash currency token
-    re.compile(r"\b(?:19|20)\d{2}\b(?!\s*(?:جنيه|جنيها|جنيهات|ج\.?م\.?|EGP|L\.?E\.?|USD|\$|£|€))", re.IGNORECASE),
     re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:K|M|B)\b", re.IGNORECASE),
     re.compile(r"\b(?:FC\s*2\d|EA\s*FC|FUT\s*\d*|PS[345]|PlayStation\s*[345]?|Xbox(?:\s*(?:One|Series))?)\b", re.IGNORECASE),
     re.compile(r"\bv\d+\.\d+(?:\.\d+)?\b"),
     re.compile(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}\b"),
 ]
+
+_YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
+_YEAR_PRICE_BEFORE_RE = re.compile(
+    r"(?:(?<![\w\u0621-\u064A])و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|"
+    r"\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-)\s*)$",
+    re.IGNORECASE,
+)
+_YEAR_CURRENCY_AFTER_RE = re.compile(
+    r"^\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|SAR|AED|KWD|"
+    r"ر\.?\s*س\.?|ريال|درهم|د\.?\s*إ\.?|دينار|\$|£|€)(?![\w\u0621-\u064A])",
+    re.IGNORECASE,
+)
 
 _FB_PUBLIC_SECTIONS = (
     "pages|groups|watch|share|events|photo\\.php|reel|videos?|hashtag|"
@@ -29,20 +39,28 @@ _FB_PUBLIC_SECTIONS = (
 )
 
 _DIGIT = r"[0-9\u0660-\u0669]"
-_PRICE_NUM = rf"(?:{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+|{_DIGIT}{{3,5}})"
+_THOUSANDS_NUM = rf"{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+"
+_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{3,5}})"
+_EXPLICIT_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{2,5}})"
 
 _NON_PRICE_SUFFIX = (
     r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين|"
     r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|"
     r"ساع[ةه]\b|ساعات\b|دقيق[ةه]\b|ثاني[ةه]\b|درج[ةه]\b|يوم\b|ايام\b|أيام\b|شهر\b|سن[ةه]\b|"
     r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلبات\b|"
-    r"رسا(?:ل[ةه]|ئل)\b|متابع\b|لاعب|(?:اكونت|أكونت|حساب)(?:ات)?\b)"
+    r"عميل\b|عملاء\b|موظف(?:ين)?\b|مستخدم(?:ين)?\b|تاجر\b|تجار\b|صاحب\b|مشترك(?:ين)?\b|لاعب(?:ين)?\b|"
+    r"صور[ةه]?\b|فويس\b|رسا(?:ل[ةه]|ئل)\b|متابع\b|(?:اكونت|أكونت|حساب)(?:ات)?\b)"
 )
 _NON_PRICE_BEFORE_RE = re.compile(
     r"(?:\d+\s*(?:في|ف|×|\*|[xX])\s*\d+\s*|"
     r"(?:ريت|اوفر|أوفر|rating)\s*\d{2}\s*|"
     r"(?:يبدأ|يبدا|ينتهي|اخره|آخره|كود|سيريال)\s*)$",
     re.IGNORECASE,
+)
+
+_CURRENCY_SUFFIX = (
+    r"(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|\$|£|€|"
+    r"ر\.?\s*س\.?|ريال(?:\s*سعودي)?|SAR|درهم(?:\s*إماراتي|\s*اماراتي)?|AED|د\.?\s*إ\.?|دينار(?:\s*كويتي)?|KWD)"
 )
 
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
@@ -54,10 +72,21 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("credential", re.compile(r"(\b(?:password|passwd|pwd|pass)\b\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}|((?:باسورد|الباسورد|كلمة\s*السر)\s*[:=]\s*)(?!\[REDACTED_)[^\s,;#\"'<>]{3,}", re.IGNORECASE), "[REDACTED_CREDENTIAL]"),
     ("phone_mention", re.compile(r"(?<!\w)@20\d{9,13}(?!\w)"), "[REDACTED_PHONE]"),
     ("egy_mobile", re.compile(r"(?<!\w)(?:\+?20[\s\-]?)?0?1[0125][\d\-\s]{8,10}(?!\w)"), "[REDACTED_PHONE]"),
-    ("cash_price", re.compile(rf"(?<![A-Za-z0-9_.\d]){_DIGIT}[0-9\u0660-\u0669,.\u066b\u066c]*\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|USD|\$|£|€)\b", re.IGNORECASE), "[REDACTED_PRICE]"),
-    ("cash_price_prefix", re.compile(rf"\b(?:EGP|USD|LE|جنيه)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?(?!\s*[KkMm]\b)", re.IGNORECASE), "[REDACTED_PRICE]"),
-    ("colloquial_cash_price", re.compile(rf"(?<![\w\u0621-\u064A])(و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+){_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"), "[REDACTED_PRICE]"),
+    ("cash_price", re.compile(rf"(?<![A-Za-z0-9_.\d]){_DIGIT}[0-9\u0660-\u0669,.\u066b\u066c]*\s*{_CURRENCY_SUFFIX}(?![\w\u0621-\u064A])", re.IGNORECASE), "[REDACTED_PRICE]"),
+    ("cash_price_prefix", re.compile(rf"(?:\$\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?|\b(?:EGP|USD|LE|SAR|AED|KWD|جنيه|ريال|ر\.?\s*س\.?|درهم)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?)(?!\s*[KkMm]\b)", re.IGNORECASE), "[REDACTED_PRICE]"),
+    (
+        "colloquial_cash_price",
+        re.compile(
+            rf"(?<![\w\u0621-\u064A])(و?بسعر\s+|و?التجاري\s+عندي\s+){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*){_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+        ),
+        "[REDACTED_PRICE]",
+    ),
 ]
+
+_CONJOINED_PRICE_RE = re.compile(
+    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+)
 
 DEFAULT_CLOSED_LEGACY_ALLOWED_RULES: frozenset[str] = frozenset(
     {
@@ -110,6 +139,16 @@ def _shield(text: str) -> tuple[str, list[str]]:
     out = text
     for rx in SHIELD_PATTERNS:
         out = rx.sub(_keep, out)
+
+    def _keep_year(m: re.Match[str]) -> str:
+        before = out[max(0, m.start() - 20) : m.start()]
+        after = out[m.end() : min(len(out), m.end() + 24)]
+        if _YEAR_PRICE_BEFORE_RE.search(before) or _YEAR_CURRENCY_AFTER_RE.search(after):
+            return m.group(0)
+        held.append(m.group(0))
+        return f"\x00SH{len(held) - 1}LD\x00"
+
+    out = _YEAR_RE.sub(_keep_year, out)
     return out, held
 
 
@@ -127,12 +166,26 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
                 if _NON_PRICE_BEFORE_RE.search(before_ctx):
                     return m.group(0)
                 hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
-                return (m.group(1) or "") + "[REDACTED_PRICE]"
+                prefix = m.group(1) or m.group(2) or ""
+                return prefix + "[REDACTED_PRICE]"
             hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
             prefix = m.group(1) or m.group(2) or ""
             return prefix + "[REDACTED_CREDENTIAL]"
 
-        return rx.sub(_crepl, text), hits
+        subbed = rx.sub(_crepl, text)
+        if rule_id == "colloquial_cash_price":
+            # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or '200,000، 300,000'
+            for _ in range(3):
+                prev = subbed
+
+                def _conj_repl(m: re.Match[str]) -> str:
+                    hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
+                    return m.group(1) + "[REDACTED_PRICE]"
+
+                subbed = _CONJOINED_PRICE_RE.sub(_conj_repl, subbed)
+                if subbed == prev:
+                    break
+        return subbed, hits
 
     for m in rx.finditer(text):
         hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl or "[STRIPPED]"))

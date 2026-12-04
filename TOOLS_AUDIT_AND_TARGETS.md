@@ -5,7 +5,7 @@
 
 ---
 
-## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`28` أداة ومرجع)
+## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`35` أداة ومرجع — مراجعة `DEC-014`)
 
 - **✅ مطبّقة فعلياً بالكود أو مثبتة على الجهاز (`10`):** `n8n-io/nod` (الأنماط الهندسية الستة في Python), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `LiteQueue` (نمط SQLite), `LangMem` (نمط ضغط الذاكرة), `DBOS Transact` (نمط Gate 3), `Prefect` (نمط Checkpointing).
 - **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة ما خدناهاش (`8`):** `Mem0`, `Graphiti`, `Letta`, `Hatchet`, `Windmill`, `Chatwoot`, `Gemini Decision 1`, `Jev AI`.
@@ -145,11 +145,20 @@
 - **`LazyGit`** (`https://github.com/jesseduffield/lazygit`, `MIT`) و**`GitUI`** (`https://github.com/extrawurst/gitui`, `MIT`): غير مثبّتين بعد على الجهاز (`winget install JesseDuffield.lazygit`) — أداة مراجعة فروق التفريغات والـ Git من التيرمينال بدون IDE تقيل (`0%` كوتة Antigravity).
 - **`Textual`** (`https://github.com/Textualize/textual`, `MIT`): مكتبة Python TUI (غير مثبّتة بعد) — مستهدفة لبناء لوحة مراقبة تفاعلية في التيرمينال تقرأ `state/worker_status.json` و`pipeline.db` حياً إذا أردت بديلاً تفاعلياً لـ `check_status.ps1`.
 
+---
+
+## 7️⃣ أدوات التدريب المستقبلي والحماية والصوتيات الإضافية (`DEC-014 — Future & Security`)
+
+- **`Unsloth` (`unsloth-grpo-dpo`)** (`https://github.com/unslothai/unsloth`, `Apache-2.0`) — 🎯 **مستهدف مستقبلاً (`FUTURE_ROADMAP.md` — صفر تثبيت الآن):** تقطير نموذج محلي (`Qwen`) بأسلوب «سنيورة شهد» المعتمد من الحارس فقط إذا تغيّر تسعير المزودات السحابية مستقبلاً.
+- **`Hugging Face TRL` (`trl-actor-critic`)** (`https://github.com/huggingface/trl`, `Apache-2.0`) — ⏸️ **مؤجل لما بعد الإطلاق (`deferred`):** مرجع حلقة `DPOTrainer / GRPOTrainer` (`Actor-Critic`) لترتيب جودة الردود دون كسر حارس الهوية أو اختراع الأسعار.
+- **`NVIDIA NeMo Guardrails` (`nemo-guardrails`)** (`https://github.com/NVIDIA/NeMo-Guardrails`, `Apache-2.0`) — 🟡 **جزئي (`partial`):** طبّقنا فلسفة الـ `Output Rail` في بايثون خفيف عبر [`guards/persona_guard.py`](guards/persona_guard.py) مع استبعاد المزود المخالف آلياً.
+- **`TEN VAD` (`ten-vad`)** (`https://github.com/TEN-framework/ten-vad`, `Apache-2.0`) و**`sherpa-onnx`** (`https://github.com/k2-fsa/sherpa-onnx`, `Apache-2.0`) — 🎯/📊 **قياس مستقبلي:** مراجع صوتية عبر ONNX للمقارنة بعد اكتمال الطابور (**ممنوع تماماً** أي استخدام لوحدات `Whisper` بداخل `sherpa-onnx` التزاماً بـ `DEC-002`).
+
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `30` | **آخر تحديث للكتالوج:** `2026-12-04T01:49:05+02:00`
-- **التوزيع حسب الحالة:** `adopted=13` | `partial=4` | `target=9` | `deferred=2` | `benchmark=2`
+- **إجمالي الأدوات المسجلة:** `35` | **آخر تحديث للكتالوج:** `2026-12-04T16:52:50+02:00`
+- **التوزيع حسب الحالة:** `adopted=13` | `partial=5` | `target=11` | `deferred=3` | `benchmark=3`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki
