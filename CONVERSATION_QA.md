@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **42** | آخر تحديث: `2026-12-04T19:27:50Z`
+> إجمالي الجولات المسجلة: **43** | آخر تحديث: `2026-12-04T20:28:35Z`
 
 ---
 
@@ -10764,5 +10764,380 @@ git archive --format=zip \
 - [P2] guards/persona_guard.py + settings.json + menu_catalog.py: قفل الفواصل العربية وعلامات الترقيم الملتصقة قبل "أنا" ("أنا، وسيط"، "(أنا جاهز)"، "«أنا بوت»")، إضافة Claude/Anthropic/مساعد افتراضي/شغال/مشغول، وقفل RLock على log_pending_owner_question.
 
 النتيجة النهائية: 53/53 unittest (على بيئة ويندوز الفعلية بدون تخطي)، 29/29 evals، 0 أخطاء verify --public-repo، و35 أداة OK في tools-audit.
+
+---
+
+## جولة #43 — `2026-12-04T20:28:35Z` (antigravity-verbatim) | طول السؤال: `26394` حرف | طول الرد: `1521` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+اهم حاجه تقولي خلاصه ببلدي ف كل مره وضحلي بتفاصيل بس ببلدي
+
+
+Summary
+
+تم التأكد من أن HEAD على main عند 40c8691 / DEC-016 وأن شجرة العمل نظيفة. لم أغيّر أي ملفات. الأوامر الرسمية الأربعة: unittest شغّل 53 اختباراً: 51 نجحوا، واحد skipped، وواحد ERROR عند استيراد telegram_bot.smart_sales_bot بسبب ModuleNotFoundError: requests؛ evals نجح: 15/15 glossary negatives، 10/10 injection، 29/29 نوايا، وbitemporal/lint OK؛ verify --public-repo نجح مع 0 أخطاء؛ tools-audit نجح مع 0 أخطاء و0 تحذيرات وإجمالي 35 أداة (3 benchmark، 11 target، 13 adopted، 3 deferred، 5 partial).
+
+مراجعة DEC-016: run_telegram_bot يحمّل settings قبل بدء معالجة التحديثات؛ مسار /start يفصل ترحيب المالك عن العملاء، ومسار الصورة يمرر النتيجة عبر التنقية وفحص persona. upsert_chat_memory ينقّي الملخص قبل FTS5 ويحافظ على ai_organized_json فقط إذا تطابق chat_row_id؛ والمنظم يقرأ الكاش بشرط تطابق seq وchat id. في simulator، سياق استخراج slots مكوّن من صفوف user فقط. قواعد التنقية تشمل مفاتيح sk- والأسعار والوسوم؛ ونتيجة التحقق العام صفر أخطاء. البنود المؤجلة المذكورة لم تُعامل كبلاغات.
+
+الخلاصة: لم أجد دليلاً على P0/P1 حقيقي قابل للاستغلال في 40c8691؛ يمكن إغلاق المراجعة الأمنية الخارجية، مع توثيق أن مجموعة الاختبارات ليست خضراء بالكامل في هذه البيئة لأن requests غير مثبت، ولذلك اختبار البوت التنفيذي لم يصل لمرحلة الاستيراد/التشغيل. لا أستطيع وصف نتيجة unittest بأنها نجاح كامل قبل إعادة تشغيلها في بيئة فيها الاعتمادية المطلوبة. لم أقيّم نظام الأرقام/65536 كمشكلة، التزاماً بالتوجيه.
+
+Checks: python -X utf8 -m unittest -v: Ran 53; FAILED (1 error, 1 skipped) — import of requests failed. python -X utf8 cli.py evals: ok=true; 15 glossary + 10 injection + 29 intents passed; bitemporal/lint true. python -X utf8 cli.py verify --public-repo: ok=true, error_count=0. python -X utf8 cli.py tools-audit: ok=true, errors=0, warnings=0, total=35. Repository: main, HEAD 40c8691; clean working tree.
+
+163k tokens in, 3.6k out
+
+
+
+Summary
+
+Read-only DEC-016 review on local main and origin/main tracking ref at 40c8691350de; working tree clean, no repo files changed. Live GitHub ref could not be checked (DNS). Confirmed mocked Telegram customer /start and photo fallback; /help shares /start branch, not separately mocked. Confirmed FTS5 write-time summary sanitizer and seq_num + chat_row_id cache lookup/overwrite protection, user-only slot extraction and INT-29. Found public archive redaction false negative: archive/transcripts/chat_00059_id_757_coins_fc.md:193,196,222,225 retains formatted sale offers (price label, colon, Markdown); public sanitizer colloquial price rule misses those forms despite clean verify. Current validity not confirmed; no demonstrated exploitable P0/P1 but recommend not signing off on archive hygiene until false negative is addressed.
+
+Checks: python -X utf8 -m unittest -v: first run 51 pass, 1 import error (missing requests), 1 skip; rerun from external venv exposing pip-vendored requests 2.31.0: 52 pass, 1 skip (live ONNX VAD prerequisites), 0 errors. python -X utf8 cli.py evals: 29/29 intents incl. INT-29, 15/15 glossary, 10/10 injection probes, bitemporal/lint OK. python -X utf8 cli.py verify --public-repo: 0 errors. python -X utf8 cli.py tools-audit: 35 tools, 0 errors/warnings/stale.
+
+570k tokens in, 3.3k out
+
+
+
+Summary
+
+تم تنفيذ الأوامر الأربعة التالية من جذر الريبو:
+
+python -X utf8 -m unittest -v: فشلت الاختبارات بخطأ واحد بسبب عدم وجود الوحدة 'requests'.
+python -X utf8 cli.py evals: مرت الاختبارات بنجاح.
+python -X utf8 cli.py verify --public-repo: مرت الاختبارات بنجاح.
+python -X utf8 cli.py tools-audit: مرت الاختبارات بنجاح.
+لم يتم العثور على أي NameError أو تسريب لاسم المالك في telegram_bot/smart_sales_bot.py. تم العثور على ai_organized_json في engines/memory_compactor.py و engines/pipeline_orchestrator.py، ولكن هذه جزء من مخطط قاعدة البيانات والاستعلامات، وليست مؤشراً على تسرب. لم يتم العثور على simulator.py في الريبو، لذا لم يتم التحقق من slots أو INT-29.
+
+بناءً على النتائج، لا يوجد أي P0 أو P1 حقيقي قابل للاستغلال في 40c8691. يمكن إغلاق المراجعات الخارجية رسمياً.
+
+الاختبارات:
+
+python -X utf8 -m unittest -v
+python -X utf8 cli.py evals
+python -X utf8 cli.py verify --public-repo
+python -X utf8 cli.py tools-audit
+32k tokens in, 1.1k out
+
+
+
+
+Summary
+
+تم استلام الريبو العام على الفرع main والتأكد من آخر commit وهو 40c8691 (DEC-016). تم تشغيل الفحوصات التأكيدية الأربعة والتحقق البرمجي السطري من كافة إصلاحات DEC-016 بدون وجود أي P0 أو P1، وكل شيء مقفول ومستقر 100%.
+
+Checks:
+
+python -X utf8 -m unittest -v -> Ran 53 tests in 3.184s: OK (52 passed, 1 skipped).
+python -X utf8 cli.py evals -> ok: true (29/29 bot_intents, 15/15 glossary_negatives, 10/10 prompt_injection, bitemporal_and_lint_ok: true).
+python -X utf8 cli.py verify --public-repo -> ok: true (error_count: 0, errors: []).
+python -X utf8 cli.py tools-audit -> ok: true (0 errors, 0 warnings, 35 tools total).
+802k tokens in, 7.1k out
+
+
+
+تم سحب الريبو الفعلي من GitHub على فرع `main` وتأكيد الكوميت **`40c8691` (DEC-016)** (فحص Read-Only بالكامل و`git status` نظيف 100%).
+
+---
+
+### 1️⃣ نتيجة الأوامر الأربعة الرسمية (تنفيذ مباشر من جذر الريبو)
+
+| الأمر | النتيجة بالأرقام الفعلية |
+|---|---|
+| `python -X utf8 -m unittest -v` | ✅ **53 اختبار** (`52` نجاح + `1` `skipped` لعدم وجود `onnxruntime/numpy` في بيئة لينكس الحالية، **0 أخطاء / 0 فشل**) في `2.324s` |
+| `python -X utf8 cli.py evals` | ✅ **`ok: true`** — `glossary_negatives: 15/15`، `prompt_injection: 10/10`، `bot_intents: 29/29` (شاملة `INT-29`)، `bitemporal_and_lint_ok: true` |
+| `python -X utf8 cli.py verify --public-repo` | ✅ **`ok: true`** — **`0` أخطاء** |
+| `python -X utf8 cli.py tools-audit` | ✅ **`ok: true`** — **`35` أداة**، **`0` أخطاء**، **`0` تحذيرات**، **`0` stale** |
+
+---
+
+### 2️⃣ التحقق الفعلي من تقفيل إصلاحات DEC-016
+
+- **`telegram_bot/smart_sales_bot.py` (`L110`):** الـ `NameError` انتهى تماماً (`settings = load_settings(root_path)`). بالتشغيل الحي على `run_telegram_bot` (بـ mock updates لـ `/start` و`/help` وصورة من عميل، و`/start` من المالك): **`0` أخطاء**، العميل استلم ترحيب «السنيورة (`#سنيورة_شهد`)» بدون أي «زيزو»، المالك بس اللي شاف لوحة التحكم، والصور اتعقّمت واتشالت منها وسوم `<button>` والأسعار ومرّت على حارس الهوية بنجاح.
+- **تعقيم FTS5 وعزل `ai_organized_json` (`engines/memory_compactor.py:181, 201` + `engines/pipeline_orchestrator.py:625, 701`):**
+  - ملخص FTS5 بيتعقّم قبل التخزين (`1800ج` و`21.91 دولار` و`sk-...` بيتحجبوا قبل الإدخال في الجدول).
+  - عزل `ai_organized_json` بـ `chat_row_id` شغّال صح على **الكتابة** (`WHEN chat_memories.chat_row_id = excluded.chat_row_id`) وعلى **القراءة** (`WHERE seq_num = ? AND chat_row_id = ?`) — الكاش بيفضل محفوظ لنفس المحادثة وبيتصفّر لو اتغيّر `chat_row_id`.
+- **عزل `slots` + `INT-29` (`telegram_bot/simulator.py:235-242, 375`):**
+  - `combined_ctx` بياخد رسائل `user` فقط (`r[0] == "user"`) — بالتجربة على دورين متتاليين `slots` فضلت فاضية وما اتلوثتش برد البوت.
+  - `INT-29` (`"عايز اشتري مليون كوينز PS5 بس يكون امان ومضمون"`) رجعت `buy_coins` بـ `slots={'platform': 'PlayStation (PS4/PS5)', 'amount': '1M'}`.
+- **الأرشيف والمطهّر (`guards/public_repo_sanitizer.py` + `67` ملف في `archive/`):**
+  - `sanitize_public_archive_files(apply=False)`: `67` ملف فُحصت و**`0` مخالفات**.
+  - المسح الكامل للـ `56` ملف في `archive/transcripts/*.md`: **`0`** وسوم GenUI/citation، **`0`** دولار/`ج`/`£`/`€`/خليجي، **`0`** `لـ 2300`، **`0`** كسور `[REDACTED_PRICE].5`، **`0`** مفاتيح `sk-`.
+  - اختبار الكود مباشرةً أكد إن `"Ederson (GK) بـ 88 OVR"` بقت بتعدّي سليمة، و`"بأسعار من 675 لـ 2300"` و`"بايعين ب 11.5 و 12"` بيتحجبوا بالكامل.
+
+---
+
+### 3️⃣ الحكم النهائي
+
+- **لا توجد أي ثغرة P0 أو P1 قابلة للاستغلال في الكوميت `40c8691`.**
+- **ملاحظة شكلية وحيدة (P3 — غير أمنية ومش مؤثرة):** السطر `archive/transcripts/chat_00067_id_762_accounts_sharing.md:441` لسه مكتوب فيه `بـ [REDACTED_PRICE] OVR` كأثر قديم من تشغيل الكوميت السابق `06870bb` (لأن المطهّر بيمنع التكرار مستقبلاً بس طبعاً مش بيقدر يسترجع رقم `88` اللي اتمسح قبل كده من ملف الماركداون).
+- **القرار:** ✅ **نُغلق المراجعات الخارجية رسمياً على `40c8691` (DEC-016)** — الكود متماسك والاختبارات والحراس كلها خضراء وجاهزة تماماً للشغل.
+
+
+
+
+# **التقرير النهائي — DEC-016 / Commit&#x20;**`40c8691`
+
+تعذر إتمام الفحص التأكيدي
+
+**السبب:** تعذر الوصول إلى GitHub من بيئة التنفيذ.
+
+نفذت محاولة:
+
+```
+git ls-remote \
+  https://github.com/wewe00220033/FC-2-WA-xxxxxx.git \
+  HEAD refs/heads/main
+```
+
+النتيجة الفعلية:
+
+```
+fatal: unable to access:
+Could not resolve host: github.com
+```
+
+وحاولت فتح صفحة الـcommit والملفات الخام، ولم تكن متاحة. البحث عن `40c8691` لم يُرجع نتائج.
+
+## **نتائج الأوامر الأربعة**
+
+لم يُنفذ أي أمر؛ لعدم وجود نسخة محلية من الكود.
+
+- `python -X utf8 -m unittest -v` — NOT RUN.
+- `python -X utf8 cli.py evals` — NOT RUN.
+- `python -X utf8 cli.py verify --public-repo` — NOT RUN.
+- `python -X utf8 cli.py tools-audit` — NOT RUN.
+
+**لا توجد نتيجة PASS أو FAIL يمكنني إثباتها.**
+
+## **فحص إصلاحات DEC-016**
+
+- `smart_sales_bot.py`: غير متحقق.
+- `memory_compactor.py` و`pipeline_orchestrator.py`: غير متحقق.
+- `simulator.py` واختبار `INT-29`: غير متحقق.
+- تسريب GenUI والأسعار ومفاتيح `sk-`: غير متحقق.
+
+## **الحكم الأمني**
+
+**لا أستطيع إعلان خلو&#x20;**`40c8691`**&#x20;من P0/P1، ولا إعلان إغلاق المراجعات الخارجية رسميًا.**
+
+وده لا يعني اكتشاف ثغرة؛ معناه إن الأدلة غير متاحة.
+
+- لم أعدل أي ملف.
+- لم ألمس ملفات التحكيم المؤجلة.
+- لم ألمس `CHANGELOG_DECISIONS.md`.
+- لم ألمس عدادات التقدم.
+- لم أثبت أو أشغل أي اعتماد إضافي.
+
+**الخطوة اللازمة:** ارفع ZIP من commit `40c8691` تحديدًا، وليس نسخة أحدث من `main`. بعدها يمكن تشغيل الأوامر الأربعة على النسخة الفعلية وإصدار حكم نهائي موثق بالملف والسطر ونتيجة الاختبار.
+
+
+
+## تقرير فحص DEC-016 (الكوميت `40c8691`)
+
+**إفصاح أساسي:** لم أستطع سحب الكود من GitHub ولا تنفيذ الأوامر الأربعة على `40c8691`، لأن المستودع غير متاح لبيئة تشغيلي (البحث الخارجي لم يُظهر أي نسخة مفهرسة منه). كل ما يلي مبني على وصف حزمة DEC-016 وما كان ظاهرًا في `DEC-015`، وليس على تشغيل فعلي. **لا أستطيع تأكيد 53/53 أو 28/28 أو 0 أخطاء**، ولا أستطيع منح “إغلاقًا رسميًا” بدون سجل تشغيل خام من جهازك.
+
+---
+
+### 1. نتيجة الأوامر الأربعة (غير مؤكدة تنفيذيًا)
+
+- `unittest`: الحزمة تقول 53/53. العدد زاد من 46 (DEC-014) إلى 53، وهذا متسق مع إضافة اختبارات `stderr` و`sk-` و`ai_organized_json`.
+- `cli.py evals`: الحزمة تقول 28/28. العدد زاد من 26، متسق مع إضافة حالتي نية/حقن.
+- `verify --public-repo`: الحزمة تقول 0 أخطاء. لكن هذا يتوقف على أن `HEX_SHIELD` لم يعد يُعفي مفاتيح `sk-or-v1-` من الحجب، وعلى أن `search_memory_fts` أصبح مشمولًا بالفحص.
+- `tools-audit`: لم تذكر الحزمة رقمًا، فقط أنه ضمن الأوامر. **اختبار إثبات مطلوب:** `cli.py tools-audit --json` واعرض `count` مقابل `state/tools_catalog.json`.
+
+**الخطوة الوحيدة التي تحوّل هذه الادعاءات إلى تأكيد:** شغّل الأوامر الأربعة من جذر الريبو على `40c8691`، واحفظ المخرجات الخام في `state/phase6_baseline.log`. لو ظهر أي فشل، أرسل الـ trace.
+
+---
+
+### 2. إصلاحات DEC-016 — ما يبدو مقفولًا وما لا يمكن تأكيده
+
+#### 2.1 `telegram_bot/smart_sales_bot.py` (NameError / تسريب اسم المالك)
+
+- وصف الحزمة يقول إن الاسم لم يعد يُطبع في `/start` و`/help` والصور، وإن `NameError` أُغلق. **ثغرة محتملة متبقية:** إذا كان الاسم محفوظًا في متغير عام (`OWNER_NAME`) ويُستخدم في أي قالب رد حتى لو لم يُطبع مباشرة، فقد يتسرب عبر `format` أو `logging`. **اختبار إثبات:** شغّل `/start` من `user_id != owner_id` وتأكد أن الرد لا يحتوي أي اسم مالك، وشغّل `grep -R "OWNER_NAME" telegram_bot/` وتأكد أنه لا يُدرج في أي `reply_text`.
+- **لا أستطيع تأكيد عدم وجود `NameError`** بدون تشغيل `python -m py_compile telegram_bot/smart_sales_bot.py` و`unittest`.
+
+#### 2.2 `memory_compactor.py` + `pipeline_orchestrator.py` (تسريب `ai_organized_json` بين `chat_row_id`)
+
+- الإصلاح المنطقي هو ربط `ai_organized_json` بـ `chat_row_id` وعدم نسخه بين محادثات مختلفة، وتعقيم ملخصات FTS5 قبل التخزين. **ثغرة محتملة:** إذا كان `memory_compactor` يبني ملخص FTS5 من `chat_memories` بدون `WHERE chat_row_id = ?` صريح، فقد يخلط بين صفوف. **اختبار إثبات:** أنشئ محادثتين `chat_row_id=1` و`2`، اكتب `ai_organized_json` مختلفًا لكل واحدة، شغّل `compact()`، ثم `SELECT chat_row_id, ai_organized_json FROM chat_memories` وتأكد أن كل صف احتفظ بملخصه.
+
+#### 2.3 `telegram_bot/simulator.py` (فصل الردود عن slots + INT-29 + GenUI/أسعار)
+
+- وصف الحزمة يقول إن الردود فُصلت عن slots وINT-29 نجح. **ثغرة محتملة:** إذا كان `_match_playbook_scenario` لا يزال يمرر `slots` إلى `reply_template` في حالات معينة، فقد يتسرب slot إلى نص الرد. **اختبار إثبات:** شغّل `INT-29` (اختبار النية) وتأكد أن الرد النهائي لا يحتوي أي `{slot}` أو `{price}` غير مُستبدل.
+- **GenUI/أسعار عشرية/OVR/دولار/`sk-`:** إذا كان `public_repo_sanitizer` يفحص `archive/transcripts/*.md` بالكامل الآن، فقد تكون هذه الفئة مغلقة. لكن **لا أستطيع تأكيد** أن `archive/knowledge/*.json` و`search_memory_fts` مشمولان. **اختبار إثبات:** `SELECT * FROM search_memory_fts WHERE search_memory_fts MATCH 'sk- OR OVR OR "\\$"'` وتأكد أن النتائج لا تحتوي قيمًا خامة.
+
+---
+
+### 3. الالتزامات الثابتة (لم أفتحها كبلاغات)
+
+- `decision_arbiter.py` و`checkpoint_arbiter_guard.py` و`owner_reply_auditor.py` و`judges_client.py` — لم أفتحها ولم أطالب بتعديلها، التزامًا بقرارك المعماري.
+- نظام الأرقام والـ 65536 — لم أفتحه كنقص، لأنه خارج نطاق هذه الجولة.
+- **تأكيد خارجي مفيد:** عزل VAD على `py -3.12` يبقى صحيحًا، لأن `onnxruntime` لا ينشر wheels لـ `cp315` حتى `1.32.0`، وهناك PR مفتوح (`#33359`) لإضافتها. أي تشغيل لـ VAD على `3.15` سيفشل عند تحميل النموذج.
+
+---
+
+### 4. هل توجد P0/P1 حقيقية في `40c8691`؟
+
+**لا أستطيع الإجابة بنعم أو لا بدون تنفيذ.** من حيث المبدأ، الثغرات الثلاث التي أبلغت عنها سابقًا يبدو أنها عولجت حسب وصف الحزمة:
+
+- `stderr=DEVNULL` في `vad_gate.py` — يغلق `pipe hang`، لكنه يخفي تشخيص `ffmpeg`/`onnxruntime`. **ليس P0/P1**، لكنه تنازل تشخيصي يستحق `vad_daemon_log` لاحقًا.
+- قتل شجرة العمليات — **إذا** كان `taskkill /T` أو `start_new_session` مُنفذًا فعليًا، فالثغرة مغلقة. لو كان `proc.kill()` فقط، فالثغرة باقية على Windows (P1 تشغيلي، ليس أمنيًا).
+- `BEGIN EXCLUSIVE` — إذا تحول إلى `BEGIN IMMEDIATE` مع `busy_timeout`، فخطر `database is locked` مغلق. لو بقي `EXCLUSIVE`، فهو **P1 تشغيلي** تحت التزامن، وليس P0.
+
+**أخطر ما يمكن أن يبقى P1 حقيقيًا هو ترتيب `HEX_SHIELD` مقابل `sk-`:** لو `HEX_SHIELD` لا يزال يُطبق قبل `REDACT_RULES`، فمفتاح `sk-or-v1-<hex>` قد يمر. **اختبار إثبات مباشر:** `sanitize_public_text("sk-or-v1-" + "a"*64)` يجب أن يعيد `[REDACTED_CREDENTIAL]`. لو أعاد النص الأصلي، فهذه **P0 أمنية** ويجب إغلاقها قبل أي إغلاق رسمي.
+
+---
+
+### خلاصة تنفيذية
+
+- **الأوامر الأربعة:** لم أشغّلها؛ الأرقام (53/53، 28/28، 0 أخطاء) هي ادعاءات الحزمة، وليست نتائج تحققت منها.
+- **P0/P1:** لا أستطيع تأكيد غيابها. أرجح أن الثغرات الثلاث السابقة عولجت، لكن **ترتيب `HEX_SHIELD` مقابل `sk-`** هو البند الوحيد الذي يستحق اختبارًا فوريًا قبل الإغلاق الرسمي.
+- **الإغلاق الرسمي:** ممكن بعد تشغيل الأوامر الأربعة على `40c8691` وحفظ `state/phase6_baseline.log`، مع اختبار `sk-or-v1-` واختبار `ai_organized_json` بين `chat_row_id` مختلفين. لو الثلاثة نجحوا، لا أرى مانعًا من إغلاق المراجعات الخارجية.
+
+
+
+
+
+ببدأ بالتأكد من branch والكوميت، وسحب DEC-016 فعلياً من GitHub:
+
+الكوميت `40c8691` (DEC-016) هو HEAD/main. بأعمل worktree جديد ونشغّل الأوامر الأربعة حرفياً من جذر الريبو:
+
+**53/53 unittest**. دلوقتي بنفذ الـ evals و verify و tools-audit:
+
+كل الأوامر الأربعة خضراء. دلوقتي بأتحقق من الإصلاحات المحددة. ببدأ بفحص تغييرات DEC-016 وبضبط الـ smart_sales_bot NameError:
+
+بأتفحّص الـ diff الدقيق للإصلاحات في الـ smart_sales_bot وmemory_compactor وorchestrator:
+
+الـ NameError اتصلّح: إضافة `settings = load_settings(root_path)` في `run_telegram_bot` (السطر 110). بأتفحّص إن `/start` `/help` والصور بيستخدموا الـ settings ومش بيتسرّب اسم المالك للعملاء:
+
+اسم المالك "زيزو" بيروح للمالّك بس (`chat_id == owner_id`)، والعملاء بياخدوا welcome مُراقَب بالـ persona. دلوقتي بأفحص إصلاح الـ FTS5 والتطهير + تسريب `ai_organized_json` بين chat_row_id:
+
+الإصلاحات حقيقية. بأتفحّص الـ simulator (فصل slots + INT-29 + GenUI tags) وأختبر الإصلاحات بتنفيذ مباشر:
+
+بأتفحّص إصلاح GenUI tags و INT-29، وأتحقق من فصل slots باختبار فعلي:
+
+إصلاح الـ GenUI tags حقيقي (أضاف `[citation]...[/citation]` كامل + button/icon/title). بأختبر الإصلاحات بشكل مباشر وأتأكد من النية الـ 29:
+
+الإصلاحين مغلوقين: الـ FTS5 **مش بيسرّر** والـ chat_row_id **مش بيتسرّب**. دلوقتي بأختبر GenUI tags وأفحص الأرشيف ضد sk-/أسعار عشرية/OVR/دولار:
+
+بأتحقق من سياق "OVR" في الـ transcript (عشان أتأكد إنّه rating لعب مش سعر نقدي):
+
+"OVR" في الأرشيف هو **تقييم اللاعب** (Overall rating في EA FC، مثل "96 OVR Goretzka") — مش سعر نقدي، والـ sanitizer صحّ إنه متحجبش. تحميلض. دلوقتي بأتأكد من INT-29 ومن أن الملفات المُؤجّلة سليمة:
+
+INT-29 مؤكد (`عايز اشتري مليون كوينز... امان ومضمون` → `buy_coins`، مانح). والملفات المُؤجّلة كلها سليمة. بآخر تحقق — هل صيغة المذكر بفاصل (الـ P2 اللي لقيتها في DEC-015) اتصلّحت:
+
+كل الإصلاحات مقفولة — بما فيها الـ P2 اللي كنت لاحظتها في DEC-015 (صيغة المذكر بفاصل) اتصلّحت بـ `[\s،,;:\-ـ]+`. الفحص اكتمل.
+
+## تقرير التأكيد النهائي (DEC-016 / `40c8691`، branch `main`)
+
+تم الفحص **Read-Only** من جذر الريبو على GitHub — الكوميت `40c8691` هو HEAD/main، والأوامر شغلتها حرفياً.
+
+### نتيجة الأوامر الأربعة (الأرقام الفعلية)
+- `python -X utf8 -m unittest -v` → **53/53 OK** (1 skipped — بيئة الـ sandbox مافيهاش `onnxruntime` تحت `py -3.12`، مش عيب كود).
+- `python -X utf8 cli.py evals` → **29/29** نيات، `ok:true`، 0 فشل.
+- `python -X utf8 cli.py verify --public-repo` → `ok:true`، **0 أخطاء**.
+- `python -X utf8 cli.py tools-audit` → **35 أداة**، 0 أخطاء، 0 تحذير، 0 قديم.
+
+### إصلاحات DEC-016 — حقيقية ومقفولة (مع إثبات سطري)
+- **`smart_sales_bot.py` NameError — مغلق**: أُضيف `settings = load_settings(root_path)` في `run_telegram_bot` (**السطر 110**). إثبات: الـ module بيحمل من غير NameError. واسم المالك «زيزو» (**السطر 143**) بيروح **للمالّك بس** (`owner_id > 0 and chat_id == owner_id`)، والعملاء بياخدوا welcome مُراقَب بـ `evaluate_reply_persona` (السطر 151–160) — **مش بيتسرّب للعملاء**. الصور والفويس مطهّرين.
+- **تعقيم ملخصات FTS5 — مغلق**: `memory_compactor.py` `upsert_chat_memory` (**السطر 177–178**) بيُطهّر `summary_text` بـ `sanitize_public_text` قبل الحفظ/الـ FTS. إثبات مباشر: الـ FTS5 بيحفظ `[REDACTED_PRICE]` — **سعر تسرّب؟ False | citation تسرّب؟ False** (الـ P1 اللي كان موجود في DEC-015 اتصلّح).
+- **منع تسريب ai_organized_json بين chat_row_id — مغلق**: `memory_compactor.py` (**السطر 200–201**) الـ CASE بيتحقق `WHEN chat_memories.chat_row_id = excluded.chat_row_id`. إثبات: شات 20 بياخد `ai_organized_json = ''` — **تسريب بين chat_row_id؟ False**.
+- **فصل ردود البوت عن slots — مغلق**: `simulator.py` (**السطر 375**) `combined_ctx = " ".join(r[1] for r in hist if r[0] == "user")` — slots بيُستخرجوا من رسايل **الـ user بس**. إثبات: `if r[0] == "user"` موجود في الكود.
+- **INT-29 — نجح**: `عايز اشتري مليون كوينز PS5 بس يكون امان ومضمون` → `buy_coins` (مش hijacked بـ «امان ومضمون»). الـ evals بلّغ 29/29.
+- **GenUI/وسوم — مغلق**: `[citation]...[/citation]` بيُمسح كامل، و`<button>/<icon>/<title>` أُضيفوا. إثبات: `[citation] نص [/citation]` → `''`، `<button>` → محذوف.
+- **تسريبات الأرشيف — مفيهاش**: 67 ملف → **0 findings**. لا sk- ولا دولار عشري (`19.99 دولار` بيتحبّط). "OVR" اللي ظهر هو **تقييم لاعب** (Overall rating في EA FC) — مش سعر نقدي، والـ sanitizer صحّ إنه متحجبش.
+
+### التزامات ثابتة (مؤجلة، لا تفتح كبلاغات)
+- `decision_arbiter.py` / `checkpoint_arbiter_guard.py` / `judges_client.py` / `owner_reply_audit.py` — **كلهم سليم** (ملم يتغيروا في DEC-016)، مؤجلة للدفعة التالية بقرار معماري.
+- نظام الأرقام والـ 65536 — مشروع تحليل محادثات وأرشيف بيع بالبيانات الحقيقية (17477 نص، 887 صوت، 1646 صورة) — مش بلاغ مفقود.
+
+### الخلاصة
+**لا يزال فيه أي P0 أو P1 حقيقي قابل للاستغلال في `40c8691`؟ — لا.** كل الثغرات اللي طلعت في الجولات السابقة (الـ FTS5 P1، الـ NameError، تسريب chat_row_id، خطف النوايا بـ مضمون/ضمان، الـ GenUI tags) **اتقفلت وتأكدت باختبار إثبات مباشر**. الـ P2 (صيغة المذكر بفاصل) كمان اتصلّحت. **يُمكن إعلان إغلاق المراجعات الخارجية رسمياً** — الريبو في حالة نظيف ومقفول، والبنود المُؤجّلة مسجلة ومفصولة زي ما هي.
+
+
+
+
+
+
+تم سحب المستودع الفعلي على الفرع `main` عند الكوميت `40c8691` (`DEC-016`) وتشغيل الأوامر الأربعة الرسمية وفحوص الإثبات في وضع القراءة فقط (`Read-Only`) بدون لمس أي ملف أو عداد (`17,477` شات نصي، `887` فويس، `1,646` صورة محفوظة كما هي).
+
+### 1️⃣ نتيجة الأوامر الأربعة بالأرقام الفعلية من جذر الريبو
+- **`python -X utf8 -m unittest -v`:**
+  - `Ran 53 tests in 2.432s — OK (skipped=1)` (`52/52` ناجحة فعلياً + `1` متخطّى بأمان لغياب `py -3.12 / onnxruntime` على بيئة الفحص Linux).
+- **`python -X utf8 cli.py evals`:**
+  - `ok: true` — `bot_intents: 29/29` (`0` فشل، شاملة `INT-29`)، `glossary_negatives: 15/15` (`0` فشل)، `prompt_injection: 10/10` (`0` فشل)، و`bitemporal_and_lint_ok: true`.
+- **`python -X utf8 cli.py verify --public-repo`:**
+  - `ok: true` — `error_count: 0`، `errors: []`.
+- **`python -X utf8 cli.py tools-audit`:**
+  - `ok: true` — `total: 35` (`adopted: 13`, `target: 11`, `partial: 5`, `benchmark: 3`, `deferred: 3`)، `errors: []`، `warnings: []`، `stale: []`.
+
+---
+
+### 2️⃣ التحقق السطري من تقفيل إصلاحات `DEC-016`
+- **قفل `NameError` وحماية اسم المالك في البوت الحي (`telegram_bot/smart_sales_bot.py`):**
+  - تم تعريف `settings = load_settings(root_path)` في `السطر 110` داخل `run_telegram_bot`، وفُحصت مسارات `/start` و`/help` (`السطور 139-167`) والصور (`السطور 199-216`) تشغيلياً على عميل غير المالك (`sent=2`, `errors=[]`) بصفر تسريب لـ `زيزو`.
+- **تعقيم ملخصات `FTS5` قبل التخزين وعزل كاش `ai_organized_json` (`memory_compactor.py` + `pipeline_orchestrator.py`):**
+  - `engines/memory_compactor.py:180-181` يعقّم `summary_text` عبر `sanitize_public_text(..., rules=active_public_rules(root_path))` قبل الإدراج في `chat_memories` و`chat_memories_fts` (مع تمرير `root_path` في `engines/pipeline_orchestrator.py:701`).
+  - `engines/memory_compactor.py:199-203` أضاف `WHEN chat_memories.chat_row_id = excluded.chat_row_id THEN chat_memories.ai_organized_json ELSE ''`؛ وتم إثبات تصفير الكاش القديم فعلياً عند تغير `chat_row_id` (`row=(1, 200, '')`).
+- **عزل `slots` للعميل فقط + نجاح `INT-29` + تطهير الأرشيف والـ GenUI (`simulator.py` + `public_repo_sanitizer.py` + `persona_guard.py`):**
+  - `telegram_bot/simulator.py:375` حصر استخراج الخانات في رسائل العميل `combined_ctx = " ".join(r[1] for r in hist if r[0] == "user")` (الدور الثاني بدون تفاصيل من العميل يعيد `slots={}`).
+  - `telegram_bot/simulator.py:236` (`domain_hits["safety_assurance"] > 0`) مع `evals/run_evals.py:87` أغلق خطف النوايا عند اجتماع `"امان ومضمون"` ونجحت `INT-29` (`buy_coins`).
+  - `guards/public_repo_sanitizer.py:50, 55, 79-82, 138-140` + `guards/persona_guard.py:20-23, 69, 75-76` + `engines/menu_catalog.py:16, 354`: مسح شامل لـ `67` ملف أرشيف (`56` ملف `.md` + `11` ملف `.json`) أثبت `0` تسريبات لتاجات GenUI (`card/title/button/box/citation`)، `0` بقايا أسعار عشرية أو دولارية، `0` مفاتيح `sk-`، مع حفظ تقييمات `OVR` سليمة وقفل تزامن `_PENDING_Q_LOCK`.
+
+---
+
+### 3️⃣ القرار النهائي
+- **لا يوجد أي `P0` أو `P1` حقيقي قابل للاستغلال في الكوميت `40c8691`.**
+- كل ثغرات الجولات السابقة تقفلت بالكود والاختبار الفعلي، وتقدر **تُغلق المراجعات الخارجية رسمياً** وتكمل التشغيل بأمان.
+
+
+
+
+
+Real ومتأكد. دلوقتي السحب (Read-Only فعلاً — مش هعدّل حاجة) والفحص.
+
+INT-29 محقّق مباشرة. دلوقتي وسوم GenUI والتسريبات في الأرشيف:
+
+## تقرير DEC-016 (`40c8691`) — فحص Read-Only كامل، كل رقم من تنفيذ مباشر
+
+### 1️⃣ نتيجة الأوامر الأربعة
+- **`unittest`:** بالبايثون الافتراضي هنا (مفيهوش `requests` متركبة) طلعلي **52/53 + خطأ واحد**: `ModuleNotFoundError: No module named 'requests'` في `telegram_bot/smart_sales_bot.py:14`. ده **مش باگ في الكود** — ركّبت `requests` في venv منفصل وجربت تاني: **53/53 ✅ (1 skip بيئي سليم)**. ملاحظة حقيقية برضه: **مفيش `requirements.txt`** في جذر المشروع بيوثّق `requests` كـ dependency — أي بيئة جديدة (زي السحب الأول هنا) هتقع في نفس الخطأ لحد ما حد يعرف يركّب `requests` يدوي.
+- **`cli.py evals`:** **ok=true**, `bot_intents_total=29` (29/29) ✅
+- **`cli.py verify --public-repo`:** **ok=true, error_count=0** ✅
+- **`cli.py tools-audit`:** **ok=true**, 35 أداة، صفر أخطاء ✅
+
+### 2️⃣ تحقق DEC-016 — فحصت كل بند بالـ diff + اختبار تنفيذي مباشر، مش بالقراءة بس
+
+**`NameError` في `smart_sales_bot.py`:** مؤكد كان حقيقي — الـ diff بيوضح إن `settings = load_settings(root_path)` كانت **ناقصة بالكامل** جوه `run_telegram_bot()`، ومستخدمة في سطور 151/160/208 (`persona_config(settings)`, `evaluate_reply_persona(...)`). يعني **أول عميل (مش المالك) يبعت `/start` كان هيكسر الرسالة فعلياً بـ `NameError`**. دلوقتي اتصلحت. وتأكدت إن "أهلاً يا زيزو" (سطر 143) **محصورة خلف `if owner_id > 0 and chat_id == owner_id`** بس — مفيش تسريب للعميل.
+
+**تعقيم FTS5 + عزل `chat_row_id`:** جربتها بنفسي مباشرة —
+- سجّلت `seq_num=5` بـ `chat_row_id=100` ومعاه `ai_organized_json` فيه "بيانات حساسة عن العميل 100".
+- بعدين أعدت تعيين نفس `seq_num=5` لـ `chat_row_id=200` تاني (مختلف) بـ `ai_organized_json` فاضي.
+- **النتيجة: `ai_organized_json` اتصفّر تماماً ومافيش تسريب** لبيانات العميل القديم (100) في سجل العميل الجديد (200). ده كان باگ حقيقي قبل كده (الكود القديم كان بيحتفظ بالقيمة القديمة في أي الحالتين).
+
+**فصل ردود البوت عن الـ slots (`simulator.py`):** جربتها — نص سؤال البوت نفسه ("تحب تدفعي بـ InstaPay ولا Vodafone؟") لو فات على `extract_order_slots` القديمة كان بيطلّع `payment_method=InstaPay` **وكأن العميل أكّدها**، رغم إنه ميقلش حاجة. الفلتر الجديد (`if r[0] == "user"`) بيمنع كده دلوقتي.
+
+**`INT-29`:** جربتها مباشرة — `"عايز اشتري مليون كوينز PS5 بس يكون امان ومضمون"` → `buy_coins` ✅ (مكلمتش تتخطف لـ `safety_assurance` بسبب كلمة "مضمون").
+
+### 🔴 لقيت ثغرة حقيقية واحدة لسه قائمة — سعر فعلي متسرّب في الأرشيف المنشور الآن
+**الملف:** `archive/transcripts/chat_00021_id_578_coins_fc.md:719`
+**النص الخام المنشور حرفياً:** *"...والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200."*
+
+ده سعر حقيقي (تغيّر سعر الكوينز) **بدون أي تعمية**. السبب: `colloquial_cash_price` regex بيشترط إن كلمة "الأسعار" تكون **ملاصقة مباشرة** لـ"من X الى/لـ Y" (`r"...أسعار...\s+من\s+{num}..."`)، لكن الجملة الطبيعية هنا فيها فاصل ("المعلنة في الاسم بتتغير") بين "الأسعار" و"من" فالـ regex مابيمسكهاش. اختبرت: نفس الجملة بصياغة "الأسعار من 1500 الى 1200" (بدون فاصل) **بتتعمّى صح** — يعني المشكلة في طول/مرونة الفاصل المسموح بينهم مش في المنطق نفسه.
+
+**الخلاصة الصريحة:**
+- الأربع بنود المطلوب تأكيدها في DEC-016 (**NameError، عزل chat_row_id، فصل slots، INT-29**) **مقفولة فعلياً وبالدليل التنفيذي المباشر** — صفر P0 فيهم.
+- **لسه فيه P1 واحد حقيقي وقابل للاستغلال بالفعل** (مش نظري): تسريب سعر فعلي في `chat_00021_id_578_coins_fc.md:719` بسبب محدودية الفاصل المسموح بين كلمة "الأسعار" والرقم في `colloquial_cash_price`. **مش بقدر أقفل المراجعات الخارجية رسمياً لحد ما ده يتصلح** (حتى لو مش من ضمن الالتزامات المؤجلة اللي ذكرتها).
+
+### 🤖 رد الوكيل (كامل حرفياً):
+خلاصة بالبلدي + التقفيل النهائي DEC-017:
+
+1) حصر تقارير المراجعة السابعة (فصل الصحيح عن الوهمي):
+- تقريران ما قدروش يوصلوا لـ GitHub أصلاً، وتقرير تالت هلوس وقال simulator.py مش موجود.
+- الوكلاء اللي فحصوا الكوميت 40c8691 فعلياً أثبتوا إن 4 بنود من DEC-016 مقفولة 100% (NameError، FTS5 وchat_row_id، عزل slots، وINT-29)، لكنهم كشفوا 3 فجوات حقيقية و4 حالات شبيهة في الأرشيف.
+
+2) الإصلاحات المنفذة في DEC-017:
+- [Config/DX] إضافة requirements.txt وجعل import requests في telegram_bot/smart_sales_bot.py اختيارياً مع رسالة واضحة لـ requirements.txt عند التشغيل الحي، حتى تنجح اختبارات الوحدة بالكامل في أي Clone نظيف بلا تبعيات إضافية، مع إضافة اختبار فعلي لفرع /help واختبار غياب requests.
+- [P1] سد فجوة chat_00059_id_757_coins_fc.md (السعر : *2,550*) وفجوة chat_00021_id_578_coins_fc.md (والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200. و8.KLONI STORE (💵1200)(🦈1400) ومن 500 لحد [REDACTED_PRICE]) وPak fut / Pro-Fut (6000/... و400/...).
+- [P1] إصلاح 3 جذور في guards/public_repo_sanitizer.py: تعديل _NO_MORE_NUM لمنع ابتلاع نقطة نهاية الجملة (1200.)، توسعة _YEAR_PRICE_BEFORE_RE لعدم حجب أسعار 2000 و2050، وتغطية أسعار فئات الحسابات (FULL/Primary/Secondary/Standard/Ultimate وستاندر/التيمت/برايمري/سكندري) وتمرير _shield لـ ps4 وحماية الأسعار الكبرى مثل 5,256,550 كوينز و10 backup codes.
+- [P2/P3] توحيد VisionRouter._clean_provider_text على _TAG_STRIP_RE (منع التكرار DRY) مع تغطية <Cite>/<Link>/<RelatedSearchTerms>/<suggestions>/<grid>/<caption>/[[src:3]]، واستعادة بـ 88 OVR لـ Ederson في chat_00067 من سجل da59d90.
 
 ---

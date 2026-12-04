@@ -1173,19 +1173,19 @@ ter Stegen بتقييم 94 بالشكل ده بيشبه نسخة TOTS من FIFA 
 **الرموز الاحتياطية الظاهرة بالصورة:**
 
   Backup Codes
-  <grid columns={2} gap={3}>
+  
     {#each ["kYQEDD","r7dKPM","32yNCV","3hmRY4","QPXqS9","UqkWBv","SedudK","494GW7"] as code}
-      <grid-item>
+      
         
           {code}
            GenUI.copy(code)}>
              نسخ
           
         
-      </grid-item>
+      
     {/each}
-  </grid>
-  <caption color="secondary">8 رموز ظاهرة، منقولة بنفس حالة الأحرف والأرقام.</caption>
+  
+  8 رموز ظاهرة، منقولة بنفس حالة الأحرف والأرقام.
 
 **الزر الموجود أسفل الشاشة:**
 - طباعة (Print)
@@ -1616,7 +1616,7 @@ ter Stegen بتقييم 94 بالشكل ده بيشبه نسخة TOTS من FIFA 
 المحادثة عبارة عن تشجيع ودعم معنوي لشخص اسمها رحمة بخصوص شغلها، والطرف الآخر بيشجعها تتجاهل الانتقادات وتستمر في شغلها.  
 مفيش أي دليل على عملية بيع أو شراء أو تحويل مالي أو تسليم حساب أو كوينز؛ الصورة غير مرتبطة بمعاملة تجارية مباشرة.
 
-<caption color="secondary">ملاحظة الدقة: تم فصل النص المقروء عن الجزء المحجوب أو المقتطع، ولم يتم افتراض أي أرقام أو بيانات غير ظاهرة.</caption>
+ملاحظة الدقة: تم فصل النص المقروء عن الجزء المحجوب أو المقتطع، ولم يتم افتراض أي أرقام أو بيانات غير ظاهرة.
 
 ### [صورة] رسالة `#26233` (`done` — `shelby`)
 ## 1) نوع الصورة
@@ -1975,34 +1975,34 @@ Progress: 20/25
 **الأسعار الظاهرة في الإعلان:**
 
   **PS5**
-  <grid columns={2} gap={2}>
-    <grid-item>
+  
+    
       
         FULL
-        2400
+        [REDACTED_PRICE]
       
-    </grid-item>
-    <grid-item>
+    
+    
       
         Primary
-        850
-        Secondary: 650
+        [REDACTED_PRICE]
+        Secondary: [REDACTED_PRICE]
       
-    </grid-item>
-    <grid-item span={2}>
+    
+    
       
         **عرض PS5 الثاني**
         
           Primary
-          **950**
+          **[REDACTED_PRICE]**
         
         
           Secondary
-          **700**
+          **[REDACTED_PRICE]**
         
       
-    </grid-item>
-  </grid>
+    
+  
   الأسعار كما هي مكتوبة في الصورة، دون تحديد عملة.
 
 **معلومات التواصل والسوشيال ميديا:**
@@ -2056,13 +2056,13 @@ WhatsApp:
 ## النصوص والأرقام الظاهرة
 
 - **العنوان الرئيسي:** FC24 ENGLISH EDITION، وكلمة **Ultimate** مكتوبة على شريط أبيض.
-- **المنصات:** لوجو **PS5** فوق غلاف اللعبة الأزرق، ولوجو **PS4** جنب أسعار **Primary 900** و**Secondary 1250**، ولوجو **PS5** جنب **Primary 1000** و**Secondary 1300**.
+- **المنصات:** لوجو **PS5** فوق غلاف اللعبة الأزرق، ولوجو **PS4** جنب أسعار **Primary [REDACTED_PRICE]** و**Secondary [REDACTED_PRICE]**، ولوجو **PS5** جنب **Primary [REDACTED_PRICE]** و**Secondary [REDACTED_PRICE]**.
 - **الفئات والأسعار:**
-  - **FULL: 3100**
-  - **PS4 Primary: 900**
-  - **PS4 Secondary: 1250**
-  - **PS5 Primary: 1000**
-  - **PS5 Secondary: 1300**
+  - **FULL: [REDACTED_PRICE]**
+  - **PS4 Primary: [REDACTED_PRICE]**
+  - **PS4 Secondary: [REDACTED_PRICE]**
+  - **PS5 Primary: [REDACTED_PRICE]**
+  - **PS5 Secondary: [REDACTED_PRICE]**
 - **تصنيف اللعبة:** EVERYONE (E).
 - **التواصل:** الواتساب **01094591331**، وحسابات **iShahdStore** على Facebook وInstagram وTelegram وTwitter، ولوجو **Shahd Store** في الركن اليمين.
 - **ملحوظة:** الصورة مش مكتوب فيها العملة، فمش هقدر أأكد إن الأسعار جنيه.
@@ -2079,7 +2079,7 @@ WhatsApp:
 
 ## الملخص التجاري
 
-**السطر الأول:** المتجر بيعرض حسابات FC24 Ultimate بسعر **3100** للـ Full، و**900 إلى 1300** للـ Primary والـ Secondary على PS4 وPS5.
+**السطر الأول:** المتجر بيعرض حسابات FC24 Ultimate بسعر **[REDACTED_PRICE]** للـ Full، و**[REDACTED_PRICE] إلى [REDACTED_PRICE]** للـ Primary والـ Secondary على PS4 وPS5.
 
 **السطر التاني:** الإعلان واضح في الأسعار والتواصل، بس ناقصه العملة والضمان وطريقة التسليم، وإضافة صورة Switch من غير سعر ممكن تسبب لبس.
 

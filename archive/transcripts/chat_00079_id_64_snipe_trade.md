@@ -120,12 +120,12 @@ Xbox
 
 **2) النصوص والأرقام الظاهرة:**
 - **الإحصائيات:** Time Elapsed **28 Minutes**، Searches **334**، Profit **30495** كوين، Search Time **7**، Wait Time **8S**، Transfer List **33 / 100**، Successful **62**، Failed Purchases **75**، Active Transfers **12**، Sold Items **17**، Unsold Items **4**.
-- **Profit Details:** Nakamura 75 بـ **540** و**640** و**440** و**640**، وDiop 77 بـ **790**.
+- **Profit Details:** Nakamura 75 بـ **[REDACTED_PRICE]** و**[REDACTED_PRICE]** و**[REDACTED_PRICE]** و**[REDACTED_PRICE]**، وDiop 77 بـ **[REDACTED_PRICE]**.
 - **سجل العمليات (التاريخ 9/23/2023):**
-  - 9:05:04 PM: Success، Nakamura 75 اتشترى بـ **500** واتعرض بـ **1200**.
-  - 9:05:06 PM: Miss، Boga 75 بـ **1100** (Other user won the card).
-  - 9:05:10 PM: Miss، Harit 76 بـ **350** (Other user won the card).
-  - 9:05:11 PM: Success، Diop 77 اتشترى بـ **350** واتعرض بـ **1200**.
+  - 9:05:04 PM: Success، Nakamura 75 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
+  - 9:05:06 PM: Miss، Boga 75 بـ **[REDACTED_PRICE]** (Other user won the card).
+  - 9:05:10 PM: Miss، Harit 76 بـ **[REDACTED_PRICE]** (Other user won the card).
+  - 9:05:11 PM: Success، Diop 77 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
 - **Search Results:** Boga(75) سعر **1100** status **403**، Diop(77) سعر **1100** status **200**، Harit(76) سعر **350** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
 - **الفوتر:** Developed with JS by Mohamed Galal، FUT Heroes © 2021 v1.0.0.
 
@@ -215,12 +215,12 @@ Xbox
 
 **2) النصوص والأرقام الظاهرة:**
 - **الإحصائيات:** Time Elapsed **28 Minutes**، Searches **334**، Profit **30495** كوين، Search Time **7**، Wait Time **8S**، Transfer List **33 / 100**، Successful **62**، Failed Purchases **75**، Active Transfers **12**، Sold Items **17**، Unsold Items **4**.
-- **Profit Details:** Nakamura 75 بـ **540** و**640** و**440** و**640**، وDiop 77 بـ **790**.
+- **Profit Details:** Nakamura 75 بـ **[REDACTED_PRICE]** و**[REDACTED_PRICE]** و**[REDACTED_PRICE]** و**[REDACTED_PRICE]**، وDiop 77 بـ **[REDACTED_PRICE]**.
 - **سجل العمليات (التاريخ 9/23/2023):**
-  - 9:05:04 PM: Success، Nakamura 75 اتشترى بـ **500** واتعرض بـ **1200**.
-  - 9:05:06 PM: Miss، Boga 75 بـ **1100** (Other user won the card).
-  - 9:05:10 PM: Miss، Harit 76 بـ **350** (Other user won the card).
-  - 9:05:11 PM: Success، Diop 77 اتشترى بـ **350** واتعرض بـ **1200**.
+  - 9:05:04 PM: Success، Nakamura 75 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
+  - 9:05:06 PM: Miss، Boga 75 بـ **[REDACTED_PRICE]** (Other user won the card).
+  - 9:05:10 PM: Miss، Harit 76 بـ **[REDACTED_PRICE]** (Other user won the card).
+  - 9:05:11 PM: Success، Diop 77 اتشترى بـ **[REDACTED_PRICE]** واتعرض بـ **[REDACTED_PRICE]**.
 - **Search Results:** Boga(75) سعر **1100** status **403**، Diop(77) سعر **1100** status **200**، Harit(76) سعر **350** status **403**، وسطرين "No Result" مكتوب جنبهم MinBid **150** / MinBuy **300** وMinBid **0** / MinBuy **250**.
 - **الفوتر:** Developed with JS by Mohamed Galal، FUT Heroes © 2021 v1.0.0.
 

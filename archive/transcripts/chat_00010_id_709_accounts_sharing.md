@@ -1869,12 +1869,6 @@ OK
 
 لو عايز، ابعتلي صورة لسعر الكارت على الـ Market أو قولي الإصدار اللي إنت فيه وأقدر أساعدك تفهم الفرق بين النسخ.
 
-<RelatedSearchTerms>
-<suggestions>
-[{"suggestion": "EA FC untradeable items meaning", "score": 0.6}, {"suggestion": "EA FC Ultimate Team terms of service account selling", "score": 0.5}]
-</suggestions>
-</RelatedSearchTerms>
-
 ### [فويس] رسالة `#3148` (`done` — `gemini_voice`)
 يعني لما باجي مثلا اخش على اكونت هلعب عليه الفوت لحد بخش ان انا Gist مش بخلي الاكونت يفضل موجود على الـ PlayStation فلما بتخش Gist لما تيجي تقفلي الـ PlayStation بيعمل لوحده بيطلع من الاكونت ما يخلوهوش موجود على الـ PlayStation فمعرفش ده يعني بيقلل بتاع الاكونتات ولا ايه اللي بيحصل مش عارف بصراحه مسالتش قبل كده في الموضوع ده.
 

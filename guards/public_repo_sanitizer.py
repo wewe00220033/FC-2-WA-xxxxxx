@@ -26,8 +26,9 @@ _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 _YEAR_PRICE_BEFORE_RE = re.compile(
     r"(?:"
     r"(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
+    r"|(?:(?<![\w\u0621-\u064A])و?(?:FULL(?:\s+ULTIMATE)?|PRIMARY|SECONDARY|STANDARD|ULTIMATE|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:\s+ps[45])?\s*(?:[:=—\-]\s*|\s+)[*_`~]*)"
     r"|(?:(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
-    r"[^\n.،;]{1,32}?(?:أو|او|و|/|،|,|-|–|إلى|الى|ل)\s*)"
+    r"[^\n.،;]{1,32}?(?:أو|او|و|/|،|,|-|–|إلى|الى|ل|حتى|لحد)\s*)"
     r")$",
     re.IGNORECASE,
 )
@@ -45,15 +46,22 @@ _FB_PUBLIC_SECTIONS = (
 )
 
 _DIGIT = r"[0-9\u0660-\u0669]"
+_NONZERO_DIGIT = r"[1-9\u0661-\u0669]"
+_NO_MORE_NUM = rf"(?![0-9\u0660-\u0669]|[,.\u066b\u066c]{_DIGIT})"
 _THOUSANDS_NUM = rf"{_DIGIT}{{1,3}}(?:[,،\u066b\u066c]{_DIGIT}{{3}})+"
+_CASH_THOUSANDS = rf"{_NONZERO_DIGIT}{_DIGIT}{{0,2}}[,،\u066b\u066c]{_DIGIT}{{3}}"
 _PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{3,5}})"
-_EXPLICIT_PRICE_NUM = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{2,5}}(?:[.\u066b]{_DIGIT}{{1,2}})?)"
+_EXPLICIT_PRICE_NUM = rf"(?:{_CASH_THOUSANDS}|{_NONZERO_DIGIT}{_DIGIT}{{1,4}}(?:[.\u066b]{_DIGIT}{{1,2}})?){_NO_MORE_NUM}"
+_TIER_PRICE_NUM = rf"(?:{_CASH_THOUSANDS}|{_NONZERO_DIGIT}{_DIGIT}{{2,4}}(?:[.\u066b]{_DIGIT}{{1,2}})?){_NO_MORE_NUM}"
+_MD_WRAP = r"[*_`~]*"
+_SHIELD_PLAT = r"(?:\s*(?:\x00SH\d+LD\x00|[pPsS]{2}[45](?:[,/][45])?|[,/45]))+"
 
 _NON_PRICE_SUFFIX = (
-    r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|كوين(?:ز)?|"
-    r"نقط[ةه]?\b|نقاط\b|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|فريم(?:ات)?\b|"
-    r"OVR\b|اوفر\b|أوفر\b|ريت\b|"
-    r"ميجا\b|جيجا\b|تيرا\b|فيفا\s*بوينت\b|بوينت\b|"
+    r"(?:%|٪|[KkMmBb]\b|الف\b|ألف\b|آلاف\b|الاف\b|مليون\b|ملايين\b|"
+    r"(?:أيقونة\s+)?(?:(?:FUT|FC|UT)\s+)?(?:كوين(?:ز)?|(?i:coins?\b)|(?i:ut\b))|"
+    r"نقط[ةه]?\b|نقاط\b|(?i:pts\b|points?\b|backup\s*codes?|codes?|items?|players?|cards?|ranks?|wins?|matches?|fps\b|hz\b)|ماتش|مبارا[ةه]\b|مباريات\b|فوز\b|وين\b|فريم(?:ات)?\b|"
+    r"(?i:OVR\b)|اوفر\b|أوفر\b|ريت\b|(?i:rating\b)|"
+    r"ميجا\b|جيجا\b|تيرا\b|فيفا\s*بوينت\b|(?i:fut\s*points?\b|fc\s*points?\b)|بوينت\b|"
     r"ساع[ةه]\b|ساعات\b|دقيق[ةه]\b|ثاني[ةه]\b|درج[ةه]\b|يوم\b|ايام\b|أيام\b|شهر\b|سن[ةه]\b|"
     r"متر\b|كيلو\b|جرام\b|مر[ةه]\b|طلب(?:ات)?\b|"
     r"عميل\b|عملاء\b|موظف(?:ين)?\b|مستخدم(?:ين)?\b|تاجر\b|تجار\b|صاحب\b|مشترك(?:ين)?\b|لاعب(?:ين)?\b|"
@@ -76,10 +84,14 @@ _SHORT_J_AMOUNT = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{1,5}}(?:[.\u066b]{_DIGIT}{{1,
 
 _TAG_STRIP_RE = re.compile(
     r"<citation\b[^>]*>.*?</citation>"
+    r"|<RelatedSearchTerms\b[^>]*>.*?</RelatedSearchTerms>"
+    r"|<suggestions\b[^>]*>.*?</suggestions>"
+    r"|<(?:Cite|Link)\b[^>]*/>"
+    r"|<(?:Cite|Link)\b[^>]*>.*?</(?:Cite|Link)>"
     r"|\[citation\b[^\]]*\].*?\[/citation\]"
     r"|\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)"
-    r"|(?:\(\s*)?\[{1,2}\s*/?\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?"
-    r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text|button|icon|title)\b[^>]*>",
+    r"|(?:\(\s*)?\[{1,2}\s*/?\s*(?:citation|cite|src)\b[^\]]*(?:\]{1,2}|>)\s*\)?"
+    r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text|button|icon|title|caption|grid|grid-item|Cite|Link|RelatedSearchTerms|suggestions)\b[^>]*>",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -116,7 +128,7 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "cash_price_prefix",
         re.compile(
-            rf"(?:(?:\$|£|€)\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?"
+            rf"(?:(?:\$|£|€|💵|🦈(?=\s*{_TIER_PRICE_NUM}))\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?"
             rf"|\b(?:EGP|USD|USDT|EUR|GBP|LE|SAR|AED|KWD|QAR|OMR|BHD|جنيه|دولار|يورو|ريال|ر\.?\s*س\.?|درهم|د\.?\s*ك\.?)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?)"
             rf"(?!\s*[KkMm]\b)",
             re.IGNORECASE,
@@ -126,16 +138,24 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "colloquial_cash_price",
         re.compile(
-            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)\s+من\s+){_EXPLICIT_PRICE_NUM}(?=\s+(?:إلى|الى|لـ?|حتى|-|–)\s*(?:{_EXPLICIT_PRICE_NUM}\b|\[REDACTED_PRICE\]))"
-            rf"|(?<![\w\u0621-\u064A])(و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)(?:[^\n.!؟]{{0,45}}?)\s+من\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}\s+(?:إلى|الى|لـ?|حتى|لحد|-|–)\s*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
+            rf"|(?<![\w\u0621-\u064A])(من\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}\s+(?:إلى|الى|لـ?|حتى|لحد|-|–)\s*\[REDACTED_PRICE\])"
+            rf"|(?<![\w\u0621-\u064A])((?:و?ب?(?:الأسعار|الاسعار|بسعر|سعر(?:ه|ها|هم)?|السعر(?:\s+(?:الظاهر|المعروض))?))(?:\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي))?\s*[:=]\s*{_MD_WRAP}|(?:بسعر|والسعر|سعر)\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي)\s*[:=]?\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])((?:و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*){_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?(?:(?:\x00SH\d+LD\x00\s+)?(?i:FULL(?:\s+ULTIMATE)?|PRIMARY|SECONDARY|STANDARD|ULTIMATE)|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:{_SHIELD_PLAT})?(?:\s*[:=—\-]\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?![ \t]+\d{{3,4}}\b)"
+            rf"|(?<![\w\u0621-\u064A]){_TIER_PRICE_NUM}(?={_MD_WRAP}[ \t]+(?:برايمري|سكندري|فول\b|ستاندر|التيمت|ألتيمت|التميت|(?i:Primary|Secondary|Ultimate)\b))"
         ),
         "[REDACTED_PRICE]",
     ),
 ]
 
 _CONJOINED_PRICE_RE = re.compile(
-    rf"(\[REDACTED_PRICE\]\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?)\s*){_EXPLICIT_PRICE_NUM}\b(?!\s*{_NON_PRICE_SUFFIX})"
+    rf"(\[REDACTED_PRICE\]{_MD_WRAP}\s*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?|حتى|لحد)\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+    rf"|(\[REDACTED_PRICE\]{_MD_WRAP}(?:\s+[^\n.،;]{{1,25}})?[،,]\s*و\s*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+)
+_REV_SLASH_PRICE_RE = re.compile(
+    rf"(?<![\w\u0621-\u064A]){_TIER_PRICE_NUM}(?!\s*\(?{_NON_PRICE_SUFFIX})(?=\s*/\s*\[REDACTED_PRICE\])"
 )
 _LEFTOVER_DEC_PRICE_RE = re.compile(rf"\[REDACTED_PRICE\][.\u066b]{_DIGIT}{{1,2}}\b")
 
@@ -217,7 +237,7 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
                 if _NON_PRICE_BEFORE_RE.search(before_ctx):
                     return m.group(0)
                 hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
-                prefix = m.group(1) or m.group(2) or m.group(3) or ""
+                prefix = next((g for g in m.groups() if g is not None), "")
                 return prefix + "[REDACTED_PRICE]"
             hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
             prefix = m.group(1) or m.group(2) or ""
@@ -226,13 +246,18 @@ def _apply_rule(rule_id: str, rx: re.Pattern[str], repl: str, text: str) -> tupl
         subbed = rx.sub(_crepl, text)
         if rule_id == "colloquial_cash_price":
             subbed = _LEFTOVER_DEC_PRICE_RE.sub("[REDACTED_PRICE]", subbed)
+            def _rev_repl(m: re.Match[str]) -> str:
+                hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
+                return "[REDACTED_PRICE]"
+            subbed = _REV_SLASH_PRICE_RE.sub(_rev_repl, subbed)
             # Catch conjoined secondary prices like 'ب [REDACTED_PRICE] أو 950' or 'من [REDACTED_PRICE] لـ 2300'
             for _ in range(3):
                 prev = subbed
 
                 def _conj_repl(m: re.Match[str]) -> str:
                     hits.append(SanitizeHit(rule_id=rule_id, start=m.start(), sample_redacted=repl))
-                    return m.group(1) + "[REDACTED_PRICE]"
+                    conj_prefix = next((g for g in m.groups() if g is not None), "")
+                    return conj_prefix + "[REDACTED_PRICE]"
 
                 subbed = _CONJOINED_PRICE_RE.sub(_conj_repl, subbed)
                 if subbed == prev:

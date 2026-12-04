@@ -174,14 +174,14 @@
   
 🙈🙈🙈🙈🙈
 ( Standard )
-Ps5 primary 850
-Ps4 primary 750
-Ps4,5 secondary 650
+Ps5 primary [REDACTED_PRICE]
+Ps4 primary [REDACTED_PRICE]
+Ps4,5 secondary [REDACTED_PRICE]
 💙💙💙 
 (  Ultimate )
-Ps5 primary 950
-Ps4 primary 900
-Secondary ps4,5 1200
+Ps5 primary [REDACTED_PRICE]
+Ps4 primary [REDACTED_PRICE]
+Secondary ps4,5 [REDACTED_PRICE]
 
 ✅
 *أفضل_سعر_في_مصرالوطن_العربي*‎#
@@ -192,10 +192,10 @@ Secondary ps4,5 1200
 [أنا] يس موجوده في
 [أنا] اهو اول حاجة
 [أنا] فل اكونت
-ستاندر 2000
-التميت 2800
+ستاندر [REDACTED_PRICE]
+التميت [REDACTED_PRICE]
 انجلش
-ستاندر 2650
+ستاندر [REDACTED_PRICE]
 عربي
 [الطرف] تمام الدفع ازاي و اخد الاكونت ازاي
 [أنا] InstaPay

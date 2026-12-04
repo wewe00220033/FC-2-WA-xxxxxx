@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **16** | آخر تحديث: `2026-12-04T21:30:34+02:00`
+> عدد القرارات: **17** | آخر تحديث: `2026-12-04T22:37:11+02:00`
 
 ---
 
@@ -85,6 +85,11 @@
   - تطهير summary_text في upsert_chat_memory قبل الحفظ في FTS5 وحصر بقاء ai_organized_json بشرط تطابق chat_row_id
   - قصر استخراج slots في simulator.py على رسائل العميل فقط (r[0] == 'user') وعزل كلمات الاطمئنان عن خطف الطلبات الصريحة (29/29 نوايا في evals)
   - توسيع _TAG_STRIP_RE و_LEAK_TAG_RE لوسوم button/icon/title و[citation]...[/citation]، دعم لـ في النطاقات والكسور العشرية وOVR، وإغلاق ثغرات الترقيم والفواصل وقفل RLock في menu_catalog.py مع تطهير الأرشيف
+- **`DEC-017` — Round-7 Sanitizer Completeness & Clean-Clone Requests Portability** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Make requests import optional in smart_sales_bot.py with clear requirements.txt message and add requirements.txt at repo root so clean clones pass all 54/54 unittests even without requests installed
+  - Close all remaining price regex false negatives in guards/public_repo_sanitizer.py: colon/equals Markdown wrappers (chat_00059 السعر : *2,550*), gap-words range phrases (chat_00021 والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200., لحد, من X لـ [REDACTED_PRICE]), account-sharing tier prices (FULL/Primary/Secondary/Standard/Ultimate + ps4/ps5 shielded tokens + Arabic tiers + _YEAR_PRICE_BEFORE_RE for 2000/2050), emoji cash prefixes (💵/🦈), and trailing slash-to-redacted pairs
+  - Fix _NO_MORE_NUM boundary so end-of-sentence periods after ranges match cleanly while multi-comma million Futbin Coin totals and backup codes/OVR stay untouched; unify VisionRouter._clean_provider_text onto single-source _TAG_STRIP_RE adding Cite/Link/RelatedSearchTerms/suggestions/grid/caption/[[src:...]] and restore Ederson 88 OVR from da59d90 history in chat_00067
+  - Add regression tests for /help customer branch, no-requests import/reload, chat_00059/chat_00021/tier/Cite redaction, and Futbin preservation (54/54 unittest, 29/29 evals, 0 public errors, 35 clean tools)
 
 ---
 
@@ -318,5 +323,18 @@
     - تطهير summary_text في upsert_chat_memory قبل الحفظ في FTS5 وحصر بقاء ai_organized_json بشرط تطابق chat_row_id
     - قصر استخراج slots في simulator.py على رسائل العميل فقط (r[0] == 'user') وعزل كلمات الاطمئنان عن خطف الطلبات الصريحة (29/29 نوايا في evals)
     - توسيع _TAG_STRIP_RE و_LEAK_TAG_RE لوسوم button/icon/title و[citation]...[/citation]، دعم لـ في النطاقات والكسور العشرية وOVR، وإغلاق ثغرات الترقيم والفواصل وقفل RLock في menu_catalog.py مع تطهير الأرشيف
+
+---
+
+### `DEC-017` — Round-7 Sanitizer Completeness & Clean-Clone Requests Portability
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-04T22:37:11+02:00` (`created`)
+  - السبب/التوضيح: External Round-7 confirmation audit on 40c8691 uncovered real price leaks in chat_00059 and chat_00021 plus ModuleNotFoundError: requests on minimal clean-clone test environments and missing requirements.txt
+  - ➕ تمت إضافة: Make requests import optional in smart_sales_bot.py with clear requirements.txt message and add requirements.txt at repo root so clean clones pass all 54/54 unittests even without requests installed, Close all remaining price regex false negatives in guards/public_repo_sanitizer.py: colon/equals Markdown wrappers (chat_00059 السعر : *2,550*), gap-words range phrases (chat_00021 والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200., لحد, من X لـ [REDACTED_PRICE]), account-sharing tier prices (FULL/Primary/Secondary/Standard/Ultimate + ps4/ps5 shielded tokens + Arabic tiers + _YEAR_PRICE_BEFORE_RE for 2000/2050), emoji cash prefixes (💵/🦈), and trailing slash-to-redacted pairs, Fix _NO_MORE_NUM boundary so end-of-sentence periods after ranges match cleanly while multi-comma million Futbin Coin totals and backup codes/OVR stay untouched; unify VisionRouter._clean_provider_text onto single-source _TAG_STRIP_RE adding Cite/Link/RelatedSearchTerms/suggestions/grid/caption/[[src:...]] and restore Ederson 88 OVR from da59d90 history in chat_00067, Add regression tests for /help customer branch, no-requests import/reload, chat_00059/chat_00021/tier/Cite redaction, and Futbin preservation (54/54 unittest, 29/29 evals, 0 public errors, 35 clean tools)
+  - البنود المعتمدة في `v1`:
+    - Make requests import optional in smart_sales_bot.py with clear requirements.txt message and add requirements.txt at repo root so clean clones pass all 54/54 unittests even without requests installed
+    - Close all remaining price regex false negatives in guards/public_repo_sanitizer.py: colon/equals Markdown wrappers (chat_00059 السعر : *2,550*), gap-words range phrases (chat_00021 والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200., لحد, من X لـ [REDACTED_PRICE]), account-sharing tier prices (FULL/Primary/Secondary/Standard/Ultimate + ps4/ps5 shielded tokens + Arabic tiers + _YEAR_PRICE_BEFORE_RE for 2000/2050), emoji cash prefixes (💵/🦈), and trailing slash-to-redacted pairs
+    - Fix _NO_MORE_NUM boundary so end-of-sentence periods after ranges match cleanly while multi-comma million Futbin Coin totals and backup codes/OVR stay untouched; unify VisionRouter._clean_provider_text onto single-source _TAG_STRIP_RE adding Cite/Link/RelatedSearchTerms/suggestions/grid/caption/[[src:...]] and restore Ederson 88 OVR from da59d90 history in chat_00067
+    - Add regression tests for /help customer branch, no-requests import/reload, chat_00059/chat_00021/tier/Cite redaction, and Futbin preservation (54/54 unittest, 29/29 evals, 0 public errors, 35 clean tools)
 
 ---

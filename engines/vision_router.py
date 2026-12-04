@@ -97,12 +97,10 @@ class VisionRouter:
 
     @staticmethod
     def _clean_provider_text(raw_text: str) -> str:
-        """Strip provider UI/JSX/citation tags (including bracket/malformed variants) and redact 14-digit National IDs."""
-        txt = re.sub(r"<citation\b[^>]*>.*?</citation>", "", raw_text or "", flags=re.IGNORECASE | re.DOTALL)
-        txt = re.sub(r"\[citation\b[^\]]*\].*?\[/citation\]", "", txt, flags=re.IGNORECASE | re.DOTALL)
-        txt = re.sub(r"\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)", "", txt, flags=re.IGNORECASE | re.DOTALL)
-        txt = re.sub(r"(?:\(\s*)?\[{1,2}\s*/?\s*citation\b[^\]]*(?:\]{1,2}|>)\s*\)?", "", txt, flags=re.IGNORECASE)
-        txt = re.sub(r"</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text|button|icon|title)\b[^>]*>", "", txt, flags=re.IGNORECASE).strip()
+        """Strip provider UI/JSX/citation tags via single-source `_TAG_STRIP_RE` and redact 14-digit National IDs."""
+        from guards.public_repo_sanitizer import _TAG_STRIP_RE
+
+        txt = _TAG_STRIP_RE.sub("", raw_text or "").strip()
         txt = re.sub(r"\n{3,}", "\n\n", txt)
         return re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
 

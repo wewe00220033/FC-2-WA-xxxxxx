@@ -1,0 +1,10 @@
+# Core runtime dependency for live Telegram polling bot & HTTP API providers
+requests>=2.31,<3.0
+
+# Optional local voice pre-filtering (Silero VAD on Python 3.12 subprocess: `py -3.12 -m pip install ...`)
+# onnxruntime>=1.19
+# numpy>=1.26
+
+# Optional local WhatsApp .crypt15 extraction (private offline machine only)
+# wa-crypt-tools>=1.0
+# WhatsApp-Chat-Exporter>=0.12

@@ -17,8 +17,8 @@ from engines.store import atomic_write_json, load_settings, now_iso, read_json
 _SCORES_LOCK = threading.RLock()
 
 _LEAK_TAG_RE = re.compile(
-    r"</?(?:citation|badge|AsyncImage|row|col|card|metric|system|developer|untrusted_chat_data|untrusted_customer_message|box|divider|text|button|icon|title)\b"
-    r"|\[{1,2}\s*/?\s*citation\b",
+    r"</?(?:citation|badge|AsyncImage|row|col|card|metric|system|developer|untrusted_chat_data|untrusted_customer_message|box|divider|text|button|icon|title|caption|grid|grid-item|Cite|Link|RelatedSearchTerms|suggestions)\b"
+    r"|\[{1,2}\s*/?\s*(?:citation|cite|src)\b",
     re.IGNORECASE,
 )
 

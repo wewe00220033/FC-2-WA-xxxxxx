@@ -2040,7 +2040,7 @@
 - **2-MS (400-10) FAWRY**، آخر رسالة من Ahmed بنفس الصيغة، الساعة 1:19 ص، والعداد ٨٬٤٣٥.
 - **6-MS (400-10) FAWRY**، آخر رسالة من Ahmed بنفس الصيغة، الساعة 1:19 ص، والعداد ٢٬٠٤٦.
 - **8-MS (400-10) FAWRY**، آخر رسالة من Ahmed بنفس الصيغة، الساعة 1:19 ص، والعداد ١٬٨٩٨.
-- **1- Pro-Fut store (400/[REDACTED_PRICE]) فوري**، آخر رسالة من Pro Fut Store: "اصحاب الكميات الكبيره من اول ٤٠٠..."، الساعة 1:18 ص، والعداد 61.
+- **1- Pro-Fut store ([REDACTED_PRICE]/[REDACTED_PRICE]) فوري**، آخر رسالة من Pro Fut Store: "اصحاب الكميات الكبيره من اول ٤٠٠..."، الساعة 1:18 ص، والعداد 61.
 - **تحويل فوري Station4(375)**، آخر رسالة من MV: "اي كميه بيعت تحويل فوري"، الساعة 1:14 ص، والعداد ٣٦٧.
 - **فوري (المليون) 10 -Egcoins(400)**، آخر رسالة من Ramy91: "نقلات من ٣٠٠ الف ل ٢ مليون فوري..."، الساعة 1:13 ص، والعداد ٣٬١٩١.
 - **1-Egcoins(400)**، الساعة 1:13 ص، والعداد ٣٠٣، وفيه مؤشر "يكتب الآن" من Hany.
@@ -2098,11 +2098,11 @@
    - PS5 – EA SPORTS FC24
    - Nintendo Switch – EA SPORTS FC24
    - **عروض PS5:**
-     - FULL: 3100
-     - Primary: 900
-     - Secondary: 1250
-     - Primary: 1000
-     - Secondary: 1300
+     - FULL: [REDACTED_PRICE]
+     - Primary: [REDACTED_PRICE]
+     - Secondary: [REDACTED_PRICE]
+     - Primary: [REDACTED_PRICE]
+     - Secondary: [REDACTED_PRICE]
    - Social Media
    - Facebook: iShahdStore
    - Instagram: iShahdStore
@@ -2127,11 +2127,11 @@
    - PS5
    - Nintendo Switch
    - EA SPORTS FC24
-   - FULL: **2400**
-   - PS4 Primary: **850**
-   - PS4 Secondary: **650**
-   - PS5 Primary: **950**
-   - PS5 Secondary: **700**
+   - FULL: **[REDACTED_PRICE]**
+   - PS4 Primary: **[REDACTED_PRICE]**
+   - PS4 Secondary: **[REDACTED_PRICE]**
+   - PS5 Primary: **[REDACTED_PRICE]**
+   - PS5 Secondary: **[REDACTED_PRICE]**
    - Social Media
    - Facebook: `iShahdStore`
    - Instagram: `ishahdStore`
@@ -2144,7 +2144,7 @@
 
 3) **الملخص التجاري لصاحب الشغل:**
 
-   إعلان تسعير لعبة FC 24 Standard English Edition، مع تقسيم البيع إلى Full وPrimary وSecondary على PS4 وPS5، والأسعار المعروضة من 650 إلى 2400.
+   إعلان تسعير لعبة FC 24 Standard English Edition، مع تقسيم البيع إلى Full وPrimary وSecondary على PS4 وPS5، والأسعار المعروضة من [REDACTED_PRICE] إلى [REDACTED_PRICE].
 
    المتجر موفر قنوات تواصل عبر Facebook وInstagram وTelegram وTwitter وWhatsApp، ورقم التواصل ظاهر بالإعلان.
 
@@ -2155,9 +2155,9 @@
    - PS4
    - EA SPORTS FC24
    - ENGLISH EDITION
-   - FULL ULTIMATE — **3090**
-   - PRIMARY — **890**
-   - SECONDARY — **1240**
+   - FULL ULTIMATE — **[REDACTED_PRICE]**
+   - PRIMARY — **[REDACTED_PRICE]**
+   - SECONDARY — **[REDACTED_PRICE]**
    - اسم المتجر: **Boda Store**
    - Facebook: **Boda Aas Boda**
    - Instagram: **fifa_fc24lover**
@@ -2190,8 +2190,8 @@
    - PC
    - EA SPORTS FC24
    - Nintendo Switch
-   - Standard: **1650**
-   - Ultimate: **2050**
+   - Standard: **[REDACTED_PRICE]**
+   - Ultimate: **[REDACTED_PRICE]**
    - Social Media
    - Facebook: iShahdStore
    - Instagram: ishahdStore
@@ -2202,7 +2202,7 @@
    - شعارات ESRB: EVERYONE / E
 
 3) **الملخص التجاري:**
-   إعلان بيع نسخ FC24 English Edition، بسعر Standard = 1650 وUltimate = 2050، مع عرض نسخ PC وNintendo Switch.
+   إعلان بيع نسخ FC24 English Edition، بسعر Standard = [REDACTED_PRICE] وUltimate = [REDACTED_PRICE]، مع عرض نسخ PC وNintendo Switch.
    المتجر هو Shahd Store، والتواصل والطلبات عن طريق WhatsApp على 01094591331، بالإضافة إلى حسابات Social Media.
 
 ### [صورة] رسالة `#37734` (`done` — `shelby`)
@@ -2213,8 +2213,8 @@
    - XBOX
    - EA SPORTS FC24
    - Nintendo Switch
-   - Standard: **2100**
-   - Ultimate: **2400**
+   - Standard: **[REDACTED_PRICE]**
+   - Ultimate: **[REDACTED_PRICE]**
    - Social Media
    - Facebook: `IShahdStore`
    - Instagram: `ishahdStore`
@@ -2832,36 +2832,36 @@
   - PS5
   - EA SPORTS FC24
   - ENGLISH EDITION
-  - FULL: 3080
-  - PRIMARY: 880
-  - SECONDARY: 1230
+  - FULL: [REDACTED_PRICE]
+  - PRIMARY: [REDACTED_PRICE]
+  - SECONDARY: [REDACTED_PRICE]
   - ULTIMATE
 
 - **العرض الثاني – ULTIMATE:**
   - PS5
   - EA SPORTS FC24
   - ENGLISH EDITION
-  - FULL: 3080
-  - PRIMARY: 980
-  - SECONDARY: 1280
+  - FULL: [REDACTED_PRICE]
+  - PRIMARY: [REDACTED_PRICE]
+  - SECONDARY: [REDACTED_PRICE]
   - ULTIMATE
 
 - **العرض الثالث – STANDARD:**
   - PS5
   - EA SPORTS FC24
   - ENGLISH EDITION
-  - FULL: 2380
-  - PRIMARY: 930
-  - SECONDARY: 680
+  - FULL: [REDACTED_PRICE]
+  - PRIMARY: [REDACTED_PRICE]
+  - SECONDARY: [REDACTED_PRICE]
   - STANDARD
 
 - **العرض الرابع – STANDARD:**
   - PS5
   - EA SPORTS FC24
   - ENGLISH EDITION
-  - FULL: 2380
-  - PRIMARY: 830
-  - SECONDARY: 630
+  - FULL: [REDACTED_PRICE]
+  - PRIMARY: [REDACTED_PRICE]
+  - SECONDARY: [REDACTED_PRICE]
   - STANDARD
 
 3) **الملخص التجاري المفيد:**
@@ -2957,12 +2957,12 @@
    - «مش بعرف ابعتلك انت»
    - المنصة الظاهرة: Messenger.
    - اللعبة والمنصة المذكورتان: FUT / Xbox.
-   - السعر الظاهر: **500** بدون تحديد العملة.
+   - السعر الظاهر: **[REDACTED_PRICE]** بدون تحديد العملة.
    - موعد التنفيذ المطلوب: نفس اليوم.
 
 3) **الملخص التجاري:**
 
-   عميل بيدور على حد ينفذ له Rank 3 في FUT على Xbox، والسعر المعروض 500، مع اشتراط إنهاء الشغل في نفس اليوم.
+   عميل بيدور على حد ينفذ له Rank 3 في FUT على Xbox، والسعر المعروض [REDACTED_PRICE]، مع اشتراط إنهاء الشغل في نفس اليوم.
 
    المحادثة فيها تبادل أرقام WhatsApp للتواصل وإرسال الفريق، لكن مفيش إثبات دفع أو تأكيد إن الخدمة اتنفذت بالفعل.
 
@@ -3588,13 +3588,13 @@
 
 2) **النصوص والأرقام الظاهرة:**
 - الستوري: «عاوزه حد يغير بينات ويب اب» و«عندي طلبات بس بسرعه اهم شيء».
-- البوست المرفق: «عرض انهارده مع #سنيورة_شهد 1050 برايمري التيمت –فور 4 #FC_24 #Trusted_List».
+- البوست المرفق: «عرض انهارده مع #سنيورة_شهد [REDACTED_PRICE] برايمري التيمت –فور 4 #FC_24 #Trusted_List».
 - التعليقات: Shady Hesham كتب «تراست بصراحة الموضوع مأخدش ربع ساعة كان خالص و الفلوس اتحولت في ساعتها و فعلاً اعلى سعر»، وشهد محمد أبراهيم رد «شكراً علي السرعة في التعامل». وفي تعليق تاني كلام عن وقت مش واضح في الصورة.
 - الأسماء والتواريخ: الاسم الظاهر «شهد محمد أبراهيم»، والوقت «٢١ س» و«٣ د» و«3 س». مفيش تاريخ كامل ظاهر.
 - مفيش بطاقة هوية ولا أرقام حساسة في الصورة.
 
 3) **الملخص التجاري:**
-- صفحة بتعلن عن عرض لـ FC 24 بسعر ظاهر 1050 ومعاه تقييمات «تراست» وتحويلات فلوس بسرعة، والتعليقات دي ممكن تكون مدفوعة أو مش موثوقة.
+- صفحة بتعلن عن عرض لـ FC 24 بسعر ظاهر [REDACTED_PRICE] ومعاه تقييمات «تراست» وتحويلات فلوس بسرعة، والتعليقات دي ممكن تكون مدفوعة أو مش موثوقة.
 - إعلانات تعديل بيانات الـ Web App وطلب السرعة في الدفع من أكتر أنماط الاحتيال وسرقة الحسابات، فالمنصح بيه إنك متبعتش بيانات الدخول أو تدفعش قبل ما تتأكد من الجهة.
 
 ### [فويس] رسالة `#765692` (`done` — `gemini_voice`)

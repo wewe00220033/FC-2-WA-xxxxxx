@@ -11,7 +11,10 @@ import tempfile
 import time
 from typing import Any
 
-import requests
+try:
+    import requests  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - optional in offline/mocked unit-test environments
+    requests = None  # type: ignore[assignment]
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -37,12 +40,16 @@ def _load_bot_cfg(root_path: pathlib.Path) -> tuple[str, int]:
 
 
 def _tg_post(token: str, method: str, data: dict[str, Any] | None = None, timeout: int = 35) -> dict[str, Any]:
+    if requests is None:
+        raise RuntimeError("Missing 'requests' package. Install runtime deps with: pip install -r requirements.txt")
     url = f"https://api.telegram.org/bot{token}/{method}"
     resp = requests.post(url, json=data or {}, timeout=timeout)
     return resp.json()
 
 
 def _tg_download_file(token: str, file_id: str, dst_path: pathlib.Path) -> pathlib.Path:
+    if requests is None:
+        raise RuntimeError("Missing 'requests' package. Install runtime deps with: pip install -r requirements.txt")
     info = _tg_post(token, "getFile", {"file_id": file_id}, timeout=20)
     fpath = (info.get("result") or {}).get("file_path", "")
     if not fpath:

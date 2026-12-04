@@ -222,6 +222,7 @@ class TestPersonaGuard(unittest.TestCase):
                             "caption": "ده الإيصال",
                         },
                     },
+                    {"update_id": 4, "message": {"chat": {"id": 555555}, "text": "/help"}},
                 ]
             },
         ]
@@ -259,7 +260,7 @@ class TestPersonaGuard(unittest.TestCase):
                 with self.assertRaises(StopLoop):
                     run_telegram_bot(troot)
 
-        self.assertEqual(len(sent_messages), 3, f"Expected 3 messages sent (no NameError crash!), got: {sent_messages}")
+        self.assertEqual(len(sent_messages), 4, f"Expected 4 messages sent (no NameError crash!), got: {sent_messages}")
         # Customer /start -> must greet with #سنيورة_شهد, never زيزو
         self.assertEqual(sent_messages[0][0], 555555)
         self.assertIn("#سنيورة_شهد", sent_messages[0][1])
@@ -271,6 +272,25 @@ class TestPersonaGuard(unittest.TestCase):
         self.assertEqual(sent_messages[2][0], 555555)
         self.assertIn("#سنيورة_شهد", sent_messages[2][1])
         self.assertNotIn("زيزو", sent_messages[2][1])
+        # Customer /help -> must greet with #سنيورة_شهد, never زيزو
+        self.assertEqual(sent_messages[3][0], 555555)
+        self.assertIn("#سنيورة_شهد", sent_messages[3][1])
+        self.assertNotIn("زيزو", sent_messages[3][1])
+
+    def test_smart_sales_bot_imports_cleanly_without_requests_package(self) -> None:
+        import importlib
+        import sys
+        from unittest import mock
+
+        import telegram_bot.smart_sales_bot as ssb
+
+        with mock.patch.dict(sys.modules, {"requests": None}):
+            reloaded = importlib.reload(ssb)
+            self.assertIsNone(reloaded.requests)
+            with self.assertRaisesRegex(RuntimeError, "requirements\\.txt"):
+                reloaded._tg_post("000:TEST", "getMe")
+        # Restore normal module state after reload test
+        importlib.reload(ssb)
 
 
 if __name__ == "__main__":

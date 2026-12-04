@@ -438,7 +438,7 @@ Ali19411Asas
    - القوائم: Squad، Transfer Market، Club، Actions، Roll Up / Down، Chemistry 32/33.
    - اسم الفريق مقطوع من اليسار وظاهر منه: "oto gang" مع تقييم الفريق **87**.
    - التشكيلة: **4-3-3 (2)**.
-   - اللاعب المحدد: **Ederson** (GK) بـ [REDACTED_PRICE] OVR، و86 DIV، و82 HAN، و91 KIC، و86 REF، و64 SPD، و86 POS.
+   - اللاعب المحدد: **Ederson** (GK) بـ 88 OVR، و86 DIV، و82 HAN، و91 KIC، و86 REF، و64 SPD، و86 POS.
    - تقييمات اللاعبين على الملعب: 86 LW، 91 ST، 86 RW، 90 CM (كارت أيقونة)، 91 CM، 89 CDM، 85 LB، 89 CB، 85 CB، 84 RB، 88 GK.
    - مفيش أي رقم حساب أو إيميل أو بيانات شخصية ظاهرة في الصورة.
 

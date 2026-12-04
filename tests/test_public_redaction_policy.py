@@ -224,6 +224,47 @@ class TestPublicRedactionPolicy(unittest.TestCase):
             snips = search_memory_fts(sb, "اكونت", limit=5, include_snippets=True)
             self.assertEqual(len(snips), 1)
 
+    def test_dec017_markdown_colon_gap_ranges_tiers_emoji_cash_and_cite_tags(self) -> None:
+        from engines.vision_router import VisionRouter
+
+        rules = active_public_rules(ROOT)
+        samples = [
+            ("السعر :  *`2,550`*\nالسعر :  *`2,650`*", ("2,550", "2,650")),
+            (
+                "8.KLONI STORE (💵1200)(🦈1400) والأسعار المعلنة في الاسم بتتغير من 1500 لـ 1200. وبأسعار من 500 لحد [REDACTED_PRICE]",
+                ("1200", "1400", "1500", "500"),
+            ),
+            (
+                "- **FULL: 3100**\nPS4 Primary: 900\nStandard = 1650 وUltimate = 2050\n1050 برايمري التيمت\nPrimary Share التميت ps4 740",
+                ("3100", "900", "1650", "2050", "1050", "740"),
+            ),
+            (
+                'مرجع <Cite refs={["x"]}/> <Link ref="y" title="z"/> '
+                '<RelatedSearchTerms><suggestions>[{"s":1}]</suggestions></RelatedSearchTerms> '
+                '<grid columns={2}><grid-item><caption color="secondary">ملاحظة</caption></grid-item></grid> [[src:3]]',
+                ("<Cite", "<Link", "<RelatedSearchTerms", "<suggestions", "<grid", "<caption", "[[src:3]]"),
+            ),
+        ]
+        for raw, leaks in samples:
+            out, _ = sanitize_public_text(raw, rules=rules)
+            for lk in leaks:
+                self.assertNotIn(lk, out, f"Leaked {lk!r} inside {out!r}")
+
+        # Balanced Markdown wrapper on labeled price
+        bal_out, _ = sanitize_public_text("- **FULL: 3100**", rules=rules)
+        self.assertEqual(bal_out, "- **FULL: [REDACTED_PRICE]**")
+
+        # VisionRouter._clean_provider_text delegates single-source _TAG_STRIP_RE
+        cleaned_v = VisionRouter._clean_provider_text('ok <Cite refs={["x"]}/> <RelatedSearchTerms><suggestions>[1]</suggestions></RelatedSearchTerms> [[src:2]]')
+        self.assertEqual(cleaned_v, "ok")
+
+        # Futbin massive coins / backup codes / phone-after-PRIMARY / Ederson OVR stay preserved
+        preserve = "السعر الكلي: **5,256,550** كوينز و 2,575,000 coin وقائمة بـ **10 backup codes** و Ederson (GK) بـ 88 OVR و PRIMARY: `010 825 0978`"
+        keep_rules = set(rules)
+        p_out, p_hits = sanitize_public_text(preserve, rules=keep_rules)
+        self.assertEqual(p_out, preserve)
+        self.assertEqual(p_hits, [])
+
 
 if __name__ == "__main__":
     unittest.main()
