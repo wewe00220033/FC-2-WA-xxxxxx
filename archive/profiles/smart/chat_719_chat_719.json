@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_719_chat_719",
+  "linked_raw_file": "../raw/chat_719_chat_719.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 719,
+  "canonical_jid": "chat_719",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PSN",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [
+    "bebo19821@hotmail.com"
+  ],
+  "interactions_count": 1481,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة دي بين صاحب حساب بيعرض خدمات ألعاب (رانكات وكوينز وحسابات FUT) وطرف بيسأل عن الأسعار والكميات، والتفاوض على السعر لسه مفتوح. المحادثة فيها إشارات واضحة لتعامل على حسابات مشتركة ومشاكل زي الحظر وتسجيل الخروج، وده مخاطرة على الحسابات. الصور والمقاطع المرفقة كلها شاشات لعبة أو شاتات، ومفيش فيها إيصال تحويل أو كارت شحن واضح.",
+  "editable_notes": []
+}

@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_816_201007446376",
+  "baseline_sha256": "8e4d6004c032338a736544dcf7e85b486030cf232e10ba5e7efb60ea372432c8",
+  "immutable_raw": {
+    "chat_row_id": 816,
+    "canonical_jid": "201007446376@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 136,
+      "raw_count": 14
+    },
+    "messages": [
+      {
+        "msg_id": 24012,
+        "from_me": false,
+        "timestamp": 1689555886000,
+        "text_data": "فكره الجروب ايه"
+      },
+      {
+        "msg_id": 24013,
+        "from_me": true,
+        "timestamp": 1689555886000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 25244,
+        "from_me": false,
+        "timestamp": 1689637753000,
+        "text_data": "موجود"
+      },
+      {
+        "msg_id": 25245,
+        "from_me": false,
+        "timestamp": 1689637759000,
+        "text_data": "ممكن اعمل مهام"
+      },
+      {
+        "msg_id": 25246,
+        "from_me": false,
+        "timestamp": 1689637761000,
+        "text_data": "Ps"
+      },
+      {
+        "msg_id": 27315,
+        "from_me": true,
+        "timestamp": 1689908002000,
+        "text_data": "فاضي"
+      },
+      {
+        "msg_id": 27333,
+        "from_me": false,
+        "timestamp": 1689908404000,
+        "text_data": "امتي"
+      },
+      {
+        "msg_id": 27336,
+        "from_me": true,
+        "timestamp": 1689908641000,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 27337,
+        "from_me": true,
+        "timestamp": 1689908643000,
+        "text_data": "سهران"
+      },
+      {
+        "msg_id": 27345,
+        "from_me": false,
+        "timestamp": 1689908723000,
+        "text_data": "شغال مع حد دلوقتي معلش"
+      },
+      {
+        "msg_id": 27350,
+        "from_me": true,
+        "timestamp": 1689908756000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 27352,
+        "from_me": true,
+        "timestamp": 1689908768000,
+        "text_data": "تعرف حد دلوقتي صاحي"
+      },
+      {
+        "msg_id": 27365,
+        "from_me": false,
+        "timestamp": 1689908964000,
+        "text_data": "هشوفلك"
+      },
+      {
+        "msg_id": 27366,
+        "from_me": true,
+        "timestamp": 1689908982000,
+        "text_data": "ياريت بجد"
+      }
+    ]
+  },
+  "append_only_events": []
+}

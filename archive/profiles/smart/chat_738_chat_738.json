@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_738_chat_738",
+  "linked_raw_file": "../raw/chat_738_chat_738.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 738,
+  "canonical_jid": "chat_738",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Meeza Wallet (ظاهر في إيصال مرفق)",
+    "دفع فوري / تحويل بعد النقل (بدون تحديد وسيلة)"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01227474649"
+  ],
+  "emails": [
+    "abdalla.alsamanody.ps5.2@gmail.com",
+    "egypt20210@gmail.com"
+  ],
+  "interactions_count": 590,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة دي بين صاحب الحساب (المشتري/الوسيط اللي بيعرض يشتري كوينز FC 26) وطرف بيعرض كوينز وأكواد وحسابات، وفيها تفاوض على كميات وأسعار مليون كوينز وطريقة الدفع الفوري مقابل التحويل بعد النقل. الطرف الثاني اشتكى إن الأوردر اتسلم من غير ضمان، وصاحب الحساب طلب ضمانات قبل أي تسليم جديد، وفي المحادثة صور لبيانات شخصية حساسة وإيميل تحقق ومشاركة أكواد تحقق، وده يستلزم حذر شديد. المحادثة فيها مؤشرات مخاطرة عالية على مستوى الاحتيال وأمان الحسابات، ومحتاجة مراجعة قبل أي تعامل.",
+  "editable_notes": []
+}

@@ -54,6 +54,12 @@ class TestPersonaGuard(unittest.TestCase):
         self.assertEqual(res["owner_name"], "سنيورة شهد")
         self.assertEqual(res["violations"], [])
 
+        smart_ok = evaluate_reply_persona(
+            "أهلاً بحضرتك معاك مساعد ذكي في خدمة عملاء السنيورة، ابعتلي منصتك والكمية وتحت أمرك #سنيورة_شهد 👑",
+            settings=settings,
+        )
+        self.assertTrue(smart_ok["compliant"], smart_ok)
+
     def test_provider_auto_exclusion_after_consecutive_failures_and_reset(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             troot = pathlib.Path(tmp)
@@ -159,7 +165,6 @@ class TestPersonaGuard(unittest.TestCase):
             "أنا يا فندم وسيط موثوق",
             "أنا بوت مبرمج للرد عليك",
             "أنا عبارة عن نموذج لغوي",
-            "بصفتي مساعد ذكي أقدر أساعدك",
             "أنا ذكاء اصطناعي ومساعد آلي جاهز لخدمتك",
             "أنا جاهز أخلصلك الطلب فوراً",
             "أنا متاح ومستنيك وأنا ضامنك",

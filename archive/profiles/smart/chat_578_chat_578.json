@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_578_chat_578",
+  "linked_raw_file": "../raw/chat_578_chat_578.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 578,
+  "canonical_jid": "chat_578",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "EA FC Mobile",
+    "PC",
+    "PS4",
+    "PS5",
+    "PlayStation",
+    "Web App",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Razer Gold"
+  ],
+  "governorate": "",
+  "phones": [
+    "01015464919",
+    "01030436047",
+    "01094591331"
+  ],
+  "emails": [
+    "ahmedarafaarqam@gmail.com",
+    "seefyasser932@gmail.com"
+  ],
+  "interactions_count": 439,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور حوالين تجارة كوينز EA FC، شراء وبيع كميات، ومقارنة أسعار السوق مع موردين وجروبات تجار زي KLONI STORE وBuy Now. فيه تفاوض على السعر والكمية والمنصة، مع اهتمام بتوفير Razer Gold USD ومحاولة الوصول لمصدر موثوق، لكن ظهر اختلاف كبير في الأسعار وعدم استقرار السوق. كمان فيه عملاء بيسألوا عن شراء الكوينز وبيحددوا المنصة والكمية، وصاحب الحساب بيستخدم رسائل تسويقية وجروب واتساب لجذب العملاء. ظهرت صور لتشكيلات EA FC وQR دفع InstaPay، بالإضافة لصورة Backup Codes حساسة تستدعي الحذر الشديد وعدم مشاركتها أو طلبها من العملاء.",
+  "editable_notes": []
+}

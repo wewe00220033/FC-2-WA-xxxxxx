@@ -1,0 +1,546 @@
+{
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "profiles_total": 100,
+  "phones_count": 73,
+  "emails_count": 81,
+  "boycott_profiles": [
+    "chat_60_chat_60",
+    "chat_614_chat_614",
+    "chat_617_chat_617",
+    "chat_715_chat_715",
+    "chat_749_chat_749",
+    "chat_757_chat_757",
+    "chat_762_chat_762",
+    "chat_807_201113648092"
+  ],
+  "by_phone": {
+    "01094591331": [
+      "chat_20_120363163900477592",
+      "chat_217_chat_217",
+      "chat_26_120363160952820690",
+      "chat_401_chat_401",
+      "chat_56_chat_56",
+      "chat_578_chat_578",
+      "chat_58_chat_58",
+      "chat_749_chat_749",
+      "chat_752_chat_752",
+      "chat_756_chat_756",
+      "chat_761_chat_761",
+      "chat_762_chat_762",
+      "chat_771_chat_771",
+      "chat_790_9647808665433"
+    ],
+    "01726885229": [
+      "chat_26_120363160952820690"
+    ],
+    "01127781244": [
+      "chat_422_chat_422"
+    ],
+    "01120387029": [
+      "chat_466_chat_466"
+    ],
+    "01092784478": [
+      "chat_56_chat_56",
+      "chat_723_chat_723"
+    ],
+    "01112666887": [
+      "chat_56_chat_56"
+    ],
+    "01123945472": [
+      "chat_56_chat_56"
+    ],
+    "01146560424": [
+      "chat_56_chat_56"
+    ],
+    "01159423396": [
+      "chat_56_chat_56"
+    ],
+    "01551232207": [
+      "chat_56_chat_56"
+    ],
+    "01555929872": [
+      "chat_56_chat_56"
+    ],
+    "905346227102": [
+      "chat_56_chat_56"
+    ],
+    "01015464919": [
+      "chat_578_chat_578"
+    ],
+    "01030436047": [
+      "chat_578_chat_578"
+    ],
+    "01062952059": [
+      "chat_677_chat_677"
+    ],
+    "01207360862": [
+      "chat_709_chat_709"
+    ],
+    "01021095836": [
+      "chat_715_chat_715"
+    ],
+    "01066317858": [
+      "chat_717_201066317858"
+    ],
+    "01177092557": [
+      "chat_720_chat_720"
+    ],
+    "01030725504": [
+      "chat_721_chat_721"
+    ],
+    "9647703691016": [
+      "chat_724_9647703691016"
+    ],
+    "966554008416": [
+      "chat_725_966554008416"
+    ],
+    "966506452085": [
+      "chat_726_966506452085"
+    ],
+    "966532925302": [
+      "chat_729_966532925302"
+    ],
+    "966504341931": [
+      "chat_730_966504341931"
+    ],
+    "966557021113": [
+      "chat_732_966557021113"
+    ],
+    "447710173736": [
+      "chat_737_447710173736"
+    ],
+    "01227474649": [
+      "chat_738_chat_738"
+    ],
+    "01114757590": [
+      "chat_740_201114757590"
+    ],
+    "01018249460": [
+      "chat_741_201064307858",
+      "chat_742_201018249460"
+    ],
+    "01064307858": [
+      "chat_741_201064307858"
+    ],
+    "01067540438": [
+      "chat_741_201064307858",
+      "chat_743_201067540438"
+    ],
+    "01552180815": [
+      "chat_744_201552180815"
+    ],
+    "966553922932": [
+      "chat_746_966553922932"
+    ],
+    "966537994116": [
+      "chat_747_966537994116"
+    ],
+    "966536890585": [
+      "chat_748_966536890585"
+    ],
+    "2001094591331": [
+      "chat_749_chat_749"
+    ],
+    "447576920963": [
+      "chat_749_chat_749"
+    ],
+    "01001004633": [
+      "chat_753_chat_753"
+    ],
+    "01102678126": [
+      "chat_754_chat_754"
+    ],
+    "01011114007": [
+      "chat_756_chat_756"
+    ],
+    "01030757445": [
+      "chat_757_chat_757"
+    ],
+    "01001701899": [
+      "chat_758_chat_758"
+    ],
+    "01027393003": [
+      "chat_763_chat_763"
+    ],
+    "01067842955": [
+      "chat_765_chat_765"
+    ],
+    "01552121153": [
+      "chat_765_chat_765"
+    ],
+    "01022011387": [
+      "chat_767_chat_767"
+    ],
+    "01093943136": [
+      "chat_767_chat_767"
+    ],
+    "01014646131": [
+      "chat_768_201014646131"
+    ],
+    "01115327293": [
+      "chat_770_201115327293"
+    ],
+    "01204531093": [
+      "chat_773_201204531093"
+    ],
+    "01551882323": [
+      "chat_774_201551882323"
+    ],
+    "01026450245": [
+      "chat_776_201026450245"
+    ],
+    "01278447352": [
+      "chat_777_201278447352"
+    ],
+    "96566454886": [
+      "chat_778_96566454886"
+    ],
+    "01110199447": [
+      "chat_779_201110199447"
+    ],
+    "01091443706": [
+      "chat_780_201091443706"
+    ],
+    "01555946488": [
+      "chat_784_201555946488"
+    ],
+    "01550190304": [
+      "chat_785_201550190304"
+    ],
+    "01009431107": [
+      "chat_789_201009431107"
+    ],
+    "9647808665433": [
+      "chat_790_9647808665433"
+    ],
+    "21629297719": [
+      "chat_793_21629297719"
+    ],
+    "01200581992": [
+      "chat_794_201200581992"
+    ],
+    "01026582575": [
+      "chat_795_201026582575"
+    ],
+    "01111125163": [
+      "chat_796_201111125163"
+    ],
+    "01154503576": [
+      "chat_797_201154503576"
+    ],
+    "01064102014": [
+      "chat_799_201064102014"
+    ],
+    "01155464799": [
+      "chat_803_201155464799"
+    ],
+    "962781330198": [
+      "chat_804_962781330198"
+    ],
+    "01113648092": [
+      "chat_807_201113648092"
+    ],
+    "01033416232": [
+      "chat_809_201033416232"
+    ],
+    "01007446376": [
+      "chat_816_201007446376"
+    ],
+    "01066600906": [
+      "chat_819_201066600906"
+    ]
+  },
+  "by_email": {
+    "ahmad_badri@hotmail.com": [
+      "chat_217_chat_217",
+      "chat_763_chat_763"
+    ],
+    "rashid.badri@hotmail.com": [
+      "chat_217_chat_217"
+    ],
+    "saeedbadri123321@gmail.com": [
+      "chat_217_chat_217",
+      "chat_774_201551882323"
+    ],
+    "rt.fpty@outlook.com": [
+      "chat_339_chat_339",
+      "chat_765_chat_765"
+    ],
+    "abdalla.alsamanody.ps5.2@gmail.com": [
+      "chat_401_chat_401",
+      "chat_738_chat_738",
+      "chat_767_chat_767"
+    ],
+    "eyadhamed20088@gmail.com": [
+      "chat_419_chat_419"
+    ],
+    "byas191919@gmail.com": [
+      "chat_422_chat_422"
+    ],
+    "egypt20210@gmail.com": [
+      "chat_422_chat_422",
+      "chat_677_chat_677",
+      "chat_709_chat_709",
+      "chat_738_chat_738",
+      "chat_739_chat_739",
+      "chat_750_chat_750"
+    ],
+    "fifa26.gang1@gmail.com": [
+      "chat_466_chat_466"
+    ],
+    "zasdownzasdown@gmail.com": [
+      "chat_466_chat_466",
+      "chat_715_chat_715",
+      "chat_758_chat_758"
+    ],
+    "ahmedarafaarqam@gmail.com": [
+      "chat_578_chat_578"
+    ],
+    "seefyasser932@gmail.com": [
+      "chat_578_chat_578"
+    ],
+    "ahmedeltaweel180@gamil.com": [
+      "chat_677_chat_677",
+      "chat_740_201114757590"
+    ],
+    "hmoodk666@gmail.com": [
+      "chat_709_chat_709",
+      "chat_723_chat_723"
+    ],
+    "a3ink@outlook.sa": [
+      "chat_715_chat_715"
+    ],
+    "abdallehalal@gmail.com": [
+      "chat_715_chat_715",
+      "chat_758_chat_758"
+    ],
+    "bebo19821@hotmail.com": [
+      "chat_719_chat_719",
+      "chat_754_chat_754",
+      "chat_763_chat_763"
+    ],
+    "osama.elmahdii2009@gmail.com": [
+      "chat_720_chat_720",
+      "chat_721_chat_721",
+      "chat_745_chat_745"
+    ],
+    "mohaah.499@gmail.com": [
+      "chat_721_chat_721"
+    ],
+    "belalalaa276@gmail.com": [
+      "chat_722_chat_722"
+    ],
+    "mahmoudelnwsany61@gmail.com": [
+      "chat_722_chat_722"
+    ],
+    "yfalaa4@gmail.com": [
+      "chat_723_chat_723"
+    ],
+    "rwaakgafar5@gmail.com": [
+      "chat_734_chat_734"
+    ],
+    "ahmad21ad44@hotmail.com": [
+      "chat_736_chat_736",
+      "chat_739_chat_739",
+      "chat_767_chat_767"
+    ],
+    "ahmedfikrey57@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "ahmedriadfifa24@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "annoamer50@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "anwiliulem@hotmail.com": [
+      "chat_749_chat_749"
+    ],
+    "babababa22003300@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "bladefifashenawyfc@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "ds3jsw@waterisgone.com": [
+      "chat_749_chat_749"
+    ],
+    "f6fifa23@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "f_fc1@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "f_fc3@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "f_fc4@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "fcrarabshenawy25@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "fifahakuna@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "fifs8nm@waterisgone.com": [
+      "chat_749_chat_749"
+    ],
+    "gengn25+ea24@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "heshamnasr783@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "islamhesha@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "legendfifa457@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "lolo1792004@outlook.com": [
+      "chat_749_chat_749"
+    ],
+    "medowdr20042004@gmail.com": [
+      "chat_749_chat_749"
+    ],
+    "ama.43080@gmail.com": [
+      "chat_750_chat_750",
+      "chat_760_chat_760"
+    ],
+    "7maniii70@gmail.com": [
+      "chat_753_chat_753",
+      "chat_760_chat_760"
+    ],
+    "mbas86498@gmail.com": [
+      "chat_753_chat_753"
+    ],
+    "maraawaanemad@gmail.com": [
+      "chat_754_chat_754"
+    ],
+    "ahmedelsayghe239@outlook.com": [
+      "chat_756_chat_756"
+    ],
+    "fifamostafakadry@outlook.com": [
+      "chat_756_chat_756"
+    ],
+    "fifamostafanasserr@outlook.com": [
+      "chat_756_chat_756"
+    ],
+    "mostafa.qadry@hotmail.com": [
+      "chat_756_chat_756"
+    ],
+    "mostafanasser3mk@outlook.com": [
+      "chat_756_chat_756"
+    ],
+    "mostafanasserkadry@hotmail.com": [
+      "chat_756_chat_756"
+    ],
+    "osvdbkdj@outlook.sa": [
+      "chat_756_chat_756"
+    ],
+    "wa2wa2fc@outlook.com": [
+      "chat_756_chat_756"
+    ],
+    "yehiafarouk772@gmail.com": [
+      "chat_757_chat_757"
+    ],
+    "yehiafarouk9990@gmail.com": [
+      "chat_757_chat_757"
+    ],
+    "abdalla123212@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "abdoabdo18991899@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "ahmedshady20058@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "brexitmeansbrexitkayzar@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "fadyfifa92@yahoo.com": [
+      "chat_761_chat_761"
+    ],
+    "fifaxbox253@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "itzzapache@outlook.com": [
+      "chat_761_chat_761"
+    ],
+    "karimzoz80@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "mostafa090pe@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "omarwaled200825@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "tarek.osama.ultimate1995@hotmail.com": [
+      "chat_761_chat_761"
+    ],
+    "youssef568bxdh@gmail.com": [
+      "chat_761_chat_761"
+    ],
+    "aahhhh@gmail.com": [
+      "chat_762_chat_762"
+    ],
+    "alli194salm@gmail.com": [
+      "chat_762_chat_762"
+    ],
+    "dxxutd@gmail.com": [
+      "chat_762_chat_762"
+    ],
+    "max98fc+5@gmail.com": [
+      "chat_762_chat_762"
+    ],
+    "1-futchampion2024@gmail.com": [
+      "chat_765_chat_765"
+    ],
+    "ahmedhamdiahmedhamdi772@gmail.com": [
+      "chat_765_chat_765"
+    ],
+    "futchampion2024@gmail.com": [
+      "chat_765_chat_765"
+    ],
+    "lordfifa815@gmail.com": [
+      "chat_767_chat_767"
+    ],
+    "zzxxzzxx5557@gmail.com": [
+      "chat_771_chat_771"
+    ],
+    "tariq.albadri@hotmail.com": [
+      "chat_774_201551882323"
+    ],
+    "hassansamy491@gmail.com": [
+      "chat_789_201009431107"
+    ]
+  },
+  "by_nickname": {
+    "شهد السنيورة 🔹 أعلى سعر كوينز 🔹 سنايب ( ps 1.5 ج.م ) ( ج.م pc 8,000  )": [
+      "chat_20_120363163900477592"
+    ],
+    "شهد السنيورة 🔸 أعلى سعر كوينز 🔸 سنايب ( ps 1.5 ج.م ) ( ج.م pc 8,000  )": [
+      "chat_26_120363160952820690",
+      "chat_58_chat_58"
+    ],
+    "yalla fc 🎮✨": [
+      "chat_33_120363145443064598"
+    ],
+    "✨ yalla fc | ps4&5 🎮": [
+      "chat_34_120363162117022355",
+      "chat_60_chat_60"
+    ],
+    "afc web app full team": [
+      "chat_56_chat_56"
+    ],
+    "الدفع فساعتها(1m ب 1400)3": [
+      "chat_64_chat_64"
+    ],
+    "اسعار": [
+      "chat_752_chat_752"
+    ]
+  }
+}

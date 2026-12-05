@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_401_chat_401",
+  "linked_raw_file": "../raw/chat_401_chat_401.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 401,
+  "canonical_jid": "chat_401",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Bank Transfer",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01094591331"
+  ],
+  "emails": [
+    "abdalla.alsamanody.ps5.2@gmail.com"
+  ],
+  "interactions_count": 586,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور حوالين خدمة تنفيذ Objectives وSeason Progress في EA FC، خصوصًا إكمال ليفلات الموسم وتحديات اللاعبين عن طريق ماتشات Squad Battles، مع تفاوض على التنفيذ والدفع على مراحل. كمان فيها نقاش تجاري عن شراء وبيع الكوينز، اختلاف الأسعار بين السوق المصري والخليجي، ومصادر توريد خارجية ومواقع استورات. ظهر جزء متعلق بتسليم حساب PSN وتأمينه وإعدادات التحقق بخطوتين، بالإضافة لمتابعة تحويلات وحدود استقبال الكوينز.",
+  "editable_notes": []
+}

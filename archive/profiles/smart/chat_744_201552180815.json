@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_744_201552180815",
+  "linked_raw_file": "../raw/chat_744_201552180815.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 744,
+  "canonical_jid": "201552180815@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01552180815"
+  ],
+  "emails": [],
+  "interactions_count": 43,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بين صاحب الحساب وطرف واضح إنه تاجر مهتم بشراء وبيع حسابات Web App، وبيسأل عن حساب أو اتنين بمواصفات صفر ماتش وإيرننج. الطرف كمان استفسر عن المنصات وتأكد من توافر PS وPC، وصاحب الحساب وضح إن الخدمة بتشمل PS وXbox وPC مع اختلاف حالة التوافر حسب المنصة. فيه كمان تفاصيل تشغيلية عن بيع الكوينز والسنايب، ومواعيد التحويل والنقل، مع توضيح إن خدمة PC متوقفة مؤقتاً بسبب انخفاض السعر.",
+  "editable_notes": []
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_767_chat_767",
+  "linked_raw_file": "../raw/chat_767_chat_767.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 767,
+  "canonical_jid": "chat_767",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [
+    "01022011387",
+    "01093943136"
+  ],
+  "emails": [
+    "abdalla.alsamanody.ps5.2@gmail.com",
+    "ahmad21ad44@hotmail.com",
+    "lordfifa815@gmail.com"
+  ],
+  "interactions_count": 787,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور حول خدمة لعب مباريات FUT وتحقيق Rank على حساب، مع تفاوض على المستوى المتوقع ووقت البدء والانتهاء، وظهور وسيط أو طرف مرتبط بتراسيد ليست. الطرف وضّح إن Rank 4 أضمن وإن الوصول لرتبة أعلى مش مضمون، وبعدها حصل خلاف على مباراة اتحسبت خسارة بسبب انقطاع النور. كمان ظهر طلب لمشاركة بيانات ووثائق شخصية؛ ومشاركة الحساب أو بيانات الدخول مخالفة لقواعد EA وقد تعرّض الحساب لعقوبات أو فقدان الوصول إليه.",
+  "editable_notes": []
+}

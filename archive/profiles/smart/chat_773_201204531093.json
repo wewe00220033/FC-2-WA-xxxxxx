@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_773_201204531093",
+  "linked_raw_file": "../raw/chat_773_201204531093.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 773,
+  "canonical_jid": "201204531093@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01204531093"
+  ],
+  "emails": [],
+  "interactions_count": 11,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "الشخص دخل عن طريق ترشيح من عبد الرحمن ناجي، وبيسأل عن طبيعة الشغل في الفوت (FUT) الخاص بلعبة EA FC. صاحب الحساب رحّب بيه ووجّهه للتواصل عبر فيسبوك، وبعتله رابطين لحسابات فيسبوك لاستكمال الكلام. المحادثة لسه في مرحلة التعارف والاستفسار الأولي ومفيش اتفاق تجاري أو تفاصيل بيع وشراء مؤكدة.",
+  "editable_notes": []
+}

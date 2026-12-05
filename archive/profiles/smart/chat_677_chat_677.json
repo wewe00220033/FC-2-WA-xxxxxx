@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_677_chat_677",
+  "linked_raw_file": "../raw/chat_677_chat_677.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 677,
+  "canonical_jid": "chat_677",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01062952059"
+  ],
+  "emails": [
+    "ahmedeltaweel180@gamil.com",
+    "egypt20210@gmail.com"
+  ],
+  "interactions_count": 475,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور حول تنسيق إكمال مهام في EA FC ورفع رتب وتصفيات FUT Champions، مع تبادل حساب للعب عليه وتأكيد طلب تسجيل فيديو أو لقطة شاشة عند حدوث مشكلة. كمان ظهر تواصل متقطع، وأسئلة عن الرتبة المطلوبة ونطاق الخدمة، مع ذكر قنوات متجر من غير تفاصيل مؤكدة عن اتفاق نهائي أو طريقة دفع بعينها.",
+  "editable_notes": []
+}

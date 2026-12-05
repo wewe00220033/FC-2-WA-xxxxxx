@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_780_201091443706",
+  "baseline_sha256": "6cd69f18a6ca83a594cdd551d71bce8b71fde139694d9946f93cf73076f94b88",
+  "immutable_raw": {
+    "chat_row_id": 780,
+    "canonical_jid": "201091443706@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 93,
+      "raw_count": 21
+    },
+    "messages": [
+      {
+        "msg_id": 20613,
+        "from_me": false,
+        "timestamp": 1689184687000,
+        "text_data": "اخلص المهام بكم؟"
+      },
+      {
+        "msg_id": 20614,
+        "from_me": true,
+        "timestamp": 1689184702000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 21465,
+        "from_me": true,
+        "timestamp": 1689340488000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 21472,
+        "from_me": false,
+        "timestamp": 1689340813000,
+        "text_data": "ps"
+      },
+      {
+        "msg_id": 21473,
+        "from_me": false,
+        "timestamp": 1689340816000,
+        "text_data": "ps4"
+      },
+      {
+        "msg_id": 21476,
+        "from_me": true,
+        "timestamp": 1689340896000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 21477,
+        "from_me": true,
+        "timestamp": 1689340900000,
+        "text_data": "بتلعب فوت"
+      },
+      {
+        "msg_id": 21482,
+        "from_me": false,
+        "timestamp": 1689341000000,
+        "text_data": "لا اعلى حاجة بجيبها ١١"
+      },
+      {
+        "msg_id": 21485,
+        "from_me": true,
+        "timestamp": 1689341194000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 21486,
+        "from_me": false,
+        "timestamp": 1689341312000,
+        "text_data": "لو هعمل مهام دي بروين وكدا بكم؟"
+      },
+      {
+        "msg_id": 21487,
+        "from_me": true,
+        "timestamp": 1689341326000,
+        "text_data": "هوه مش موجود دلوقتي"
+      },
+      {
+        "msg_id": 21488,
+        "from_me": true,
+        "timestamp": 1689341328000,
+        "text_data": "لكن"
+      },
+      {
+        "msg_id": 21489,
+        "from_me": true,
+        "timestamp": 1689341330000,
+        "text_data": "خش"
+      },
+      {
+        "msg_id": 21490,
+        "from_me": true,
+        "timestamp": 1689341331000,
+        "text_data": "جروب"
+      },
+      {
+        "msg_id": 21491,
+        "from_me": true,
+        "timestamp": 1689341334000,
+        "text_data": "https://www.facebook.com/groups/1310249539699521/?ref=share_group_link"
+      },
+      {
+        "msg_id": 21492,
+        "from_me": true,
+        "timestamp": 1689341336000,
+        "text_data": "ده"
+      },
+      {
+        "msg_id": 21493,
+        "from_me": false,
+        "timestamp": 1689341340000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 21494,
+        "from_me": true,
+        "timestamp": 1689341340000,
+        "text_data": "وكمان ف مسابقه"
+      },
+      {
+        "msg_id": 21495,
+        "from_me": true,
+        "timestamp": 1689341347000,
+        "text_data": "٢٥٠ الف كوين"
+      },
+      {
+        "msg_id": 21496,
+        "from_me": false,
+        "timestamp": 1689341355000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 21497,
+        "from_me": true,
+        "timestamp": 1689341357000,
+        "text_data": "https://www.facebook.com/groups/1310249539699521/permalink/1312538036137338/?mibextid=W9rl1R"
+      }
+    ]
+  },
+  "append_only_events": []
+}

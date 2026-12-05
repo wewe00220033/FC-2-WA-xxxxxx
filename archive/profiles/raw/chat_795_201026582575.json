@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_795_201026582575",
+  "baseline_sha256": "02591ae6bbdacd6f4ff43a941a3c5c786df7b2504ed84cc328706832e20158ac",
+  "immutable_raw": {
+    "chat_row_id": 795,
+    "canonical_jid": "201026582575@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 110,
+      "raw_count": 27
+    },
+    "messages": [
+      {
+        "msg_id": 22159,
+        "from_me": false,
+        "timestamp": 1689437069000,
+        "text_data": "موجود"
+      },
+      {
+        "msg_id": 22160,
+        "from_me": true,
+        "timestamp": 1689437069000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 22166,
+        "from_me": false,
+        "timestamp": 1689437097000,
+        "text_data": "👍🏻"
+      },
+      {
+        "msg_id": 22309,
+        "from_me": false,
+        "timestamp": 1689437987000,
+        "text_data": "محتاجين حد ولا ايه"
+      },
+      {
+        "msg_id": 22311,
+        "from_me": true,
+        "timestamp": 1689437996000,
+        "text_data": "انت  ( PS )"
+      },
+      {
+        "msg_id": 22313,
+        "from_me": false,
+        "timestamp": 1689438003000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 22322,
+        "from_me": true,
+        "timestamp": 1689438030000,
+        "text_data": "فاضي"
+      },
+      {
+        "msg_id": 22325,
+        "from_me": false,
+        "timestamp": 1689438048000,
+        "text_data": "ايوة فاضي"
+      },
+      {
+        "msg_id": 22326,
+        "from_me": true,
+        "timestamp": 1689438069000,
+        "text_data": "و انهارده"
+      },
+      {
+        "msg_id": 22327,
+        "from_me": true,
+        "timestamp": 1689438072000,
+        "text_data": "اليوم كله"
+      },
+      {
+        "msg_id": 22328,
+        "from_me": true,
+        "timestamp": 1689438082000,
+        "text_data": "٢٥ جيم بي ١٢٥\n\n٣٠ جيم بي ١٥٠"
+      },
+      {
+        "msg_id": 22331,
+        "from_me": false,
+        "timestamp": 1689438111000,
+        "text_data": "في مده معينه المفروض اخلصهم فيها"
+      },
+      {
+        "msg_id": 22332,
+        "from_me": true,
+        "timestamp": 1689438121000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 22333,
+        "from_me": true,
+        "timestamp": 1689438126000,
+        "text_data": "انهارده يخلص"
+      },
+      {
+        "msg_id": 22335,
+        "from_me": true,
+        "timestamp": 1689438130000,
+        "text_data": "لحد السهره"
+      },
+      {
+        "msg_id": 22336,
+        "from_me": false,
+        "timestamp": 1689438149000,
+        "text_data": "لحد ٨ الصبح مثلا عادي؟😂😂"
+      },
+      {
+        "msg_id": 22337,
+        "from_me": false,
+        "timestamp": 1689438153000,
+        "text_data": "عشان اعرف اخلصهم"
+      },
+      {
+        "msg_id": 22338,
+        "from_me": true,
+        "timestamp": 1689438156000,
+        "text_data": "كويس"
+      },
+      {
+        "msg_id": 22339,
+        "from_me": true,
+        "timestamp": 1689438164000,
+        "text_data": "انت بتلعب فوت"
+      },
+      {
+        "msg_id": 22340,
+        "from_me": true,
+        "timestamp": 1689438166000,
+        "text_data": "رانك كام"
+      },
+      {
+        "msg_id": 22342,
+        "from_me": false,
+        "timestamp": 1689438197000,
+        "text_data": "يعني رانك ٥ او ٤"
+      },
+      {
+        "msg_id": 22344,
+        "from_me": true,
+        "timestamp": 1689438288000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 22380,
+        "from_me": false,
+        "timestamp": 1689442842000,
+        "text_data": "فين ال٣٠ ماتش"
+      },
+      {
+        "msg_id": 22385,
+        "from_me": false,
+        "timestamp": 1689446295000,
+        "text_data": "؟؟"
+      },
+      {
+        "msg_id": 22494,
+        "from_me": true,
+        "timestamp": 1689468044000,
+        "text_data": "حد لعبو"
+      },
+      {
+        "msg_id": 22712,
+        "from_me": false,
+        "timestamp": 1689470682000,
+        "text_data": "تمام لو جالك مهام في اي وقت ابعتيلي"
+      },
+      {
+        "msg_id": 22714,
+        "from_me": true,
+        "timestamp": 1689470689000,
+        "text_data": "اوكي"
+      }
+    ]
+  },
+  "append_only_events": []
+}

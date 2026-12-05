@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_721_chat_721",
+  "linked_raw_file": "../raw/chat_721_chat_721.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 721,
+  "canonical_jid": "chat_721",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS5"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [
+    "01030725504"
+  ],
+  "emails": [
+    "mohaah.499@gmail.com",
+    "osama.elmahdii2009@gmail.com"
+  ],
+  "interactions_count": 1805,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور بشكل أساسي حوالين التعامل على حسابات EA FC وFUT، وتجهيز وتسليم الأكونتات للطرف التاني علشان يلعب بالليل، مع وجود تنسيق بخصوص الأوامر والحسابات المتاحة. فيه مؤشرات على تعامل تجاري متكرر، واهتمام برانك 1 وأرصدة الكوينز والتشكيلات، بالإضافة لصور بتوضح حسابات PSN وإعدادات الأمان وشاشات Ultimate Team. ظهر كمان كلام عن توفر رصيد كوينز كبير، واحتمال وجود تعامل مع أكتر من عميل أو تاجر، لكن تفاصيل الاتفاقات النهائية وطريقة الدفع وسرعة التحويل مش مؤكدة بالكامل.",
+  "editable_notes": []
+}

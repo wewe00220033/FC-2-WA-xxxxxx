@@ -178,6 +178,49 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("net-usage", help="Show cumulative measured HTTP TX/RX bandwidth per provider (bytes/KB/MB)")
 
+    p_ab = sub.add_parser("ask-brain", help="Interactive terminal Q&A ('1+1=2 Teacher Mode') backed by FTS5, pricing & profiles")
+    p_ab.add_argument("--question", required=True)
+    p_ab.add_argument("--user-id", type=int, default=1)
+    p_ab.add_argument("--live-llm", action="store_true")
+
+    p_dp = sub.add_parser("sync-dual-profiles", help="Build File 1 (Immutable Raw) + File 2 (Smart Mutable Profile) safely RO from DB")
+    p_dp.add_argument("--limit", type=int, default=100)
+    p_dp.add_argument("--include-pending", action="store_true")
+
+    p_ic = sub.add_parser("investigate-claim", help="Cross-check phone/email/username/friend claim across profiles for tampering or boycott cues")
+    p_ic.add_argument("--phone", default="")
+    p_ic.add_argument("--email", default="")
+    p_ic.add_argument("--username", default="")
+    p_ic.add_argument("--claim", default="")
+
+    p_sp = sub.add_parser("set-pricing", help="Validate manual tiered pricing with Stop Guard ('ستوب رقم غلط!') and save")
+    p_sp.add_argument("--sell-ref", type=float, required=True)
+    p_sp.add_argument("--small", type=float, default=None)
+    p_sp.add_argument("--mid", type=float, default=None)
+    p_sp.add_argument("--large", type=float, required=True)
+    p_sp.add_argument("--vip-on", action="store_true")
+    p_sp.add_argument("--vip-price", type=float, default=None)
+    p_sp.add_argument("--min-margin", type=float, default=25.0)
+    p_sp.add_argument("--flat", action="store_true")
+
+    p_cp = sub.add_parser("calc-payout", help="Calculate payout with manual rates & transfer fees for 50K..50M")
+    p_cp.add_argument("--amount", required=True)
+    p_cp.add_argument("--method", default="vodafone_cash")
+    p_cp.add_argument("--vip", action="store_true")
+
+    p_gv = sub.add_parser("gan-verify", help="Run 4-layer verification with Self-Review ('يراجع تاني') & enqueue HITL item")
+    p_gv.add_argument("--question", required=True)
+    p_gv.add_argument("--live", action="store_true")
+
+    sub.add_parser("hitl-list", help="List HITL queue items awaiting owner sign-off (صح / غلط / راجع تاني)")
+    p_hd = sub.add_parser("hitl-decide", help="Approve, reject, or request recheck on a HITL review item")
+    p_hd.add_argument("--id", required=True)
+    p_hd.add_argument("--decision", required=True, help="approved|rejected|recheck|صح|غلط|راجع تاني")
+    p_hd.add_argument("--note", default="")
+
+    p_ps = sub.add_parser("pack-shards", help="Export compact .jsonl.zst / .jsonl.gz shards (<20MB) + cloud-vision offload manifest")
+    p_ps.add_argument("--max-mb", type=float, default=20.0)
+
     sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 29 intents, persona 100%%, memory lint)")
 
     args = parser.parse_args(argv)
@@ -437,6 +480,75 @@ def main(argv: list[str] | None = None) -> int:
         from engines.net_meter import get_network_usage_summary
         print(json.dumps(get_network_usage_summary(ROOT), ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "ask-brain":
+        res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.question, use_llm=args.live_llm)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "sync-dual-profiles":
+        from engines.profile_dual_store import sync_dual_profiles_from_db
+        res = sync_dual_profiles_from_db(ROOT, limit=args.limit, only_ai_done=not args.include_pending)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "investigate-claim":
+        from engines.profile_dual_store import investigate_identity_claim
+        res = investigate_identity_claim(ROOT, phone=args.phone, email=args.email, username=args.username, text_claim=args.claim)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "set-pricing":
+        from engines.pricing_calculator import save_manual_pricing
+        res = save_manual_pricing(
+            ROOT,
+            {
+                "flat_mode": args.flat,
+                "merchant_sell_per_1m": args.sell_ref,
+                "tier_small_50k_to_under_500k": args.small,
+                "tier_mid_500k_to_under_1m": args.mid,
+                "tier_large_1m_to_50m": args.large,
+                "min_margin_per_1m": args.min_margin,
+                "vip": {"enabled": args.vip_on, "price_per_1m": args.vip_price},
+            },
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("saved") else 1
+    if args.cmd == "calc-payout":
+        from engines.pricing_calculator import calculate_payout
+        res = calculate_payout(ROOT, amount_input=args.amount, transfer_method=args.method, is_vip=args.vip)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "gan-verify":
+        from engines.gan_trainer import verify_four_layers_with_self_review
+        if args.live:
+            from engines.vision_router import VisionRouter
+            vr = VisionRouter.from_project(ROOT)
+            l1 = lambda pr: vr.ask_text_with_failover(pr, allowed_providers=["doko"])
+            l2 = lambda pr: vr.ask_text_with_failover(pr, allowed_providers=["shelby"])
+            l3 = lambda pr: vr.ask_text_with_failover(pr, preferred_provider="shelby")
+        else:
+            def _sim_layer(_pr: str) -> dict[str, object]:
+                out_s = generate_smart_reply(ROOT, user_id=9901, user_text=args.question, use_llm=False)
+                return {**out_s, "ok": True, "text": out_s["reply"]}
+
+            l1 = _sim_layer
+            l2 = _sim_layer
+            l3 = None
+        res = verify_four_layers_with_self_review(ROOT, question=args.question, layer1_fn=l1, layer2_fn=l2, layer3_arbiter_fn=l3)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "hitl-list":
+        from engines.gan_trainer import load_hitl_queue
+        print(json.dumps(load_hitl_queue(ROOT), ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "hitl-decide":
+        from engines.gan_trainer import record_hitl_decision
+        res = record_hitl_decision(ROOT, review_id=args.id, decision=args.decision, note=args.note)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "pack-shards":
+        from engines.archive_packer import build_cloud_vision_offload_plan, pack_chats_for_github
+        s_res = pack_chats_for_github(ROOT, max_shard_mb=args.max_mb)
+        c_res = build_cloud_vision_offload_plan(ROOT)
+        print(json.dumps({"shards": s_res, "cloud_vision_plan": c_res}, ensure_ascii=False, indent=2))
+        return 0 if s_res.get("ok") else 1
     if args.cmd == "evals":
         from evals.run_evals import run_all_evals
         res = run_all_evals(ROOT)

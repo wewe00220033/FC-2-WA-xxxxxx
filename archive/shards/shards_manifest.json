@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-05T02:32:18+02:00",
+  "codec": "gzip",
+  "max_shard_mb": 20.0,
+  "total_rows": 5286,
+  "total_uncompressed_bytes": 16110575,
+  "total_compressed_bytes": 1845377,
+  "compression_ratio": 8.73,
+  "shards": [
+    {
+      "file": "archive/shards/chats_part_0001.jsonl.gz",
+      "rows": 5286,
+      "compressed_bytes": 1845377
+    }
+  ]
+}

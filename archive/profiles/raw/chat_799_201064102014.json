@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_799_201064102014",
+  "baseline_sha256": "9407d8f6a6ac46f32bbb075944cd177bab1ffec343c98be78448c237ef10ee64",
+  "immutable_raw": {
+    "chat_row_id": 799,
+    "canonical_jid": "201064102014@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 114,
+      "raw_count": 16
+    },
+    "messages": [
+      {
+        "msg_id": 22181,
+        "from_me": false,
+        "timestamp": 1689437130000,
+        "text_data": "بكام"
+      },
+      {
+        "msg_id": 22182,
+        "from_me": true,
+        "timestamp": 1689437130000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 22273,
+        "from_me": true,
+        "timestamp": 1689437758000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 22274,
+        "from_me": false,
+        "timestamp": 1689437792000,
+        "text_data": "Ps4"
+      },
+      {
+        "msg_id": 22284,
+        "from_me": true,
+        "timestamp": 1689437877000,
+        "text_data": "٢٥ جيم بي ١٢٥\n\n٣٠ جيم بي ١٥٠"
+      },
+      {
+        "msg_id": 22286,
+        "from_me": true,
+        "timestamp": 1689437881000,
+        "text_data": "فاضي"
+      },
+      {
+        "msg_id": 22287,
+        "from_me": true,
+        "timestamp": 1689437885000,
+        "text_data": "انهارده"
+      },
+      {
+        "msg_id": 22288,
+        "from_me": true,
+        "timestamp": 1689437889000,
+        "text_data": "اليوم كله"
+      },
+      {
+        "msg_id": 22290,
+        "from_me": false,
+        "timestamp": 1689437896000,
+        "text_data": "دلوقتي لا لما افضى هبعتلك"
+      },
+      {
+        "msg_id": 22296,
+        "from_me": true,
+        "timestamp": 1689437922000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 259254,
+        "from_me": false,
+        "timestamp": 1704415611000,
+        "text_data": "307 snipe"
+      },
+      {
+        "msg_id": 259255,
+        "from_me": true,
+        "timestamp": 1704415611000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://shahd-store-fc-24.pp.ua/ 👑🆔 اسرع و احسن ::::::   ~~~                 ✖️✖️✖️✖️✖️✖️  الموقع الجديد بحث جوجل اكتب ✖️✖️✖️✖️:   ( shahd store fc 24 )   🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥لو عاوز تبيع كوينز #Coins : : اقل كميه 500K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 259259,
+        "from_me": true,
+        "timestamp": 1704415758000,
+        "text_data": "‎من اول مليون\n‎سعر مليون 1800\"\" \n‎خلال 24 ساعه\n✖️✖️✖️\n‎من اول 500 الف \n‎سعر مليون 1650\n‎خلال 24 ساعة\n✖️✖️✖️\n \nمن اول 100 الف \n‎سعر مليون 1600\n‎خلال 24 ساعه    \n\n \n✖️✖️✖️\n \n \n✖️✖️✖️\n‎و متاح ايضاً فلوس بعد نقل ع طول\n‎متاح \n‎ارقام كاش كل شبكات  \n‎آنستا باي\nUsdt"
+      },
+      {
+        "msg_id": 259260,
+        "from_me": true,
+        "timestamp": 1704415762000,
+        "text_data": "جاهز امتي"
+      },
+      {
+        "msg_id": 259267,
+        "from_me": false,
+        "timestamp": 1704415814000,
+        "text_data": "بس كده مش اعلى سعر انا ببيع السنايب أي كميه ب 1800"
+      },
+      {
+        "msg_id": 259282,
+        "from_me": true,
+        "timestamp": 1704416175000,
+        "text_data": "من متاجر"
+      }
+    ]
+  },
+  "append_only_events": []
+}

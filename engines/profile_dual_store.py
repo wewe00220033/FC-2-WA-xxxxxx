@@ -1,0 +1,556 @@
+# -*- coding: utf-8 -*-
+"""Dual Customer/Chat Profile Store (File 1 Immutable Raw + File 2 Mutable Smart Profile) & Cross-Identity Anti-Fraud Graph."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+import sqlite3
+from typing import Any
+
+from engines.store import atomic_write_json, atomic_write_text, load_settings, now_iso, read_json, resolve_cfg_path
+from guards.public_repo_sanitizer import sanitize_public_text
+
+_SAFE_IDENTITY_RULES = frozenset({"citation_tag", "national_id", "token"})
+
+_PHONE_RE = re.compile(r"(?:\+?2?01[0125]\d{8}|\b\d{10,13}\b)")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_BOYCOTT_RE = re.compile(r"(?:مقاطع[ةه]|قاطع|بتوع\s*المقاطع|ضد\s*التجار|تشويه|افترا|حزب)", re.I)
+_MANIPULATION_RE = re.compile(r"(?:صاحبي|صحبي|اخويا|رقمي\s+التاني|رقم\s+تاني|محفظتي\s+التانية|معايا\s+حساب|مسح|اتصفر)", re.I)
+_PLATFORM_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("PS5", ("ps5", "بلايستيشن 5", "فايف")),
+    ("PS4", ("ps4", "بلايستيشن 4")),
+    ("PlayStation", ("ps", "بلايستيشن", "سوني")),
+    ("Xbox", ("xbox", "اكس بوكس", "اكسبوكس")),
+    ("PC", ("pc", "بي سي", "origin", "steam", "ويب اب", "web app")),
+)
+_PAYMENT_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Vodafone Cash", ("فودافون", "vf", "vodafone")),
+    ("InstaPay", ("انستا", "انستاباي", "instapay")),
+    ("Telda", ("تيلدا", "telda")),
+    ("Binance / USDT", ("usdt", "binance", "باينانس", "كريبتو")),
+    ("Etisalat Cash", ("اتصالات",)),
+    ("Orange Cash", ("اورنج",)),
+    ("Bank Transfer", ("بنك", "حساب بنكي", "بنكي")),
+)
+_GOV_LIST = (
+    "القاهرة", "الجيزة", "الاسكندرية", "الإسكندرية", "الدقهلية", "المنصورة", "الشرقية",
+    "الغربية", "طنطا", "المنوفية", "القليوبية", "البحيرة", "الفيوم", "بني سويف",
+    "المنيا", "اسيوط", "أسيوط", "سوهاج", "قنا", "الاقصر", "الأقصر", "اسوان", "أسوان",
+    "بورسعيد", "السويس", "الاسماعيلية", "الإسماعيلية", "دمياط", "كفر الشيخ",
+)
+
+
+def _strip_hard_secrets(text: str) -> str:
+    """Keep business numbers/prices/phones/emails intact while scrubbing live API keys and 14-digit National IDs."""
+    cleaned, _ = sanitize_public_text(text or "", rules=_SAFE_IDENTITY_RULES)
+    return cleaned
+
+
+def _profile_dir(root_path: pathlib.Path, settings: dict[str, Any]) -> pathlib.Path:
+    if "dual_profiles_dir" in settings.get("paths", {}):
+        return resolve_cfg_path(root_path, settings, "dual_profiles_dir")
+    return root_path / "archive" / "profiles"
+
+
+def _normalize_phone(raw: str) -> str:
+    digits = re.sub(r"\D+", "", raw or "")
+    if digits.startswith("20") and len(digits) == 12:
+        digits = "0" + digits[2:]
+    elif digits.startswith("1") and len(digits) == 10:
+        digits = "0" + digits
+    return digits
+
+
+def _safe_key(canonical_jid: str, chat_row_id: int) -> str:
+    base = re.sub(r"[^A-Za-z0-9._-]+", "_", (canonical_jid or f"chat_{chat_row_id}").split("@")[0]).strip("_")
+    return f"chat_{int(chat_row_id)}_{base}" if base else f"chat_{int(chat_row_id)}"
+
+
+def _sha256_json(obj: Any) -> str:
+    raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def ensure_immutable_raw_profile(
+    root: str | pathlib.Path,
+    *,
+    profile_key: str,
+    chat_row_id: int,
+    canonical_jid: str,
+    raw_messages: list[dict[str, Any]],
+    source_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """
+    Create File 1 (Immutable Raw Profile) once and NEVER allow mutating/deleting baseline raw records.
+    If called again with newer messages only, records them strictly into `append_only_events`.
+    """
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    raw_dir = _profile_dir(root_path, settings) / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = raw_dir / f"{profile_key}.json"
+
+    safe_msgs = [
+        {
+            "msg_id": int(m.get("msg_id", 0)),
+            "from_me": bool(m.get("from_me", False)),
+            "timestamp": int(m.get("timestamp", 0)),
+            "text_data": _strip_hard_secrets(str(m.get("text_data") or "")),
+        }
+        for m in raw_messages
+    ]
+
+    if not raw_path.is_file():
+        baseline = {
+            "chat_row_id": int(chat_row_id),
+            "canonical_jid": str(canonical_jid),
+            "created_at": now_iso(),
+            "source_meta": dict(source_meta or {}),
+            "messages": safe_msgs,
+        }
+        doc = {
+            "schema_version": "1.0",
+            "file_role": "immutable_raw_file_1",
+            "immutable": True,
+            "allow_delete": False,
+            "profile_key": profile_key,
+            "baseline_sha256": _sha256_json(baseline),
+            "immutable_raw": baseline,
+            "append_only_events": [],
+        }
+        atomic_write_json(raw_path, doc)
+        return {"action": "created", "path": raw_path.as_posix(), "baseline_sha256": doc["baseline_sha256"]}
+
+    existing = read_json(raw_path, default={})
+    base_ids = {(int(m.get("msg_id", 0)), int(m.get("timestamp", 0))) for m in (existing.get("immutable_raw") or {}).get("messages", [])}
+    seen_app = {(int(m.get("msg_id", 0)), int(m.get("timestamp", 0))) for m in existing.get("append_only_events", [])}
+    new_items = [m for m in safe_msgs if (m["msg_id"], m["timestamp"]) not in base_ids and (m["msg_id"], m["timestamp"]) not in seen_app]
+    if not new_items:
+        return {"action": "immutable_locked_no_change", "path": raw_path.as_posix(), "baseline_sha256": existing.get("baseline_sha256", "")}
+
+    appended = list(existing.get("append_only_events") or [])
+    for item in new_items:
+        appended.append({**item, "recorded_at": now_iso(), "event_sha256": _sha256_json(item)})
+    # Never alter `immutable_raw` or `baseline_sha256`
+    existing["append_only_events"] = appended
+    atomic_write_json(raw_path, existing)
+    return {"action": "appended_only", "appended_count": len(new_items), "path": raw_path.as_posix(), "baseline_sha256": existing.get("baseline_sha256", "")}
+
+
+def attempt_mutate_raw_profile(root: str | pathlib.Path, *, profile_key: str) -> dict[str, Any]:
+    """Explicit guard API: refuses in-place edits or deletions of File 1 (Immutable Raw)."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    raw_path = _profile_dir(root_path, settings) / "raw" / f"{profile_key}.json"
+    return {
+        "allowed": False,
+        "reason": "IMMUTABLE_RAW_FILE_1_LOCKED",
+        "path": raw_path.as_posix(),
+        "exists": raw_path.is_file(),
+    }
+
+
+def _extract_profile_features(
+    *,
+    canonical_jid: str,
+    raw_texts: list[str],
+    nicknames: list[str],
+    ai_organized: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    joined = "\n".join(raw_texts + nicknames)
+    lower_j = joined.lower()
+
+    platforms: list[str] = []
+    for p_name, kws in _PLATFORM_HINTS:
+        if any(kw in lower_j for kw in kws) and p_name not in platforms:
+            platforms.append(p_name)
+
+    payments: list[str] = []
+    for pm_name, kws in _PAYMENT_HINTS:
+        if any(kw in lower_j for kw in kws) and pm_name not in payments:
+            payments.append(pm_name)
+
+    gov = ""
+    for g in _GOV_LIST:
+        if g in joined:
+            gov = g
+            break
+
+    phones: list[str] = []
+    jid_num = canonical_jid.split("@")[0] if "@s.whatsapp.net" in canonical_jid else ""
+    if jid_num:
+        np = _normalize_phone(jid_num)
+        if np:
+            phones.append(np)
+    for m in _PHONE_RE.findall(joined):
+        np = _normalize_phone(m)
+        if np and np not in phones:
+            phones.append(np)
+
+    emails = sorted({e.lower() for e in _EMAIL_RE.findall(joined)})
+    risk_flags: list[str] = []
+    if _BOYCOTT_RE.search(joined):
+        risk_flags.append("boycott_signal")
+    if _MANIPULATION_RE.search(joined):
+        risk_flags.append("multi_account_or_referral_claim")
+
+    org_inner = (ai_organized or {}).get("organized") if isinstance(ai_organized, dict) and "organized" in ai_organized else (ai_organized or {})
+    if isinstance(org_inner, dict):
+        for p in org_inner.get("platforms") or []:
+            if str(p) and str(p) not in platforms:
+                platforms.append(str(p))
+        for pm in org_inner.get("payment_methods") or []:
+            if str(pm) and str(pm) not in payments:
+                payments.append(str(pm))
+
+    role_guess = str((org_inner or {}).get("role_guess") or "general")
+    if "boycott_signal" in risk_flags and role_guess == "general":
+        role_guess = "boycott_suspect"
+
+    return {
+        "platforms": platforms,
+        "payment_methods": payments,
+        "governorate": gov,
+        "phones": phones[:20],
+        "emails": emails[:20],
+        "risk_flags": risk_flags,
+        "role_classification": role_guess,
+        "summary_ar": _strip_hard_secrets(str((org_inner or {}).get("summary_ar") or "")),
+    }
+
+
+def upsert_smart_profile(
+    root: str | pathlib.Path,
+    *,
+    profile_key: str,
+    updates: dict[str, Any],
+    overwrite_editable: bool = False,
+) -> dict[str, Any]:
+    """Create or update File 2 (Mutable Smart Profile .json + .md) without ever touching File 1 Raw."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    smart_dir = _profile_dir(root_path, settings) / "smart"
+    smart_dir.mkdir(parents=True, exist_ok=True)
+    j_path = smart_dir / f"{profile_key}.json"
+    m_path = smart_dir / f"{profile_key}.md"
+
+    existing = read_json(j_path, default={}) if j_path.is_file() else {}
+    notes = existing.get("editable_notes") or []
+    if updates.get("add_note"):
+        notes = [*notes, {"timestamp": now_iso(), "note": _strip_hard_secrets(str(updates["add_note"]))}][-30:]
+
+    merged: dict[str, Any] = {
+        "schema_version": "1.0",
+        "file_role": "mutable_smart_profile_file_2",
+        "immutable": False,
+        "profile_key": profile_key,
+        "linked_raw_file": f"../raw/{profile_key}.json",
+        "created_at": existing.get("created_at") or now_iso(),
+        "updated_at": now_iso(),
+        "chat_row_id": int(updates.get("chat_row_id", existing.get("chat_row_id", 0))),
+        "canonical_jid": str(updates.get("canonical_jid", existing.get("canonical_jid", ""))),
+        "whatsapp_nicknames": sorted({*(existing.get("whatsapp_nicknames") or []), *(updates.get("whatsapp_nicknames") or [])}),
+        "role_classification": str(
+            updates.get("role_classification")
+            if (overwrite_editable or not existing.get("role_classification") or existing.get("role_classification") == "general")
+            else existing.get("role_classification")
+        ),
+        "platforms": sorted({*(existing.get("platforms") or []), *(updates.get("platforms") or [])}),
+        "payment_methods": sorted({*(existing.get("payment_methods") or []), *(updates.get("payment_methods") or [])}),
+        "governorate": str(updates.get("governorate") or existing.get("governorate") or ""),
+        "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
+        "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
+        "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
+        "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
+        "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
+        "summary_ar": str(updates.get("summary_ar") or existing.get("summary_ar") or ""),
+        "editable_notes": notes,
+    }
+    atomic_write_json(j_path, merged)
+
+    md_lines = [
+        f"# بروفايل ذكي (ملف 2 قابل للتعديل): `{profile_key}`",
+        "",
+        f"- **ملف الخام المحمي (ملف 1):** `archive/profiles/raw/{profile_key}.json`",
+        f"- **التصنيف:** `{merged['role_classification']}` | **VIP:** `{merged['vip_tier']}`",
+        f"- **الألقاب على واتساب:** `{', '.join(merged['whatsapp_nicknames']) or '-'}`",
+        f"- **المنصات:** `{', '.join(merged['platforms']) or '-'}` | **المحافظة:** `{merged['governorate'] or '-'}`",
+        f"- **وسائل الدفع:** `{', '.join(merged['payment_methods']) or '-'}`",
+        f"- **الأرقام المرصودة:** `{', '.join(merged['phones']) or '-'}`",
+        f"- **إيميلات مذكورة:** `{', '.join(merged['emails']) or '-'}`",
+        f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(merged['risk_flags']) or 'سليم'}`",
+        f"- **ملخص السياق:** {merged['summary_ar'] or '-'}",
+        "",
+    ]
+    atomic_write_text(m_path, "\n".join(md_lines))
+    return merged
+
+
+def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
+    """Build fast cross-profile lookup index for phones, emails, nicknames, and boycott risk flags."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pdir = _profile_dir(root_path, settings)
+    smart_dir = pdir / "smart"
+    by_phone: dict[str, list[str]] = {}
+    by_email: dict[str, list[str]] = {}
+    by_nick: dict[str, list[str]] = {}
+    boycott_keys: list[str] = []
+    total = 0
+
+    if smart_dir.is_dir():
+        for fp in sorted(smart_dir.glob("*.json")):
+            total += 1
+            data = read_json(fp, default={})
+            pk = str(data.get("profile_key") or fp.stem)
+            for ph in data.get("phones") or []:
+                np = _normalize_phone(str(ph))
+                if np:
+                    by_phone.setdefault(np, []).append(pk)
+            for em in data.get("emails") or []:
+                by_email.setdefault(str(em).lower(), []).append(pk)
+            for nk in data.get("whatsapp_nicknames") or []:
+                n_low = str(nk).strip().lower()
+                if n_low:
+                    by_nick.setdefault(n_low, []).append(pk)
+            if "boycott_signal" in (data.get("risk_flags") or []):
+                boycott_keys.append(pk)
+
+    index = {
+        "updated_at": now_iso(),
+        "profiles_total": total,
+        "phones_count": len(by_phone),
+        "emails_count": len(by_email),
+        "boycott_profiles": boycott_keys,
+        "by_phone": by_phone,
+        "by_email": by_email,
+        "by_nickname": by_nick,
+    }
+    atomic_write_json(pdir / "identity_index.json", index)
+    return index
+
+
+def compare_profiles(root: str | pathlib.Path, key_a: str, key_b: str) -> dict[str, Any]:
+    """Compare two File-2 Smart Profiles for shared identities, phones, platforms, and fraud cues."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    smart_dir = _profile_dir(root_path, settings) / "smart"
+    pa = read_json(smart_dir / f"{key_a}.json", default={})
+    pb = read_json(smart_dir / f"{key_b}.json", default={})
+    if not pa or not pb:
+        return {"ok": False, "reason": "profile_not_found", "found_a": bool(pa), "found_b": bool(pb)}
+    shared_phones = sorted(set(pa.get("phones") or []) & set(pb.get("phones") or []))
+    shared_emails = sorted(set(pa.get("emails") or []) & set(pb.get("emails") or []))
+    shared_plats = sorted(set(pa.get("platforms") or []) & set(pb.get("platforms") or []))
+    same_owner_likely = bool(shared_phones or shared_emails)
+    return {
+        "ok": True,
+        "key_a": key_a,
+        "key_b": key_b,
+        "same_owner_likely": same_owner_likely,
+        "shared_phones": shared_phones,
+        "shared_emails": shared_emails,
+        "shared_platforms": shared_plats,
+        "risk_a": pa.get("risk_flags") or [],
+        "risk_b": pb.get("risk_flags") or [],
+        "roles": {key_a: pa.get("role_classification"), key_b: pb.get("role_classification")},
+    }
+
+
+def investigate_identity_claim(
+    root: str | pathlib.Path,
+    *,
+    phone: str = "",
+    email: str = "",
+    username: str = "",
+    text_claim: str = "",
+) -> dict[str, Any]:
+    """
+    Cross-reference a secondary phone, friend claim, email, or username against all stored
+    immutable/smart profiles and optional read-only pipeline FTS5 history to detect manipulation or boycott ties.
+    """
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pdir = _profile_dir(root_path, settings)
+    idx_path = pdir / "identity_index.json"
+    idx = read_json(idx_path, default=None) or rebuild_identity_index(root_path)
+
+    query_text = " ".join(x for x in (phone, email, username, text_claim) if x).strip()
+    candidate_phones = {_normalize_phone(p) for p in ([phone] + _PHONE_RE.findall(query_text)) if _normalize_phone(p)}
+    candidate_emails = {e.lower() for e in ([email] + _EMAIL_RE.findall(query_text)) if e and "@" in e}
+    candidate_nicks = {username.strip().lower()} if username.strip() else set()
+
+    matched_keys: set[str] = set()
+    match_reasons: list[dict[str, str]] = []
+    for ph in sorted(candidate_phones):
+        for pk in (idx.get("by_phone") or {}).get(ph, []):
+            matched_keys.add(pk)
+            match_reasons.append({"type": "phone_match", "value": ph, "profile_key": pk})
+    for em in sorted(candidate_emails):
+        for pk in (idx.get("by_email") or {}).get(em, []):
+            matched_keys.add(pk)
+            match_reasons.append({"type": "email_match", "value": em, "profile_key": pk})
+    for nk, pks in (idx.get("by_nickname") or {}).items():
+        if any(cn in nk or nk in cn for cn in candidate_nicks):
+            for pk in pks:
+                matched_keys.add(pk)
+                match_reasons.append({"type": "nickname_match", "value": nk, "profile_key": pk})
+
+    matched_profiles: list[dict[str, Any]] = []
+    risk_summary: set[str] = set()
+    for pk in sorted(matched_keys):
+        prof = read_json(pdir / "smart" / f"{pk}.json", default={})
+        if prof:
+            for rf in prof.get("risk_flags") or []:
+                risk_summary.add(str(rf))
+            matched_profiles.append(
+                {
+                    "profile_key": pk,
+                    "role": prof.get("role_classification"),
+                    "platforms": prof.get("platforms"),
+                    "risk_flags": prof.get("risk_flags"),
+                    "summary_ar": str(prof.get("summary_ar") or "")[:200],
+                }
+            )
+
+    if _BOYCOTT_RE.search(query_text):
+        risk_summary.add("boycott_signal")
+    if len(candidate_phones) > 1 or _MANIPULATION_RE.search(query_text):
+        risk_summary.add("multi_number_or_referral_claim")
+
+    verdict = "clear"
+    if "boycott_signal" in risk_summary:
+        verdict = "high_risk_boycott_affiliation"
+    elif "multi_account_or_referral_claim" in risk_summary or len(matched_profiles) > 1:
+        verdict = "review_cross_linked_identity"
+    elif matched_profiles:
+        verdict = "known_profile_linked"
+
+    return {
+        "verdict": verdict,
+        "risk_flags": sorted(risk_summary),
+        "matched_profiles": matched_profiles,
+        "match_reasons": match_reasons,
+        "searched_phones": sorted(candidate_phones),
+        "searched_emails": sorted(candidate_emails),
+    }
+
+
+def sync_dual_profiles_from_db(
+    root: str | pathlib.Path,
+    *,
+    limit: int = 50,
+    only_ai_done: bool = True,
+) -> dict[str, Any]:
+    """
+    Create/update File 1 (Immutable Raw) + File 2 (Smart Profile) from read-only pipeline.db + msgstore.db + wa.db
+    without acquiring any write locks on pipeline.db (safe while external organizer runs concurrently).
+    """
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if not pipe_db.is_file():
+        return {"ok": False, "reason": "pipeline_db_missing", "synced": 0}
+
+    ext_w4b = resolve_cfg_path(root_path, settings, "extracted_dir") / "w4b" / "decrypted"
+    msg_db = ext_w4b / "msgstore.db"
+
+    p_con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+    p_con.row_factory = sqlite3.Row
+    m_con = sqlite3.connect(f"file:{msg_db.as_posix()}?mode=ro", uri=True) if msg_db.is_file() else None
+    created_raw = 0
+    updated_smart = 0
+    synced_keys: list[str] = []
+
+    try:
+        where_ai = "WHERE m.ai_organized_json LIKE '%\"status\": \"done\"%'" if only_ai_done else ""
+        rows = p_con.execute(
+            f"""
+            SELECT m.seq_num, m.chat_row_id, m.canonical_jid, m.raw_count, m.summary_text, m.ai_organized_json
+            FROM chat_memories m
+            {where_ai}
+            ORDER BY m.seq_num ASC
+            LIMIT ?
+            """,
+            (max(1, int(limit)),),
+        ).fetchall()
+
+        for r in rows:
+            cid = int(r["chat_row_id"])
+            jid = str(r["canonical_jid"] or f"chat_{cid}")
+            pk = _safe_key(jid, cid)
+            ai_obj = None
+            if r["ai_organized_json"]:
+                try:
+                    ai_obj = json.loads(str(r["ai_organized_json"]))
+                except Exception:
+                    ai_obj = None
+
+            raw_msgs: list[dict[str, Any]] = []
+            nicknames: list[str] = []
+            if m_con is not None:
+                try:
+                    m_rows = m_con.execute(
+                        "SELECT _id, from_me, timestamp, text_data FROM message WHERE chat_row_id = ? ORDER BY timestamp ASC, _id ASC LIMIT 400",
+                        (cid,),
+                    ).fetchall()
+                    raw_msgs = [
+                        {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
+                        for mr in m_rows
+                        if mr[3]
+                    ]
+                    subj_row = m_con.execute("SELECT subject FROM chat WHERE _id = ?", (cid,)).fetchone()
+                    if subj_row and subj_row[0]:
+                        nicknames.append(str(subj_row[0]))
+                except sqlite3.Error:
+                    raw_msgs = []
+            if not raw_msgs:
+                raw_msgs = [{"msg_id": 0, "from_me": False, "timestamp": 0, "text_data": str(r["summary_text"] or "")}]
+
+            raw_res = ensure_immutable_raw_profile(
+                root_path,
+                profile_key=pk,
+                chat_row_id=cid,
+                canonical_jid=jid,
+                raw_messages=raw_msgs,
+                source_meta={"seq_num": int(r["seq_num"]), "raw_count": int(r["raw_count"] or 0)},
+            )
+            if raw_res.get("action") == "created":
+                created_raw += 1
+
+            feats = _extract_profile_features(
+                canonical_jid=jid,
+                raw_texts=[m["text_data"] for m in raw_msgs],
+                nicknames=nicknames,
+                ai_organized=ai_obj,
+            )
+            upsert_smart_profile(
+                root_path,
+                profile_key=pk,
+                updates={
+                    "chat_row_id": cid,
+                    "canonical_jid": jid,
+                    "whatsapp_nicknames": nicknames,
+                    "interactions_count": int(r["raw_count"] or len(raw_msgs)),
+                    **feats,
+                },
+            )
+            updated_smart += 1
+            synced_keys.append(pk)
+    finally:
+        if m_con is not None:
+            m_con.close()
+        p_con.close()
+
+    idx = rebuild_identity_index(root_path)
+    return {
+        "ok": True,
+        "synced": len(synced_keys),
+        "raw_created": created_raw,
+        "smart_updated": updated_smart,
+        "profiles_total": idx["profiles_total"],
+        "boycott_flagged": len(idx["boycott_profiles"]),
+    }

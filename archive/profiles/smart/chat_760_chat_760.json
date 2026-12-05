@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_760_chat_760",
+  "linked_raw_file": "../raw/chat_760_chat_760.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 760,
+  "canonical_jid": "chat_760",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [
+    "7maniii70@gmail.com",
+    "ama.43080@gmail.com"
+  ],
+  "interactions_count": 1694,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور على تنسيق طلبات رانك وتشكيلات للعبة، مع نقاش عن الحساب ووقت إرساله وتسوية مستحقات حصل فيها لخبطة. بعد كده ظهر عرض لاستثمار أموال بعائد دوري، بالتوازي مع محاولات تسجيل دخول لحساب Xbox/EA وطلب الوصول لكود التحقق من البريد. مفيش تأكيد واضح على إتمام تحويل أو تسليم نهائي.",
+  "editable_notes": []
+}

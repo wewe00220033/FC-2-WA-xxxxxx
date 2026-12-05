@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_797_201154503576",
+  "linked_raw_file": "../raw/chat_797_201154503576.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 797,
+  "canonical_jid": "201154503576@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01154503576"
+  ],
+  "emails": [],
+  "interactions_count": 38,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عن شراء كوينز من عميل، مع استفسارات عن المنصة وفتح الماركت والكمية، وشرح خيارَي النقل الفوري والمتأخر. الردود فيها تكرار وتضارب في معلومات التسعير، وانتهت بطلب بيانات دخول وأكواد تحقق، وده يعرّض أمان الحساب للخطر.",
+  "editable_notes": []
+}

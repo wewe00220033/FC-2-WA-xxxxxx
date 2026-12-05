@@ -1,0 +1,1952 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_749_chat_749",
+  "baseline_sha256": "22b10268783dd016a32205cd9fe89d91e8b774e994c1d4e107de00b825fb1483",
+  "immutable_raw": {
+    "chat_row_id": 749,
+    "canonical_jid": "chat_749",
+    "created_at": "2026-12-05T02:32:13+02:00",
+    "source_meta": {
+      "seq_num": 41,
+      "raw_count": 602
+    },
+    "messages": [
+      {
+        "msg_id": 6225,
+        "from_me": true,
+        "timestamp": 1687794306000,
+        "text_data": "وو"
+      },
+      {
+        "msg_id": 6668,
+        "from_me": true,
+        "timestamp": 1687903105000,
+        "text_data": "ج"
+      },
+      {
+        "msg_id": 9560,
+        "from_me": false,
+        "timestamp": 1688228258000,
+        "text_data": "Kfkdj"
+      },
+      {
+        "msg_id": 9561,
+        "from_me": true,
+        "timestamp": 1688228259000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 9562,
+        "from_me": false,
+        "timestamp": 1688228267000,
+        "text_data": "Hhhh"
+      },
+      {
+        "msg_id": 9563,
+        "from_me": false,
+        "timestamp": 1688228273000,
+        "text_data": "Guuuu"
+      },
+      {
+        "msg_id": 9564,
+        "from_me": false,
+        "timestamp": 1688228296000,
+        "text_data": "Jjsjs"
+      },
+      {
+        "msg_id": 9565,
+        "from_me": false,
+        "timestamp": 1688228311000,
+        "text_data": "Bbkkk"
+      },
+      {
+        "msg_id": 9566,
+        "from_me": false,
+        "timestamp": 1688229013000,
+        "text_data": "H"
+      },
+      {
+        "msg_id": 9567,
+        "from_me": true,
+        "timestamp": 1688229082000,
+        "text_data": "بل"
+      },
+      {
+        "msg_id": 9568,
+        "from_me": false,
+        "timestamp": 1688229092000,
+        "text_data": "Fb"
+      },
+      {
+        "msg_id": 9639,
+        "from_me": false,
+        "timestamp": 1688239682000,
+        "text_data": "B"
+      },
+      {
+        "msg_id": 14393,
+        "from_me": false,
+        "timestamp": 1688725558000,
+        "text_data": "شهد بقولك متخليش حد يفتح جوايز"
+      },
+      {
+        "msg_id": 17986,
+        "from_me": false,
+        "timestamp": 1688901601000,
+        "text_data": "شهد رانك 1 مش عاوز زي اخر مره متجر مش هايدفع فلوس \nبالله عليكي اكدي عليه المهم رانك مش الوقت"
+      },
+      {
+        "msg_id": 19296,
+        "from_me": false,
+        "timestamp": 1689001435000,
+        "text_data": "حاضر والله قربت اخلصهم"
+      },
+      {
+        "msg_id": 19299,
+        "from_me": false,
+        "timestamp": 1689001479000,
+        "text_data": "شهد بالله عليكي مش كل ده"
+      },
+      {
+        "msg_id": 19449,
+        "from_me": false,
+        "timestamp": 1689022092000,
+        "text_data": "ها شهد بداء"
+      },
+      {
+        "msg_id": 19545,
+        "from_me": false,
+        "timestamp": 1689036218000,
+        "text_data": "شهد يخلص امتي ؟"
+      },
+      {
+        "msg_id": 19694,
+        "from_me": true,
+        "timestamp": 1689049894000,
+        "text_data": "د"
+      },
+      {
+        "msg_id": 19695,
+        "from_me": false,
+        "timestamp": 1689049901000,
+        "text_data": "د"
+      },
+      {
+        "msg_id": 19711,
+        "from_me": false,
+        "timestamp": 1689050282000,
+        "text_data": "ر"
+      },
+      {
+        "msg_id": 19712,
+        "from_me": true,
+        "timestamp": 1689050294000,
+        "text_data": "ر"
+      },
+      {
+        "msg_id": 19787,
+        "from_me": false,
+        "timestamp": 1689095915000,
+        "text_data": "ها شهد فين كود"
+      },
+      {
+        "msg_id": 19892,
+        "from_me": false,
+        "timestamp": 1689099506000,
+        "text_data": "خلاص يا شهد انتي تأخرتي كتير عليا شوفت حد خلاص شكراً"
+      },
+      {
+        "msg_id": 20117,
+        "from_me": false,
+        "timestamp": 1689108467000,
+        "text_data": "يا شهد فين طلبات اللي قولتي عليها عندي ناس فاضية"
+      },
+      {
+        "msg_id": 25912,
+        "from_me": false,
+        "timestamp": 1689737875000,
+        "text_data": "انتي ماقولتيش العب كوب او لا صحبي كان فاضي بكمل معاه غير كده بكمل نيوز\n و كمان اللي خلاني اتأخر عليكي شهد و الله مش مني حصلي كذا ظرف غصب عني"
+      },
+      {
+        "msg_id": 25913,
+        "from_me": false,
+        "timestamp": 1689737940000,
+        "text_data": "وعادي برضو شوفي صاحب اكونت عاوز كام ابعتلك\nلكن والله انا معرفش اني العب ليوحدي\nوانا متأسف بجد"
+      },
+      {
+        "msg_id": 26320,
+        "from_me": true,
+        "timestamp": 1689859403000,
+        "text_data": "🏟️"
+      },
+      {
+        "msg_id": 28551,
+        "from_me": false,
+        "timestamp": 1689961907000,
+        "text_data": "بسبب النور لما قولتي يخلص العصر مش ذنبي"
+      },
+      {
+        "msg_id": 29557,
+        "from_me": false,
+        "timestamp": 1689992475000,
+        "text_data": "https://www.facebook.com/sherif.salah.56027?mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 30322,
+        "from_me": true,
+        "timestamp": 1690067166000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 30570,
+        "from_me": true,
+        "timestamp": 1690086481000,
+        "text_data": "01094591331"
+      },
+      {
+        "msg_id": 33083,
+        "from_me": false,
+        "timestamp": 1690504831000,
+        "text_data": "في حد دخل اكونت"
+      },
+      {
+        "msg_id": 36817,
+        "from_me": false,
+        "timestamp": 1691170826000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 40619,
+        "from_me": false,
+        "timestamp": 1692410056000,
+        "text_data": "ف"
+      },
+      {
+        "msg_id": 41267,
+        "from_me": false,
+        "timestamp": 1692632082000,
+        "text_data": "مساء الفل\nكان في فلتر  و قولت ان هو هيفجر الدنيا \nو وقت الفلتر ده اشتغل دلوقتي \nمش محتاج مزانيه ✅\nمش محتاج تول ✅\nمش محتاج تصنيب اصلا ✅\nتطلع ١٠٠الف ف ربع ساعه لو انت فاضي ✅\nيعني حرفيا تجمع حق فيفا الجديده النهارده ♥️👑\nالفلتر بكام ب ١٠٠ ج فقط 🔥🔥🤍\nلفت رأى حد من الشباب\n#Trusted_list"
+      },
+      {
+        "msg_id": 41427,
+        "from_me": false,
+        "timestamp": 1692673675000,
+        "text_data": "https://fb.watch/mzU0Mtuyql/?mibextid=cr9u03"
+      },
+      {
+        "msg_id": 41428,
+        "from_me": false,
+        "timestamp": 1692673757000,
+        "text_data": "https://fb.watch/mzU6CoH18E/?mibextid=cr9u03"
+      },
+      {
+        "msg_id": 41762,
+        "from_me": false,
+        "timestamp": 1692796133000,
+        "text_data": "Eyad Mohamed واتس.       +447576920963"
+      },
+      {
+        "msg_id": 41764,
+        "from_me": false,
+        "timestamp": 1692805076000,
+        "text_data": "حجز FC 24 متاح لل PC وال PS ☢️🔥\n\n📌For PC ( Steam - EA )\n\n🖥️ FC 24: Standard Edition - 1200 EGP. \n🖥️ FC 24: Ultimate Edition - 1600 EGP.\n______________________________________\n📌For PS ( Ps4 - Ps5 )\n\n🎮 Full Account - 2100 EGP. ( Standard )\n🎮 Full Account - 2500 EGP. ( Ultimate )\n\n🎮 Primary - 750 EGP. ( Standard )\n🎮 Primary - 950 EGP. ( Ultimate )\n\n🎮 Secondary - 600 EGP. ( Standard )\n🎮 Secondary - 750 EGP. ( Ultimate )\n\n- الاكونتات عليها اصدار Beta للPS و الPC يعني هتاخد الاكونت وتلعب علطول لحد م النسخة الرسمية تنزل ☢️\n\n- لو عندك Ps4 او Ps5 متنساش تسأل علي عروض البلس 🔥\n\n💳 طرق الدفع: فودافون كاش - إتصالات كاش - اورنچ كاش - وي باي - المحافظ البنكية - فيزا - إنستا باي."
+      },
+      {
+        "msg_id": 41765,
+        "from_me": false,
+        "timestamp": 1692807341000,
+        "text_data": "حجز FC 24 متاح لل PC وال PS ☢️🔥\n\n📌For PC ( Steam - EA )\n\n🖥️ FC 24: Standard Edition - 1470. ✅\n🖥️ FC 24: Ultimate Edition - 1950.✅\n______________________________\n📌For PS ( Ps4 - Ps5 )\n\n🎮 Full Account - 1900 EGP. ✅( Standard )\n🎮 Full Account - 2700 EGP. ✅( Ultimate )\n\n🎮 Primary - Ps 4 850 EGP.✅\n                       Ps 5 950 EGP.  ✅\n( Standard )\n🎮 Primary - Ps 4 950 EGP.✅\n                       Ps 5 1050 EGP.  ✅( Ultimate )\n\n🎮 Secondary - Ps 4 700EGP.✅\n                       Ps 5 700 EGP.  ✅( Standard )\n🎮 Secondary - Ps 4 1300EGP.✅\n                       Ps 5 1300 EGP.  ✅( Ultimate )\n______________________________\n📌For ( XBOX )\n🖥️ Xbox 24: Standard Edition - 2100.✅ \n🖥️ Xbox 24: Ultimate Edition - 2400.✅"
+      },
+      {
+        "msg_id": 43248,
+        "from_me": false,
+        "timestamp": 1693168172000,
+        "text_data": "انت مقولتش لو حابب انت داخل تقولو تعالى اشتغل معايا واجربك وبتاخد كام منها والاسكرينات واضحه يعني\n\nولو عل التقدير والاحترام .. انت  المفروض انك تكون عارف تقدير على احترام الغير واحترام زميل الشغل\n\nوانت عملت المشكله دي مش مره واحده لا مرتين كمان\n\n✅ انا مبتكلمش على الثقه احمد موثوق لكن طريقة تعامله مع الناس مفيهاش اي تقدير ✅"
+      },
+      {
+        "msg_id": 43278,
+        "from_me": false,
+        "timestamp": 1693169173000,
+        "text_data": "طيب هات اسكرين بالكلمتين دول معاك ومع الراجل\n\nياابني انت موضوع علاوي ده مفيهوش اي غلط مني اولا انت بعتلي اسكرين فيه شغل للعب الفوت وبتسالني ده مضمون قولتلك اه مضمون وانا قولتلك اه مضمون عل اساس الاسكرين والشغل اللي فيه اللي هو الفوت لكن انت متجيش بعد كده تبقا عاوز تشتري منو اكونت ومتجيش تسالني مضمون ولا بردو وتروح تتعامل معاه وينصب عليك وتقولي انا كنت ممكن اضرك في رزقك ! 😃 انا متعاملتش معاه ف اي حاجه تانيه غير الفوت واظن انت اتعاملت معاه ف الفوت ولقيتو مضمون\n\n✅ معايه سكرين اللي انت بعتو ✅"
+      },
+      {
+        "msg_id": 43300,
+        "from_me": false,
+        "timestamp": 1693170613000,
+        "text_data": "الريبات و الكوينز"
+      },
+      {
+        "msg_id": 43443,
+        "from_me": false,
+        "timestamp": 1693224258000,
+        "text_data": "( PS ).     100\nسعر مليون\nباي ناو"
+      },
+      {
+        "msg_id": 43444,
+        "from_me": false,
+        "timestamp": 1693224305000,
+        "text_data": "175.   Pc\nسعر مليون \nباي ناو"
+      },
+      {
+        "msg_id": 43526,
+        "from_me": false,
+        "timestamp": 1693235611000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر 2000 جنيه ✅  ( PS ) 4&5\n‎👑  اسعارنا : نسخه التميت سعر 2800 جنيه  ✅  ( PS ) 4&5\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر 2650 جنيه ✅  ( PS )  4&5\n ( PS )   ✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 43527,
+        "from_me": false,
+        "timestamp": 1693235612000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر 2000 جنيه ✅  ( PS ) 4,5\n‎👑  اسعارنا : نسخه التميت سعر 2800 جنيه  ✅  ( PS ) 4,5\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر 2650 جنيه ✅  ( PS )  4,5\n  \n🙈🙈🙈🙈🙈\n( Standard )\nPs5 primary 850\nPs4 primary 750\nPs4,5 secondary 650\n💙💙💙 \n(  Ultimate )\nPs5 primary 950\nPs4 primary 900\nSecondary ps4,5 1200\n\n✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 44047,
+        "from_me": false,
+        "timestamp": 1693334103000,
+        "text_data": "https://t.me/ShahdStore_Fc"
+      },
+      {
+        "msg_id": 44594,
+        "from_me": false,
+        "timestamp": 1693398970000,
+        "text_data": "‏انا اسمي شهد\nمعروفه الحمدلله علي فيسبوك \nلكن مش معروفه هنا في تويتر\nانا تخصصي فيفا\nلعب فوت\nبيع شراء كوينز ⁧‫\nاكونتات‬⁩ fc24 \n يعني كل ما يخص فيفا \nالمهم لما حد بيكلمني هنا في تويتر\n بيقولي ايه الضمان علشان محدش يعرفني \n## الحل ممكن حضرتك"
+      },
+      {
+        "msg_id": 44840,
+        "from_me": false,
+        "timestamp": 1693442735000,
+        "text_data": "https://www.facebook.com/MABekhitt?mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 44845,
+        "from_me": false,
+        "timestamp": 1693444910000,
+        "text_data": "https://x.com/thefigen_/status/1696894572612182204?s=46&t=vRGxlf1lRe-bX6xzh6HYKg"
+      },
+      {
+        "msg_id": 45279,
+        "from_me": false,
+        "timestamp": 1693656728000,
+        "text_data": "#سنايب 👑#ضمان_من_بان👑"
+      },
+      {
+        "msg_id": 46854,
+        "from_me": false,
+        "timestamp": 1693997319000,
+        "text_data": "**شروط الجيم شير**\n- ممنوع تغيير الإيميل أو الباسورد  او أي شئ في الاكونت \n- ممنوع بيع الاكونت او تبديله بدون اذن\n- ممنوع تغيير السكندري لبرايمري او العكس                                                     \nاي تجاوز بنسحب الاكونت بدون انذار"
+      },
+      {
+        "msg_id": 46855,
+        "from_me": false,
+        "timestamp": 1693997466000,
+        "text_data": "#تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅"
+      },
+      {
+        "msg_id": 48386,
+        "from_me": false,
+        "timestamp": 1694135917000,
+        "text_data": "https://www.facebook.com/groups/604419696821958/permalink/1396180797645840/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 48514,
+        "from_me": false,
+        "timestamp": 1694185930000,
+        "text_data": "https://www.facebook.com/groups/arabianfifacommunity/permalink/2616368968494357/?app=fbl"
+      },
+      {
+        "msg_id": 48515,
+        "from_me": false,
+        "timestamp": 1694186209000,
+        "text_data": "https://www.facebook.com/groups/arabianfifacommunity/permalink/2961644433966807/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 48516,
+        "from_me": false,
+        "timestamp": 1694186252000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 48517,
+        "from_me": false,
+        "timestamp": 1694186255000,
+        "text_data": "https://www.facebook.com/groups/604419696821958/permalink/1050287595568497/"
+      },
+      {
+        "msg_id": 48518,
+        "from_me": false,
+        "timestamp": 1694186302000,
+        "text_data": "https://www.facebook.com/groups/604419696821958/permalink/1391259274804659/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 48519,
+        "from_me": false,
+        "timestamp": 1694186304000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 48520,
+        "from_me": false,
+        "timestamp": 1694186609000,
+        "text_data": "https://www.facebook.com/groups/343399129400197/permalink/504443489962426/?app=fbl"
+      },
+      {
+        "msg_id": 48521,
+        "from_me": false,
+        "timestamp": 1694186635000,
+        "text_data": "https://www.facebook.com/groups/343399129400197/permalink/1548131852260246/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 48522,
+        "from_me": false,
+        "timestamp": 1694186638000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 48523,
+        "from_me": false,
+        "timestamp": 1694186661000,
+        "text_data": "https://www.facebook.com/groups/futheroes/permalink/1798648093891561/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 48738,
+        "from_me": false,
+        "timestamp": 1694267013000,
+        "text_data": "المطلوب ✅\n—————————————\n1- إنضم تليجرام \n#تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  \n#ابعت سكرين\n———————————\n2- انضمام واتساب \n #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅\n# ابعت سكرين \n———————————-\n3- اعمل اعجاب صفحة فيسبوك \nhttps://www.facebook.com/61550348340865/posts/pfbid0pjN9fXovQsvJzXUrJqi6Bov2HXhgANHXutxAYjDVAuV8YH21tdsHUrhVphxkVC2dl/?mibextid=cr9u03 ✅✅\n#ابعت سكرين \n————————————-\n\n4- صورة بطاقة شخصية ليك \nو لحد من درجة الاولي\nمثال\nدرجة الاولي — الاب او الام او الاخ ✅✅\n#ابعت صور الاصلي\n—————————————\n5- للتواصل فقط\nواتساب\nالشخصي\nhttps://wa.me/+2001094591331\n✅✅"
+      },
+      {
+        "msg_id": 48745,
+        "from_me": false,
+        "timestamp": 1694267738000,
+        "text_data": "**شروط الجيم شير**\n- ممنوع تغيير الإيميل أو الباسورد  او أي شئ في الاكونت \n- ممنوع بيع الاكونت او تبديله بدون اذن\n- ممنوع تغيير السكندري لبرايمري او العكس                                                     \nاي تجاوز بنسحب الاكونت بدون انذار"
+      },
+      {
+        "msg_id": 49162,
+        "from_me": false,
+        "timestamp": 1694299275000,
+        "text_data": "تفاصيل : الشغل \nالشغل يومياً\nمن 6 : 8 سعات\nفي اليوم\nراتب بظبط بين\nمن 2700 لي 2800"
+      },
+      {
+        "msg_id": 49278,
+        "from_me": false,
+        "timestamp": 1694309877000,
+        "text_data": "تفاصيل : الشغل ✅\n\nالشغل يومياً  ✅\n\nمن 6 : 8 سعات  ✅\n\nفي اليوم  ✅ \n\nراتب بظبط بين  ✅\n\nمن 2700 لي 2800  ✅"
+      },
+      {
+        "msg_id": 50244,
+        "from_me": false,
+        "timestamp": 1694398014000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS ) 4,5\nر.س 220 💵 .60\n‎👑  اسعارنا : نسخه التميت سعر  ✅  ( PS ) 4,5\nر.س 310  💵.  85\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS )  4,5\nر.س 290  💵  . 80\n\n‎👑  اسعارنا : نسخه التميت سعر ✅  ( PS )  4,5\n  ر.س 410  💵  . 115\n\n🙈🙈🙈🙈\n✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 50284,
+        "from_me": false,
+        "timestamp": 1694399078000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 53895,
+        "from_me": false,
+        "timestamp": 1694702747000,
+        "text_data": "https://www.facebook.com/groups/futheroes/permalink/1808929672863403/?mibextid=W9rl1R"
+      },
+      {
+        "msg_id": 54079,
+        "from_me": false,
+        "timestamp": 1694722822000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 54080,
+        "from_me": false,
+        "timestamp": 1694722824000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 54081,
+        "from_me": false,
+        "timestamp": 1694722829000,
+        "text_data": "https://chat.whatsapp.com/HTX0abwrSLVHeNXhLf15qj"
+      },
+      {
+        "msg_id": 54083,
+        "from_me": false,
+        "timestamp": 1694722864000,
+        "text_data": "رقم : 111111"
+      },
+      {
+        "msg_id": 54084,
+        "from_me": false,
+        "timestamp": 1694722871000,
+        "text_data": "ً\n\nً\nً"
+      },
+      {
+        "msg_id": 54087,
+        "from_me": false,
+        "timestamp": 1694722876000,
+        "text_data": "https://chat.whatsapp.com/FTV9353DgAb3PgHBLFMSyc"
+      },
+      {
+        "msg_id": 54089,
+        "from_me": false,
+        "timestamp": 1694722888000,
+        "text_data": "رقم : 222222"
+      },
+      {
+        "msg_id": 57989,
+        "from_me": false,
+        "timestamp": 1695040957000,
+        "text_data": "مبروك عليا 💙   #Trusted_List   بي المناسبه دي هاعمل عرض حلو جداً ع صفحتي EA FC 24 ف اول كومنت و كمان \nعاوزه ويب اب مفتوح فرست ميل  ( PS ) وكمان اعلي سعر ان شاء الله ——- صحيح كمان عاوزه ناس تلعب فوت منصه  ( PS ) عادي كل رنكات -1-2-3-4-5  ( PS ) عاوزه ناس كتيره كمان اعمل منشن لي صحابك اللي عندهم  ( PS )"
+      },
+      {
+        "msg_id": 57992,
+        "from_me": false,
+        "timestamp": 1695041081000,
+        "text_data": "مبروك عليا 💙   #Trusted_List   بي المناسبه دي هاعمل عرض حلو جداً ✅ ع صفحتي EA FC 24 ✅ ف اول كومنت  ✅ و كمان \nعاوزه ويب اب مفتوح فرست ميل  ( PS ) ✅ وكمان اعلي سعر ان شاء الله ✅ ——-  ✅ صحيح كمان عاوزه ناس تلعب فوت منصه  ( PS ) عادي كل رنكات -1-2-3-4-5  ( PS )  ✅ عاوزه ناس كتيره كمان اعمل منشن لي صحابك اللي عندهم  ( PS )\n———————————————————"
+      },
+      {
+        "msg_id": 58043,
+        "from_me": false,
+        "timestamp": 1695046793000,
+        "text_data": "نصاب  انت و صاحب بوست  \nلو عندك دليل\nان  pc ستاندر 800 و التميت 1300\nيبقي نصاب\nاو فيزا مضروبه\nلو عندك دليل نزلو انك مش نصاب\nمحدش يشتري وفلوسكو حرام ترموها كده\nاشتري. من   #Trusted_List او حد مضمون فعلاً"
+      },
+      {
+        "msg_id": 59101,
+        "from_me": false,
+        "timestamp": 1695073341000,
+        "text_data": "ابعتهم \nخلص \nاكتب تمممممم \nو اتصل هنا مره وآحده"
+      },
+      {
+        "msg_id": 59110,
+        "from_me": false,
+        "timestamp": 1695073395000,
+        "text_data": "ابعتهم \nخلص \nاكتب تمممممم \nو اتصل هنا مره وآحده"
+      },
+      {
+        "msg_id": 62113,
+        "from_me": false,
+        "timestamp": 1695166580000,
+        "text_data": "💵       💵        💵\n\nبلغي الشباب ان اي لاعب جي من طرفهم .. هياخدوا عليه ٢٠٠ج  مع اول مرتب على كل لاعب .. جايز يتشجعوا ويجيبوا صحابهم\n\n✅\n      ( PS )         ( PS )        ( PS )\n✅\n\nشرط\nيشتغل راتب شهري\nاول ما يقبض \nليك 200 ع شخص واحد"
+      },
+      {
+        "msg_id": 63073,
+        "from_me": false,
+        "timestamp": 1695226420000,
+        "text_data": "‎تفاصيل : الشغل \n\nرقم : 1 🆔\n\n‎الشغل يومياً  ✅\n\n‎💵       💵        💵\n\nبلغي الشباب ان اي لاعب جي من طرفهم .. هياخدوا عليه ٢٠٠ج  مع اول مرتب على كل لاعب .. جايز يتشجعوا ويجيبوا صحابهم\n\n✅\n      ( PS )         ( PS )        ( PS )\n✅\n\nشرط\nيشتغل راتب شهري\nاول ما يقبض \nليك 200 ع شخص واح 6 : 8 سعات  ✅\n\n‎مش متواصل : علي فترات عادي \nانت قسم يومك براحتك ✅\n\n‎في اليوم  ✅ \n\n‎راتب بظبط بين  ✅\n\n‎من 2700 لي 2800  ✅\n\n ( PS ) فقط    ✅\n————————————-\nرقم : 2 🆔\n\nالشغل  متاقاطع ✅\n\nعلي حسب وقتك\nوشغلك ✅\n\nتشتغل ايام فوت  ✅ الجمعة او ال السبت او الاحد 👍\n\nتشتغل ايام ديفجين رايفلز ✅ الاثنين و الثلاثاء و الأربعاء و الخميس 👍\n\nسعر ع حسب وقت سيزون وسعر سوق \nواكيد قبل ما تبدء نقولك سعر اللي تشتغل بي ✅\n\n ( PS )✅ Pc  ✅— XBOX ✅"
+      },
+      {
+        "msg_id": 63075,
+        "from_me": false,
+        "timestamp": 1695226468000,
+        "text_data": "‎تفاصيل : الشغل \n\nرقم : 1 🆔\n\n‎الشغل يومياً  ✅\n\n‎يومياً : 4 سعات  ✅\n\n‎مش متواصل : علي فترات عادي \nانت قسم يومك براحتك ✅\n\n‎في اليوم  ✅ \n\n‎راتب بظبط بين  ✅\n\n‎من 2700 لي 2800  ✅\n\n ( PS ) فقط    ✅\n————————————-\nرقم : 2 🆔\n\nالشغل  متاقاطع ✅\n\nعلي حسب وقتك\nوشغلك ✅\n\nتشتغل ايام فوت  ✅ الجمعة او ال السبت او الاحد 👍\n\nتشتغل ايام ديفجين رايفلز ✅ الاثنين و الثلاثاء و الأربعاء و الخميس 👍\n\nسعر ع حسب وقت سيزون وسعر سوق \nواكيد قبل ما تبدء نقولك سعر اللي تشتغل بي ✅\n\n ( PS )✅ Pc  ✅— XBOX ✅"
+      },
+      {
+        "msg_id": 64605,
+        "from_me": false,
+        "timestamp": 1695254850000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر 2100 جنيه ✅  ( PS ) 4,5\n‎👑  اسعارنا : نسخه التميت سعر 3000 جنيه  ✅  ( PS ) 4,5\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر 2650 جنيه ✅  ( PS )  4,5\n  \n🙈🙈🙈🙈🙈\n( Standard )\nPs5 primary 900\nPs4 primary 800\nPs4,5 secondary 700\n💙💙💙 \n(  Ultimate )\nPs5 primary 1000\nPs4 primary 950\nSecondary ps4,5 1250\n\n✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 64610,
+        "from_me": false,
+        "timestamp": 1695255050000,
+        "text_data": "1250\n800\n900\n800\n800\n800\n800\n900\n900"
+      },
+      {
+        "msg_id": 65431,
+        "from_me": false,
+        "timestamp": 1695267501000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر 2300 جنيه ✅  ( PS ) 4,5\n‎👑  اسعارنا : نسخه التميت سعر 3200 جنيه  ✅  ( PS ) 4,5\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر 2700 جنيه ✅  ( PS )  4,5\n  \n🙈🙈🙈🙈🙈\n( Standard )\nPs5 primary 1000\nPs4 primary 900\nPs4,5 secondary 800\n💙💙💙 \n(  Ultimate )\nPs5 primary 1100\nPs4 primary 1050\nSecondary ps4,5 1350\n\n✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 66705,
+        "from_me": false,
+        "timestamp": 1695317398000,
+        "text_data": "https://chat.whatsapp.com/FgAMT2wiEPkCeRJn3CYwpc"
+      },
+      {
+        "msg_id": 66942,
+        "from_me": false,
+        "timestamp": 1695322402000,
+        "text_data": "(Web app)\nmedowdr20042004@gmail.com\nAhmed2004\n(Email)\nmedowdr20042004@gmail.com\nahmed2004\n(Ps)\nmedowdr20042004@gmail.com\nahmed2004"
+      },
+      {
+        "msg_id": 67050,
+        "from_me": false,
+        "timestamp": 1695328043000,
+        "text_data": "fifs8nm@waterisgone.com\r\n\ndiva6600"
+      },
+      {
+        "msg_id": 67051,
+        "from_me": false,
+        "timestamp": 1695328080000,
+        "text_data": "s93js@waterisgone.com\n\nmiga1100"
+      },
+      {
+        "msg_id": 67052,
+        "from_me": false,
+        "timestamp": 1695328097000,
+        "text_data": "ds3jsw@waterisgone.com\t\n\nmiga1100"
+      },
+      {
+        "msg_id": 67107,
+        "from_me": false,
+        "timestamp": 1695331555000,
+        "text_data": "(Web app)\nmedowdr20042004@gmail.com\nASDasd12\n(Email)\nmedowdr20042004@gmail.com\nASDasd12_\n(Ps)\nmedowdr20042004@gmail.com\nASDasd12"
+      },
+      {
+        "msg_id": 67139,
+        "from_me": false,
+        "timestamp": 1695332340000,
+        "text_data": "F_fc3@outlook.com\n\nPw : \n\nfifa24fc\n\n23/8/2005\n\nStandard FC 24 Full"
+      },
+      {
+        "msg_id": 67140,
+        "from_me": false,
+        "timestamp": 1695332360000,
+        "text_data": "F_Fc4@outlook.com\n\nPw : \n\n100100fc\n\n23/8/2005\n\nFULL ACCOUNT FC 24 STANDARD"
+      },
+      {
+        "msg_id": 67142,
+        "from_me": false,
+        "timestamp": 1695332390000,
+        "text_data": "F_fc3@outlook.com\n\nPw : \n\nfifa24fc\n\n23/8/2005\n\nStandard FC 24 Full"
+      },
+      {
+        "msg_id": 67146,
+        "from_me": false,
+        "timestamp": 1695332690000,
+        "text_data": "F_fc1@outlook.com\n\nPw : \n\n100200fc24\n\n6/9/2005\n\nFull Account standard English"
+      },
+      {
+        "msg_id": 67147,
+        "from_me": false,
+        "timestamp": 1695332818000,
+        "text_data": "F6FiFa23@gmail.com\n\nPw: 2468fifa\n\n22/8/2005\n \n\nFC 24 Ultimate English 🥰"
+      },
+      {
+        "msg_id": 67148,
+        "from_me": false,
+        "timestamp": 1695332873000,
+        "text_data": "F_Fc1@outlook.com\n\nPw : \n\n100100fc24\n\n27/8/2005\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 67149,
+        "from_me": false,
+        "timestamp": 1695332910000,
+        "text_data": "gengn25+ea24@outlook.com\n\nhh224466\n\n14 / 9 / 2005\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 67150,
+        "from_me": false,
+        "timestamp": 1695332928000,
+        "text_data": "heshamnasr783@outlook.com\n\nPw: \n\nstar30323\n\n8/10/1990\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 67151,
+        "from_me": false,
+        "timestamp": 1695332943000,
+        "text_data": "anwiliulem@hotmail.com\n\nPw:  \n\nau7080auda\n\n14/9/2005\n\nMail Pw : \n\nJ8FFnOrr86\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 67152,
+        "from_me": false,
+        "timestamp": 1695332985000,
+        "text_data": "newcra22@outlook.com\n\nPw: \n\nee223344 \n\n16 / 9 / 2005\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 67153,
+        "from_me": false,
+        "timestamp": 1695332994000,
+        "text_data": "newcra22+dd@outlook.com\n\nPw:\nee223344\n\n 16 / 9 / 2005\n\nFull Account Ultimate English"
+      },
+      {
+        "msg_id": 72370,
+        "from_me": false,
+        "timestamp": 1695653586000,
+        "text_data": "Omar Khalil \nماينفعشي \nحد \nبيسأل انو مضمون ولا لا\nتخش انت تقول سيبك انت \nو ترشح حد تاني\nيا تقول كمله حق\nيا. متردش\nده رزقه كلنا ف نفس مجال\n\nوكمان علمت ليك ✖️بلاغ مع ادمن \n\nً\nوانا هنا   #Trusted_List \n\nممكن اقول اشتري من صفحتي\nلكن ده رزق \nوربنا يكرم الجميع يارب"
+      },
+      {
+        "msg_id": 72641,
+        "from_me": false,
+        "timestamp": 1695659714000,
+        "text_data": "@highlight"
+      },
+      {
+        "msg_id": 80435,
+        "from_me": false,
+        "timestamp": 1696356571000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 86525,
+        "from_me": false,
+        "timestamp": 1696607936000,
+        "text_data": "@ShahdStore_Fc"
+      },
+      {
+        "msg_id": 98657,
+        "from_me": false,
+        "timestamp": 1696909228000,
+        "text_data": "فلوسي متعلقه ف المحفظه \n٢٤ ساعه  \nمن انهارده الصبح ساعه 10\nتوصلي الصبح ساعه 10 \nوابعتلك ع طول\nع رقم كاش\nً\nاسفه ع تأخير\n🙏"
+      },
+      {
+        "msg_id": 98658,
+        "from_me": false,
+        "timestamp": 1696909232000,
+        "text_data": "فلوسي متعلقه ف المحفظه"
+      },
+      {
+        "msg_id": 98735,
+        "from_me": false,
+        "timestamp": 1696911916000,
+        "text_data": "ahmedriadfifa24@gmail.com"
+      },
+      {
+        "msg_id": 98736,
+        "from_me": false,
+        "timestamp": 1696911938000,
+        "text_data": "Ahmedmessi10!"
+      },
+      {
+        "msg_id": 98737,
+        "from_me": false,
+        "timestamp": 1696912000000,
+        "text_data": "68255410"
+      },
+      {
+        "msg_id": 98738,
+        "from_me": false,
+        "timestamp": 1696912016000,
+        "text_data": "92551961"
+      },
+      {
+        "msg_id": 98739,
+        "from_me": false,
+        "timestamp": 1696912036000,
+        "text_data": "80350612"
+      },
+      {
+        "msg_id": 98756,
+        "from_me": false,
+        "timestamp": 1696912420000,
+        "text_data": "2. 90498707\n3. 80124593\n4. 30165474\n5. 14265667\n6. 84613214"
+      },
+      {
+        "msg_id": 98759,
+        "from_me": false,
+        "timestamp": 1696912469000,
+        "text_data": "1.000.000"
+      },
+      {
+        "msg_id": 98764,
+        "from_me": false,
+        "timestamp": 1696912537000,
+        "text_data": "USDT@usdt.com"
+      },
+      {
+        "msg_id": 98822,
+        "from_me": false,
+        "timestamp": 1696913560000,
+        "text_data": "Islamhesha@gmail.com"
+      },
+      {
+        "msg_id": 98823,
+        "from_me": false,
+        "timestamp": 1696913567000,
+        "text_data": "Dardeeriapple18"
+      },
+      {
+        "msg_id": 98824,
+        "from_me": false,
+        "timestamp": 1696913575000,
+        "text_data": "1. 566104302. 553746073. 331275804. 700715375. 503788206. 62901999"
+      },
+      {
+        "msg_id": 98845,
+        "from_me": false,
+        "timestamp": 1696913869000,
+        "text_data": "1. 262852142. 574243443. 804385584. 324080045. 256613506. 30148804"
+      },
+      {
+        "msg_id": 98908,
+        "from_me": false,
+        "timestamp": 1696914564000,
+        "text_data": "1. 26285214\n2. 57424344\n3. 80438558\n4. 32408004\n5. 25661350\n6. 30148804"
+      },
+      {
+        "msg_id": 98909,
+        "from_me": false,
+        "timestamp": 1696914723000,
+        "text_data": "590.000"
+      },
+      {
+        "msg_id": 98946,
+        "from_me": false,
+        "timestamp": 1696918435000,
+        "text_data": "88"
+      },
+      {
+        "msg_id": 100675,
+        "from_me": false,
+        "timestamp": 1696980526000,
+        "text_data": "ahmedfikrey57@gmail.com"
+      },
+      {
+        "msg_id": 100676,
+        "from_me": false,
+        "timestamp": 1696980547000,
+        "text_data": "181994Napoli*#"
+      },
+      {
+        "msg_id": 100709,
+        "from_me": false,
+        "timestamp": 1696981590000,
+        "text_data": "1. 37109949\n2. 34818564\n3. 63102555\n4. 48415890\n5. 94466255\n6. 08656231"
+      },
+      {
+        "msg_id": 100732,
+        "from_me": false,
+        "timestamp": 1696982119000,
+        "text_data": "850K"
+      },
+      {
+        "msg_id": 101431,
+        "from_me": false,
+        "timestamp": 1696993529000,
+        "text_data": "*#سنيورة_شهد 👑*\n\n*سعر المليون 3700*\nسعر المليون 3300\n*اقل كميه 500 الف*\n\n*PS & XBOX ( PS==XBOX )*\n\n*اعلي سعر ف سوق*   ✅ 🔥\n \n*نقل امن 100‎%‎ ( اسنايب )*\n\n*علي ويب اب مفتوح*  👍\n:* 👍\n\n*الكمية : اي كميه من اول 500k الف حتي 100 مليون*\n\n*النقل و التحويلات خلال 24 ساعة*\n\n*ضمان كامل ضد التصفير والبان*\n\n*سعر المليون 3700*\nسعر المليون 3300\n\n  *#Trusted_List*   ✅"
+      },
+      {
+        "msg_id": 101561,
+        "from_me": false,
+        "timestamp": 1696998702000,
+        "text_data": "Fifahakuna@outlook.com"
+      },
+      {
+        "msg_id": 101562,
+        "from_me": false,
+        "timestamp": 1696998719000,
+        "text_data": "##A@DG_17vb##"
+      },
+      {
+        "msg_id": 101850,
+        "from_me": false,
+        "timestamp": 1697017084000,
+        "text_data": "1800"
+      },
+      {
+        "msg_id": 101851,
+        "from_me": false,
+        "timestamp": 1697017084000,
+        "text_data": "2000"
+      },
+      {
+        "msg_id": 101852,
+        "from_me": false,
+        "timestamp": 1697017091000,
+        "text_data": "Islamhesha@gmail.com"
+      },
+      {
+        "msg_id": 101853,
+        "from_me": false,
+        "timestamp": 1697017105000,
+        "text_data": "ahmedriadfifa24@gmail.com"
+      },
+      {
+        "msg_id": 103322,
+        "from_me": false,
+        "timestamp": 1697071772000,
+        "text_data": "لو ف ملحوظة اتفضل \nويتم تواصل مع #Admin"
+      },
+      {
+        "msg_id": 103336,
+        "from_me": false,
+        "timestamp": 1697074005000,
+        "text_data": "الجروب   كوينز 24 FC \nسنايب فقط\nPS/XBOX \nسحب  خلال 24 ساعه                           \nالتحويل في خلال 3 ايام \nمتاح فوري اقل من السعر العادي ب 300 ج \nيتم خصم لو فتحت وهوه بينقل \n \nمتاح فوت\n\nويب اب مفتوح فرست ميل \n\nللشكاوي والدعم : https://t.me/Shahd_Store_Fc"
+      },
+      {
+        "msg_id": 103364,
+        "from_me": false,
+        "timestamp": 1697074552000,
+        "text_data": "[🗒]\nاكونت :\n\nبسورد :\n\nكمية كوينز كام : \n\nاسحب كام منهم :\n\nلينك الاكواد او الباك اب\n\n http://Www.ea.com\n\nhttps://youtu.be/-G0zmarzxsI?si=t57EeNmkBT7Ay_qn\n\nهنا ابعت 6 باك اب \n\nنسخ اكواد :"
+      },
+      {
+        "msg_id": 103366,
+        "from_me": false,
+        "timestamp": 1697074562000,
+        "text_data": "تم استلام طلبك وهو قيد المراجعه سيتم اضافه تلقائيا بعد التاكد كل ما عليك فعله هو الانتظار فقط\n\nشكرا لك علي استخدام الروبوت الخاص بنا😊❤️"
+      },
+      {
+        "msg_id": 103367,
+        "from_me": false,
+        "timestamp": 1697074576000,
+        "text_data": "للشكاوى و الدعم :\n\nhttps://t.me/Shahd_Store_Fc"
+      },
+      {
+        "msg_id": 103373,
+        "from_me": false,
+        "timestamp": 1697075423000,
+        "text_data": "اكونت :\n\nبسورد :\n\nرانك مطلوب :\n\nلينك الاكواد او الباك اب\n\n https://www.playstation.com/ar-qa/\n\nhttps://youtu.be/ZNMpPTFFnzI?si=XWmX295JOyqNRZ7i\n\nهنا ابعت اكود سكرين :"
+      },
+      {
+        "msg_id": 103374,
+        "from_me": false,
+        "timestamp": 1697075904000,
+        "text_data": "اشتراك في قناة التلجرام \n\nhttps://t.me/Shahd_StoreFc\n\nاشتراك في المجموعه التلجرام \n\nhttps://t.me/ShahdStore_Fc\n\nاشتراك في حساب Tik Tok\n\nwww.tiktok.com/@shahdstore.fc"
+      },
+      {
+        "msg_id": 103378,
+        "from_me": false,
+        "timestamp": 1697078499000,
+        "text_data": "اكونت :\n\nبسورد :\n\nديفجين مطلوب :\n\nلينك الاكواد او الباك اب\n\n https://www.playstation.com/ar-qa/\n\nhttps://youtu.be/ZNMpPTFFnzI?si=XWmX295JOyqNRZ7i\n\nهنا ابعت اكود سكرين :"
+      },
+      {
+        "msg_id": 103384,
+        "from_me": false,
+        "timestamp": 1697085063000,
+        "text_data": "#تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅"
+      },
+      {
+        "msg_id": 103465,
+        "from_me": false,
+        "timestamp": 1697088478000,
+        "text_data": "طلب اوردر : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔\nاسرع و احسن ::::::   ~~~ ~~ #تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅"
+      },
+      {
+        "msg_id": 103466,
+        "from_me": false,
+        "timestamp": 1697088536000,
+        "text_data": "طلب اوردر : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~ ~~ #تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅"
+      },
+      {
+        "msg_id": 103467,
+        "from_me": false,
+        "timestamp": 1697088575000,
+        "text_data": "طلب اوردر : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~ ~~ #تليجرام  ShahdStore.Fc  اضغط_انضمام  : https://t.me/ShahdStore_Fc  ✅ ✅  #واتساب  ‏اضغط_زر_متابعة ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw ⁦⁦⁦⁦ ✅✅"
+      },
+      {
+        "msg_id": 104289,
+        "from_me": false,
+        "timestamp": 1697125936000,
+        "text_data": "[🗒]\nالبريد الإلكتروني الخاص بEA:\n\nكلمة السر :\n\nاجمالي الكوينز في الاكونت:  \n\nما هي الكمية التي تريد بيعها:\n\nشرح طريقة جلب اكواد الباك اب\n\n http://Www.ea.com\n\nhttps://youtu.be/-G0zmarzxsI?si=t57EeNmkBT7Ay_qn\n\nمن فضلك ارسل عدد ١ كود باك اب \n\nنسخ الكود :"
+      },
+      {
+        "msg_id": 106166,
+        "from_me": false,
+        "timestamp": 1697203372000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨رقم 4- لو تأخرت عليك ف الرد كلمني ع تليجرام برد علي كل ناس متواجده اغلب الوقت :: 🆔 الشخصي 🆔 :  https://t.me/Shahd_Store_Fc🔥🔥لو عاوز تبيع كوينز #Coins : : اقل كميه 500K"
+      },
+      {
+        "msg_id": 106167,
+        "from_me": true,
+        "timestamp": 1697203373000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 4- لو تأخرت عليك ف الرد كلمني ع تليجرام برد علي كل ناس متواجده اغلب الوقت :: 🆔 الشخصي 🆔 :  https://t.me/Shahd_Store_Fc\n🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : اقل كميه 500K"
+      },
+      {
+        "msg_id": 106256,
+        "from_me": false,
+        "timestamp": 1697205466000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 4- لو تأخرت عليك ف الرد كلمني ع تليجرام برد علي كل ناس متواجده اغلب الوقت :: 🆔 الشخصي 🆔 :  https://t.me/Shahd_Store_Fc 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥 لو عاوز تبيع كوينز #Coins : : اقل كميه 500K"
+      },
+      {
+        "msg_id": 106760,
+        "from_me": false,
+        "timestamp": 1697223908000,
+        "text_data": "ابعتهم \nخلص \nاكتب تمممممم \nو اتصل هنا مره وآحده"
+      },
+      {
+        "msg_id": 115397,
+        "from_me": false,
+        "timestamp": 1697541049000,
+        "text_data": "111444Z@z"
+      },
+      {
+        "msg_id": 127013,
+        "from_me": false,
+        "timestamp": 1698108074000,
+        "text_data": "سعر مليون \nسنايب\n2800\nتحويل دلوقتي \nفلوس فوري"
+      },
+      {
+        "msg_id": 127520,
+        "from_me": false,
+        "timestamp": 1698157372000,
+        "text_data": "سعر مليون \n\n2800\nتحويل دلوقتي \nفلوس فوري"
+      },
+      {
+        "msg_id": 127541,
+        "from_me": false,
+        "timestamp": 1698157781000,
+        "text_data": "سعر مليون \nسنايب\n2800\nباي ناو \n3200\n ( PS ) & اكس بوكس \nتحويل دلوقتي \nفلوس فوري"
+      },
+      {
+        "msg_id": 128512,
+        "from_me": false,
+        "timestamp": 1698190826000,
+        "text_data": "سعر مليون \nسنايب\n2900\nخلال يومين \n ( PS ) & اكس بوكس \nضرايب عليا\nضمان بان\nتحويل دلوقتي \nفلوس فوري\n2800"
+      },
+      {
+        "msg_id": 128614,
+        "from_me": false,
+        "timestamp": 1698199836000,
+        "text_data": "سعر مليون \nسنايب\n3000\nخلال يومين \nباي ناو 3300\n ( PS ) & اكس بوكس \nضرايب عليا\nضمان بان\nتحويل دلوقتي \nفلوس فوري\n2800"
+      },
+      {
+        "msg_id": 128839,
+        "from_me": false,
+        "timestamp": 1698249610000,
+        "text_data": "سعر مليون \nسنايب\n3300\nخلال يومين \nباي ناو 3800\n ( PS ) & اكس بوكس \nضرايب عليا\nضمان بان\nتحويل دلوقتي \nفلوس فوري\n3200"
+      },
+      {
+        "msg_id": 129396,
+        "from_me": false,
+        "timestamp": 1698263748000,
+        "text_data": "سعر مليون \nسنايب\n3400\nخلال يومين \nباي ناو 3800\n ( PS ) & اكس بوكس \nضرايب عليا\nضمان بان\nتحويل خلال 24 ساعة \nفلوس فوري\n3200"
+      },
+      {
+        "msg_id": 129557,
+        "from_me": false,
+        "timestamp": 1698267635000,
+        "text_data": "1- سعر مليون \n2- سنايب\n3- 3400\n4- خلال يومين \n5- باي ناو 3800\n 6- ( PS ) & اكس بوكس \n7- ضرايب عليا\n8- ضمان بان\n9- تحويل خلال 24 ساعة \n10- فلوس فوري\n3200 -11"
+      },
+      {
+        "msg_id": 129997,
+        "from_me": false,
+        "timestamp": 1698291451000,
+        "text_data": "1- جهاز اي ؟ 👍\n2- ماركت مفتوح ويب آب؟ 👍\n3- معاك كام كوينز ? 👍"
+      },
+      {
+        "msg_id": 130459,
+        "from_me": false,
+        "timestamp": 1698336116000,
+        "text_data": "1- سعر مليون \n2- سنايب\n3- 3500\n4- خلال يومين \n5- باي ناو 3900\n 6- ( PS ) & اكس بوكس \n7- ضرايب عليا\n8- ضمان بان\n9- تحويل خلال 24 ساعة \n10- فلوس فوري\n3300 -11"
+      },
+      {
+        "msg_id": 130819,
+        "from_me": false,
+        "timestamp": 1698351734000,
+        "text_data": "1- سعر مليون \n2- سنايب\n3- 3700\n4- خلال يومين \n5- باي ناو 4000\n 6- ( PS ) & اكس بوكس \n7- ضرايب عليا\n8- ضمان بان\n9- تحويل خلال 24 ساعة \n10- فلوس فوري\n3400 -11"
+      },
+      {
+        "msg_id": 131368,
+        "from_me": false,
+        "timestamp": 1698371296000,
+        "text_data": "ان شاء الله\n1. سعر المليون سنايب حاليا ب3700 والضرايب عليا وبضمنلك الاكونت من البان.\n2. تحويل الفلوس خلال ٤٨ ساعة.\n3. أو سنايب تحويل فوري بعد العملية مباشرة ب3400.\n4. ملحوظة مهمة ... الباي ناو ب4000 بس مش بحب اشتغل فيه لانه بيجيب بان بنسبة كبيرة.\n5. سحب Coins خلال 24ساعه.\n 6. فقط 🚨 ( PS ) ( XBOX )"
+      },
+      {
+        "msg_id": 131369,
+        "from_me": false,
+        "timestamp": 1698371584000,
+        "text_data": "1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 133205,
+        "from_me": false,
+        "timestamp": 1698452283000,
+        "text_data": "بسم الله الرحمن الرحيم توكلنا على الله 🤍\nمتاح الان لعب الفوت جميع المنصات بارخص الاسعار 🤍😉\nاسعار الفوت ps و Xbox ☝️🤍\nرانك1 ب 1550 ✅\nرانك 2 ب1150 ✅\nرانك 3 ب 900  ✅\nرانك 4 ب 650  ✅\nرانك 5 ب  400 ✅\nومتوفر عمل اى مهمات ☝️🤍\nاسعار الديف ✅🤍\nكل ديف من 10 ل 5 ب 200 ماعدا 10 و 9 ب 100 فقط ☝️\nوكل ديف من 5 ل 1 ب 300 ماعدا 1 ب 375 \nوتصعيده الايليت ب 400 🤍✅\nولو عايز اسعار ال pc خاص 😉🎮\n#Trusted_list"
+      },
+      {
+        "msg_id": 139029,
+        "from_me": true,
+        "timestamp": 1698643073000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 4- لو تأخرت عليك ف الرد كلمني ع تليجرام برد علي كل ناس متواجده اغلب الوقت :: 🆔 الشخصي 🆔 :  https://t.me/Shahd_Store_Fc🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : اقل كميه 500K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 139043,
+        "from_me": false,
+        "timestamp": 1698643343000,
+        "text_data": "https://futtransfer.eu.auth0.com/u/login?state=hKFo2SBsbFFQZVkyLWFpSy0xWjl4d1drTm1nUDRsNEprR2JGcKFur3VuaXZlcnNhbC1sb2dpbqN0aWTZIGlFcnBqczdMVFpsajBPWHdzbTdfRUt5TUZIanBKQW90o2NpZNkgQzU2WWRBUDBUMUtEYVg3dXVCMjk1MmVqWHhWMm9JeDg"
+      },
+      {
+        "msg_id": 148893,
+        "from_me": false,
+        "timestamp": 1699084496000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 153878,
+        "from_me": false,
+        "timestamp": 1699315047000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 154346,
+        "from_me": false,
+        "timestamp": 1699373541000,
+        "text_data": "ان شاء الله\n1. سعر المليون سنايب حاليا ب2600 والضرايب عليا وبضمنلك الاكونت من البان ( من ٥٠٠ الف فما فوق )\n2. تحويل الفلوس خلال ٤٨ ساعة.\n3. أو سنايب تحويل فوري بعد العملية مباشرة ب2500.\n4. ملحوظه سعر خاص 🆔🔥 من اول 2 مليون»»» سعر 2700\n5. سحب Coins خلال 24ساعه.\n 6. فقط 🚨 ( PS ) ( XBOX ).\n:..: ملحوظة مهمة ... الباي ناو ب2700 بس مش بحب اشتغل فيه لانه بيجيب بان بنسبة كبيرة."
+      },
+      {
+        "msg_id": 154347,
+        "from_me": false,
+        "timestamp": 1699373558000,
+        "text_data": "ان شاء الله\n1. سعر المليون سنايب حاليا ب2600 والضرايب عليا وبضمنلك الاكونت من البان ( من ٥٠٠ الف فما فوق )\n2. تحويل الفلوس خلال ٤٨ ساعة.\n3. أو سنايب تحويل فوري بعد العملية مباشرة ب2500.\n4. ملحوظه سعر خاص 🆔🔥 من اول 2 مليون»»» سعر 2700\n5. سحب Coins خلال 24ساعه.\n 6. فقط 🚨 ( PS ) ( XBOX ).\n:..: ملحوظة مهمة ... الباي ناو    ب2700 بس مش بحب اشتغل فيه\n لانه بيجيب بان بنسبة كبيرة."
+      },
+      {
+        "msg_id": 154348,
+        "from_me": false,
+        "timestamp": 1699373653000,
+        "text_data": "ان شاء الله\n1. سعر المليون سنايب حاليا ب2800 والضرايب عليا وبضمنلك الاكونت من البان ( من ٥٠٠ الف فما فوق )\n2. تحويل الفلوس خلال ٤٨ ساعة.\n3. أو سنايب تحويل فوري بعد العملية مباشرة ب2700.\n4. ملحوظه سعر خاص 🆔🔥 من اول 2 مليون»»» سعر 2900\n5. سحب Coins خلال 24ساعه.\n 6. فقط 🚨 ( PS ) ( XBOX ).\n:..: ملحوظة مهمة ... الباي ناو ب2900 بس مش بحب اشتغل فيه لانه بيجيب بان بنسبة كبيرة."
+      },
+      {
+        "msg_id": 154349,
+        "from_me": false,
+        "timestamp": 1699373826000,
+        "text_data": "Inbox ' , #كلمني#\n✅\n  #Trusted_List"
+      },
+      {
+        "msg_id": 154350,
+        "from_me": false,
+        "timestamp": 1699373829000,
+        "text_data": "ان شاء الله\n1. سعر المليون سنايب حاليا ب2600 والضرايب عليا وبضمنلك الاكونت من البان ( من ٥٠٠ الف فما فوق )\n2. تحويل الفلوس خلال ٤٨ ساعة.\n3. أو سنايب تحويل فوري بعد العملية مباشرة ب2500.\n4. ملحوظه سعر خاص 🆔🔥 من اول 2 مليون»»» سعر 2700\n5. سحب Coins خلال 24ساعه.\n 6. فقط 🚨 ( PS ) ( XBOX ).\n:..: ملحوظة مهمة ... الباي ناو    ب2700 بس مش بحب اشتغل فيه\n لانه بيجيب بان بنسبة كبيرة."
+      },
+      {
+        "msg_id": 161692,
+        "from_me": false,
+        "timestamp": 1699864538000,
+        "text_data": "الشغل عباره عن التجارة في العملات الرقمية،  \nاحنا بنبيع و نشتري وبنعطي نصيب كل واحد من الأرباح بنسبه 2️⃣0️⃣ % 🔥،\nوده بيكون شهرياً  او كل نصف شهر \"١٥ يوم\"✅\n وتقدر حضرتك تسحب اصل المبلغ في اي وقت 😉\n———___——-______———- \nوطبعا اكيد انتوا عارفين مع شهد فلوسكم ان شاء الله في امان 😊"
+      },
+      {
+        "msg_id": 161696,
+        "from_me": false,
+        "timestamp": 1699864623000,
+        "text_data": "الشغل عباره عن التجارة في العملات الرقمية،  \nاحنا بنبيع و نشتري وبنعطي نصيب كل واحد من الأرباح بنسبه 2️⃣0️⃣ % 🔥،\nوده بيكون شهرياً  او كل نصف شهر \"١٥ يوم\"✅\n وتقدر حضرتك تسحب اصل المبلغ في اي وقت 😉\n———___——-______———- \nوطبعا اكيد انتوا عارفين مع شهد فلوسكم ان شاء الله في امان 😊"
+      },
+      {
+        "msg_id": 161712,
+        "from_me": false,
+        "timestamp": 1699864752000,
+        "text_data": "الشغل عباره عن التجارة في العملات الرقمية،  \nاحنا بنبيع و نشتري وبنعطي نصيب كل واحد من الأرباح بنسبه 2️⃣0️⃣  % 20% 🔥،\nوده بيكون شهرياً  او كل نصف شهر \"١٥ يوم\"✅\n وتقدر حضرتك تسحب اصل المبلغ في اي وقت 😉\n———___——-______———- \nوطبعا اكيد انتوا عارفين مع شهد فلوسكم ان شاء الله في امان 😊"
+      },
+      {
+        "msg_id": 161770,
+        "from_me": false,
+        "timestamp": 1699865870000,
+        "text_data": "الشغل عباره عن التجارة في العملات الرقمية،  \nاحنا بنبيع و نشتري وبنعطي نصيب كل واحد من الأرباح بنسبه ( 20 ) % 🔥،\nوده بيكون شهرياً  او كل نصف شهر \"١٥ يوم\"✅\n وتقدر حضرتك تسحب اصل المبلغ في اي وقت 😉\n———___——-______———- \nوطبعا اكيد انتوا عارفين مع شهد فلوسكم ان شاء الله في امان 😊"
+      },
+      {
+        "msg_id": 168605,
+        "from_me": true,
+        "timestamp": 1700191902000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://t.me/ShahdStore_Fc_bot 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 4- لو تأخرت عليك ف الرد كلمني ع تليجرام برد علي كل ناس متواجده اغلب الوقت :: 🆔 الشخصي 🆔 :  https://t.me/Shahd_Store_Fc🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : اقل كميه 700K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 175247,
+        "from_me": true,
+        "timestamp": 1700529944000,
+        "text_data": "https://chat.whatsapp.com/JlJTvgxYoVg2ETPBJfvDrp"
+      },
+      {
+        "msg_id": 176537,
+        "from_me": false,
+        "timestamp": 1700609267000,
+        "text_data": "https://chat.whatsapp.com/EwdxaMQGg829rMl1yChVzi?"
+      },
+      {
+        "msg_id": 176538,
+        "from_me": false,
+        "timestamp": 1700609737000,
+        "text_data": "https://chat.whatsapp.com/EwdxaMQGg829rMl1yChVzi?"
+      },
+      {
+        "msg_id": 178763,
+        "from_me": true,
+        "timestamp": 1700714987000,
+        "text_data": "ناس اللي بتقول بشتري من 100 مليون اهو سكرين قدام الكل"
+      },
+      {
+        "msg_id": 191961,
+        "from_me": true,
+        "timestamp": 1701490293000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 223000,
+        "from_me": false,
+        "timestamp": 1702693922000,
+        "text_data": "ابعتهم \nخلص \nاكتب تمممممم \nو اتصل هنا مره وآحده"
+      },
+      {
+        "msg_id": 228292,
+        "from_me": false,
+        "timestamp": 1702974171000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 228293,
+        "from_me": true,
+        "timestamp": 1702974173000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://shahd-store-fc-24.pp.ua/ 👑🆔 اسرع و احسن ::::::   ~~~                  🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : اقل كميه 500K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 266235,
+        "from_me": false,
+        "timestamp": 1704570216000,
+        "text_data": "J"
+      },
+      {
+        "msg_id": 266236,
+        "from_me": true,
+        "timestamp": 1704570218000,
+        "text_data": "رقم 1- طلب اوردر ~ سريع  : 👑 🆔 https://shahd-store-fc-24.pp.ua/ 👑🆔 اسرع و احسن ::::::   ~~~                 ✖️✖️✖️✖️✖️✖️  الموقع الجديد بحث جوجل اكتب ✖️✖️✖️✖️:   ( shahd store fc 24 )   🚨🚨🚨🚨🚨رقم 2- اضغط_انضمام #تليجرام  ShahdStore.Fc  https://t.me/ShahdStore_Fc  ✅ ✅                🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨رقم 3- #واتساب  ShahdStore.Fc على واتساب: https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw  ✅✅🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥لو عاوز تبيع كوينز #Coins : : اقل كميه 500K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 266732,
+        "from_me": true,
+        "timestamp": 1704575843000,
+        "text_data": "annoamer50@gmail.com"
+      },
+      {
+        "msg_id": 266735,
+        "from_me": true,
+        "timestamp": 1704575919000,
+        "text_data": "46969560\n\n83938430"
+      },
+      {
+        "msg_id": 272034,
+        "from_me": false,
+        "timestamp": 1704839474000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 283084,
+        "from_me": true,
+        "timestamp": 1705214427000,
+        "text_data": "246"
+      },
+      {
+        "msg_id": 283921,
+        "from_me": true,
+        "timestamp": 1705262475000,
+        "text_data": "O͓̽k͓̽e͓̽y͓̽"
+      },
+      {
+        "msg_id": 283922,
+        "from_me": true,
+        "timestamp": 1705262512000,
+        "text_data": "O̳k̳e̳y̳"
+      },
+      {
+        "msg_id": 283923,
+        "from_me": true,
+        "timestamp": 1705262525000,
+        "text_data": "O҉k҉e҉y҉"
+      },
+      {
+        "msg_id": 283926,
+        "from_me": true,
+        "timestamp": 1705262579000,
+        "text_data": "[̲̅O][̲̅k][̲̅e][̲̅y]"
+      },
+      {
+        "msg_id": 283927,
+        "from_me": true,
+        "timestamp": 1705262588000,
+        "text_data": "◦•●◉✿ Okey ✿◉●•◦"
+      },
+      {
+        "msg_id": 283928,
+        "from_me": true,
+        "timestamp": 1705262593000,
+        "text_data": "【﻿Ｏｋｅｙ】"
+      },
+      {
+        "msg_id": 283929,
+        "from_me": true,
+        "timestamp": 1705262662000,
+        "text_data": "(っ◔◡◔)っ 🤍 Okey 🤍"
+      },
+      {
+        "msg_id": 283930,
+        "from_me": true,
+        "timestamp": 1705262680000,
+        "text_data": "『O』『k』『e』『y』"
+      },
+      {
+        "msg_id": 283931,
+        "from_me": true,
+        "timestamp": 1705262693000,
+        "text_data": "Ⓞⓚⓔⓨ"
+      },
+      {
+        "msg_id": 283932,
+        "from_me": true,
+        "timestamp": 1705262699000,
+        "text_data": "🅾️🅺🅴🆈"
+      },
+      {
+        "msg_id": 283933,
+        "from_me": true,
+        "timestamp": 1705262707000,
+        "text_data": "🄾🄺🄴🅈"
+      },
+      {
+        "msg_id": 283934,
+        "from_me": true,
+        "timestamp": 1705262716000,
+        "text_data": "𝕆𝕜𝕖𝕪"
+      },
+      {
+        "msg_id": 283935,
+        "from_me": false,
+        "timestamp": 1705262776000,
+        "text_data": "(っ◔◡◔)っ 🤍 🅾️🅺🅴🆈 🤍"
+      },
+      {
+        "msg_id": 283938,
+        "from_me": false,
+        "timestamp": 1705262829000,
+        "text_data": "(っ◔◡◔)っ 🤍 🅾️🅺🅴🆈 🤍"
+      },
+      {
+        "msg_id": 284643,
+        "from_me": false,
+        "timestamp": 1705276487000,
+        "text_data": "https://www.facebook.com/share/v/zQMakBwBr7vv4MBd/?mibextid=WC7FNe"
+      },
+      {
+        "msg_id": 296220,
+        "from_me": false,
+        "timestamp": 1705694499000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 302851,
+        "from_me": true,
+        "timestamp": 1705965771000,
+        "text_data": "1. 46308491\n2. 61579296\n3. 00075258\n4. 35452469\n5. 76013715\n6. 11136255"
+      },
+      {
+        "msg_id": 302852,
+        "from_me": true,
+        "timestamp": 1705965771000,
+        "text_data": "Omarrefaat149@gmail.com"
+      },
+      {
+        "msg_id": 302853,
+        "from_me": true,
+        "timestamp": 1705965771000,
+        "text_data": "Omarion/6"
+      },
+      {
+        "msg_id": 302859,
+        "from_me": true,
+        "timestamp": 1705966101000,
+        "text_data": ":/\n\nـ\n\nأ"
+      },
+      {
+        "msg_id": 302860,
+        "from_me": true,
+        "timestamp": 1705966104000,
+        "text_data": "omarhany14@hotmail.com"
+      },
+      {
+        "msg_id": 302861,
+        "from_me": true,
+        "timestamp": 1705966116000,
+        "text_data": "Omar@hany612004"
+      },
+      {
+        "msg_id": 302862,
+        "from_me": true,
+        "timestamp": 1705966122000,
+        "text_data": "62134220"
+      },
+      {
+        "msg_id": 302863,
+        "from_me": true,
+        "timestamp": 1705966125000,
+        "text_data": "88157129"
+      },
+      {
+        "msg_id": 302864,
+        "from_me": true,
+        "timestamp": 1705966129000,
+        "text_data": "12412241"
+      },
+      {
+        "msg_id": 302865,
+        "from_me": true,
+        "timestamp": 1705966133000,
+        "text_data": "65908696"
+      },
+      {
+        "msg_id": 302866,
+        "from_me": true,
+        "timestamp": 1705966136000,
+        "text_data": "27925416"
+      },
+      {
+        "msg_id": 302867,
+        "from_me": true,
+        "timestamp": 1705966141000,
+        "text_data": "48759061"
+      },
+      {
+        "msg_id": 302871,
+        "from_me": true,
+        "timestamp": 1705967038000,
+        "text_data": "omarhany14@hotmail.com"
+      },
+      {
+        "msg_id": 308850,
+        "from_me": true,
+        "timestamp": 1706320435000,
+        "text_data": "🚨انا مش بتاع اكونتات بس انا جالي صفقه اكونتات لاخواتي🚨"
+      },
+      {
+        "msg_id": 318326,
+        "from_me": false,
+        "timestamp": 1706989227000,
+        "text_data": "و"
+      },
+      {
+        "msg_id": 318328,
+        "from_me": false,
+        "timestamp": 1706989274000,
+        "text_data": "و"
+      },
+      {
+        "msg_id": 318329,
+        "from_me": false,
+        "timestamp": 1706989337000,
+        "text_data": "و"
+      },
+      {
+        "msg_id": 350051,
+        "from_me": true,
+        "timestamp": 1711518347000,
+        "text_data": "M"
+      },
+      {
+        "msg_id": 362943,
+        "from_me": false,
+        "timestamp": 1712883143000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 366985,
+        "from_me": false,
+        "timestamp": 1713468468000,
+        "text_data": "Fc ultimate sec\nbladefifashenawyfc@gmail.com\n\ngames223344\n\ngXjrNL   كود\n\nممنوع تفعيل الاكونت برايمري او تغير اي شئ في الاكونت ✅\nابعت صوره ان الاكونت مش متفعل برايمري ✅"
+      },
+      {
+        "msg_id": 367385,
+        "from_me": false,
+        "timestamp": 1713506060000,
+        "text_data": "شكراً"
+      },
+      {
+        "msg_id": 367386,
+        "from_me": false,
+        "timestamp": 1713506105000,
+        "text_data": "Hhh"
+      },
+      {
+        "msg_id": 382990,
+        "from_me": false,
+        "timestamp": 1715897396000,
+        "text_data": "فيزا\n5594444747581115\n01/27\n291\nHUSSIEN HASSAN"
+      },
+      {
+        "msg_id": 382991,
+        "from_me": true,
+        "timestamp": 1715897398000,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\nانضم جروب لي يوصلك كل جديد\n❌\nhttps://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw\nعليه جميع الخدمات فيفا Fc\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n*اسأل ع مسابقات چيف واي* 🤷🏻‍♀️\n—————————————\n🆔 *: مواعيد العمل*\n*من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : \nاقل الكمية: 500K\n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 390074,
+        "from_me": false,
+        "timestamp": 1717598644000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 404367,
+        "from_me": true,
+        "timestamp": 1721344288000,
+        "text_data": "لان لازم اشكرك على دا فعلا"
+      },
+      {
+        "msg_id": 404368,
+        "from_me": true,
+        "timestamp": 1721344288000,
+        "text_data": "عظيم جدا ، اللعبة الجديدة قربت فعلا .. فهجهز الحاجات واقولك\nلان حاليا الطلبات بتكون قليله وكمان بيقبى الشباب زهقت من اللعبة وسعر الكوينز قل"
+      },
+      {
+        "msg_id": 404369,
+        "from_me": true,
+        "timestamp": 1721344288000,
+        "text_data": "هعمل سيستم فعلا ، والقصة هيكون فيها عقد بمدة بموجب قانون .. \nبس السر ، هل فيه شباب هتوافق"
+      },
+      {
+        "msg_id": 404370,
+        "from_me": true,
+        "timestamp": 1721344288000,
+        "text_data": "وتاني وتالت ، حقيقي شكرا لتفهمك كلامي"
+      },
+      {
+        "msg_id": 416453,
+        "from_me": true,
+        "timestamp": 1721704790957,
+        "text_data": "و"
+      },
+      {
+        "msg_id": 416454,
+        "from_me": false,
+        "timestamp": 1721704791000,
+        "text_data": "*رد آلي*\nانن\nتخمرنزت\n1️⃣. ننمم\n2️⃣. ان\n3️⃣. رنو\n4️⃣. انن\n5️⃣. تر"
+      },
+      {
+        "msg_id": 430889,
+        "from_me": true,
+        "timestamp": 1722319391384,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\nانضم جروب لي يوصلك كل جديد\n❌\nhttps://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw\nعليه جميع الخدمات فيفا Fc\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n*اسأل ع عروض Fc 25* 🤷🏻‍♀️\n—————————————\n🆔 *: مواعيد العمل*\n*من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\nلو عاوز تبيع كوينز #Coins : : \nاقل الكمية: 1M مليون \n...................................................... \n1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 432638,
+        "from_me": false,
+        "timestamp": 1722440890000,
+        "text_data": "b"
+      },
+      {
+        "msg_id": 433884,
+        "from_me": false,
+        "timestamp": 1722544078000,
+        "text_data": "م"
+      },
+      {
+        "msg_id": 434361,
+        "from_me": true,
+        "timestamp": 1722570211000,
+        "text_data": "موقع تزويد متابعين برامج السوشيال ميديا\n- الموقع يقدم خدمات مجانيه بشكل مستمر لجميع المستخدمين \n\nاسعار الموقع\n \n- الموقع من ارخص المواقع المصريه الموجوده\n- اسعار تبداء من 0.50ج مصري\n- اسعار تبداء من 0.01 دولار \n\nطرق دفع الموقع\n\n- موجود فيه جميع طرق الدفع المصريه\n( شحن طلقائي مش هتحتاج تكلم الدعم ) \n- موجود فيه جميع طرق الدفع الرقميه\n- موجود فيه اغلب طرق الدفع لدول العربيه\n\nمميزات الموقع\n\n- اكبر مده ضمان موجوده \n- سرعه الموقع تبداء من 2 دقايق لتنفيذ الطلب\n- يمكنك الغاء وطلب تسريع الطلب بضغط زر\n- طلب تعويض لـ اي طلب نقص بضغط زر \n- الموقع يقوم بعمل مسابقات فالقناه الخاصه به بشكل دائم\n\nحسابات الموقع"
+      },
+      {
+        "msg_id": 434692,
+        "from_me": false,
+        "timestamp": 1722629785000,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\n- انضم جروب لي يوصلك كل جديد\n❌\nhttps://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw\n- عليه جميع الخدمات فيفا Fc\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n—————————————\n🆔 • *: مواعيد العمل*\n*من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\n- لو عاوز تبيع كوينز #Coins : : \n- اقل الكمية: 1M مليون \n...................................................... \n- 1️⃣ . كونسول ولا كمبيوتر؟\n- 2️⃣ . هل الماركت مفتوح؟\n- 3️⃣ . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 434895,
+        "from_me": false,
+        "timestamp": 1722640547000,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\n- انضم جروب لي يوصلك كل جديد\n❌\nhttps://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw\n- عليه جميع الخدمات فيفا Fc\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n—————————————\n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\n- لو عاوز تبيع كوينز #Coins : : \n- اقل الكمية: 1M مليون \n...................................................... \n- 1️⃣ . كونسول ولا كمبيوتر؟\n- 2️⃣ . هل الماركت مفتوح؟\n- 3️⃣ . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 439440,
+        "from_me": false,
+        "timestamp": 1722967443000,
+        "text_data": "اسعار الشيت اليومياً\n> الشيت عليه اسعار يومياً\n> بسعر الجديد \n> كل يوم بيتغير ع طول\n\n( يعني كل حاجه تلقائي - مش هاتحتاج تكلمني ف خاص ) \n\n> من غير ما حد يسألني\n> و السعر عحبك  ! \n> حط بيناتك ع طول ف الشيت\n\nمميزات الشيت\n\n> *بيتم التأكيد عند لون الاخضر ع بينات*\n> *وعند الانتهاء بيتم لون الاحمر ع بينات*\n> يعني كل حاجه تلقائي \n> مش هاتحتاج تكلمني ف خاص\n> ولما تعرف انو نقل كوينز… خش اكتب بنفسك اتسحب كام\n> 🟢 بسهل عليك وعلينا الوقت 🟢"
+      },
+      {
+        "msg_id": 462170,
+        "from_me": true,
+        "timestamp": 1724452033527,
+        "text_data": "مطلوب كوينز PC 💻💻\n\nكل الكميات +400k ✅\n1M = 200\n\nنقل سنايب اامن طريقه للنقل🛡\nضرايب بالكامل عليا ✅\nتحويل فوري بعد النقل 🔥"
+      },
+      {
+        "msg_id": 479167,
+        "from_me": true,
+        "timestamp": 1726198103413,
+        "text_data": "FIFA 25 ultimate full account 7/8/2006\nlegendfifa457@outlook.com\nlegendfifa90&"
+      },
+      {
+        "msg_id": 492253,
+        "from_me": true,
+        "timestamp": 1726588201661,
+        "text_data": "ها"
+      },
+      {
+        "msg_id": 495285,
+        "from_me": true,
+        "timestamp": 1726629752000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 495344,
+        "from_me": true,
+        "timestamp": 1726641744000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 495353,
+        "from_me": true,
+        "timestamp": 1726644143000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498467,
+        "from_me": true,
+        "timestamp": 1726692305000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498468,
+        "from_me": true,
+        "timestamp": 1726692305000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498469,
+        "from_me": true,
+        "timestamp": 1726692306000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498470,
+        "from_me": true,
+        "timestamp": 1726692307000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498471,
+        "from_me": true,
+        "timestamp": 1726692311000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498472,
+        "from_me": true,
+        "timestamp": 1726692312000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498473,
+        "from_me": true,
+        "timestamp": 1726692313000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498474,
+        "from_me": true,
+        "timestamp": 1726692313000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498475,
+        "from_me": true,
+        "timestamp": 1726692314000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498478,
+        "from_me": true,
+        "timestamp": 1726692352000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498479,
+        "from_me": true,
+        "timestamp": 1726692455000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498480,
+        "from_me": false,
+        "timestamp": 1726692461000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498482,
+        "from_me": false,
+        "timestamp": 1726692514000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 498483,
+        "from_me": false,
+        "timestamp": 1726692523000,
+        "text_data": "u"
+      },
+      {
+        "msg_id": 498484,
+        "from_me": true,
+        "timestamp": 1726692527000,
+        "text_data": "h"
+      },
+      {
+        "msg_id": 498485,
+        "from_me": true,
+        "timestamp": 1726692597000,
+        "text_data": "h"
+      },
+      {
+        "msg_id": 498487,
+        "from_me": false,
+        "timestamp": 1726692601000,
+        "text_data": "b"
+      },
+      {
+        "msg_id": 498490,
+        "from_me": false,
+        "timestamp": 1726692609000,
+        "text_data": "h"
+      },
+      {
+        "msg_id": 498493,
+        "from_me": true,
+        "timestamp": 1726692615000,
+        "text_data": "l"
+      },
+      {
+        "msg_id": 510326,
+        "from_me": true,
+        "timestamp": 1726859272995,
+        "text_data": "fc secondary arabic ultimate 🇸🇦\n\nfcrarabshenawy25@gmail.com"
+      },
+      {
+        "msg_id": 512345,
+        "from_me": true,
+        "timestamp": 1726876517000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 514716,
+        "from_me": true,
+        "timestamp": 1726919475000,
+        "text_data": "ISHAhDSTORE"
+      },
+      {
+        "msg_id": 514717,
+        "from_me": true,
+        "timestamp": 1726919475000,
+        "text_data": "11144477789Zz"
+      },
+      {
+        "msg_id": 514718,
+        "from_me": true,
+        "timestamp": 1726919475000,
+        "text_data": "babababa22003300@gmail.com"
+      },
+      {
+        "msg_id": 524465,
+        "from_me": true,
+        "timestamp": 1727042384000,
+        "text_data": "ك"
+      },
+      {
+        "msg_id": 551342,
+        "from_me": true,
+        "timestamp": 1727469897905,
+        "text_data": "تمام وصلة"
+      },
+      {
+        "msg_id": 551343,
+        "from_me": true,
+        "timestamp": 1727469897906,
+        "text_data": "وصل *"
+      },
+      {
+        "msg_id": 551344,
+        "from_me": true,
+        "timestamp": 1727469897906,
+        "text_data": "بقولك ايه فى حاجة تانية كنت عايز اتكلم معاكم فيها"
+      },
+      {
+        "msg_id": 551345,
+        "from_me": true,
+        "timestamp": 1727469897906,
+        "text_data": "انا و شوية شباب صحابى (انا وكام واحد صحاب فى بعضنا) بنلعب على اجهزتنا الشخصية منها ps4 و منها ps5 علشان نبيع كوينز و اكونتات فا احنا ممكن نتعامل معاكم بشكل رئيسي و اساسى و direct لو فى عروض خاصة باسعار خاصة"
+      },
+      {
+        "msg_id": 551346,
+        "from_me": true,
+        "timestamp": 1727469897906,
+        "text_data": "لان احنا حتى الان بنتعامل مع كل الناس بس بشكل فردى زى ما اتعاملت معاكم دلوقتى كدة فا لما بنبيع بندور على اسعر و نبيعله فا لو انتم هتقدمولنا اعلى سعر مقابل كوينز و اكونتات فا احنا ممكن نبقى معاكم بشكل اساسى"
+      },
+      {
+        "msg_id": 551347,
+        "from_me": true,
+        "timestamp": 1727469897907,
+        "text_data": "فا فكرو و ردو عليا"
+      },
+      {
+        "msg_id": 565454,
+        "from_me": true,
+        "timestamp": 1727780127393,
+        "text_data": "هما مش هيتسحبوا عشان السعر نزل صح كدة ؟ ولا متأخرين كل ده ليه ؟"
+      },
+      {
+        "msg_id": 565455,
+        "from_me": true,
+        "timestamp": 1727780127394,
+        "text_data": "تعرف عني كده"
+      },
+      {
+        "msg_id": 576372,
+        "from_me": true,
+        "timestamp": 1728022358198,
+        "text_data": "‏انضم إلى مجتمعي في واتساب. https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX"
+      },
+      {
+        "msg_id": 584989,
+        "from_me": true,
+        "timestamp": 1728174096534,
+        "text_data": "Email:\nlolo1792004@outlook.com\nPassword:\nMahmoud29572@123\nBackup codes:\n1. 07065870\n2. 17840526\n3. 59969869\n4. 98426067\n5. 81711711\n6. 38603899"
+      },
+      {
+        "msg_id": 594425,
+        "from_me": true,
+        "timestamp": 1728404797960,
+        "text_data": "لا كان في فكرا كده انو الجروب يبق ديسكورد اصلا"
+      },
+      {
+        "msg_id": 594426,
+        "from_me": true,
+        "timestamp": 1728404797960,
+        "text_data": "يعني مثلا انو ممكن بعمل رول للي يشترك بس وي الي معاا الرول دي يقدر يشوف التشانل البرميم"
+      },
+      {
+        "msg_id": 608223,
+        "from_me": true,
+        "timestamp": 1728663294394,
+        "text_data": "انا متأسف ليكي جدا علي كلام ده والله كان لحظه غضب مش اكتر لانك من تاجر اللي مكنش عجبك سعر ولمه شوفت بوست وكدا كنت متعصب ومكنتش عارف انا بقول ايه اصلا فنا حابب اعتذرلك علي كلام ده وحقك عليا"
+      },
+      {
+        "msg_id": 623925,
+        "from_me": true,
+        "timestamp": 1728884524348,
+        "text_data": "SAIEED FC25"
+      },
+      {
+        "msg_id": 630482,
+        "from_me": true,
+        "timestamp": 1729016542671,
+        "text_data": "😂"
+      },
+      {
+        "msg_id": 630484,
+        "from_me": true,
+        "timestamp": 1729016686057,
+        "text_data": "⚽"
+      },
+      {
+        "msg_id": 630487,
+        "from_me": false,
+        "timestamp": 1729016833000,
+        "text_data": "⚽"
+      },
+      {
+        "msg_id": 667282,
+        "from_me": true,
+        "timestamp": 1729548871794,
+        "text_data": "."
+      },
+      {
+        "msg_id": 721737,
+        "from_me": true,
+        "timestamp": 1730506805179,
+        "text_data": "اعلي سعر ف الارض 🌎😂🌎\nكالعادا دفع فوري \nسعر جديد 😉\nسنايب FC 25          🔥❤️🔥❤️            \nPS -  Xbox 🧞‍♂️  \n\n🧙‍♂️🧞‍♂️ السحب سنايب  SNIPE \n\n💵 السحب..فوري.. متأخر 💵\n💵 التحويل بعد سحب      💵\n💵 النقل..فوري.. متأخر    💵\n💵 التحويل بعد النقل      💵\n   \n♥️🙋‍♂️ ضرايب عليا 🙋‍♂️♥️   \n\nالسعر :  *`2,250`*\n( نقل فوري ... من اول *+100* الف ) وفوق\n\nالسعر :  *`2,350`*\n( نقل متاخر... من اول *+500* الف ) وفوق\n\n   💰من اول 150K ♾️  💰\n\nمن 150K الف  الى فوق ⬆️⬆️⬆️\n°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°\n*`ملحوظه`*\n*`لو هتبيع نسبه معينه`*... من الكوينز اللي موجوده علي الاكونت ياريت تكتبلي الاكونت فيه كام وانت عاوز تسحب كام 😍\n°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°\n-     🚨     *`جاهز؟`*   🚨"
+      },
+      {
+        "msg_id": 721741,
+        "from_me": true,
+        "timestamp": 1730506905930,
+        "text_data": "اعلي سعر ف الارض 🌎😂🌎\nكالعادا دفع فوري \nسعر جديد 😉\nسنايب FC 25          🔥❤️🔥❤️            \nPS -  Xbox 🧞‍♂️  \n\n🧙‍♂️🧞‍♂️ السحب سنايب  SNIPE \n\n💵 السحب..فوري.. متأخر 💵\n💵 التحويل بعد سحب      💵\n💵 النقل..فوري.. متأخر    💵\n💵 التحويل بعد النقل      💵\n   \n♥️🙋‍♂️ ضرايب عليا 🙋‍♂️♥️   \n\nالسعر :  *`2,250`*\n( نقل فوري ... من اول *+100* الف ) وفوق\n\nالسعر :  *`2,350`*\n( نقل متاخر... من اول *+500* الف ) وفوق\n\n   💰من اول 150K ♾️  💰\n\nمن 150K الف  الى فوق ⬆️⬆️⬆️\n°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°\n*`ملحوظه`*\n*`لو هتبيع نسبه معينه`*... من الكوينز اللي موجوده علي الاكونت ياريت تكتبلي الاكونت فيه كام وانت عاوز تسحب كام 😍\n°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°°\n-     🚨     *`جاهز؟`*   🚨"
+      },
+      {
+        "msg_id": 786827,
+        "from_me": true,
+        "timestamp": 1732227664285,
+        "text_data": "ل"
+      },
+      {
+        "msg_id": 787624,
+        "from_me": false,
+        "timestamp": 1732258337000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 788675,
+        "from_me": true,
+        "timestamp": 1732298180860,
+        "text_data": "م"
+      },
+      {
+        "msg_id": 842812,
+        "from_me": false,
+        "timestamp": 1734118936000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 857820,
+        "from_me": false,
+        "timestamp": 1734804509000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 883504,
+        "from_me": false,
+        "timestamp": 1736340845000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 887051,
+        "from_me": false,
+        "timestamp": 1736514103000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 890612,
+        "from_me": true,
+        "timestamp": 1736640929023,
+        "text_data": "💡 مهمة خاصة ليك النهارده!\n\nافتح تطبيق إنستا وانت في مود التحدي.\n\nبص فوق، شايف كلمة \"مشاركة\"؟ اضغط عليها، وعيش اللحظة.\n\nادخل على إنستا باي، وشغل خاصية Share Link.\n\n🕶️ مش أي حد يعرف يعملها، بس أنا واثق فيك!\n\n👇 يلا أبعتلي الرابط بسرعة هنا: 👇\n\n👈 ابعتلي الرابط 👉\n\n🔥 مستنيك عشان نكسر الدنيا!"
+      },
+      {
+        "msg_id": 890790,
+        "from_me": false,
+        "timestamp": 1736674630000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 894202,
+        "from_me": false,
+        "timestamp": 1736770419000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 903635,
+        "from_me": false,
+        "timestamp": 1737120735000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 903637,
+        "from_me": false,
+        "timestamp": 1737120763000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 903638,
+        "from_me": false,
+        "timestamp": 1737120774000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 910329,
+        "from_me": false,
+        "timestamp": 1737387571000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 917378,
+        "from_me": false,
+        "timestamp": 1737727766000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 947184,
+        "from_me": false,
+        "timestamp": 1738480679000,
+        "text_data": "😍"
+      },
+      {
+        "msg_id": 955373,
+        "from_me": true,
+        "timestamp": 1738806582501,
+        "text_data": "نبوبوب."
+      }
+    ]
+  },
+  "append_only_events": []
+}

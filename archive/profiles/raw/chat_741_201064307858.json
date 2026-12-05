@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_741_201064307858",
+  "baseline_sha256": "855077aab2f175ad77706e1d8df15a2abac6bc0f482f41098b7955ca3cdac22f",
+  "immutable_raw": {
+    "chat_row_id": 741,
+    "canonical_jid": "201064307858@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:13+02:00",
+    "source_meta": {
+      "seq_num": 32,
+      "raw_count": 2
+    },
+    "messages": [
+      {
+        "msg_id": 4946,
+        "from_me": true,
+        "timestamp": 1687452389000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 4947,
+        "from_me": false,
+        "timestamp": 1687452392000,
+        "text_data": "وعليكم السلام ورحمة الله و بركاته، اهلاً بعميلنا العزيز.- ⚠️الرجاء عدم الاتصال بخدمة العملاء ،حيث انه قد يكون على تواصل مع عميل آخر او قيد تنفيذ طلب عميل اخر\n-اذا لم يتم التواصل معك في خلال ١٠دقائق الرجاء التواصل مع الارقام الاتيه\n‏👈🏻 https://api.whatsapp.com/send?phone=201018249460 \nاو\n‏ 👈🏻https://api.whatsapp.com/send?phone=201067540438\n\nللطلبات 👇🏻 \n‎-نحتاج منك تتاكد ان سوق الانتقالات مفتوح من التطبيق في الجوال او من الموقع الرسمي هذا: https://www.ea.com/fifa/ultimate-team/web-app/  ‎\nبخصوص الدفع و عمل طلب يكون من موقعنا تدفع عن طريق أي بطاقة بنكية او من خلال Apple Pay , Google pay\nhttp://MatjarUltimate.com"
+      }
+    ]
+  },
+  "append_only_events": []
+}

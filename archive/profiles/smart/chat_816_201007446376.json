@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_816_201007446376",
+  "linked_raw_file": "../raw/chat_816_201007446376.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 816,
+  "canonical_jid": "201007446376@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01007446376"
+  ],
+  "emails": [],
+  "interactions_count": 14,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بدأت بسؤال عن فكرة الجروب، وبعدها الطرف سأل إذا كان ممكن يعمل مهام وعلى منصة PS. صاحب الحساب أكد إن فيه إمكانية دلوقتي، لكن الطرف اعتذر لأنه شغال مع حد، وبعدها صاحب الحساب سأل عن شخص متاح حاليًا والطرف قال إنه هيدوّر.",
+  "editable_notes": []
+}

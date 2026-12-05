@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_731_chat_731",
+  "linked_raw_file": "../raw/chat_731_chat_731.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 731,
+  "canonical_jid": "chat_731",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 44,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تواصل تجاري بين ممثلة فريق لعب FC وشركة متجر أحمد شو المتخصصة في بيع وشراء الكوينز والشحن. شهد عرضت توفير فريق كامل لتنفيذ مهام اللعبة والرانكات والتحديات على مختلف المنصات، مع إمكانية حصول المتجر على نسبة من الطلبات أو التعاون التجاري. المتجر وضّح إنه نشاطه الأساسي شحن الكوينز، وسجّل بيانات التواصل وأحال العرض للإدارة، لكن مفيش اتفاق أو أوردر مؤكد حصل خلال المحادثة.",
+  "editable_notes": []
+}

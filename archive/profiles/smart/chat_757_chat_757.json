@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_757_chat_757",
+  "linked_raw_file": "../raw/chat_757_chat_757.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 757,
+  "canonical_jid": "chat_757",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PlayStation",
+    "PlayStation (الجيل غير محدد)",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Vodafone Cash",
+    "كاش (نوع الخدمة غير محدد)"
+  ],
+  "governorate": "",
+  "phones": [
+    "01030757445"
+  ],
+  "emails": [
+    "yehiafarouk772@gmail.com",
+    "yehiafarouk9990@gmail.com"
+  ],
+  "interactions_count": 212,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal",
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بين تاجر ومستخدم بيعرض كوينز للبيع، وفيها نقاش عن آلية التعامل والمنصات وسرعة الدفع. الطرف أفاد إن الكوينز اتسحبت من حسابين، وصاحب الحساب أكد الدفع وطلب تغيير كلمة المرور بعد انتهاء العملية.",
+  "editable_notes": []
+}

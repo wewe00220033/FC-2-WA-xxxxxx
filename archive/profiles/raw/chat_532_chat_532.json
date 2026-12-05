@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_532_chat_532",
+  "baseline_sha256": "2a444b77d3af015ad45632194c9c5ba20c1385c9c0ee396bd4d205fdde59d7a3",
+  "immutable_raw": {
+    "chat_row_id": 532,
+    "canonical_jid": "chat_532",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 26,
+      "raw_count": 43
+    },
+    "messages": [
+      {
+        "msg_id": 4152,
+        "from_me": true,
+        "timestamp": 1686956728000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 4158,
+        "from_me": false,
+        "timestamp": 1686957007000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 4159,
+        "from_me": false,
+        "timestamp": 1686957008000,
+        "text_data": "مين"
+      },
+      {
+        "msg_id": 4160,
+        "from_me": true,
+        "timestamp": 1686957027000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 4161,
+        "from_me": false,
+        "timestamp": 1686957092000,
+        "text_data": "شهد مين بس اسف"
+      },
+      {
+        "msg_id": 4162,
+        "from_me": false,
+        "timestamp": 1686957108000,
+        "text_data": "فيفا؟؟"
+      },
+      {
+        "msg_id": 4163,
+        "from_me": true,
+        "timestamp": 1686957143000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 4164,
+        "from_me": true,
+        "timestamp": 1686957146000,
+        "text_data": "فيفا"
+      },
+      {
+        "msg_id": 4165,
+        "from_me": true,
+        "timestamp": 1686957151000,
+        "text_data": "🤭"
+      },
+      {
+        "msg_id": 4289,
+        "from_me": false,
+        "timestamp": 1686961508000,
+        "text_data": "اخبارك اى"
+      },
+      {
+        "msg_id": 4290,
+        "from_me": true,
+        "timestamp": 1686962469000,
+        "text_data": "الحمدلله بخير"
+      },
+      {
+        "msg_id": 4291,
+        "from_me": true,
+        "timestamp": 1686962473000,
+        "text_data": "طمني"
+      },
+      {
+        "msg_id": 4292,
+        "from_me": true,
+        "timestamp": 1686962476000,
+        "text_data": "عليك"
+      },
+      {
+        "msg_id": 4453,
+        "from_me": true,
+        "timestamp": 1687009735000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 4454,
+        "from_me": true,
+        "timestamp": 1687009739000,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 4455,
+        "from_me": true,
+        "timestamp": 1687009742000,
+        "text_data": "بقيت احسن"
+      },
+      {
+        "msg_id": 4456,
+        "from_me": false,
+        "timestamp": 1687009747000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 4457,
+        "from_me": true,
+        "timestamp": 1687009758000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 4458,
+        "from_me": true,
+        "timestamp": 1687009760000,
+        "text_data": "يارب ديما"
+      },
+      {
+        "msg_id": 4459,
+        "from_me": true,
+        "timestamp": 1687009763000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 5133,
+        "from_me": true,
+        "timestamp": 1687525783000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 5141,
+        "from_me": false,
+        "timestamp": 1687526610000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 5161,
+        "from_me": true,
+        "timestamp": 1687528337000,
+        "text_data": "اي الاخبار"
+      },
+      {
+        "msg_id": 5968,
+        "from_me": true,
+        "timestamp": 1687702851000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 8047,
+        "from_me": true,
+        "timestamp": 1688133278000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 8049,
+        "from_me": false,
+        "timestamp": 1688133285000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 8050,
+        "from_me": true,
+        "timestamp": 1688133285000,
+        "text_data": "عندك حد رانك ١-٢"
+      },
+      {
+        "msg_id": 8051,
+        "from_me": false,
+        "timestamp": 1688133288000,
+        "text_data": "اخبااارك"
+      },
+      {
+        "msg_id": 8052,
+        "from_me": true,
+        "timestamp": 1688133292000,
+        "text_data": "( PS ) ( XBOX )"
+      },
+      {
+        "msg_id": 8053,
+        "from_me": true,
+        "timestamp": 1688133296000,
+        "text_data": "الحمدلله بخير"
+      },
+      {
+        "msg_id": 8054,
+        "from_me": false,
+        "timestamp": 1688133298000,
+        "text_data": "انا مسافر و واخد بريك يصديقتى بالله"
+      },
+      {
+        "msg_id": 8055,
+        "from_me": true,
+        "timestamp": 1688133300000,
+        "text_data": "وانت اخبارك اي"
+      },
+      {
+        "msg_id": 8056,
+        "from_me": false,
+        "timestamp": 1688133306000,
+        "text_data": "الحمدلله بخير"
+      },
+      {
+        "msg_id": 8057,
+        "from_me": true,
+        "timestamp": 1688133308000,
+        "text_data": "ترجع بالسلامة"
+      },
+      {
+        "msg_id": 8058,
+        "from_me": true,
+        "timestamp": 1688133387000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 8059,
+        "from_me": true,
+        "timestamp": 1688133392000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 8065,
+        "from_me": false,
+        "timestamp": 1688133622000,
+        "text_data": "لا للاسف بالله"
+      },
+      {
+        "msg_id": 8066,
+        "from_me": true,
+        "timestamp": 1688133647000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8067,
+        "from_me": true,
+        "timestamp": 1688133653000,
+        "text_data": "لو عرفت بلغني"
+      },
+      {
+        "msg_id": 8068,
+        "from_me": false,
+        "timestamp": 1688133718000,
+        "text_data": "من عنيا"
+      },
+      {
+        "msg_id": 8069,
+        "from_me": true,
+        "timestamp": 1688133822000,
+        "text_data": "تسلملي"
+      }
+    ]
+  },
+  "append_only_events": []
+}

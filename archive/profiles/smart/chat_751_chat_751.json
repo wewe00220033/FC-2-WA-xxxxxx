@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_751_chat_751",
+  "linked_raw_file": "../raw/chat_751_chat_751.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 751,
+  "canonical_jid": "chat_751",
+  "whatsapp_nicknames": [],
+  "role_classification": "group_traders",
+  "platforms": [
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 119,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتجمع بين تنسيق شغل وأسعار ونِسب في جروب، وكلام عن حسابات فوت وحدود الاستخدام. كمان الطرف بيسأل عن شخص قال إن «شهد» هتضمنه في شراء حساب مع تحويل مسبق، وبيطلب توضيح العلاقة بيه؛ صاحبة الحساب نفت إنها بتضمن حد وطلبت سكرين، وبعدها حصل اتهام متبادل باللف والدوران والنصب.",
+  "editable_notes": []
+}

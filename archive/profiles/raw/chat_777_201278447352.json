@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_777_201278447352",
+  "baseline_sha256": "40df9f9601feae2bfd1d8a86cb67394c27803bd6378eb4f23254227e7b37b04c",
+  "immutable_raw": {
+    "chat_row_id": 777,
+    "canonical_jid": "201278447352@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 88,
+      "raw_count": 1
+    },
+    "messages": [
+      {
+        "msg_id": 19043,
+        "from_me": true,
+        "timestamp": 1688949221000,
+        "text_data": "مساء الخير"
+      }
+    ]
+  },
+  "append_only_events": []
+}

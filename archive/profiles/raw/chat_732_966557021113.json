@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_732_966557021113",
+  "baseline_sha256": "ceed874b97d8336ee988ca4977f2e4e75e22ba2e1ed047d7dd8e3a3fcefdeb96",
+  "immutable_raw": {
+    "chat_row_id": 732,
+    "canonical_jid": "966557021113@s.whatsapp.net",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 19,
+      "raw_count": 2
+    },
+    "messages": [
+      {
+        "msg_id": 3330,
+        "from_me": true,
+        "timestamp": 1686665728000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 3331,
+        "from_me": false,
+        "timestamp": 1686665732000,
+        "text_data": "هلا بك عملينا العزيز،  *متجر فارس يرحب بك* ✨   \nمتوفر الآن كميات كبيرة من الكوينز والشحن سريع   ⏫   \nhttps://fariscoin.com/ar?utm_source=whatsapp&utm_medium=bot   \n   \n📍اطلب الان و احصل على خصم خاص و فوري للكميات الكبيره من 5مليون و اكثر ( استخدم كود k55 ) سارع بالطلب 🥳   \n⏪ لمشاهدة جميع العروض و الهدايا و كوبونات الخصم 💯🎁 اضغط ع الرابط التالي   \nhttps://fariscoin.com/offers   \n   \n1️⃣   *شراء كوينز* فيفا 23 ومعرفة الاسعار والعروض  🪙   \n2️⃣   *عندك كوينز* وتريد بيعها؟ ♻️   \n3️⃣   *عندك طلب* وترغب في متابعته؟  🔚   \n4️⃣   *الشكاوي والاقتراحات* 🔺   \n   \nاختر احد ارقام القائمه أعلاه 👆وقم بارسالة   \n   \nللتحدث مع خدمه العملاء، ارسل فقط # ويتم التواصل معك الآن..💬"
+      }
+    ]
+  },
+  "append_only_events": []
+}

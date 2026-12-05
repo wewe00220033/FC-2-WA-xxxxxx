@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_780_201091443706",
+  "linked_raw_file": "../raw/chat_780_201091443706.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 780,
+  "canonical_jid": "201091443706@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS4",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01091443706"
+  ],
+  "emails": [],
+  "interactions_count": 21,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "العميل سأل عن تكلفة إنهاء المهام، وبعدها وضّح إنه على PS4 وسأل عن مهام دي بروين. صاحب الحساب ماقدّمش سعر، وذكر إن الخدمة مش متاحة حاليًا ووجّه العميل لجروب على فيسبوك، مع الإشارة لمسابقة وجايزتها كوينز.",
+  "editable_notes": []
+}

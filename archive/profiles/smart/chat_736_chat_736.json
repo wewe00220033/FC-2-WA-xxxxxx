@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_736_chat_736",
+  "linked_raw_file": "../raw/chat_736_chat_736.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 736,
+  "canonical_jid": "chat_736",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [
+    "ahmad21ad44@hotmail.com"
+  ],
+  "interactions_count": 534,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بين بائعة وعميل مهتم بخدمات داخل EA FC، وفي الجزء الظاهر اتكلموا عن كارت فاران وطلب العميل صورة للتشكيلة للتأكد من توفره. البائعة أكدت التوفر وطمنت العميل إنها نفذت الخدمة قبل كده، لكن تفاصيل طريقة التعامل فضلت مبهمة، وبعدها أرسلت إعلانًا متكررًا لقنوات الطلب والتواصل.",
+  "editable_notes": []
+}

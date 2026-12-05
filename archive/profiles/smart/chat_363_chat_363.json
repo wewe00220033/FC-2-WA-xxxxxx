@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_363_chat_363",
+  "linked_raw_file": "../raw/chat_363_chat_363.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 363,
+  "canonical_jid": "chat_363",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 134,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تواصل تجاري بين وسيطة في مجال EA FC وشخص مهتم بشغل نقل الكوينز والتعامل مع مواقع ومتاجر خارجية. الطرف بيدور على مورد عنده API Method أو System لنقل الكوينز، والوسيطة عرضت عليه توفير شخص متخصص في النقل فقط، مع توضيح إن الطرف التاني هو المسؤول عن توفير الكوينز. فيه اهتمام بسرعة التنفيذ والتوافر اليومي والقدرة على التعامل مع كميات كبيرة، مع وجود ضمان من الوسيطة لتعامل المورد.",
+  "editable_notes": []
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_742_201018249460",
+  "linked_raw_file": "../raw/chat_742_201018249460.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 742,
+  "canonical_jid": "201018249460@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01018249460"
+  ],
+  "emails": [],
+  "interactions_count": 1,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة لسه في بدايتها، وصاحب الحساب بعت رسالة ترحيب مسائية (مساء الخير). مفيش أي رد من الطرف التاني أو تفاصيل تجارية تسمح بتحديد طبيعة الطلب أو الصفقة.",
+  "editable_notes": []
+}

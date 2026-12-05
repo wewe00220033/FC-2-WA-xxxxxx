@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_759_chat_759",
+  "baseline_sha256": "d33855b237d314a3940b176d170f9ea0323ef01fa7f51b6fa37a7ebb51146cbf",
+  "immutable_raw": {
+    "chat_row_id": 759,
+    "canonical_jid": "chat_759",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 63,
+      "raw_count": 53
+    },
+    "messages": [
+      {
+        "msg_id": 7552,
+        "from_me": false,
+        "timestamp": 1688079680000,
+        "text_data": "تمام اتفضلي"
+      },
+      {
+        "msg_id": 7553,
+        "from_me": true,
+        "timestamp": 1688079722000,
+        "text_data": "https://www.facebook.com/profile.php?id=100009472459621&mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 7554,
+        "from_me": true,
+        "timestamp": 1688079726000,
+        "text_data": "صح"
+      },
+      {
+        "msg_id": 7555,
+        "from_me": false,
+        "timestamp": 1688079767000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 7556,
+        "from_me": true,
+        "timestamp": 1688079775000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7557,
+        "from_me": false,
+        "timestamp": 1688079858000,
+        "text_data": "ايه الشغل بقا"
+      },
+      {
+        "msg_id": 7558,
+        "from_me": true,
+        "timestamp": 1688079869000,
+        "text_data": "من فوت ده"
+      },
+      {
+        "msg_id": 7559,
+        "from_me": true,
+        "timestamp": 1688079870000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 7560,
+        "from_me": true,
+        "timestamp": 1688079924000,
+        "text_data": "انت صحبك محمد صلاح صح"
+      },
+      {
+        "msg_id": 7561,
+        "from_me": true,
+        "timestamp": 1688079927000,
+        "text_data": "في حد تاني"
+      },
+      {
+        "msg_id": 7562,
+        "from_me": true,
+        "timestamp": 1688079929000,
+        "text_data": "غيرو"
+      },
+      {
+        "msg_id": 7563,
+        "from_me": true,
+        "timestamp": 1688079933000,
+        "text_data": "رانك عالي"
+      },
+      {
+        "msg_id": 7564,
+        "from_me": true,
+        "timestamp": 1688079938000,
+        "text_data": "اكس بوكس و  ( PS )"
+      },
+      {
+        "msg_id": 7565,
+        "from_me": false,
+        "timestamp": 1688079948000,
+        "text_data": "محمود"
+      },
+      {
+        "msg_id": 7566,
+        "from_me": false,
+        "timestamp": 1688079960000,
+        "text_data": "طيب هحاول اشوفلك"
+      },
+      {
+        "msg_id": 7567,
+        "from_me": true,
+        "timestamp": 1688080117000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 7568,
+        "from_me": true,
+        "timestamp": 1688080121000,
+        "text_data": "ياريت بجد"
+      },
+      {
+        "msg_id": 7569,
+        "from_me": false,
+        "timestamp": 1688080202000,
+        "text_data": "طب رانك عالي دا يعني ١ او ٢؟؟"
+      },
+      {
+        "msg_id": 7570,
+        "from_me": false,
+        "timestamp": 1688080213000,
+        "text_data": "انتي معاكي كام اكونت"
+      },
+      {
+        "msg_id": 7571,
+        "from_me": true,
+        "timestamp": 1688080216000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 7572,
+        "from_me": true,
+        "timestamp": 1688080221000,
+        "text_data": "عندي متاجر"
+      },
+      {
+        "msg_id": 7573,
+        "from_me": false,
+        "timestamp": 1688080226000,
+        "text_data": "و الشغل بالنسبالي انا ايه"
+      },
+      {
+        "msg_id": 7574,
+        "from_me": true,
+        "timestamp": 1688080233000,
+        "text_data": "وبرضو ٣ بس يكون مضمون"
+      },
+      {
+        "msg_id": 7575,
+        "from_me": true,
+        "timestamp": 1688080241000,
+        "text_data": "انت معايه برضو"
+      },
+      {
+        "msg_id": 14943,
+        "from_me": true,
+        "timestamp": 1688749143000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 17160,
+        "from_me": true,
+        "timestamp": 1688856211000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 17721,
+        "from_me": false,
+        "timestamp": 1688884737000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 17722,
+        "from_me": true,
+        "timestamp": 1688884899000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 17773,
+        "from_me": true,
+        "timestamp": 1688895424000,
+        "text_data": "اي الاخبار"
+      },
+      {
+        "msg_id": 17774,
+        "from_me": true,
+        "timestamp": 1688895427000,
+        "text_data": "فاضي"
+      },
+      {
+        "msg_id": 17799,
+        "from_me": false,
+        "timestamp": 1688895794000,
+        "text_data": "تمام الحمدالله"
+      },
+      {
+        "msg_id": 17802,
+        "from_me": true,
+        "timestamp": 1688895812000,
+        "text_data": "https://youtu.be/BnwpKEn-4GU"
+      },
+      {
+        "msg_id": 17803,
+        "from_me": true,
+        "timestamp": 1688895821000,
+        "text_data": "تغمل مهام"
+      },
+      {
+        "msg_id": 17804,
+        "from_me": true,
+        "timestamp": 1688895822000,
+        "text_data": "دي"
+      },
+      {
+        "msg_id": 17808,
+        "from_me": false,
+        "timestamp": 1688895872000,
+        "text_data": "هي بكام؟"
+      },
+      {
+        "msg_id": 17809,
+        "from_me": true,
+        "timestamp": 1688895893000,
+        "text_data": "لو تعرف مع بعضيهم اوكي"
+      },
+      {
+        "msg_id": 17810,
+        "from_me": true,
+        "timestamp": 1688895893000,
+        "text_data": "لو كل واحد لي وحده يبقي ٢٠٠"
+      },
+      {
+        "msg_id": 17811,
+        "from_me": true,
+        "timestamp": 1688895893000,
+        "text_data": "و لو مع بعضيهم يبقي ١٠٠"
+      },
+      {
+        "msg_id": 17812,
+        "from_me": false,
+        "timestamp": 1688895923000,
+        "text_data": "يعني ايه مش فاهم"
+      },
+      {
+        "msg_id": 17813,
+        "from_me": true,
+        "timestamp": 1688895938000,
+        "text_data": "دول اتنين لاعيبه"
+      },
+      {
+        "msg_id": 17814,
+        "from_me": true,
+        "timestamp": 1688895948000,
+        "text_data": "٢٥ جيم سكواد"
+      },
+      {
+        "msg_id": 17815,
+        "from_me": false,
+        "timestamp": 1688895963000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 17817,
+        "from_me": false,
+        "timestamp": 1688895974000,
+        "text_data": "لو عملت الاتنين كل واحد ٢٠٠؟"
+      },
+      {
+        "msg_id": 17819,
+        "from_me": false,
+        "timestamp": 1688895978000,
+        "text_data": "٤٠٠ يعني؟؟"
+      },
+      {
+        "msg_id": 17820,
+        "from_me": true,
+        "timestamp": 1688895996000,
+        "text_data": "لا ٢٠٠"
+      },
+      {
+        "msg_id": 17841,
+        "from_me": false,
+        "timestamp": 1688896388000,
+        "text_data": "اه يعني اللاعيب ب ١٠٠"
+      },
+      {
+        "msg_id": 17842,
+        "from_me": false,
+        "timestamp": 1688896392000,
+        "text_data": "و يخلصوا امتى؟"
+      },
+      {
+        "msg_id": 17843,
+        "from_me": true,
+        "timestamp": 1688896406000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 17844,
+        "from_me": true,
+        "timestamp": 1688896412000,
+        "text_data": "المغرب"
+      },
+      {
+        "msg_id": 17846,
+        "from_me": false,
+        "timestamp": 1688896580000,
+        "text_data": "للاسف معايا اكونتات فوت لازم اخلصها فا مش هعرف اخلصهم دلوقتي"
+      },
+      {
+        "msg_id": 17847,
+        "from_me": true,
+        "timestamp": 1688896611000,
+        "text_data": "طيب تعرف حد يكملهم"
+      }
+    ]
+  },
+  "append_only_events": []
+}

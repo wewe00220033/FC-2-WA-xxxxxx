@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_729_966532925302",
+  "baseline_sha256": "a7cb161605e5a2088eaeb4be830f58364e4b5093a5b6023019375683debfae90",
+  "immutable_raw": {
+    "chat_row_id": 729,
+    "canonical_jid": "966532925302@s.whatsapp.net",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 16,
+      "raw_count": 7
+    },
+    "messages": [
+      {
+        "msg_id": 3325,
+        "from_me": true,
+        "timestamp": 1686665145000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 3365,
+        "from_me": false,
+        "timestamp": 1686670654000,
+        "text_data": "حياك الله معك شركة BW للتسويق الرقمي \nكيف ممكن اخدمك ؟"
+      },
+      {
+        "msg_id": 4966,
+        "from_me": true,
+        "timestamp": 1687456075000,
+        "text_data": "‏انا شهد معاك\n‏متاح لعب فوت\n‏عندي فريق كامل  \nكل منصات و سوني\n‏و كل رانكات\n‏انا من قائمة الموثقين\n‏تراسيد ليست\n‏عندك اوردرات\n‏يكون في بينا شغل ان شاء الله\n‏ده اكونتي"
+      },
+      {
+        "msg_id": 4967,
+        "from_me": true,
+        "timestamp": 1687456078000,
+        "text_data": "https://www.facebook.com/shosho2023333?mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 4993,
+        "from_me": true,
+        "timestamp": 1687462920000,
+        "text_data": "ممكن تعملي دعاية"
+      },
+      {
+        "msg_id": 4994,
+        "from_me": true,
+        "timestamp": 1687462925000,
+        "text_data": "للفوت ليا"
+      },
+      {
+        "msg_id": 4995,
+        "from_me": true,
+        "timestamp": 1687462929000,
+        "text_data": "تاخد كام"
+      }
+    ]
+  },
+  "append_only_events": []
+}

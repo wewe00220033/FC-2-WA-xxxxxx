@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_790_9647808665433",
+  "baseline_sha256": "54a9dff357bdeccedbdedf1a7128eda6bc3182e75d8bccd1207304cbf3df54b2",
+  "immutable_raw": {
+    "chat_row_id": 790,
+    "canonical_jid": "9647808665433@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 104,
+      "raw_count": 57
+    },
+    "messages": [
+      {
+        "msg_id": 21715,
+        "from_me": false,
+        "timestamp": 1689374975000,
+        "text_data": "صباح الخير"
+      },
+      {
+        "msg_id": 21716,
+        "from_me": true,
+        "timestamp": 1689374977000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 21725,
+        "from_me": true,
+        "timestamp": 1689376624000,
+        "text_data": "صباح الخير"
+      },
+      {
+        "msg_id": 21728,
+        "from_me": false,
+        "timestamp": 1689377910000,
+        "text_data": "رانك ١ فوت كم سعرو"
+      },
+      {
+        "msg_id": 21729,
+        "from_me": false,
+        "timestamp": 1689377989000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 21730,
+        "from_me": false,
+        "timestamp": 1689378262000,
+        "text_data": "اللوووووو"
+      },
+      {
+        "msg_id": 21732,
+        "from_me": true,
+        "timestamp": 1689378665000,
+        "text_data": "ابعت"
+      },
+      {
+        "msg_id": 21733,
+        "from_me": true,
+        "timestamp": 1689378670000,
+        "text_data": "تشكيلتك"
+      },
+      {
+        "msg_id": 21734,
+        "from_me": false,
+        "timestamp": 1689378688000,
+        "text_data": "كم السعر اول"
+      },
+      {
+        "msg_id": 21736,
+        "from_me": true,
+        "timestamp": 1689378734000,
+        "text_data": "ع حسب تشكيله"
+      },
+      {
+        "msg_id": 21741,
+        "from_me": true,
+        "timestamp": 1689378793000,
+        "text_data": "١٢٠٠"
+      },
+      {
+        "msg_id": 21742,
+        "from_me": true,
+        "timestamp": 1689378800000,
+        "text_data": "فريق مش"
+      },
+      {
+        "msg_id": 21743,
+        "from_me": true,
+        "timestamp": 1689378801000,
+        "text_data": "فوي"
+      },
+      {
+        "msg_id": 21744,
+        "from_me": true,
+        "timestamp": 1689378803000,
+        "text_data": "قوي"
+      },
+      {
+        "msg_id": 21745,
+        "from_me": false,
+        "timestamp": 1689378813000,
+        "text_data": "طيب ياخذ قد ايه وقت"
+      },
+      {
+        "msg_id": 21747,
+        "from_me": true,
+        "timestamp": 1689378821000,
+        "text_data": "٢٤ ساعه"
+      },
+      {
+        "msg_id": 21749,
+        "from_me": false,
+        "timestamp": 1689378843000,
+        "text_data": "طيب موافق"
+      },
+      {
+        "msg_id": 21753,
+        "from_me": false,
+        "timestamp": 1689378858000,
+        "text_data": "ايه المطلوب مني"
+      },
+      {
+        "msg_id": 21754,
+        "from_me": true,
+        "timestamp": 1689378863000,
+        "text_data": "اكونت"
+      },
+      {
+        "msg_id": 21755,
+        "from_me": true,
+        "timestamp": 1689378866000,
+        "text_data": "بسورد"
+      },
+      {
+        "msg_id": 21756,
+        "from_me": true,
+        "timestamp": 1689378869000,
+        "text_data": "اكواد احتياطي"
+      },
+      {
+        "msg_id": 21757,
+        "from_me": true,
+        "timestamp": 1689378871000,
+        "text_data": "فلوس"
+      },
+      {
+        "msg_id": 21758,
+        "from_me": true,
+        "timestamp": 1689378874000,
+        "text_data": "ع رقمي"
+      },
+      {
+        "msg_id": 21759,
+        "from_me": true,
+        "timestamp": 1689378876000,
+        "text_data": "هنا"
+      },
+      {
+        "msg_id": 21760,
+        "from_me": true,
+        "timestamp": 1689378878000,
+        "text_data": "01094591331"
+      },
+      {
+        "msg_id": 21761,
+        "from_me": false,
+        "timestamp": 1689378882000,
+        "text_data": "فلوس بعد ولا قبل"
+      },
+      {
+        "msg_id": 21762,
+        "from_me": true,
+        "timestamp": 1689378882000,
+        "text_data": "وكمان"
+      },
+      {
+        "msg_id": 21763,
+        "from_me": true,
+        "timestamp": 1689378891000,
+        "text_data": "ابعت اكونتك فيسبوك"
+      },
+      {
+        "msg_id": 21764,
+        "from_me": true,
+        "timestamp": 1689378897000,
+        "text_data": "ده اهم"
+      },
+      {
+        "msg_id": 21765,
+        "from_me": true,
+        "timestamp": 1689378901000,
+        "text_data": "قبل"
+      },
+      {
+        "msg_id": 21768,
+        "from_me": false,
+        "timestamp": 1689378920000,
+        "text_data": "متشكر لو قبل مش عايز"
+      },
+      {
+        "msg_id": 21771,
+        "from_me": true,
+        "timestamp": 1689378946000,
+        "text_data": "لي"
+      },
+      {
+        "msg_id": 21772,
+        "from_me": true,
+        "timestamp": 1689378947000,
+        "text_data": "عرفني"
+      },
+      {
+        "msg_id": 21773,
+        "from_me": true,
+        "timestamp": 1689378951000,
+        "text_data": "ممكن اسعدك"
+      },
+      {
+        "msg_id": 21777,
+        "from_me": false,
+        "timestamp": 1689379012000,
+        "text_data": "اعذريني لكن اول مرة اتعامل ما اقدر ارسل الاكونت والفلوس\nانتي الاكونت راح يكون عندك غيري معلومات لغاية التسديد لو عايزة"
+      },
+      {
+        "msg_id": 21780,
+        "from_me": true,
+        "timestamp": 1689379022000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 21781,
+        "from_me": true,
+        "timestamp": 1689379027000,
+        "text_data": "انت عرفتني منين"
+      },
+      {
+        "msg_id": 21782,
+        "from_me": false,
+        "timestamp": 1689379097000,
+        "text_data": "انا في جروب المهام انضميت من شوية"
+      },
+      {
+        "msg_id": 21783,
+        "from_me": true,
+        "timestamp": 1689379105000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 21784,
+        "from_me": true,
+        "timestamp": 1689379115000,
+        "text_data": "شوفتني اني جروب ع فيسبوك"
+      },
+      {
+        "msg_id": 21785,
+        "from_me": false,
+        "timestamp": 1689379136000,
+        "text_data": "هو تحقيق ولا ايه"
+      },
+      {
+        "msg_id": 21786,
+        "from_me": false,
+        "timestamp": 1689379150000,
+        "text_data": "مش عايز شكراً"
+      },
+      {
+        "msg_id": 21787,
+        "from_me": true,
+        "timestamp": 1689379158000,
+        "text_data": "علشان الي خايف يرد"
+      },
+      {
+        "msg_id": 21788,
+        "from_me": true,
+        "timestamp": 1689379161000,
+        "text_data": "بيبقي نصاب"
+      },
+      {
+        "msg_id": 21789,
+        "from_me": true,
+        "timestamp": 1689379165000,
+        "text_data": "بس مش اكتر"
+      },
+      {
+        "msg_id": 21790,
+        "from_me": true,
+        "timestamp": 1689379174000,
+        "text_data": "خايف يقول الحقيقة"
+      },
+      {
+        "msg_id": 21791,
+        "from_me": false,
+        "timestamp": 1689379179000,
+        "text_data": "متشكر ليكي انا مغلطتش فيكي ابدا"
+      },
+      {
+        "msg_id": 21792,
+        "from_me": true,
+        "timestamp": 1689379179000,
+        "text_data": "انا الحمدلله"
+      },
+      {
+        "msg_id": 21793,
+        "from_me": true,
+        "timestamp": 1689379186000,
+        "text_data": "#Trusted_List في جروب اربيان"
+      },
+      {
+        "msg_id": 21794,
+        "from_me": true,
+        "timestamp": 1689379193000,
+        "text_data": "واسأل عني"
+      },
+      {
+        "msg_id": 21795,
+        "from_me": false,
+        "timestamp": 1689379195000,
+        "text_data": "لو ده اسلوبك مع الناس يبقى عليه العوض"
+      },
+      {
+        "msg_id": 21796,
+        "from_me": false,
+        "timestamp": 1689379205000,
+        "text_data": "الجواب باين من عنوانه"
+      },
+      {
+        "msg_id": 21797,
+        "from_me": true,
+        "timestamp": 1689379206000,
+        "text_data": "علشان انت خايف"
+      },
+      {
+        "msg_id": 21798,
+        "from_me": true,
+        "timestamp": 1689379210000,
+        "text_data": "صح"
+      },
+      {
+        "msg_id": 21799,
+        "from_me": false,
+        "timestamp": 1689379221000,
+        "text_data": "صح خايف تسرقيني"
+      },
+      {
+        "msg_id": 21800,
+        "from_me": false,
+        "timestamp": 1689379230000,
+        "text_data": "مع السلامة"
+      },
+      {
+        "msg_id": 21801,
+        "from_me": true,
+        "timestamp": 1689379245000,
+        "text_data": "شوفت بقي انك قولت اللي ف قلبك"
+      }
+    ]
+  },
+  "append_only_events": []
+}

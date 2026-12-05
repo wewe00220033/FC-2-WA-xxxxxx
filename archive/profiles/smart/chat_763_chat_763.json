@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_763_chat_763",
+  "linked_raw_file": "../raw/chat_763_chat_763.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 763,
+  "canonical_jid": "chat_763",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01027393003"
+  ],
+  "emails": [
+    "ahmad_badri@hotmail.com",
+    "bebo19821@hotmail.com"
+  ],
+  "interactions_count": 3529,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور أساسًا حوالين تنفيذ خدمة على حساب EA FC/Ultimate Team، مع تنسيق وقت البدء والتسليم ومتابعة الرانك. اتبادلت بيانات دخول وأكواد تحقق، وبعدها اتحدد InstaPay كطريقة دفع واتأكد السحب والدفع؛ تفاصيل السعر والنتيجة النهائية مش واضحة من المقتطف.",
+  "editable_notes": []
+}

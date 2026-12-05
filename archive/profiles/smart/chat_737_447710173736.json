@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_737_447710173736",
+  "linked_raw_file": "../raw/chat_737_447710173736.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 737,
+  "canonical_jid": "447710173736@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "447710173736"
+  ],
+  "emails": [],
+  "interactions_count": 11,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن رسائل ترويجية متكررة لخدمات كوينز FC، مع دعوة للانضمام لجروب واتساب وإعلان توافر عروض لمنصات متعددة ومواعيد عمل محددة. ظهرت أيضًا رسائل تلقائية من إنستغرام وفيسبوك وإشعار ربط واتساب بصفحة تجارية، من غير استفسار واضح أو اتفاق مكتمل من عميل.",
+  "editable_notes": []
+}

@@ -165,7 +165,10 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 "أوامر المتابعة الخاصة بيك:\n"
                                 "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
                                 "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
-                                "• /loop — آخر ملخصات دورة المراجعة الذاتية\n\n"
+                                "• /loop — آخر ملخصات دورة المراجعة الذاتية\n"
+                                "• /hitl — مراجعة طلبات الاعتماد المنتظرة (صح / غلط / راجع تاني)\n"
+                                "• /calc <الكمية> — حساب الآلة الحاسبة للتحويلات\n"
+                                "• /check_claim <نص/رقم> — فحص ربط الأرقام والتلاعب\n\n"
                                 "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
                             )
                         else:
@@ -187,7 +190,8 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         continue
 
-                    if text in {"/status", "/brain", "/loop"} and not (owner_id > 0 and chat_id == owner_id):
+                    cmd_head = (text.split() or [""])[0]
+                    if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim"} and not (owner_id > 0 and chat_id == owner_id):
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⛔ الأمر ده مخصص لمالك المتجر فقط."})
                         continue
                     if text == "/status" and owner_id > 0 and chat_id == owner_id:
@@ -198,6 +202,25 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         continue
                     if text == "/loop" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
+                        continue
+                    if text == "/hitl" and owner_id > 0 and chat_id == owner_id:
+                        from engines.gan_trainer import load_hitl_queue
+                        hq = load_hitl_queue(root_path).get("items") or []
+                        pend = [x for x in hq if x.get("status") == "pending_owner_approval"][-5:]
+                        msg_h = "\n".join(f"• {x['review_id']}: {x['question'][:60]}" for x in pend) or "✅ لا توجد مراجعات معلقة الآن."
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"📋 طابور موافقة المالك:\n{msg_h}"[:4000]})
+                        continue
+                    if text.startswith("/calc") and owner_id > 0 and chat_id == owner_id:
+                        from engines.pricing_calculator import calculate_payout
+                        arg = text[5:].strip() or "1M"
+                        cq = calculate_payout(root_path, amount_input=arg)
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"🧮 الآلة الحاسبة ({arg}):\n{cq}"[:4000]})
+                        continue
+                    if text.startswith("/check_claim") and owner_id > 0 and chat_id == owner_id:
+                        from engines.profile_dual_store import investigate_identity_claim
+                        cl = text[12:].strip()
+                        inv = investigate_identity_claim(root_path, text_claim=cl)
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"🕵️ فحص التلاعب:\nالحكم: {inv['verdict']}\nالمؤشرات: {inv['risk_flags']}\nتطابقات: {inv['matched_profiles']}"[:4000]})
                         continue
 
                     if msg.get("voice"):

@@ -31,7 +31,12 @@
     "transcripts_dir": "archive/transcripts",
     "telegram_bot_db": "state/telegram_bot.db",
     "worker_status_json": "state/worker_status.json",
-    "loop_journal_md": "state/loop_journal.md"
+    "loop_journal_md": "state/loop_journal.md",
+    "pricing_live_json": "config/pricing_live.json",
+    "dual_profiles_dir": "archive/profiles",
+    "shards_dir": "archive/shards",
+    "hitl_queue_json": "state/hitl_review_queue.json",
+    "order_ops_db": "state/order_ops.db"
   },
   "id_format": {
     "prefix": "WA",
@@ -174,6 +179,8 @@
     "forbid_manual_bulk_export": true,
     "forbid_unofficial_wa_clients": true,
     "secret_patterns_check": true,
+    "allow_public_business_prices": true,
+    "allow_public_margins": true,
     "required_voice_role": "fc_business",
     "enforce_public_archive_sanitized": true,
     "public_redaction_rules": [
@@ -263,6 +270,11 @@
       "2. هل الماركت مفتوح؟",
       "3. كم الكمية لديك؟"
     ],
+    "allowed_assistant_phrases": [
+      "مساعد ذكي",
+      "خدمة عملاء السنيورة",
+      "الدعم"
+    ],
     "forbidden_reply_phrases": [
       "زيزو",
       "zizo",
@@ -272,7 +284,6 @@
       "ذكاء إصطناعي",
       "كنموذج لغوي",
       "نموذج لغوي",
-      "مساعد ذكي",
       "مساعد آلي",
       "مساعد الي",
       "روبوت",

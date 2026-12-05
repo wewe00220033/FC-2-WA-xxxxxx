@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_660_chat_660",
+  "linked_raw_file": "../raw/chat_660_chat_660.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 660,
+  "canonical_jid": "chat_660",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS4",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Binance / USDT",
+    "InstaPay",
+    "USDT",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 119,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تفاوض تجاري على بيع وشراء كوينز EA FC، مع وجود اهتمام كمان بخدمات السنايب وتشغيل الحسابات وتحقيق رتب في طور Champions Finals. الطرف بيستفسر عن أسعار شراء الكوينز وسرعة السحب، وبيوضح إن الكميات المتاحة عنده بتختلف، منها كميات صغيرة ومتوسطة، مع تحديد المنصة PS4. صاحب الحساب بيعرض أسعار مختلفة حسب الكمية وسرعة السحب، وبيوفر الدفع عبر فودافون كاش وإنستا باي وUSDT، لكن ظهر خلاف بسبب مدة تحويل الفلوس وعدم وضوح توقيت التسوية. فيه كمان تفاوض منفصل على تشغيل الحسابات وتحقيق رتب أعلى مقابل عائد مناسب.",
+  "editable_notes": []
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_750_chat_750",
+  "linked_raw_file": "../raw/chat_750_chat_750.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 750,
+  "canonical_jid": "chat_750",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "المنصورة",
+  "phones": [],
+  "emails": [
+    "ama.43080@gmail.com",
+    "egypt20210@gmail.com"
+  ],
+  "interactions_count": 2375,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور حول شغل رتب وحسابات وكوينز EA FC، مع استفسارات عن طريقة الشغل والثقة والأسعار، وبعدها أسئلة متكررة عن سعر المليون. صاحب الحساب أعلن عن توفر الخدمة لمنصات متعددة وطريقة سحب SNIPE، لكن مفيش وسيلة دفع أو سرعة تحويل متفق عليها بوضوح في المقتطف. كمان ظهر طلب صورة بطاقة ومشاركة موقع، ودي بيانات شخصية حساسة ماينفعش اعتبارها ضمانًا آمنًا.",
+  "editable_notes": []
+}

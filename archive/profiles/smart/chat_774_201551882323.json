@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_774_201551882323",
+  "linked_raw_file": "../raw/chat_774_201551882323.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 774,
+  "canonical_jid": "201551882323@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Vodafone Cash"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01551882323"
+  ],
+  "emails": [
+    "saeedbadri123321@gmail.com",
+    "tariq.albadri@hotmail.com"
+  ],
+  "interactions_count": 676,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتدور حول شغل مهام داخل لعبة FC، مع تبادل وصول للحساب واتفاق مبدئي على تنفيذ المهام مقابل أجر. الطرفان ناقشوا الثقة والضمانات، وبعدها اتعرض نظامان للشغل: يومي أو حسب أيام اللعب، لكن أجر النظام الثاني لسه ما اتحددش. ظهر خلاف عن الوقت والمقابل، وكمان الطرف ذكر إن حصلت له مشاكل بسبب اللي فات.",
+  "editable_notes": []
+}

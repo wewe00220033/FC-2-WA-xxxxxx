@@ -51,7 +51,6 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
                 "zizo",
                 "ذكاء اصطناعي",
                 "نموذج لغوي",
-                "مساعد ذكي",
                 "مساعد آلي",
                 "مساعد افتراضي",
                 "روبوت",

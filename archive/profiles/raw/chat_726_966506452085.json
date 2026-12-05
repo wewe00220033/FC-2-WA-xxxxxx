@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_726_966506452085",
+  "baseline_sha256": "78286d543b91dcce648b1f352d3ea83c21c1daf72e0a547513ffb966077f93aa",
+  "immutable_raw": {
+    "chat_row_id": 726,
+    "canonical_jid": "966506452085@s.whatsapp.net",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 13,
+      "raw_count": 3
+    },
+    "messages": [
+      {
+        "msg_id": 2633,
+        "from_me": true,
+        "timestamp": 1686596165000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 2634,
+        "from_me": false,
+        "timestamp": 1686596718000,
+        "text_data": "شكرا لك على تواصلك مع المتجر . متطلبات اللعب - عند طلب رانك 1 او 2 يجب ارسال صورة التشكيلة قبل الطلب . ايميل الحساب PSباسوورد الحساب PSالغاء الاكواد من الجهاز الاسعار - رانك 1 - 320 ريال رانك 2 - 270 ريال رانك 3 - 220 ريال رانك 4 - 180 ريال التصفيات - 49 ريال"
+      },
+      {
+        "msg_id": 2739,
+        "from_me": true,
+        "timestamp": 1686604741000,
+        "text_data": "مساء الخير"
+      }
+    ]
+  },
+  "append_only_events": []
+}

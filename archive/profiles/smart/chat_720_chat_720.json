@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_720_chat_720",
+  "linked_raw_file": "../raw/chat_720_chat_720.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 720,
+  "canonical_jid": "chat_720",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01177092557"
+  ],
+  "emails": [
+    "osama.elmahdii2009@gmail.com"
+  ],
+  "interactions_count": 598,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بين بائع خدمة مرتبطة بـFUT والعميل، وفيها تنسيق لمواعيد اللعب والتحويل ومتابعة مستحقات متأخرة. ظهرت تأكيدات تحويل عبر فودافون كاش، ونقاش عن استمرار FUT في إصدار FIFA 24، إلى جانب حديث عن رانك 1 وجروب فيسبوك.",
+  "editable_notes": []
+}

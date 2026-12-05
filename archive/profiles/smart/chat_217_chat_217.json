@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_217_chat_217",
+  "linked_raw_file": "../raw/chat_217_chat_217.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 217,
+  "canonical_jid": "chat_217",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Binance / USDT"
+  ],
+  "governorate": "",
+  "phones": [
+    "01094591331"
+  ],
+  "emails": [
+    "ahmad_badri@hotmail.com",
+    "rashid.badri@hotmail.com",
+    "saeedbadri123321@gmail.com"
+  ],
+  "interactions_count": 2381,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تعامل تجاري بين صاحبة حساب بتنسق تنفيذ خدمات لعب EA FC/FUT وبين تاجر أو وسيط عنده عملاء مهمين، وبيطلب تنفيذ طلبات FUT على حسابات Xbox وPlayStation مع استهداف Rank 1 أو Rank 2 بحد أقصى. التركيز الأساسي على جودة اللاعبين، الالتزام بمواعيد التسليم، متابعة الحسابات وتحديد مين بدأ ومين خلص، مع مراجعة التشكيلات قبل التنفيذ. فيه كمان تعامل متكرر مع تسجيل الدخول والتحقق بخطوتين وتفعيل Primary على PS5، بالإضافة لإشارة لتحويل USDT عبر Binance. الطرف التجاري مهتم جدًا بالتحديثات المستمرة وبيعتبر الحسابات دي لعملاء مهمين في الإمارات.",
+  "editable_notes": []
+}

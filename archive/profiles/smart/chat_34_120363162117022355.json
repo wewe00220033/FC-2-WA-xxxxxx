@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_34_120363162117022355",
+  "linked_raw_file": "../raw/chat_34_120363162117022355.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 34,
+  "canonical_jid": "120363162117022355@g.us",
+  "whatsapp_nicknames": [
+    "✨ Yalla FC | PS4&5 🎮"
+  ],
+  "role_classification": "general",
+  "platforms": [
+    "PS4",
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 1,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن رسالة تعريفية قصيرة باسم Yalla FC، مع توضيح إن النشاط مرتبط بألعاب EA FC ومنصات PS4 وPS5. مفيش تفاصيل إضافية عن بيع أو شراء كوينز أو حسابات أو كروت شحن أو خدمات سنايب.",
+  "editable_notes": []
+}

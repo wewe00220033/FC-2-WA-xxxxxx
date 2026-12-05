@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_725_966554008416",
+  "baseline_sha256": "cc7dfef996729b92d8e2f0d3dce7fc09b4da758f87cba65b7e7079e92aab96b8",
+  "immutable_raw": {
+    "chat_row_id": 725,
+    "canonical_jid": "966554008416@s.whatsapp.net",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 12,
+      "raw_count": 17
+    },
+    "messages": [
+      {
+        "msg_id": 2616,
+        "from_me": true,
+        "timestamp": 1686595997000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 2617,
+        "from_me": false,
+        "timestamp": 1686595998000,
+        "text_data": "أهلا وسهلا \nرابط موقعنا للخدمات والأسعار:https://d7oomfifastore.com/ar \n\nاللعب مابين يوم الجمعة الى الثلاثاء يخلص فأي يوم نرسل لك. \n\nالطلبات: ايميل السوني باسوورد السوني اكواد السوني صورة للتشكيلة رقم الطلب بعد اتمام الأجرائات في الموقع شكرا لكم🤍"
+      },
+      {
+        "msg_id": 2618,
+        "from_me": false,
+        "timestamp": 1686596007000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 2619,
+        "from_me": true,
+        "timestamp": 1686596029000,
+        "text_data": "انا عندي تيم الحمدلله"
+      },
+      {
+        "msg_id": 2620,
+        "from_me": true,
+        "timestamp": 1686596040000,
+        "text_data": "انا اسمي شهد"
+      },
+      {
+        "msg_id": 2621,
+        "from_me": true,
+        "timestamp": 1686596050000,
+        "text_data": "معروفه في فيسبوك"
+      },
+      {
+        "msg_id": 2622,
+        "from_me": false,
+        "timestamp": 1686596058000,
+        "text_data": "حلو"
+      },
+      {
+        "msg_id": 2623,
+        "from_me": true,
+        "timestamp": 1686596069000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 2624,
+        "from_me": true,
+        "timestamp": 1686596085000,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 2625,
+        "from_me": true,
+        "timestamp": 1686596094000,
+        "text_data": "عندك اوردرات"
+      },
+      {
+        "msg_id": 2626,
+        "from_me": true,
+        "timestamp": 1686596101000,
+        "text_data": "عندي كل منصات"
+      },
+      {
+        "msg_id": 2627,
+        "from_me": true,
+        "timestamp": 1686596115000,
+        "text_data": "Ps pc xbox"
+      },
+      {
+        "msg_id": 2628,
+        "from_me": true,
+        "timestamp": 1686596130000,
+        "text_data": "و خدمه سريعه"
+      },
+      {
+        "msg_id": 2629,
+        "from_me": false,
+        "timestamp": 1686596149000,
+        "text_data": "متجر دحوم"
+      },
+      {
+        "msg_id": 2630,
+        "from_me": false,
+        "timestamp": 1686596153000,
+        "text_data": "هذا صاحب المتجر"
+      },
+      {
+        "msg_id": 2631,
+        "from_me": false,
+        "timestamp": 1686596155000,
+        "text_data": "اتواصلي معاه"
+      },
+      {
+        "msg_id": 2632,
+        "from_me": true,
+        "timestamp": 1686596160000,
+        "text_data": "اوكي"
+      }
+    ]
+  },
+  "append_only_events": []
+}

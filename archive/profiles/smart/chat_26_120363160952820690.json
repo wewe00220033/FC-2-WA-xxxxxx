@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_26_120363160952820690",
+  "linked_raw_file": "../raw/chat_26_120363160952820690.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 26,
+  "canonical_jid": "120363160952820690@g.us",
+  "whatsapp_nicknames": [
+    "شهد السنيورة 🔸 أعلى سعر كوينز 🔸 سنايب ( PS 1.5 ج.م ) ( ج.م PC 8,000  )"
+  ],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01094591331",
+    "01726885229"
+  ],
+  "emails": [],
+  "interactions_count": 34,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن إعلان تعريفي لجروب تجاري باسم SHAHD Store FC متخصص في خدمات FC، خصوصًا شراء الكوينز وخدمات البلص. الجروب بيعلن عن شراء كميات بداية من K500 على منصات PlayStation وXbox وPC، مع الاعتماد على النقل عبر ويب مفتوح. مدة سحب الكوينز المعلنة تصل إلى 48 ساعة وغالبًا أقل حسب حالة السوق، مع الإشارة إلى تثبيت السعر عند الاتفاق، لكن تفاصيل الاتفاق غير مكتملة في المقتطف.",
+  "editable_notes": []
+}

@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_614_chat_614",
+  "baseline_sha256": "10b3ca228d4fef21c6e38ef91f4fe0bac3593a22899b4097fd61af2ac2443596",
+  "immutable_raw": {
+    "chat_row_id": 614,
+    "canonical_jid": "chat_614",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 69,
+      "raw_count": 75
+    },
+    "messages": [
+      {
+        "msg_id": 8485,
+        "from_me": false,
+        "timestamp": 1688153238000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 8486,
+        "from_me": false,
+        "timestamp": 1688153247000,
+        "text_data": "قولتيلي اكلمك علي الواتس"
+      },
+      {
+        "msg_id": 8496,
+        "from_me": false,
+        "timestamp": 1688153849000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 8504,
+        "from_me": true,
+        "timestamp": 1688155434000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8505,
+        "from_me": true,
+        "timestamp": 1688155469000,
+        "text_data": "https://www.facebook.com/profile.php?id=100007066172184&mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 8510,
+        "from_me": false,
+        "timestamp": 1688158387000,
+        "text_data": "ماله الاكونت 😂"
+      },
+      {
+        "msg_id": 8511,
+        "from_me": true,
+        "timestamp": 1688159295000,
+        "text_data": "مفيش علشان ابقي عارفه صفحه بس"
+      },
+      {
+        "msg_id": 8525,
+        "from_me": false,
+        "timestamp": 1688159551000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 9163,
+        "from_me": true,
+        "timestamp": 1688178787000,
+        "text_data": "رانك ٣ المطلوب \nارجو يكون ان خدمه كويسه"
+      },
+      {
+        "msg_id": 9249,
+        "from_me": false,
+        "timestamp": 1688199099000,
+        "text_data": "الخدمة اكتر من رائعة حقيقي ♥️"
+      },
+      {
+        "msg_id": 9353,
+        "from_me": true,
+        "timestamp": 1688211080000,
+        "text_data": "تسلملي علي راسي \n💙💙"
+      },
+      {
+        "msg_id": 9367,
+        "from_me": true,
+        "timestamp": 1688211495000,
+        "text_data": "صحيح"
+      },
+      {
+        "msg_id": 9368,
+        "from_me": true,
+        "timestamp": 1688211503000,
+        "text_data": "و ابعت سكرين اللي جالك"
+      },
+      {
+        "msg_id": 9369,
+        "from_me": false,
+        "timestamp": 1688211705000,
+        "text_data": "ما لسه في ماتش متلعبش و انا مش معايا الجهاز"
+      },
+      {
+        "msg_id": 11324,
+        "from_me": true,
+        "timestamp": 1688339446000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 11337,
+        "from_me": true,
+        "timestamp": 1688339569000,
+        "text_data": "حلو فيراتي"
+      },
+      {
+        "msg_id": 11338,
+        "from_me": true,
+        "timestamp": 1688339571000,
+        "text_data": "مبروغ"
+      },
+      {
+        "msg_id": 11339,
+        "from_me": true,
+        "timestamp": 1688339574000,
+        "text_data": "مبروك"
+      },
+      {
+        "msg_id": 11341,
+        "from_me": false,
+        "timestamp": 1688339589000,
+        "text_data": "شكرا ليكم ♥️"
+      },
+      {
+        "msg_id": 11356,
+        "from_me": true,
+        "timestamp": 1688339683000,
+        "text_data": "تسلملي \nمبسوط\nاهم حاجة من جوايز"
+      },
+      {
+        "msg_id": 11597,
+        "from_me": false,
+        "timestamp": 1688367457000,
+        "text_data": "اه الحمد لله ♥️"
+      },
+      {
+        "msg_id": 43559,
+        "from_me": false,
+        "timestamp": 1693240885000,
+        "text_data": "الأسعار كام"
+      },
+      {
+        "msg_id": 43562,
+        "from_me": true,
+        "timestamp": 1693240899000,
+        "text_data": "Account Full    ✅\n‎انجلش_#\n‎👑  اسعارنا : نسخه استاندر سعر 2000 جنيه ✅  ( PS ) 4,5\n‎👑  اسعارنا : نسخه التميت سعر 2800 جنيه  ✅  ( PS ) 4,5\n‎ #_عربي\n‎👑  اسعارنا : نسخه استاندر سعر 2650 جنيه ✅  ( PS )  4,5\n  \n🙈🙈🙈🙈🙈\n( Standard )\nPs5 primary 850\nPs4 primary 750\nPs4,5 secondary 650\n💙💙💙 \n(  Ultimate )\nPs5 primary 950\nPs4 primary 900\nSecondary ps4,5 1200\n\n✅\n*أفضل_سعر_في_مصرالوطن_العربي*‎#\n‎عندي كل منصات ✅"
+      },
+      {
+        "msg_id": 43563,
+        "from_me": true,
+        "timestamp": 1693240905000,
+        "text_data": "اعمل منشن لي صحبك"
+      },
+      {
+        "msg_id": 43564,
+        "from_me": true,
+        "timestamp": 1693240915000,
+        "text_data": "ليك خصم50 وصحبك 50"
+      },
+      {
+        "msg_id": 43566,
+        "from_me": false,
+        "timestamp": 1693240932000,
+        "text_data": "طب في full accounts؟"
+      },
+      {
+        "msg_id": 43567,
+        "from_me": true,
+        "timestamp": 1693240950000,
+        "text_data": "يس موجوده في"
+      },
+      {
+        "msg_id": 43569,
+        "from_me": true,
+        "timestamp": 1693240958000,
+        "text_data": "اهو اول حاجة"
+      },
+      {
+        "msg_id": 43575,
+        "from_me": true,
+        "timestamp": 1693241024000,
+        "text_data": "فل اكونت\nستاندر 2000\nالتميت 2800\nانجلش\nستاندر 2650\nعربي"
+      },
+      {
+        "msg_id": 43578,
+        "from_me": false,
+        "timestamp": 1693241045000,
+        "text_data": "تمام الدفع ازاي و اخد الاكونت ازاي"
+      },
+      {
+        "msg_id": 43582,
+        "from_me": true,
+        "timestamp": 1693241082000,
+        "text_data": "انستا باي"
+      },
+      {
+        "msg_id": 43583,
+        "from_me": true,
+        "timestamp": 1693241092000,
+        "text_data": "فودافون كاش"
+      },
+      {
+        "msg_id": 43584,
+        "from_me": true,
+        "timestamp": 1693241098000,
+        "text_data": "ببعتلك"
+      },
+      {
+        "msg_id": 43585,
+        "from_me": true,
+        "timestamp": 1693241100000,
+        "text_data": "اكونت"
+      },
+      {
+        "msg_id": 43586,
+        "from_me": false,
+        "timestamp": 1693241110000,
+        "text_data": "السؤال المهم"
+      },
+      {
+        "msg_id": 43587,
+        "from_me": true,
+        "timestamp": 1693241111000,
+        "text_data": "نفس اليوم"
+      },
+      {
+        "msg_id": 43588,
+        "from_me": false,
+        "timestamp": 1693241122000,
+        "text_data": "انا عارفك و اتعاملت معاكي قبل كده"
+      },
+      {
+        "msg_id": 43589,
+        "from_me": true,
+        "timestamp": 1693241122000,
+        "text_data": "طبعلً براحتك"
+      },
+      {
+        "msg_id": 43590,
+        "from_me": false,
+        "timestamp": 1693241132000,
+        "text_data": "بس هل في ضمان علي الاكونت ؟"
+      },
+      {
+        "msg_id": 43592,
+        "from_me": true,
+        "timestamp": 1693241162000,
+        "text_data": "طبعاً\nحضرتك صاحب \nاستاذ احمد قدري\nلي فضل اصلاً كبير\nاني اخش\nجروب فوت هيروز"
+      },
+      {
+        "msg_id": 43593,
+        "from_me": true,
+        "timestamp": 1693241235000,
+        "text_data": "حضرتك ببعتلك اكونت\nكامل بتغير كل بينات\nوبس كده زي اكونتك چميل كده\nبظبط\nضمان اني بان \nبس لو شتمت حد او حاجة مخالفه بان طبعاً"
+      },
+      {
+        "msg_id": 43600,
+        "from_me": false,
+        "timestamp": 1693241327000,
+        "text_data": "لان لو هاخد full هشغله علي ٣ أجهزة جهازين 5 و جهاز 4"
+      },
+      {
+        "msg_id": 43601,
+        "from_me": true,
+        "timestamp": 1693241345000,
+        "text_data": "يس موجود"
+      },
+      {
+        "msg_id": 43602,
+        "from_me": true,
+        "timestamp": 1693241355000,
+        "text_data": "كلامي هنا ع فل اكونت"
+      },
+      {
+        "msg_id": 43603,
+        "from_me": true,
+        "timestamp": 1693241366000,
+        "text_data": "مظبوط"
+      },
+      {
+        "msg_id": 43604,
+        "from_me": false,
+        "timestamp": 1693241397000,
+        "text_data": "تمام خلاص ان شاء الله لو كده هشوف الشباب و اول ما اقبض هتوصل معاكي"
+      },
+      {
+        "msg_id": 43606,
+        "from_me": true,
+        "timestamp": 1693241414000,
+        "text_data": "ف انتظارك ان شاء الله"
+      },
+      {
+        "msg_id": 43607,
+        "from_me": true,
+        "timestamp": 1693241428000,
+        "text_data": "بس علشان تبقي عارف \nاسعار مش ثابته"
+      },
+      {
+        "msg_id": 43608,
+        "from_me": true,
+        "timestamp": 1693241432000,
+        "text_data": "علشان دولار"
+      },
+      {
+        "msg_id": 58045,
+        "from_me": false,
+        "timestamp": 1695047012000,
+        "text_data": "مبرووووووك ♥️"
+      },
+      {
+        "msg_id": 62531,
+        "from_me": true,
+        "timestamp": 1695174996000,
+        "text_data": "الله يبارك فيك \nتسلملي يارب \n💙💙\nمعلش ضغط رسايل\n🙏"
+      },
+      {
+        "msg_id": 62730,
+        "from_me": false,
+        "timestamp": 1695194433000,
+        "text_data": "الناس اللي بيلعبوا فوت معاكي بياخدوا مقابل ؟"
+      },
+      {
+        "msg_id": 64321,
+        "from_me": true,
+        "timestamp": 1695250417000,
+        "text_data": "طبعاً"
+      },
+      {
+        "msg_id": 64322,
+        "from_me": true,
+        "timestamp": 1695250421000,
+        "text_data": "شوف كده"
+      },
+      {
+        "msg_id": 64323,
+        "from_me": true,
+        "timestamp": 1695250425000,
+        "text_data": "‎تفاصيل : الشغل \n\nرقم : 1 🆔\n\n‎الشغل يومياً  ✅\n\n‎يومياً : 4 سعات  ✅\n\n‎مش متواصل : علي فترات عادي \nانت قسم يومك براحتك ✅\n\n‎في اليوم  ✅ \n\n‎راتب بظبط بين  ✅\n\n‎من 2700 لي 2800  ✅\n\n ( PS ) فقط    ✅\n————————————-\nرقم : 2 🆔\n\nالشغل  متاقاطع ✅\n\nعلي حسب وقتك\nوشغلك ✅\n\nتشتغل ايام فوت  ✅ الجمعة او ال السبت او الاحد 👍\n\nتشتغل ايام ديفجين رايفلز ✅ الاثنين و الثلاثاء و الأربعاء و الخميس 👍\n\nسعر ع حسب وقت سيزون وسعر سوق \nواكيد قبل ما تبدء نقولك سعر اللي تشتغل بي ✅\n\n ( PS )✅ Pc  ✅— XBOX ✅"
+      },
+      {
+        "msg_id": 161928,
+        "from_me": false,
+        "timestamp": 1699868963000,
+        "text_data": "ممكن تفاصيل"
+      },
+      {
+        "msg_id": 167354,
+        "from_me": true,
+        "timestamp": 1700112115000,
+        "text_data": "الشغل عباره عن التجارة في العملات الرقمية،  \nاحنا بنبيع و نشتري وبنعطي نصيب كل واحد من الأرباح بنسبه ( 20 ) % 🔥،\nوده بيكون شهرياً  او كل نصف شهر \"١٥ يوم\"✅\n وتقدر حضرتك تسحب اصل المبلغ في اي وقت 😉\n———___——-______———- \nوطبعا اكيد انتوا عارفين مع شهد فلوسكم ان شاء الله في امان 😊"
+      },
+      {
+        "msg_id": 609638,
+        "from_me": false,
+        "timestamp": 1728676831000,
+        "text_data": "ممكن اعرف الاسعار"
+      },
+      {
+        "msg_id": 609644,
+        "from_me": true,
+        "timestamp": 1728676848040,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 609645,
+        "from_me": true,
+        "timestamp": 1728676848050,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 609655,
+        "from_me": true,
+        "timestamp": 1728676919624,
+        "text_data": "*`2,900`*👀\n\nسعر مليون \nــــــــــــــــــــــ\nنقل فوري \n\nدفع فوري \nتحويل بعد نقل\nــــــــــــــــــــــــ\nجاهز؟    🤔"
+      },
+      {
+        "msg_id": 609660,
+        "from_me": false,
+        "timestamp": 1728676939000,
+        "text_data": "طيب ال ٢٠٠ الف بكام"
+      },
+      {
+        "msg_id": 609664,
+        "from_me": true,
+        "timestamp": 1728676947050,
+        "text_data": "580"
+      },
+      {
+        "msg_id": 609665,
+        "from_me": true,
+        "timestamp": 1728676949416,
+        "text_data": "- (((ابعت داتا)))\n- 1️⃣ . ايميل حساب EA\n- 2️⃣ . باسووورد حساب EA\n- 3️⃣ . أكواد جديدة 6 Codes\n- https://www.facebook.com/share/p/Q2tUBnsQFADqcUAT/?mibextid=oFDknk"
+      },
+      {
+        "msg_id": 609670,
+        "from_me": false,
+        "timestamp": 1728676967000,
+        "text_data": "خلاص شكرا"
+      },
+      {
+        "msg_id": 609671,
+        "from_me": false,
+        "timestamp": 1728676976000,
+        "text_data": "بس عندي سؤال"
+      },
+      {
+        "msg_id": 609679,
+        "from_me": false,
+        "timestamp": 1728677031000,
+        "text_data": "ليه سعر الكوينز السنه ديه ارخص من السنه اللي فاتت"
+      },
+      {
+        "msg_id": 609683,
+        "from_me": true,
+        "timestamp": 1728677041609,
+        "text_data": "مش عارفه"
+      },
+      {
+        "msg_id": 609695,
+        "from_me": false,
+        "timestamp": 1728677084000,
+        "text_data": "شكرا ليكي ♥️"
+      },
+      {
+        "msg_id": 609711,
+        "from_me": true,
+        "timestamp": 1728677209629,
+        "text_data": "تسلملي يارب"
+      }
+    ]
+  },
+  "append_only_events": []
+}

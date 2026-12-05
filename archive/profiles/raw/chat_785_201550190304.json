@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_785_201550190304",
+  "baseline_sha256": "c634101e82dbe4bf8f5a3e52cc4a46081ee7934bbac346f30e7c6e5153df6ae5",
+  "immutable_raw": {
+    "chat_row_id": 785,
+    "canonical_jid": "201550190304@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 99,
+      "raw_count": 15
+    },
+    "messages": [
+      {
+        "msg_id": 21652,
+        "from_me": false,
+        "timestamp": 1689361576000,
+        "text_data": "عاوز"
+      },
+      {
+        "msg_id": 21653,
+        "from_me": true,
+        "timestamp": 1689361577000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 21654,
+        "from_me": false,
+        "timestamp": 1689361581000,
+        "text_data": "العب فوت بمقابل"
+      },
+      {
+        "msg_id": 21726,
+        "from_me": false,
+        "timestamp": 1689377584000,
+        "text_data": ".."
+      },
+      {
+        "msg_id": 21727,
+        "from_me": false,
+        "timestamp": 1689377585000,
+        "text_data": "متاح"
+      },
+      {
+        "msg_id": 21737,
+        "from_me": true,
+        "timestamp": 1689378742000,
+        "text_data": "متاح"
+      },
+      {
+        "msg_id": 21738,
+        "from_me": true,
+        "timestamp": 1689378745000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 21746,
+        "from_me": false,
+        "timestamp": 1689378818000,
+        "text_data": "اكس بوكس"
+      },
+      {
+        "msg_id": 21748,
+        "from_me": true,
+        "timestamp": 1689378828000,
+        "text_data": "بتجيب كام رانك"
+      },
+      {
+        "msg_id": 21750,
+        "from_me": false,
+        "timestamp": 1689378844000,
+        "text_data": "هلعب على ٥"
+      },
+      {
+        "msg_id": 21774,
+        "from_me": false,
+        "timestamp": 1689378993000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 21775,
+        "from_me": true,
+        "timestamp": 1689379001000,
+        "text_data": "بس"
+      },
+      {
+        "msg_id": 21776,
+        "from_me": true,
+        "timestamp": 1689379002000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 21778,
+        "from_me": true,
+        "timestamp": 1689379013000,
+        "text_data": "اول اوردر اكس بوكس \nهابعتلك"
+      },
+      {
+        "msg_id": 21779,
+        "from_me": false,
+        "timestamp": 1689379021000,
+        "text_data": "ماشي"
+      }
+    ]
+  },
+  "append_only_events": []
+}

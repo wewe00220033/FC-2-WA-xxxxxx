@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_790_9647808665433",
+  "linked_raw_file": "../raw/chat_790_9647808665433.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 790,
+  "canonical_jid": "9647808665433@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01094591331",
+    "9647808665433"
+  ],
+  "emails": [],
+  "interactions_count": 57,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بدأت بطلب خدمة مرتبطة برانك FUT، مع سؤال عن السعر والمدة، واتقال إن التنفيذ بياخد ٢٤ ساعة. حصل خلاف لما طُلب من العميل الحساب وبيانات الدخول وأكواد الاسترداد والدفع مقدمًا، فرفض بسبب عدم الثقة وانتهى الكلام بشكل متوتر.",
+  "editable_notes": []
+}

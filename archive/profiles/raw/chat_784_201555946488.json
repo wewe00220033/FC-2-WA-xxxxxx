@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_784_201555946488",
+  "baseline_sha256": "ec64de0e71bc1842dccc955fc6608d6901a7c3fc7aac945f4d312f4dcb5b8090",
+  "immutable_raw": {
+    "chat_row_id": 784,
+    "canonical_jid": "201555946488@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 98,
+      "raw_count": 10
+    },
+    "messages": [
+      {
+        "msg_id": 21646,
+        "from_me": false,
+        "timestamp": 1689361203000,
+        "text_data": "كنت عايزه ناس فاضيه  تلعب مهام level up"
+      },
+      {
+        "msg_id": 21647,
+        "from_me": true,
+        "timestamp": 1689361204000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 21648,
+        "from_me": false,
+        "timestamp": 1689361219000,
+        "text_data": "لسه عايزه؟"
+      },
+      {
+        "msg_id": 22118,
+        "from_me": false,
+        "timestamp": 1689435045000,
+        "text_data": "?"
+      },
+      {
+        "msg_id": 22120,
+        "from_me": true,
+        "timestamp": 1689435068000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 22121,
+        "from_me": true,
+        "timestamp": 1689435070000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 22122,
+        "from_me": false,
+        "timestamp": 1689435078000,
+        "text_data": "Pc"
+      },
+      {
+        "msg_id": 22123,
+        "from_me": true,
+        "timestamp": 1689435089000,
+        "text_data": "عاوزه  ( PS )"
+      },
+      {
+        "msg_id": 22124,
+        "from_me": false,
+        "timestamp": 1689435118000,
+        "text_data": "طيب لو احتجت pc أنا موجود"
+      },
+      {
+        "msg_id": 22126,
+        "from_me": true,
+        "timestamp": 1689435368000,
+        "text_data": "اوكي"
+      }
+    ]
+  },
+  "append_only_events": []
+}

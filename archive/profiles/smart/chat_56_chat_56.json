@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_56_chat_56",
+  "linked_raw_file": "../raw/chat_56_chat_56.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 56,
+  "canonical_jid": "chat_56",
+  "whatsapp_nicknames": [
+    "AFC Web App Full team"
+  ],
+  "role_classification": "group_traders",
+  "platforms": [
+    "PC",
+    "PlayStation",
+    "Steam",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "الجيزة",
+  "phones": [
+    "01092784478",
+    "01094591331",
+    "01112666887",
+    "01123945472",
+    "01146560424",
+    "01159423396",
+    "01551232207",
+    "01555929872",
+    "905346227102"
+  ],
+  "emails": [],
+  "interactions_count": 41726,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة جروب تجار بيتكلم عن شراء كميات كبيرة من حسابات EA FC وتوزيع الشغل والأوردرات بين الأطراف، وتصنيفها المبدئي accounts_sharing مناسب. معظم الكلام المسجل عن نقل حسابات أشخاص آخرين وتغيير بياناتها بعد تجاوز خطوات التأمين، وده يخلي المحادثة عالية الخطورة من ناحية الاحتيال والدخول غير المصرح به على الحسابات. مش هينفع نعتبر الردود دي نصيحة تشغيلية أو نقترح تحسينها.",
+  "editable_notes": []
+}

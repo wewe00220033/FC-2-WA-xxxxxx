@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_735_chat_735",
+  "linked_raw_file": "../raw/chat_735_chat_735.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 735,
+  "canonical_jid": "chat_735",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay"
+  ],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 162,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة دي بين صاحب الحساب (بيعمل دور تاجر/مشتري كوينز عن طريق واتساب وتليجرام) وأطراف بتسأل عن سعر المليون كوينز وطريقة الدفع والنقل. الرسايل فيها إعلانات متكررة بنفس الصيغة وأسعار متغيرة بشكل واضح بين رسالة وتانية، ومفيش إجابة واضحة على أسئلة زي الكونسول والماركت والمدة. لازم تتراجع عن الإعلانات الجماعية وتوضح الأسعار والشروط بشكل ثابت، وتراجع الالتزام بشروط EA لأنها بتمنع شراء الكوينز من طرف ثالث.",
+  "editable_notes": []
+}

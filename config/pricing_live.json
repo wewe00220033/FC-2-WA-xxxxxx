@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "published": false,
+  "updated_at": "2026-12-05T02:25:00+02:00",
+  "roles": {
+    "with_customers": "تاجر",
+    "with_traders_and_foreign": "مورد"
+  },
+  "amount_unit_rules": {
+    "min_amount_label": "50K",
+    "min_millions": 0.05,
+    "mid_threshold_millions": 0.5,
+    "large_threshold_millions": 1.0,
+    "max_amount_label": "50M",
+    "max_millions": 50.0,
+    "allowed_units": ["K", "M"],
+    "reject_mid_small_labels": ["100K", "200K"]
+  },
+  "rates_per_1m": {
+    "flat_mode": false,
+    "merchant_sell_per_1m": null,
+    "foreign_supplier_sell_per_1m": null,
+    "tier_small_50k_to_under_500k": null,
+    "tier_mid_500k_to_under_1m": null,
+    "tier_large_1m_to_50m": null,
+    "vip": {
+      "enabled": false,
+      "price_per_1m": null,
+      "member_ids": []
+    },
+    "min_margin_per_1m": 25.0
+  },
+  "transfer_fees_pct": {
+    "vodafone_cash": null,
+    "other_wallets": null,
+    "instapay": null,
+    "binance_usdt": null,
+    "traders_suppliers": null,
+    "extraction_status": "pending_provider_extraction"
+  }
+}

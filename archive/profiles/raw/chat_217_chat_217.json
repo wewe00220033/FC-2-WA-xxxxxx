@@ -1,0 +1,2186 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_217_chat_217",
+  "baseline_sha256": "b2203c9de94edce83f39d49613243e63939813011a56052b58d1634e1cb2f1fe",
+  "immutable_raw": {
+    "chat_row_id": 217,
+    "canonical_jid": "chat_217",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 62,
+      "raw_count": 2381
+    },
+    "messages": [
+      {
+        "msg_id": 7353,
+        "from_me": true,
+        "timestamp": 1688064015000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 7354,
+        "from_me": false,
+        "timestamp": 1688064017000,
+        "text_data": "Thank you for contacting FIFA COINSlb UAE ☑️ Please let us know how we can help you. حياكم الله بمتجرنا شرفتونا، اذا عندك أي استفسار تفضل 🙏🏻"
+      },
+      {
+        "msg_id": 7355,
+        "from_me": true,
+        "timestamp": 1688064018000,
+        "text_data": "شهد معاك"
+      },
+      {
+        "msg_id": 7356,
+        "from_me": false,
+        "timestamp": 1688064598000,
+        "text_data": "هلا شهد مسالخير"
+      },
+      {
+        "msg_id": 7357,
+        "from_me": false,
+        "timestamp": 1688064611000,
+        "text_data": "عندي حساب xbox رانك ١"
+      },
+      {
+        "msg_id": 7358,
+        "from_me": false,
+        "timestamp": 1688064615000,
+        "text_data": "و زبون مهم"
+      },
+      {
+        "msg_id": 7359,
+        "from_me": true,
+        "timestamp": 1688065475000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7360,
+        "from_me": true,
+        "timestamp": 1688065479000,
+        "text_data": "عنيا حاضر"
+      },
+      {
+        "msg_id": 7361,
+        "from_me": true,
+        "timestamp": 1688065486000,
+        "text_data": "ابعت تشكيلتك"
+      },
+      {
+        "msg_id": 7362,
+        "from_me": false,
+        "timestamp": 1688065519000,
+        "text_data": "تشكيلة قويه و حلوة"
+      },
+      {
+        "msg_id": 7363,
+        "from_me": true,
+        "timestamp": 1688065529000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7364,
+        "from_me": true,
+        "timestamp": 1688065535000,
+        "text_data": "عندي حد يقدر يجبها"
+      },
+      {
+        "msg_id": 7365,
+        "from_me": true,
+        "timestamp": 1688065541000,
+        "text_data": "بس هوه يشوفها"
+      },
+      {
+        "msg_id": 7366,
+        "from_me": false,
+        "timestamp": 1688065544000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 7367,
+        "from_me": true,
+        "timestamp": 1688065546000,
+        "text_data": "مضمون ان شاء الله"
+      },
+      {
+        "msg_id": 7368,
+        "from_me": true,
+        "timestamp": 1688065548000,
+        "text_data": "رانك ١"
+      },
+      {
+        "msg_id": 7369,
+        "from_me": false,
+        "timestamp": 1688065556000,
+        "text_data": "ان شاءالله"
+      },
+      {
+        "msg_id": 7375,
+        "from_me": true,
+        "timestamp": 1688067562000,
+        "text_data": "صحيح"
+      },
+      {
+        "msg_id": 7376,
+        "from_me": true,
+        "timestamp": 1688067595000,
+        "text_data": "لو اكونت لسه ما لعتبش تصفيات \nممكن تبعتو اخلي يلعب تصفيات"
+      },
+      {
+        "msg_id": 7377,
+        "from_me": true,
+        "timestamp": 1688067605000,
+        "text_data": "و بكره ان شاء الله \nيلعب فوت"
+      },
+      {
+        "msg_id": 7378,
+        "from_me": false,
+        "timestamp": 1688067613000,
+        "text_data": "ان شاءالله"
+      },
+      {
+        "msg_id": 7379,
+        "from_me": false,
+        "timestamp": 1688067624000,
+        "text_data": "بس مستنيه يبعتلي التشكيلة"
+      },
+      {
+        "msg_id": 7380,
+        "from_me": false,
+        "timestamp": 1688067629000,
+        "text_data": "و ببعتلك الحساب"
+      },
+      {
+        "msg_id": 7381,
+        "from_me": false,
+        "timestamp": 1688067634000,
+        "text_data": "عندك سوني كمان صح؟"
+      },
+      {
+        "msg_id": 7382,
+        "from_me": true,
+        "timestamp": 1688067637000,
+        "text_data": "http://fifacoinslb.com/"
+      },
+      {
+        "msg_id": 7383,
+        "from_me": true,
+        "timestamp": 1688067642000,
+        "text_data": "عندي"
+      },
+      {
+        "msg_id": 7384,
+        "from_me": true,
+        "timestamp": 1688067652000,
+        "text_data": "و  pc كمان"
+      },
+      {
+        "msg_id": 7385,
+        "from_me": true,
+        "timestamp": 1688067673000,
+        "text_data": "https://www.facebook.com/youssef.hamed.988?mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 7388,
+        "from_me": false,
+        "timestamp": 1688067975000,
+        "text_data": "دي ايام الفوت الفرنسي"
+      },
+      {
+        "msg_id": 7389,
+        "from_me": false,
+        "timestamp": 1688067985000,
+        "text_data": "مان عندي ١٠٠ طلب و متسوح"
+      },
+      {
+        "msg_id": 7390,
+        "from_me": false,
+        "timestamp": 1688067989000,
+        "text_data": "كان*"
+      },
+      {
+        "msg_id": 7391,
+        "from_me": true,
+        "timestamp": 1688068001000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7392,
+        "from_me": false,
+        "timestamp": 1688068009000,
+        "text_data": "دلوقتي بدفع ٣٠ أن شاءالله"
+      },
+      {
+        "msg_id": 7393,
+        "from_me": true,
+        "timestamp": 1688068063000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7411,
+        "from_me": true,
+        "timestamp": 1688069279000,
+        "text_data": "ان شاء الله رانك ١ مضمون"
+      },
+      {
+        "msg_id": 7412,
+        "from_me": false,
+        "timestamp": 1688069289000,
+        "text_data": "ان شاءالله 🙏🏻"
+      },
+      {
+        "msg_id": 7413,
+        "from_me": true,
+        "timestamp": 1688069305000,
+        "text_data": "Xbox"
+      },
+      {
+        "msg_id": 7414,
+        "from_me": false,
+        "timestamp": 1688069313000,
+        "text_data": "ايه"
+      },
+      {
+        "msg_id": 7415,
+        "from_me": true,
+        "timestamp": 1688069328000,
+        "text_data": "ايه يعني صح او ايوه"
+      },
+      {
+        "msg_id": 7416,
+        "from_me": true,
+        "timestamp": 1688069341000,
+        "text_data": "طيب ده عليه تصفيات \nمتأهل"
+      },
+      {
+        "msg_id": 7417,
+        "from_me": false,
+        "timestamp": 1688069355000,
+        "text_data": "لا لاعب تصفيات"
+      },
+      {
+        "msg_id": 7419,
+        "from_me": true,
+        "timestamp": 1688069368000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7420,
+        "from_me": false,
+        "timestamp": 1688069373000,
+        "text_data": "لاعب تصفيات و xbox دا"
+      },
+      {
+        "msg_id": 7422,
+        "from_me": true,
+        "timestamp": 1688069390000,
+        "text_data": "اوكي ﮼تمام"
+      },
+      {
+        "msg_id": 7645,
+        "from_me": true,
+        "timestamp": 1688123292000,
+        "text_data": "صباح الخير"
+      },
+      {
+        "msg_id": 7646,
+        "from_me": true,
+        "timestamp": 1688123312000,
+        "text_data": "عندي جاهزين"
+      },
+      {
+        "msg_id": 7808,
+        "from_me": false,
+        "timestamp": 1688125520000,
+        "text_data": "هلا"
+      },
+      {
+        "msg_id": 7809,
+        "from_me": false,
+        "timestamp": 1688125525000,
+        "text_data": "عندك سوني رانك ١"
+      },
+      {
+        "msg_id": 7810,
+        "from_me": false,
+        "timestamp": 1688125530000,
+        "text_data": "جاهز دلوقتي ؟"
+      },
+      {
+        "msg_id": 7834,
+        "from_me": true,
+        "timestamp": 1688125872000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 7835,
+        "from_me": true,
+        "timestamp": 1688125881000,
+        "text_data": "ابعت تشكيلتك"
+      },
+      {
+        "msg_id": 7853,
+        "from_me": false,
+        "timestamp": 1688126231000,
+        "text_data": "تشكيلتك ممتازة"
+      },
+      {
+        "msg_id": 7854,
+        "from_me": false,
+        "timestamp": 1688126242000,
+        "text_data": "بس قوليلي امتى قادرين يبتدو"
+      },
+      {
+        "msg_id": 7855,
+        "from_me": true,
+        "timestamp": 1688126246000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7856,
+        "from_me": true,
+        "timestamp": 1688126248000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 7857,
+        "from_me": true,
+        "timestamp": 1688126256000,
+        "text_data": "اول ما يصحو اقولك ع طول"
+      },
+      {
+        "msg_id": 7858,
+        "from_me": false,
+        "timestamp": 1688126262000,
+        "text_data": "تمان"
+      },
+      {
+        "msg_id": 7859,
+        "from_me": false,
+        "timestamp": 1688126264000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 7958,
+        "from_me": true,
+        "timestamp": 1688129061000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 7959,
+        "from_me": true,
+        "timestamp": 1688129067000,
+        "text_data": "ابعت حساب"
+      },
+      {
+        "msg_id": 7960,
+        "from_me": true,
+        "timestamp": 1688129072000,
+        "text_data": "و بليل يبداء"
+      },
+      {
+        "msg_id": 7988,
+        "from_me": true,
+        "timestamp": 1688130268000,
+        "text_data": "لا ان شاء الله لا تقلق"
+      },
+      {
+        "msg_id": 7989,
+        "from_me": true,
+        "timestamp": 1688130271000,
+        "text_data": "رانك ١-٢"
+      },
+      {
+        "msg_id": 7990,
+        "from_me": true,
+        "timestamp": 1688130276000,
+        "text_data": "مش ٣ خالص"
+      },
+      {
+        "msg_id": 7991,
+        "from_me": true,
+        "timestamp": 1688130286000,
+        "text_data": "لو كده يبداء شويه"
+      },
+      {
+        "msg_id": 7992,
+        "from_me": true,
+        "timestamp": 1688130291000,
+        "text_data": "يشوف نن"
+      },
+      {
+        "msg_id": 7993,
+        "from_me": true,
+        "timestamp": 1688130292000,
+        "text_data": "نت"
+      },
+      {
+        "msg_id": 7994,
+        "from_me": true,
+        "timestamp": 1688130297000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 8008,
+        "from_me": false,
+        "timestamp": 1688130417000,
+        "text_data": "ان شاءالله"
+      },
+      {
+        "msg_id": 8061,
+        "from_me": true,
+        "timestamp": 1688133500000,
+        "text_data": "في انتظارك الحساب"
+      },
+      {
+        "msg_id": 8145,
+        "from_me": true,
+        "timestamp": 1688137319000,
+        "text_data": "كذا حد عندي رانك 1 سوني فاضين"
+      },
+      {
+        "msg_id": 8219,
+        "from_me": false,
+        "timestamp": 1688144344000,
+        "text_data": "Aamb@5544"
+      },
+      {
+        "msg_id": 8220,
+        "from_me": false,
+        "timestamp": 1688144344000,
+        "text_data": "Ahmad_badri@hotmail.com"
+      },
+      {
+        "msg_id": 8221,
+        "from_me": false,
+        "timestamp": 1688144363000,
+        "text_data": "دا مهم جدا يا ريت تهتميلي فيه"
+      },
+      {
+        "msg_id": 8222,
+        "from_me": true,
+        "timestamp": 1688144451000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8223,
+        "from_me": true,
+        "timestamp": 1688144460000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 8224,
+        "from_me": true,
+        "timestamp": 1688144467000,
+        "text_data": "رانك ١ ps"
+      },
+      {
+        "msg_id": 8225,
+        "from_me": false,
+        "timestamp": 1688144472000,
+        "text_data": "صح"
+      },
+      {
+        "msg_id": 8236,
+        "from_me": true,
+        "timestamp": 1688144831000,
+        "text_data": "تمام باذن الله ابدأ الفجر"
+      },
+      {
+        "msg_id": 8237,
+        "from_me": true,
+        "timestamp": 1688144831000,
+        "text_data": "السيرفرات تقيلة حاليا"
+      },
+      {
+        "msg_id": 8241,
+        "from_me": false,
+        "timestamp": 1688144932000,
+        "text_data": "يخلص امتى"
+      },
+      {
+        "msg_id": 8245,
+        "from_me": true,
+        "timestamp": 1688145043000,
+        "text_data": "ان شاء الله بكره"
+      },
+      {
+        "msg_id": 8246,
+        "from_me": false,
+        "timestamp": 1688145065000,
+        "text_data": "لا يتاخر عليا كدا"
+      },
+      {
+        "msg_id": 8247,
+        "from_me": false,
+        "timestamp": 1688145087000,
+        "text_data": "انا عايزه يخلص الفجر دا"
+      },
+      {
+        "msg_id": 8248,
+        "from_me": true,
+        "timestamp": 1688145101000,
+        "text_data": "باذن الله مش هيعدي عليه بكره"
+      },
+      {
+        "msg_id": 8249,
+        "from_me": true,
+        "timestamp": 1688145118000,
+        "text_data": "ده رضو"
+      },
+      {
+        "msg_id": 8251,
+        "from_me": true,
+        "timestamp": 1688145156000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8290,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "حاضز"
+      },
+      {
+        "msg_id": 8291,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "ر"
+      },
+      {
+        "msg_id": 8292,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "تمام دخلت"
+      },
+      {
+        "msg_id": 8293,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "هاحول ابدا علي ١ ٢ باذن الله"
+      },
+      {
+        "msg_id": 8295,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8296,
+        "from_me": true,
+        "timestamp": 1688145793000,
+        "text_data": "الصبح هيكون خلصان"
+      },
+      {
+        "msg_id": 8310,
+        "from_me": true,
+        "timestamp": 1688146047000,
+        "text_data": "حاضر من عنيا"
+      },
+      {
+        "msg_id": 8373,
+        "from_me": true,
+        "timestamp": 1688147408000,
+        "text_data": "صحيح"
+      },
+      {
+        "msg_id": 8374,
+        "from_me": true,
+        "timestamp": 1688147416000,
+        "text_data": "عندي ناس فاضيه سوني"
+      },
+      {
+        "msg_id": 8375,
+        "from_me": false,
+        "timestamp": 1688147422000,
+        "text_data": "تمام كدا"
+      },
+      {
+        "msg_id": 8376,
+        "from_me": true,
+        "timestamp": 1688147425000,
+        "text_data": "ابعت كذا حساب"
+      },
+      {
+        "msg_id": 8377,
+        "from_me": true,
+        "timestamp": 1688147436000,
+        "text_data": "كل رانكات موجودين دلوقتي"
+      },
+      {
+        "msg_id": 8384,
+        "from_me": true,
+        "timestamp": 1688149469000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 8385,
+        "from_me": false,
+        "timestamp": 1688149580000,
+        "text_data": "خلينا على دا"
+      },
+      {
+        "msg_id": 8386,
+        "from_me": false,
+        "timestamp": 1688149583000,
+        "text_data": "و بكرا الباقي"
+      },
+      {
+        "msg_id": 8387,
+        "from_me": false,
+        "timestamp": 1688149589000,
+        "text_data": "نشوف دا اي دنيته"
+      },
+      {
+        "msg_id": 8388,
+        "from_me": true,
+        "timestamp": 1688149602000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 8389,
+        "from_me": true,
+        "timestamp": 1688149613000,
+        "text_data": "بس ماتقلقشي"
+      },
+      {
+        "msg_id": 8390,
+        "from_me": true,
+        "timestamp": 1688149621000,
+        "text_data": "عندي ناس ممتازه"
+      },
+      {
+        "msg_id": 8391,
+        "from_me": true,
+        "timestamp": 1688149649000,
+        "text_data": "اقبل ما يبداء في حساب اقولك رانك المضمون"
+      },
+      {
+        "msg_id": 8395,
+        "from_me": false,
+        "timestamp": 1688149684000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 8398,
+        "from_me": true,
+        "timestamp": 1688149714000,
+        "text_data": "عندي متاح رانك ١-٢ مضمون\n٣ فاضين"
+      },
+      {
+        "msg_id": 8399,
+        "from_me": true,
+        "timestamp": 1688149754000,
+        "text_data": "و عندي متاح رانك ٣-٤-٥ مضمون \n١١ فاضين"
+      },
+      {
+        "msg_id": 8546,
+        "from_me": true,
+        "timestamp": 1688162494000,
+        "text_data": "10-0 حاليا"
+      },
+      {
+        "msg_id": 8547,
+        "from_me": false,
+        "timestamp": 1688162503000,
+        "text_data": "حلو 🔥🔥"
+      },
+      {
+        "msg_id": 8548,
+        "from_me": true,
+        "timestamp": 1688162509000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 8549,
+        "from_me": true,
+        "timestamp": 1688162515000,
+        "text_data": "شوف عندك سوني"
+      },
+      {
+        "msg_id": 8550,
+        "from_me": true,
+        "timestamp": 1688162519000,
+        "text_data": "عندي ناس فاضيه"
+      },
+      {
+        "msg_id": 9113,
+        "from_me": true,
+        "timestamp": 1688175197000,
+        "text_data": "مبسوط"
+      },
+      {
+        "msg_id": 9114,
+        "from_me": true,
+        "timestamp": 1688175199000,
+        "text_data": "كده"
+      },
+      {
+        "msg_id": 9115,
+        "from_me": true,
+        "timestamp": 1688175207000,
+        "text_data": "عاوزه شغل"
+      },
+      {
+        "msg_id": 9116,
+        "from_me": true,
+        "timestamp": 1688175215000,
+        "text_data": "عندي تيم فاضين"
+      },
+      {
+        "msg_id": 9292,
+        "from_me": false,
+        "timestamp": 1688205090000,
+        "text_data": "تمام شكرا 🫡"
+      },
+      {
+        "msg_id": 9293,
+        "from_me": true,
+        "timestamp": 1688206428000,
+        "text_data": "انا في خدمة"
+      },
+      {
+        "msg_id": 9294,
+        "from_me": true,
+        "timestamp": 1688206433000,
+        "text_data": "تسلملي \n💙💙"
+      },
+      {
+        "msg_id": 9295,
+        "from_me": false,
+        "timestamp": 1688206455000,
+        "text_data": "ان شاءالله بالليل بس يكونو قادرين ببعت واحد تاني"
+      },
+      {
+        "msg_id": 9296,
+        "from_me": true,
+        "timestamp": 1688206456000,
+        "text_data": "في انتظارك بقيت اوردرات"
+      },
+      {
+        "msg_id": 9297,
+        "from_me": false,
+        "timestamp": 1688206465000,
+        "text_data": "معليش الاسبوع دا نايم"
+      },
+      {
+        "msg_id": 9298,
+        "from_me": false,
+        "timestamp": 1688206481000,
+        "text_data": "و انا عندي ناس ثابتة يعني لازم اعطيها حسابات"
+      },
+      {
+        "msg_id": 9299,
+        "from_me": true,
+        "timestamp": 1688206483000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 9300,
+        "from_me": false,
+        "timestamp": 1688206493000,
+        "text_data": "لو جيتي قبل كنت غرقتك حسابات"
+      },
+      {
+        "msg_id": 9301,
+        "from_me": true,
+        "timestamp": 1688206505000,
+        "text_data": "الحمدلله نصيب"
+      },
+      {
+        "msg_id": 9302,
+        "from_me": true,
+        "timestamp": 1688206511000,
+        "text_data": "طيب و اكس بوكس"
+      },
+      {
+        "msg_id": 9303,
+        "from_me": true,
+        "timestamp": 1688206521000,
+        "text_data": "الاول"
+      },
+      {
+        "msg_id": 9625,
+        "from_me": true,
+        "timestamp": 1688234600000,
+        "text_data": "اي الاخبار \nعلشان يلحق يخلص قبل الصبح"
+      },
+      {
+        "msg_id": 10032,
+        "from_me": true,
+        "timestamp": 1688253951000,
+        "text_data": "في انتظارك"
+      },
+      {
+        "msg_id": 10674,
+        "from_me": true,
+        "timestamp": 1688318568000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 10688,
+        "from_me": false,
+        "timestamp": 1688318920000,
+        "text_data": "هلا"
+      },
+      {
+        "msg_id": 10690,
+        "from_me": false,
+        "timestamp": 1688318933000,
+        "text_data": "سامحيني مقدرتش اعطيكي حساب تاني"
+      },
+      {
+        "msg_id": 10691,
+        "from_me": false,
+        "timestamp": 1688318941000,
+        "text_data": "الاسبوع الجاي ان شاءالله"
+      },
+      {
+        "msg_id": 10693,
+        "from_me": false,
+        "timestamp": 1688318945000,
+        "text_data": "اقل شي حسابين"
+      },
+      {
+        "msg_id": 10694,
+        "from_me": false,
+        "timestamp": 1688318954000,
+        "text_data": "و ابعتليلي محفظتك"
+      },
+      {
+        "msg_id": 10695,
+        "from_me": true,
+        "timestamp": 1688318964000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 10696,
+        "from_me": true,
+        "timestamp": 1688318967000,
+        "text_data": "تسلملي"
+      },
+      {
+        "msg_id": 10697,
+        "from_me": true,
+        "timestamp": 1688318978000,
+        "text_data": "01094591331"
+      },
+      {
+        "msg_id": 10713,
+        "from_me": true,
+        "timestamp": 1688319236000,
+        "text_data": "لما تبعت ممكن سكرين"
+      },
+      {
+        "msg_id": 10715,
+        "from_me": false,
+        "timestamp": 1688319543000,
+        "text_data": "تقبلي usdt"
+      },
+      {
+        "msg_id": 10719,
+        "from_me": true,
+        "timestamp": 1688321082000,
+        "text_data": "حالياً معنديش بيبال"
+      },
+      {
+        "msg_id": 10720,
+        "from_me": false,
+        "timestamp": 1688321292000,
+        "text_data": "Binance?"
+      },
+      {
+        "msg_id": 10722,
+        "from_me": false,
+        "timestamp": 1688321487000,
+        "text_data": "ايه"
+      },
+      {
+        "msg_id": 10723,
+        "from_me": false,
+        "timestamp": 1688321494000,
+        "text_data": "عطيني id binance"
+      },
+      {
+        "msg_id": 10735,
+        "from_me": true,
+        "timestamp": 1688327969000,
+        "text_data": "746846342"
+      },
+      {
+        "msg_id": 10802,
+        "from_me": true,
+        "timestamp": 1688330430000,
+        "text_data": "ده اي دي"
+      },
+      {
+        "msg_id": 10806,
+        "from_me": false,
+        "timestamp": 1688330448000,
+        "text_data": "دي id binance ؟"
+      },
+      {
+        "msg_id": 10808,
+        "from_me": false,
+        "timestamp": 1688330459000,
+        "text_data": "احولك عليها الفلوس ؟"
+      },
+      {
+        "msg_id": 10809,
+        "from_me": true,
+        "timestamp": 1688330463000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 10810,
+        "from_me": true,
+        "timestamp": 1688330469000,
+        "text_data": "هوه ده"
+      },
+      {
+        "msg_id": 10811,
+        "from_me": false,
+        "timestamp": 1688330474000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 10905,
+        "from_me": true,
+        "timestamp": 1688331381000,
+        "text_data": "لما تبعت قولي"
+      },
+      {
+        "msg_id": 10906,
+        "from_me": true,
+        "timestamp": 1688331386000,
+        "text_data": "او ابعت سكرين"
+      },
+      {
+        "msg_id": 10908,
+        "from_me": false,
+        "timestamp": 1688331451000,
+        "text_data": "١٠ دقيقه"
+      },
+      {
+        "msg_id": 10909,
+        "from_me": true,
+        "timestamp": 1688331461000,
+        "text_data": "ع راحتك"
+      },
+      {
+        "msg_id": 11592,
+        "from_me": true,
+        "timestamp": 1688352654000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 11599,
+        "from_me": true,
+        "timestamp": 1688371065000,
+        "text_data": "تسلملي شكراً\n🤝"
+      },
+      {
+        "msg_id": 13266,
+        "from_me": true,
+        "timestamp": 1688586698000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 14488,
+        "from_me": true,
+        "timestamp": 1688738042000,
+        "text_data": "جمعة مباركة"
+      },
+      {
+        "msg_id": 15948,
+        "from_me": false,
+        "timestamp": 1688820520000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 15949,
+        "from_me": false,
+        "timestamp": 1688820526000,
+        "text_data": "عندك حد يلعب مهمات"
+      },
+      {
+        "msg_id": 15950,
+        "from_me": true,
+        "timestamp": 1688820537000,
+        "text_data": "عندي"
+      },
+      {
+        "msg_id": 15951,
+        "from_me": false,
+        "timestamp": 1688820540000,
+        "text_data": "علينا و عليكي"
+      },
+      {
+        "msg_id": 15952,
+        "from_me": true,
+        "timestamp": 1688820545000,
+        "text_data": "اي الاخبار"
+      },
+      {
+        "msg_id": 15953,
+        "from_me": false,
+        "timestamp": 1688820552000,
+        "text_data": "معليش جيت لبنان و انشغلت بالاهل"
+      },
+      {
+        "msg_id": 15954,
+        "from_me": false,
+        "timestamp": 1688820554000,
+        "text_data": "و كدا"
+      },
+      {
+        "msg_id": 15955,
+        "from_me": true,
+        "timestamp": 1688820563000,
+        "text_data": "حمدلله ع سلامه"
+      },
+      {
+        "msg_id": 15956,
+        "from_me": true,
+        "timestamp": 1688820575000,
+        "text_data": "ربنا يحفظكم لي بعض"
+      },
+      {
+        "msg_id": 15960,
+        "from_me": false,
+        "timestamp": 1688820835000,
+        "text_data": "شكرا ليكي"
+      },
+      {
+        "msg_id": 15961,
+        "from_me": false,
+        "timestamp": 1688820844000,
+        "text_data": "شوفي عندي ٣ طلبات"
+      },
+      {
+        "msg_id": 15962,
+        "from_me": false,
+        "timestamp": 1688820851000,
+        "text_data": "دول الترقيات الجديدة"
+      },
+      {
+        "msg_id": 15963,
+        "from_me": true,
+        "timestamp": 1688820854000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 15964,
+        "from_me": true,
+        "timestamp": 1688820859000,
+        "text_data": "عندي جاهزين"
+      },
+      {
+        "msg_id": 15965,
+        "from_me": false,
+        "timestamp": 1688820860000,
+        "text_data": "بتاعة الحدث"
+      },
+      {
+        "msg_id": 15966,
+        "from_me": true,
+        "timestamp": 1688820863000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 15967,
+        "from_me": false,
+        "timestamp": 1688820865000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 15968,
+        "from_me": false,
+        "timestamp": 1688820874000,
+        "text_data": "بس دول زباين مهمة جدا يا شهد"
+      },
+      {
+        "msg_id": 15969,
+        "from_me": true,
+        "timestamp": 1688820880000,
+        "text_data": "لا تقلق"
+      },
+      {
+        "msg_id": 15970,
+        "from_me": false,
+        "timestamp": 1688820885000,
+        "text_data": "بالله عليكي اتاكديلي من اللي بيلعب"
+      },
+      {
+        "msg_id": 15971,
+        "from_me": true,
+        "timestamp": 1688820901000,
+        "text_data": "انا مقصرتش مع حضرتك \nالمطلوب رانك ١ و صل الحمدلله"
+      },
+      {
+        "msg_id": 15972,
+        "from_me": true,
+        "timestamp": 1688820908000,
+        "text_data": "عنيا ليك"
+      },
+      {
+        "msg_id": 15973,
+        "from_me": false,
+        "timestamp": 1688820910000,
+        "text_data": "اكيد اكيد"
+      },
+      {
+        "msg_id": 15974,
+        "from_me": false,
+        "timestamp": 1688820924000,
+        "text_data": "مقصرتيش ابدا"
+      },
+      {
+        "msg_id": 15975,
+        "from_me": true,
+        "timestamp": 1688820933000,
+        "text_data": "تسلملي"
+      },
+      {
+        "msg_id": 15976,
+        "from_me": false,
+        "timestamp": 1688820944000,
+        "text_data": "طيب شوفي هي تقريبًا كل واحد ٢٥ مانش squad battle"
+      },
+      {
+        "msg_id": 15977,
+        "from_me": false,
+        "timestamp": 1688820954000,
+        "text_data": "شوفي كم عايزة بال ٣"
+      },
+      {
+        "msg_id": 15978,
+        "from_me": true,
+        "timestamp": 1688820971000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 15979,
+        "from_me": true,
+        "timestamp": 1688820977000,
+        "text_data": "مش فاهمه"
+      },
+      {
+        "msg_id": 15980,
+        "from_me": false,
+        "timestamp": 1688820991000,
+        "text_data": "كم تكلفة ال ٣"
+      },
+      {
+        "msg_id": 15981,
+        "from_me": true,
+        "timestamp": 1688820999000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 15982,
+        "from_me": true,
+        "timestamp": 1688821030000,
+        "text_data": "قولي سعرهم كام و مش هانختلف"
+      },
+      {
+        "msg_id": 15983,
+        "from_me": true,
+        "timestamp": 1688821032000,
+        "text_data": "ان شاء الله"
+      },
+      {
+        "msg_id": 15984,
+        "from_me": true,
+        "timestamp": 1688821287000,
+        "text_data": "؟!"
+      },
+      {
+        "msg_id": 15985,
+        "from_me": false,
+        "timestamp": 1688821644000,
+        "text_data": "خلاص قولي ١٠$ ل كل واحد 🙏🏻"
+      },
+      {
+        "msg_id": 15986,
+        "from_me": true,
+        "timestamp": 1688822266000,
+        "text_data": "طيب خليها كلهم ٤٠$"
+      },
+      {
+        "msg_id": 15987,
+        "from_me": true,
+        "timestamp": 1688822278000,
+        "text_data": "اوكي ولا اي"
+      },
+      {
+        "msg_id": 15988,
+        "from_me": true,
+        "timestamp": 1688822288000,
+        "text_data": "و ابعت اكونتات"
+      },
+      {
+        "msg_id": 15990,
+        "from_me": true,
+        "timestamp": 1688822391000,
+        "text_data": "اوكي ٣٠"
+      },
+      {
+        "msg_id": 15991,
+        "from_me": true,
+        "timestamp": 1688822416000,
+        "text_data": "وابعت اكونتات ٣\nدلوقتي \n3"
+      },
+      {
+        "msg_id": 15992,
+        "from_me": true,
+        "timestamp": 1688822426000,
+        "text_data": "و اكواد احتياطي"
+      },
+      {
+        "msg_id": 15995,
+        "from_me": false,
+        "timestamp": 1688822642000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 15996,
+        "from_me": true,
+        "timestamp": 1688822745000,
+        "text_data": "في انتظارك"
+      },
+      {
+        "msg_id": 15997,
+        "from_me": false,
+        "timestamp": 1688822771000,
+        "text_data": "684786"
+      },
+      {
+        "msg_id": 15998,
+        "from_me": true,
+        "timestamp": 1688822816000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 15999,
+        "from_me": false,
+        "timestamp": 1688822915000,
+        "text_data": "بالغلط"
+      },
+      {
+        "msg_id": 16000,
+        "from_me": false,
+        "timestamp": 1688823188000,
+        "text_data": "Email: saeedbadri123321@gmail.com"
+      },
+      {
+        "msg_id": 16001,
+        "from_me": false,
+        "timestamp": 1688823188000,
+        "text_data": "Password: smB@3667700"
+      },
+      {
+        "msg_id": 16003,
+        "from_me": false,
+        "timestamp": 1688823208000,
+        "text_data": "Wener - enzo fernandez"
+      },
+      {
+        "msg_id": 16004,
+        "from_me": false,
+        "timestamp": 1688823213000,
+        "text_data": "ذا فيه ٢"
+      },
+      {
+        "msg_id": 16005,
+        "from_me": true,
+        "timestamp": 1688823226000,
+        "text_data": "عربي ممكن"
+      },
+      {
+        "msg_id": 16006,
+        "from_me": true,
+        "timestamp": 1688823229000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 16011,
+        "from_me": false,
+        "timestamp": 1688823260000,
+        "text_data": "اللاعبين ذول"
+      },
+      {
+        "msg_id": 16013,
+        "from_me": true,
+        "timestamp": 1688823271000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 16014,
+        "from_me": true,
+        "timestamp": 1688823291000,
+        "text_data": "٢٥ جيم سكواد اني تشكيله يلعبو بيهم"
+      },
+      {
+        "msg_id": 16016,
+        "from_me": false,
+        "timestamp": 1688823294000,
+        "text_data": "Email: Rashid.badri@hotmail.com\nPassword: RMBrashid12"
+      },
+      {
+        "msg_id": 16017,
+        "from_me": true,
+        "timestamp": 1688823311000,
+        "text_data": "!"
+      },
+      {
+        "msg_id": 16019,
+        "from_me": false,
+        "timestamp": 1688823327000,
+        "text_data": "دا كمان"
+      },
+      {
+        "msg_id": 16020,
+        "from_me": true,
+        "timestamp": 1688823339000,
+        "text_data": "فهمت"
+      },
+      {
+        "msg_id": 16022,
+        "from_me": true,
+        "timestamp": 1688823355000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 16248,
+        "from_me": true,
+        "timestamp": 1688826370000,
+        "text_data": "كده فاضل"
+      },
+      {
+        "msg_id": 16249,
+        "from_me": true,
+        "timestamp": 1688826372000,
+        "text_data": "اكونت"
+      },
+      {
+        "msg_id": 16371,
+        "from_me": false,
+        "timestamp": 1688827538000,
+        "text_data": "لا دول التنين"
+      },
+      {
+        "msg_id": 16373,
+        "from_me": false,
+        "timestamp": 1688827543000,
+        "text_data": "فيهم ٣ لعيبه"
+      },
+      {
+        "msg_id": 16374,
+        "from_me": true,
+        "timestamp": 1688827581000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 16681,
+        "from_me": false,
+        "timestamp": 1688840816000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 16682,
+        "from_me": false,
+        "timestamp": 1688840818000,
+        "text_data": "ابتدو"
+      },
+      {
+        "msg_id": 16683,
+        "from_me": false,
+        "timestamp": 1688840823000,
+        "text_data": "و ايه الدنيا"
+      },
+      {
+        "msg_id": 16685,
+        "from_me": true,
+        "timestamp": 1688840831000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 16686,
+        "from_me": true,
+        "timestamp": 1688840834000,
+        "text_data": "ابتدي"
+      },
+      {
+        "msg_id": 16687,
+        "from_me": true,
+        "timestamp": 1688840840000,
+        "text_data": "و شويه يكملو تاني"
+      },
+      {
+        "msg_id": 16771,
+        "from_me": false,
+        "timestamp": 1688847470000,
+        "text_data": "ايه يا شهد"
+      },
+      {
+        "msg_id": 16772,
+        "from_me": false,
+        "timestamp": 1688847475000,
+        "text_data": "امتى ح يكملو"
+      },
+      {
+        "msg_id": 16774,
+        "from_me": false,
+        "timestamp": 1688847482000,
+        "text_data": "و امتى ح يلعبو للتاني"
+      },
+      {
+        "msg_id": 16776,
+        "from_me": true,
+        "timestamp": 1688847891000,
+        "text_data": "بعدي ع طول"
+      },
+      {
+        "msg_id": 16777,
+        "from_me": true,
+        "timestamp": 1688847904000,
+        "text_data": "ممكن عاوزهم يخلصو امتي"
+      },
+      {
+        "msg_id": 16778,
+        "from_me": true,
+        "timestamp": 1688847914000,
+        "text_data": "بظبط وعنيا لي حضرتك"
+      },
+      {
+        "msg_id": 16960,
+        "from_me": false,
+        "timestamp": 1688850579000,
+        "text_data": "اليوم يا ريت"
+      },
+      {
+        "msg_id": 16961,
+        "from_me": false,
+        "timestamp": 1688850582000,
+        "text_data": "يخلصو"
+      },
+      {
+        "msg_id": 16962,
+        "from_me": true,
+        "timestamp": 1688850591000,
+        "text_data": "صعب"
+      },
+      {
+        "msg_id": 16963,
+        "from_me": true,
+        "timestamp": 1688850593000,
+        "text_data": "بكره"
+      },
+      {
+        "msg_id": 16968,
+        "from_me": false,
+        "timestamp": 1688850635000,
+        "text_data": "اي ساعه"
+      },
+      {
+        "msg_id": 16970,
+        "from_me": true,
+        "timestamp": 1688850657000,
+        "text_data": "العصر او المغرب"
+      },
+      {
+        "msg_id": 16982,
+        "from_me": true,
+        "timestamp": 1688850730000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 16984,
+        "from_me": true,
+        "timestamp": 1688852086000,
+        "text_data": "اللي بدء في لاعب واحد"
+      },
+      {
+        "msg_id": 16985,
+        "from_me": true,
+        "timestamp": 1688852103000,
+        "text_data": "وتاني بليل هاخلي حد يبدء فب"
+      },
+      {
+        "msg_id": 16986,
+        "from_me": true,
+        "timestamp": 1688852121000,
+        "text_data": "كل اللي انت عاوزه هاعملو"
+      },
+      {
+        "msg_id": 16987,
+        "from_me": false,
+        "timestamp": 1688852127000,
+        "text_data": "يعني امتى التاني بس قليلي"
+      },
+      {
+        "msg_id": 16988,
+        "from_me": false,
+        "timestamp": 1688852132000,
+        "text_data": "عشان قول للزبون"
+      },
+      {
+        "msg_id": 16989,
+        "from_me": true,
+        "timestamp": 1688852138000,
+        "text_data": "تاني بليا يبدء"
+      },
+      {
+        "msg_id": 16999,
+        "from_me": true,
+        "timestamp": 1688853594000,
+        "text_data": "يشتور ف اكونتين"
+      },
+      {
+        "msg_id": 17000,
+        "from_me": true,
+        "timestamp": 1688853607000,
+        "text_data": "ممكن تكتبها علشان يكون واضح"
+      },
+      {
+        "msg_id": 17002,
+        "from_me": false,
+        "timestamp": 1688853785000,
+        "text_data": "دا"
+      },
+      {
+        "msg_id": 17003,
+        "from_me": true,
+        "timestamp": 1688854189000,
+        "text_data": "اشتري في اكونت تاني صح كده"
+      },
+      {
+        "msg_id": 17049,
+        "from_me": false,
+        "timestamp": 1688854842000,
+        "text_data": "الاول و التاني"
+      },
+      {
+        "msg_id": 17050,
+        "from_me": true,
+        "timestamp": 1688854848000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17356,
+        "from_me": true,
+        "timestamp": 1688859085000,
+        "text_data": "اقسم بالله ما فاهمه"
+      },
+      {
+        "msg_id": 17357,
+        "from_me": true,
+        "timestamp": 1688859090000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 17358,
+        "from_me": true,
+        "timestamp": 1688859094000,
+        "text_data": "ً"
+      },
+      {
+        "msg_id": 17359,
+        "from_me": false,
+        "timestamp": 1688859096000,
+        "text_data": "يا شهد"
+      },
+      {
+        "msg_id": 17360,
+        "from_me": true,
+        "timestamp": 1688859098000,
+        "text_data": "معاك"
+      },
+      {
+        "msg_id": 17362,
+        "from_me": false,
+        "timestamp": 1688859104000,
+        "text_data": "ابوس ايدك"
+      },
+      {
+        "msg_id": 17363,
+        "from_me": true,
+        "timestamp": 1688859108000,
+        "text_data": "اتفصل معاك"
+      },
+      {
+        "msg_id": 17364,
+        "from_me": false,
+        "timestamp": 1688859113000,
+        "text_data": "اشتري دا"
+      },
+      {
+        "msg_id": 17365,
+        "from_me": true,
+        "timestamp": 1688859124000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17366,
+        "from_me": false,
+        "timestamp": 1688859129000,
+        "text_data": "ب الحساب دا"
+      },
+      {
+        "msg_id": 17367,
+        "from_me": false,
+        "timestamp": 1688859139000,
+        "text_data": "و خليه يلعبلو و الترقيات بتاعت الكرت"
+      },
+      {
+        "msg_id": 17368,
+        "from_me": true,
+        "timestamp": 1688859142000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17369,
+        "from_me": false,
+        "timestamp": 1688859143000,
+        "text_data": "عشان يتطور"
+      },
+      {
+        "msg_id": 17370,
+        "from_me": true,
+        "timestamp": 1688859147000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17371,
+        "from_me": false,
+        "timestamp": 1688859150000,
+        "text_data": "و التاني"
+      },
+      {
+        "msg_id": 17372,
+        "from_me": false,
+        "timestamp": 1688859158000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 17373,
+        "from_me": false,
+        "timestamp": 1688859170000,
+        "text_data": "دا اشتريه برضو"
+      },
+      {
+        "msg_id": 17374,
+        "from_me": false,
+        "timestamp": 1688859178000,
+        "text_data": "و دا موجود"
+      },
+      {
+        "msg_id": 17375,
+        "from_me": true,
+        "timestamp": 1688859180000,
+        "text_data": "ده كمان نشتري صح ارجنتين"
+      },
+      {
+        "msg_id": 17376,
+        "from_me": false,
+        "timestamp": 1688859189000,
+        "text_data": "يلعبلهم التنين"
+      },
+      {
+        "msg_id": 17377,
+        "from_me": false,
+        "timestamp": 1688859191000,
+        "text_data": "صح"
+      },
+      {
+        "msg_id": 17378,
+        "from_me": true,
+        "timestamp": 1688859194000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17379,
+        "from_me": true,
+        "timestamp": 1688859198000,
+        "text_data": "راشد"
+      },
+      {
+        "msg_id": 17380,
+        "from_me": true,
+        "timestamp": 1688859212000,
+        "text_data": "هوه اشتري الاتنين"
+      },
+      {
+        "msg_id": 17381,
+        "from_me": true,
+        "timestamp": 1688859226000,
+        "text_data": "ده \nاشتري خلاص الاتين"
+      },
+      {
+        "msg_id": 17382,
+        "from_me": true,
+        "timestamp": 1688859247000,
+        "text_data": "ده \nخلاص اشتري الاتنين وبدء فيهم دلوقتي"
+      },
+      {
+        "msg_id": 17389,
+        "from_me": false,
+        "timestamp": 1688859375000,
+        "text_data": "لا دا مش تنين"
+      },
+      {
+        "msg_id": 17390,
+        "from_me": false,
+        "timestamp": 1688859382000,
+        "text_data": "دا بس الارجنتيني"
+      },
+      {
+        "msg_id": 17391,
+        "from_me": false,
+        "timestamp": 1688859395000,
+        "text_data": "دا"
+      },
+      {
+        "msg_id": 17392,
+        "from_me": false,
+        "timestamp": 1688859397000,
+        "text_data": "التنين"
+      },
+      {
+        "msg_id": 17393,
+        "from_me": false,
+        "timestamp": 1688859408000,
+        "text_data": "اشتري الارجنتيني"
+      },
+      {
+        "msg_id": 17394,
+        "from_me": false,
+        "timestamp": 1688859418000,
+        "text_data": "و الالماني موجود اصلا"
+      },
+      {
+        "msg_id": 17395,
+        "from_me": false,
+        "timestamp": 1688859420000,
+        "text_data": "تمام؟"
+      },
+      {
+        "msg_id": 17396,
+        "from_me": true,
+        "timestamp": 1688859421000,
+        "text_data": "فاهمه بس هوه اشتري خلاص وبيلعب يخلص و يبعهم"
+      },
+      {
+        "msg_id": 17400,
+        "from_me": false,
+        "timestamp": 1688859457000,
+        "text_data": "فين دا"
+      },
+      {
+        "msg_id": 17402,
+        "from_me": true,
+        "timestamp": 1688859482000,
+        "text_data": "راشد"
+      },
+      {
+        "msg_id": 17403,
+        "from_me": true,
+        "timestamp": 1688859496000,
+        "text_data": "اهو"
+      },
+      {
+        "msg_id": 17404,
+        "from_me": false,
+        "timestamp": 1688859503000,
+        "text_data": "راشد يا شهد"
+      },
+      {
+        "msg_id": 17405,
+        "from_me": false,
+        "timestamp": 1688859507000,
+        "text_data": "بس الارجنتيني"
+      },
+      {
+        "msg_id": 17406,
+        "from_me": false,
+        "timestamp": 1688859508000,
+        "text_data": "بس"
+      },
+      {
+        "msg_id": 17407,
+        "from_me": true,
+        "timestamp": 1688859510000,
+        "text_data": "فاهمه"
+      },
+      {
+        "msg_id": 17408,
+        "from_me": true,
+        "timestamp": 1688859514000,
+        "text_data": "بس خلاص اشتري"
+      },
+      {
+        "msg_id": 17409,
+        "from_me": false,
+        "timestamp": 1688859524000,
+        "text_data": "لا مش عايزه"
+      },
+      {
+        "msg_id": 17410,
+        "from_me": false,
+        "timestamp": 1688859526000,
+        "text_data": "يبيعه"
+      },
+      {
+        "msg_id": 17411,
+        "from_me": true,
+        "timestamp": 1688859526000,
+        "text_data": "هاخلي يبعبو"
+      },
+      {
+        "msg_id": 17412,
+        "from_me": true,
+        "timestamp": 1688859529000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17413,
+        "from_me": true,
+        "timestamp": 1688859533000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 17414,
+        "from_me": false,
+        "timestamp": 1688859537000,
+        "text_data": "لا مش عايزه يلعبله ليه"
+      },
+      {
+        "msg_id": 17415,
+        "from_me": false,
+        "timestamp": 1688859540000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 17416,
+        "from_me": true,
+        "timestamp": 1688859541000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 17417,
+        "from_me": false,
+        "timestamp": 1688859543000,
+        "text_data": "سعيد"
+      },
+      {
+        "msg_id": 17418,
+        "from_me": false,
+        "timestamp": 1688859545000,
+        "text_data": "التنين"
+      },
+      {
+        "msg_id": 17419,
+        "from_me": false,
+        "timestamp": 1688859557000,
+        "text_data": "يشتري الارجنتيني و التاني موجود الالماني"
+      },
+      {
+        "msg_id": 17420,
+        "from_me": false,
+        "timestamp": 1688859558000,
+        "text_data": "تمام؟"
+      },
+      {
+        "msg_id": 17421,
+        "from_me": true,
+        "timestamp": 1688859559000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 17422,
+        "from_me": true,
+        "timestamp": 1688859566000,
+        "text_data": "كده اوكي"
+      },
+      {
+        "msg_id": 17423,
+        "from_me": true,
+        "timestamp": 1688859571000,
+        "text_data": "🤝"
+      },
+      {
+        "msg_id": 17425,
+        "from_me": false,
+        "timestamp": 1688859581000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 17605,
+        "from_me": true,
+        "timestamp": 1688865721000,
+        "text_data": "ممكن بس اكواد علشان كلهم مستخدمين \nعند سعيد"
+      },
+      {
+        "msg_id": 17606,
+        "from_me": true,
+        "timestamp": 1688865738000,
+        "text_data": "خرج من اكونت عاوز يكمل"
+      },
+      {
+        "msg_id": 17607,
+        "from_me": true,
+        "timestamp": 1688865741000,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 17608,
+        "from_me": true,
+        "timestamp": 1688865761000,
+        "text_data": "ده"
+      },
+      {
+        "msg_id": 17609,
+        "from_me": false,
+        "timestamp": 1688865796000,
+        "text_data": "خليني اشوف"
+      },
+      {
+        "msg_id": 17610,
+        "from_me": false,
+        "timestamp": 1688865803000,
+        "text_data": "الساعه ٤ هجيب مود منين"
+      },
+      {
+        "msg_id": 17612,
+        "from_me": false,
+        "timestamp": 1688865808000,
+        "text_data": "لي مقلش قبل"
+      },
+      {
+        "msg_id": 17613,
+        "from_me": true,
+        "timestamp": 1688865823000,
+        "text_data": "حصل عنده مشكلة"
+      },
+      {
+        "msg_id": 17618,
+        "from_me": false,
+        "timestamp": 1688868728000,
+        "text_data": "صاحيه"
+      },
+      {
+        "msg_id": 17619,
+        "from_me": false,
+        "timestamp": 1688868730000,
+        "text_data": "او لا"
+      },
+      {
+        "msg_id": 17620,
+        "from_me": true,
+        "timestamp": 1688868755000,
+        "text_data": "صاحيه"
+      },
+      {
+        "msg_id": 17621,
+        "from_me": false,
+        "timestamp": 1688868772000,
+        "text_data": "تمام ٥ دقايق ببعت كود"
+      },
+      {
+        "msg_id": 17622,
+        "from_me": true,
+        "timestamp": 1688868782000,
+        "text_data": "اكواد احتياطي"
+      },
+      {
+        "msg_id": 17623,
+        "from_me": false,
+        "timestamp": 1688868785000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 17624,
+        "from_me": true,
+        "timestamp": 1688868792000,
+        "text_data": "اوكي معاك"
+      },
+      {
+        "msg_id": 17941,
+        "from_me": false,
+        "timestamp": 1688899030000,
+        "text_data": "شهد ل سعيد امتى بيكملو"
+      },
+      {
+        "msg_id": 18090,
+        "from_me": true,
+        "timestamp": 1688905752000,
+        "text_data": "بيلعب"
+      },
+      {
+        "msg_id": 18091,
+        "from_me": true,
+        "timestamp": 1688905765000,
+        "text_data": "نور قطع عليه امبارح"
+      },
+      {
+        "msg_id": 18092,
+        "from_me": true,
+        "timestamp": 1688905777000,
+        "text_data": "و راشد خلص"
+      },
+      {
+        "msg_id": 18093,
+        "from_me": true,
+        "timestamp": 1688905795000,
+        "text_data": "ساعه ٩ تقريباً"
+      },
+      {
+        "msg_id": 18099,
+        "from_me": false,
+        "timestamp": 1688905947000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 18556,
+        "from_me": false,
+        "timestamp": 1688932143000,
+        "text_data": "شهد ايه الدنيا"
+      },
+      {
+        "msg_id": 18558,
+        "from_me": true,
+        "timestamp": 1688933079000,
+        "text_data": "هما كا شويه بيفتح يكمل و يقفل"
+      },
+      {
+        "msg_id": 18559,
+        "from_me": true,
+        "timestamp": 1688933093000,
+        "text_data": "لا تقلق يخلص ان شاء الله"
+      },
+      {
+        "msg_id": 18560,
+        "from_me": false,
+        "timestamp": 1688933183000,
+        "text_data": "طيب"
+      },
+      {
+        "msg_id": 18880,
+        "from_me": true,
+        "timestamp": 1688945108000,
+        "text_data": "٢ مليون راحو منين\nعندك"
+      },
+      {
+        "msg_id": 18883,
+        "from_me": false,
+        "timestamp": 1688945126000,
+        "text_data": "بيكون اشترى لاعب"
+      },
+      {
+        "msg_id": 18890,
+        "from_me": true,
+        "timestamp": 1688945177000,
+        "text_data": "عندي ما اشتري حاجة"
+      },
+      {
+        "msg_id": 18892,
+        "from_me": true,
+        "timestamp": 1688945187000,
+        "text_data": "كان ف ٢ مليون"
+      },
+      {
+        "msg_id": 18921,
+        "from_me": true,
+        "timestamp": 1688945371000,
+        "text_data": "مش سامعه كويس"
+      },
+      {
+        "msg_id": 18951,
+        "from_me": true,
+        "timestamp": 1688945733000,
+        "text_data": "؟!"
+      },
+      {
+        "msg_id": 18973,
+        "from_me": false,
+        "timestamp": 1688945994000,
+        "text_data": "صاحب الحساب"
+      },
+      {
+        "msg_id": 18974,
+        "from_me": false,
+        "timestamp": 1688946001000,
+        "text_data": "بيكون اشترى لاعب"
+      },
+      {
+        "msg_id": 18976,
+        "from_me": true,
+        "timestamp": 1688946052000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 18977,
+        "from_me": true,
+        "timestamp": 1688946062000,
+        "text_data": "بس اسألو ممكن تأكد منو"
+      },
+      {
+        "msg_id": 19133,
+        "from_me": false,
+        "timestamp": 1688986903000,
+        "text_data": "شهد امتى يخلصوله"
+      },
+      {
+        "msg_id": 19157,
+        "from_me": true,
+        "timestamp": 1688988181000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 19295,
+        "from_me": true,
+        "timestamp": 1689001406000,
+        "text_data": "حاضر"
+      },
+      {
+        "msg_id": 19297,
+        "from_me": true,
+        "timestamp": 1689001446000,
+        "text_data": "حاضر والله قربت اخلصهم"
+      },
+      {
+        "msg_id": 19462,
+        "from_me": true,
+        "timestamp": 1689028723000,
+        "text_data": "اسفه واللهي عن تأخير \nعموماً"
+      },
+      {
+        "msg_id": 19463,
+        "from_me": true,
+        "timestamp": 1689028743000,
+        "text_data": "اقولك الوقت امتي يبداء و امتي يخلص"
+      },
+      {
+        "msg_id": 19464,
+        "from_me": true,
+        "timestamp": 1689028767000,
+        "text_data": "علشان زبون برضو يكون في وقت يلعب"
+      },
+      {
+        "msg_id": 19466,
+        "from_me": false,
+        "timestamp": 1689029620000,
+        "text_data": "شهد"
+      },
+      {
+        "msg_id": 19467,
+        "from_me": false,
+        "timestamp": 1689029635000,
+        "text_data": "تم او ايه؟"
+      }
+    ]
+  },
+  "append_only_events": []
+}

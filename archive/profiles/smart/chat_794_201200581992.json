@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_794_201200581992",
+  "linked_raw_file": "../raw/chat_794_201200581992.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 794,
+  "canonical_jid": "201200581992@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Steam",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01200581992"
+  ],
+  "emails": [],
+  "interactions_count": 12,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن استفسار من عميلة عن حساب FC 26 نسخة Steam Standard Edition على PC، بنظام Full Account مع First Email. العميلة سألت عن السعر وتكلفة 30 Game بتوع Objectives، وصاحب الحساب رد على الاستفسارات بشكل مباشر، مع وجود رسالة تلقائية بتوضح إن الشغل متوقف مؤقتًا بسبب ظروف شخصية. كمان فيه توجيه لجروب واتساب مخصص للعروض والتعاملات على منصات PlayStation وXbox وPC، مع توضيح إن استقبال الرسائل والردود محدود حاليًا.",
+  "editable_notes": []
+}

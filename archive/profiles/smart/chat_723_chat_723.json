@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_723_chat_723",
+  "linked_raw_file": "../raw/chat_723_chat_723.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 723,
+  "canonical_jid": "chat_723",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01092784478"
+  ],
+  "emails": [
+    "hmoodk666@gmail.com",
+    "yfalaa4@gmail.com"
+  ],
+  "interactions_count": 391,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تعاملات تجارية في مجال EA FC وFIFA، تشمل بيع وشراء الكوينز والسنايب ونقل الكوينز، بالإضافة إلى التعامل في حسابات PlayStation وXbox ومتابعة مشاكل الدخول والتحقق الأمني. صاحب الحساب بيقدم خدمات سحب ونقل فوري أو متأخر، وبيتعامل مع عملاء ومندوبين أو تجار، مع اهتمام واضح بتأكيد التحويل قبل بدء اللعب أو تنفيذ الطلب. كمان فيه تواصل لتنظيم العملاء وإضافتهم لقائمة التعامل وجروب متابعة العروض.",
+  "editable_notes": []
+}

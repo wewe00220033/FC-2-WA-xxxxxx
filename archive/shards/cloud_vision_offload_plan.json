@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-05T02:32:18+02:00",
+  "voice_execution": "local_gemini_plus_silero_vad",
+  "image_execution": "cloud_repo_sharded_offload",
+  "total_images_on_disk": 22388,
+  "total_images_mb": 2005.59,
+  "bucket_cap_mb": 900.0,
+  "estimated_github_buckets": 3
+}

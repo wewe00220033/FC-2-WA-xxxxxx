@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_793_21629297719",
+  "linked_raw_file": "../raw/chat_793_21629297719.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 793,
+  "canonical_jid": "21629297719@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_target",
+  "platforms": [],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "21629297719"
+  ],
+  "emails": [],
+  "interactions_count": 5,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "العميل بدأ بتحية وسأل عن توفر ديبروين وريناتو. صاحب الحساب رد إن الاتنين محجوزين حالياً، وبالتالي مفيش إمكانية لتوفيرهم في الوقت الحالي. المحادثة قصيرة ومفيهاش تفاصيل عن المنصة أو الدفع أو موعد التوفر.",
+  "editable_notes": []
+}

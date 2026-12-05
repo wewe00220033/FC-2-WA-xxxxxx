@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_804_962781330198",
+  "linked_raw_file": "../raw/chat_804_962781330198.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 804,
+  "canonical_jid": "962781330198@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "962781330198"
+  ],
+  "emails": [],
+  "interactions_count": 17,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "الطرف بيسأل عن الفلوس وبيوضح إن عنده رقم مصري، وبعدها بيعرض حساب Web App وبيسأل عن المقابل. صاحب الحساب بعت رابط جروب شغل وسأل عن الجهاز والرانك؛ الطرف قال PS وذكر «2 و3»، لكن المقصود مش واضح من السياق.",
+  "editable_notes": []
+}

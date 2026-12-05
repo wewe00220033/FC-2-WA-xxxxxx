@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_779_201110199447",
+  "linked_raw_file": "../raw/chat_779_201110199447.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 779,
+  "canonical_jid": "201110199447@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PS4",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01110199447"
+  ],
+  "emails": [],
+  "interactions_count": 6,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "الطرف بيسأل عن إمكانية تنفيذ شغل ديبروين وبيوضح إن المنصة المستخدمة PS4. صاحب الحساب رد برسالة ترحيب تلقائية، وبعدها بدأ يستفسر عن نوع الجهاز وحالة الماركت والكمية المتاحة. المحادثة لسه في مرحلة جمع البيانات ومفيش اتفاق أو تنفيذ عملية واضح.",
+  "editable_notes": []
+}

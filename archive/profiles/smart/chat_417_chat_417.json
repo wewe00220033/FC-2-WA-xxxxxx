@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_417_chat_417",
+  "linked_raw_file": "../raw/chat_417_chat_417.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 417,
+  "canonical_jid": "chat_417",
+  "whatsapp_nicknames": [],
+  "role_classification": "group_traders",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 3002,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بين وسيطة ومتداولين عن ربط لاعبين بخدمات اللعب، وتوفير كوينز وحسابات ويب آب والسنايب في EA FC. ظهر اهتمام بمنصات PS وXbox وPC، وبالعمل على حسابات فوت شامبيون، مع تواصل عبر جروبات واتساب وديسكورد وفيسبوك. كمان اتفتح موضوع كروت Razer Gold وCode Store، لكن مفيش تأكيد واضح على إتمام تحويل أو صفقة.",
+  "editable_notes": []
+}

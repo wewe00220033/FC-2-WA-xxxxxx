@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_789_201009431107",
+  "linked_raw_file": "../raw/chat_789_201009431107.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 789,
+  "canonical_jid": "201009431107@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01009431107"
+  ],
+  "emails": [
+    "hassansamy491@gmail.com"
+  ],
+  "interactions_count": 52,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تعامل تجاري لشراء كوينز EA FC 26 من عميل بيلعب على PS5، مع تحديد طريقة النقل Snipe فقط والتأكيد على سرعة التنفيذ والتحويل الفوري. صاحب الحساب وضّح خطوات استقبال الطلب، ووجّه العميل لشيت Google Sheets لمتابعة الأسعار وحالة التنفيذ والكميات المسحوبة. العميل تجاوب مع التعليمات، لكن ظهرت مشكلة في تعديل الشيت واستفسارات عن مدة التنفيذ، مع وجود اعتماد على بيانات دخول الحساب وأكواد التحقق، وده محتاج مراجعة أمنية.",
+  "editable_notes": []
+}

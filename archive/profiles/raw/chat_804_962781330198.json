@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_804_962781330198",
+  "baseline_sha256": "c3f5438cc585ded20056164c9c9f32ea016f9ffd909aaaf54282f3957aa57914",
+  "immutable_raw": {
+    "chat_row_id": 804,
+    "canonical_jid": "962781330198@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 120,
+      "raw_count": 17
+    },
+    "messages": [
+      {
+        "msg_id": 22372,
+        "from_me": false,
+        "timestamp": 1689439717000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 22373,
+        "from_me": true,
+        "timestamp": 1689439718000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 22374,
+        "from_me": false,
+        "timestamp": 1689439732000,
+        "text_data": "انا موجود"
+      },
+      {
+        "msg_id": 22375,
+        "from_me": false,
+        "timestamp": 1689439737000,
+        "text_data": "و الفلوس"
+      },
+      {
+        "msg_id": 22376,
+        "from_me": false,
+        "timestamp": 1689439743000,
+        "text_data": "عندي رقم مصري"
+      },
+      {
+        "msg_id": 58708,
+        "from_me": false,
+        "timestamp": 1695064632000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 59286,
+        "from_me": true,
+        "timestamp": 1695075023000,
+        "text_data": "عليكم السلام"
+      },
+      {
+        "msg_id": 59287,
+        "from_me": true,
+        "timestamp": 1695075031000,
+        "text_data": "جروب شغل"
+      },
+      {
+        "msg_id": 59288,
+        "from_me": true,
+        "timestamp": 1695075052000,
+        "text_data": "https://t.me/ShahdStore_Fc"
+      },
+      {
+        "msg_id": 59290,
+        "from_me": true,
+        "timestamp": 1695075091000,
+        "text_data": "جهازك ايه"
+      },
+      {
+        "msg_id": 59291,
+        "from_me": true,
+        "timestamp": 1695075098000,
+        "text_data": "رانك كام"
+      },
+      {
+        "msg_id": 60845,
+        "from_me": false,
+        "timestamp": 1695097043000,
+        "text_data": "ps"
+      },
+      {
+        "msg_id": 60846,
+        "from_me": false,
+        "timestamp": 1695097053000,
+        "text_data": "2و ٣"
+      },
+      {
+        "msg_id": 66066,
+        "from_me": false,
+        "timestamp": 1695304923000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 66067,
+        "from_me": false,
+        "timestamp": 1695304935000,
+        "text_data": "عندي اكاونت ويب اب محتاجه؟؟"
+      },
+      {
+        "msg_id": 75714,
+        "from_me": false,
+        "timestamp": 1695928299000,
+        "text_data": "انا بقدر"
+      },
+      {
+        "msg_id": 75715,
+        "from_me": false,
+        "timestamp": 1695928307000,
+        "text_data": "كم هتديني"
+      }
+    ]
+  },
+  "append_only_events": []
+}

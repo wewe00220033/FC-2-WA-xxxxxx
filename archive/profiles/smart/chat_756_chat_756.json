@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_756_chat_756",
+  "linked_raw_file": "../raw/chat_756_chat_756.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 756,
+  "canonical_jid": "chat_756",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Binance / USDT",
+    "InstaPay",
+    "Smart Wallet",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01011114007",
+    "01094591331"
+  ],
+  "emails": [
+    "ahmedelsayghe239@outlook.com",
+    "fifamostafakadry@outlook.com",
+    "fifamostafanasserr@outlook.com",
+    "mostafa.qadry@hotmail.com",
+    "mostafanasser3mk@outlook.com",
+    "mostafanasserkadry@hotmail.com",
+    "osvdbkdj@outlook.sa",
+    "wa2wa2fc@outlook.com"
+  ],
+  "interactions_count": 342,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتوضح تعامل تجاري في مجال شراء وبيع كوينز EA FC، والسنايب، مع وجود عميل بدأ بالتردد بسبب طلب ضمانات وبيانات شخصية، وبعدها ظهر تعامل فعلي متعلق بنقل كوينز وتنفيذ طلبات بسرعة. الطرف التاني عنده كميات متعددة من الأكونتات، وذكر إن عنده 7 أكونتات بكميات متوسطة، مع اهتمام واضح بسرعة التنفيذ والأسعار. صاحب الحساب بيعرض أسعار مختلفة حسب الكمية وسرعة النقل، وبيستخدم جروب واتساب للتسويق واستقبال العملاء، مع وجود مؤشرات على نشاط متجر وجروب تجار.",
+  "editable_notes": []
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_758_chat_758",
+  "linked_raw_file": "../raw/chat_758_chat_758.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 758,
+  "canonical_jid": "chat_758",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PlayStation",
+    "PlayStation (الجيل غير محدد)",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Vodafone Cash",
+    "محفظة إلكترونية (Meeza)"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01001701899"
+  ],
+  "emails": [
+    "abdallehalal@gmail.com",
+    "zasdownzasdown@gmail.com"
+  ],
+  "interactions_count": 645,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور حول تنسيق بيع كوينز EA ومتابعة أسعار السوق بين أكثر من منصة، مع نقاش عن تنفيذ رانكات ومواعيد فتح الحساب. فيه مقارنة بين جهات شراء ومحاولة الوصول لأفضل سعر، لكن تفاصيل التسوية النهائية مش واضحة بالكامل. كمان ظهر تداول بيانات دخول للحساب، وده بيرفع مخاطر الأمان ومخالفة قواعد EA المتعلقة ببيع الكوينز ومشاركة الحسابات.",
+  "editable_notes": []
+}

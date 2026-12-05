@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_746_966553922932",
+  "linked_raw_file": "../raw/chat_746_966553922932.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 746,
+  "canonical_jid": "966553922932@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "966553922932"
+  ],
+  "emails": [],
+  "interactions_count": 11,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "شهد بتعرض خدمات مرتبطة بلعب FC، وبتقول إن عندها فريق على منصات وأجهزة مختلفة ورانكات متعددة وإنها ضمن قائمة الموثقين، وبتسأل عن وجود أوردرات للتعاون. الطرف الآخر طلب منها التواصل مع الإدارة عبر تويتر، لكنها بتقول إن الإدارة ما ردتش وبتسأل عن طريقة التواصل.",
+  "editable_notes": []
+}

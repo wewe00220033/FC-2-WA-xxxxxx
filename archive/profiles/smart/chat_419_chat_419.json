@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_419_chat_419",
+  "linked_raw_file": "../raw/chat_419_chat_419.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 419,
+  "canonical_jid": "chat_419",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [
+    "eyadhamed20088@gmail.com"
+  ],
+  "interactions_count": 82,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة فيها تعامل تجاري مختلط بين شراء وبيع كوينز وخدمات EA FC، مع استفسارات عن رفع ليميت الماركت وتجهيز الحساب قبل التعامل، وكمان طلب زيادة بسيطة في Division Rivals. الطرف التاني عرض شراء اللعبة وبيع كمية كوينز، وبعدها عرض حساب FC 24 برايمري واشتراك PS Plus لمدة 3 شهور، لكن صاحب الحساب رفض عرض الـ Plus. فيه كمان استفسار عن FC 25 وعرض أسعار لمنصات مختلفة، لكن مفيش اتفاق نهائي واضح على صفقة مكتملة.",
+  "editable_notes": []
+}

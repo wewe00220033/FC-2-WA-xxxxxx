@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_761_chat_761",
+  "linked_raw_file": "../raw/chat_761_chat_761.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 761,
+  "canonical_jid": "chat_761",
+  "whatsapp_nicknames": [],
+  "role_classification": "group_traders",
+  "platforms": [
+    "PC",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01094591331"
+  ],
+  "emails": [
+    "abdalla123212@gmail.com",
+    "abdoabdo18991899@gmail.com",
+    "ahmedshady20058@gmail.com",
+    "brexitmeansbrexitkayzar@gmail.com",
+    "fadyfifa92@yahoo.com",
+    "fifaxbox253@gmail.com",
+    "itzzapache@outlook.com",
+    "karimzoz80@gmail.com",
+    "mostafa090pe@gmail.com",
+    "omarwaled200825@gmail.com",
+    "tarek.osama.ultimate1995@hotmail.com",
+    "youssef568bxdh@gmail.com"
+  ],
+  "interactions_count": 783,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة شكلها تعامل تجاري متكرر بين أطراف بيتابعوا توافر كوينز EA FC، الرانكات والمنصات، مع تنسيق تسليم واستلام وسحب ومواعيد. ظهر ذكر InstaPay، وطلبات للسنايب وحسابات EA؛ وفيه كمان مؤشرات على مشاركة بيانات أمان حساسة، من غير ما أعيد أي تفاصيل منها.",
+  "editable_notes": []
+}

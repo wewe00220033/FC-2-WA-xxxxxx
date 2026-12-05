@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_744_201552180815",
+  "baseline_sha256": "2900a4edfa1f7e87bb0552d11eb0e8c68d0919f89273c7d2cd378c7b06a09197",
+  "immutable_raw": {
+    "chat_row_id": 744,
+    "canonical_jid": "201552180815@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:13+02:00",
+    "source_meta": {
+      "seq_num": 35,
+      "raw_count": 43
+    },
+    "messages": [
+      {
+        "msg_id": 5285,
+        "from_me": false,
+        "timestamp": 1687539948000,
+        "text_data": "."
+      },
+      {
+        "msg_id": 5286,
+        "from_me": true,
+        "timestamp": 1687539991000,
+        "text_data": "مين"
+      },
+      {
+        "msg_id": 5287,
+        "from_me": false,
+        "timestamp": 1687540018000,
+        "text_data": "صلاح"
+      },
+      {
+        "msg_id": 5288,
+        "from_me": true,
+        "timestamp": 1687540045000,
+        "text_data": "https://www.facebook.com/profile.php?id=100009161792359&mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 5289,
+        "from_me": false,
+        "timestamp": 1687540070000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 5292,
+        "from_me": true,
+        "timestamp": 1687540117000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 5294,
+        "from_me": false,
+        "timestamp": 1687540414000,
+        "text_data": "العب"
+      },
+      {
+        "msg_id": 5295,
+        "from_me": false,
+        "timestamp": 1687540419000,
+        "text_data": "كل المنصات صح ؟"
+      },
+      {
+        "msg_id": 5296,
+        "from_me": true,
+        "timestamp": 1687540424000,
+        "text_data": "صح"
+      },
+      {
+        "msg_id": 5297,
+        "from_me": true,
+        "timestamp": 1687540438000,
+        "text_data": "فوت و ريفلز"
+      },
+      {
+        "msg_id": 7486,
+        "from_me": true,
+        "timestamp": 1688071215000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 7487,
+        "from_me": true,
+        "timestamp": 1688071227000,
+        "text_data": "كل سنه وانت طيب"
+      },
+      {
+        "msg_id": 7491,
+        "from_me": false,
+        "timestamp": 1688071500000,
+        "text_data": "مسا النور"
+      },
+      {
+        "msg_id": 7492,
+        "from_me": false,
+        "timestamp": 1688071505000,
+        "text_data": "وانتي طيبه"
+      },
+      {
+        "msg_id": 7505,
+        "from_me": true,
+        "timestamp": 1688075085000,
+        "text_data": "اي الاخبار"
+      },
+      {
+        "msg_id": 7506,
+        "from_me": true,
+        "timestamp": 1688075090000,
+        "text_data": "مفيش اوردرات"
+      },
+      {
+        "msg_id": 17087,
+        "from_me": false,
+        "timestamp": 1688855353000,
+        "text_data": "اعرف حد جالو ليه"
+      },
+      {
+        "msg_id": 17088,
+        "from_me": true,
+        "timestamp": 1688855355000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 17090,
+        "from_me": true,
+        "timestamp": 1688855390000,
+        "text_data": "علشان ف حد عندي يلعبو مع بعض"
+      },
+      {
+        "msg_id": 17091,
+        "from_me": true,
+        "timestamp": 1688855397000,
+        "text_data": "و ياخده المطور"
+      },
+      {
+        "msg_id": 17094,
+        "from_me": true,
+        "timestamp": 1688855637000,
+        "text_data": "ها"
+      },
+      {
+        "msg_id": 42635,
+        "from_me": false,
+        "timestamp": 1693066514000,
+        "text_data": "تعرفي حد بيبع اكونتات ويب اب ؟"
+      },
+      {
+        "msg_id": 42645,
+        "from_me": true,
+        "timestamp": 1693067492000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 42646,
+        "from_me": true,
+        "timestamp": 1693067496000,
+        "text_data": "محتاج اي"
+      },
+      {
+        "msg_id": 42649,
+        "from_me": false,
+        "timestamp": 1693067516000,
+        "text_data": "اكونت او اتنين"
+      },
+      {
+        "msg_id": 42650,
+        "from_me": true,
+        "timestamp": 1693067521000,
+        "text_data": "بكام"
+      },
+      {
+        "msg_id": 42651,
+        "from_me": false,
+        "timestamp": 1693067538000,
+        "text_data": "في بكام وبكام"
+      },
+      {
+        "msg_id": 42652,
+        "from_me": false,
+        "timestamp": 1693067544000,
+        "text_data": "صفر ماتش ايرنج"
+      },
+      {
+        "msg_id": 42653,
+        "from_me": true,
+        "timestamp": 1693067643000,
+        "text_data": "انت تاجر"
+      },
+      {
+        "msg_id": 42654,
+        "from_me": false,
+        "timestamp": 1693067656000,
+        "text_data": "بمعني"
+      },
+      {
+        "msg_id": 42655,
+        "from_me": true,
+        "timestamp": 1693067713000,
+        "text_data": "انت يعني بتشتري و تبيع وكده"
+      },
+      {
+        "msg_id": 42656,
+        "from_me": false,
+        "timestamp": 1693067725000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 42657,
+        "from_me": true,
+        "timestamp": 1693067729000,
+        "text_data": "طيب"
+      },
+      {
+        "msg_id": 42658,
+        "from_me": true,
+        "timestamp": 1693067740000,
+        "text_data": "هاسألك حاضر"
+      },
+      {
+        "msg_id": 42659,
+        "from_me": true,
+        "timestamp": 1693067742000,
+        "text_data": "حد من   #Trusted_List"
+      },
+      {
+        "msg_id": 42695,
+        "from_me": true,
+        "timestamp": 1693077483000,
+        "text_data": "لا والله مش عندي للاسف"
+      },
+      {
+        "msg_id": 629940,
+        "from_me": false,
+        "timestamp": 1728997121000,
+        "text_data": "السعر كام"
+      },
+      {
+        "msg_id": 629941,
+        "from_me": true,
+        "timestamp": 1728997122185,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 629942,
+        "from_me": true,
+        "timestamp": 1728997122208,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 629943,
+        "from_me": false,
+        "timestamp": 1728997140000,
+        "text_data": "Ps"
+      },
+      {
+        "msg_id": 629944,
+        "from_me": false,
+        "timestamp": 1728997148000,
+        "text_data": "وpc"
+      },
+      {
+        "msg_id": 630745,
+        "from_me": true,
+        "timestamp": 1729022079659,
+        "text_data": "كالعادا دفع فوري \nسعر جديد 😉\nسنايب FC 25      🔥❤️🔥❤️🔥           \nPS -  Xbox 🧞‍♂️  \n\n🧙‍♂️🧞‍♂️ السحب سنايب  SNIPE \n\n💵 السحب..فوري.. متأخر 💵\n 💵 التحويل بعد سحب  💵\n💵 النقل..فوري.. متأخر  💵\n💵 التحويل بعد النقل  💵\n   \n♥️🙋‍♂️ ضرايب عليا 🙋‍♂️♥️   \n\nالسعر :  *`2,650`*\n( نقل فوري من اول 100 الف ) \n\nالسعر :  *`2,750`* \n( نقل متأخر من اول 300 الف ) \n\n   💰من اول 300 ♾️  💰\n\nمن 300 ك  الى فوق ⬆️⬆️⬆️\n\n-    🚨     *`جاهز؟`*   🚨"
+      },
+      {
+        "msg_id": 630746,
+        "from_me": true,
+        "timestamp": 1729022082668,
+        "text_data": "موقفه.. STOP  بي سي pc\nبسبب سعر نازل جداً \nاي سبب مش عارفه"
+      }
+    ]
+  },
+  "append_only_events": []
+}

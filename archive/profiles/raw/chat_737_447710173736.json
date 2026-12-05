@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_737_447710173736",
+  "baseline_sha256": "6a1d19838d269f3d678c198a9371f6838a7b83a836bdd9812ea555679a813678",
+  "immutable_raw": {
+    "chat_row_id": 737,
+    "canonical_jid": "447710173736@s.whatsapp.net",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 27,
+      "raw_count": 11
+    },
+    "messages": [
+      {
+        "msg_id": 4783,
+        "from_me": false,
+        "timestamp": 1687357765000,
+        "text_data": "‎84286 is your Instagram code. Don't share it.‎"
+      },
+      {
+        "msg_id": 39861,
+        "from_me": false,
+        "timestamp": 1692105330000,
+        "text_data": "‏72793‏ هو رمز تأكيد حسابك على فيسبوك"
+      },
+      {
+        "msg_id": 39862,
+        "from_me": true,
+        "timestamp": 1692105331000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 536066,
+        "from_me": false,
+        "timestamp": 1727235095000,
+        "text_data": "‏03158‏ هو رمز تأكيد ‏‎Facebook‎‏ الخاص بك"
+      },
+      {
+        "msg_id": 536067,
+        "from_me": true,
+        "timestamp": 1727235095518,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n—————————————\n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `50 الف`* \n👇⬇️👇⬇️👇🏽⬇️👇🏻⬇️👇⬇️\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 536068,
+        "from_me": true,
+        "timestamp": 1727235095565,
+        "text_data": "✅ ✅  🚨🚨🚨🚨🚨🚨🚨\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅  🚨🚨🚨🚨🚨🚨🚨 \n—————————————\n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n—————————————\n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥🔥🔥🔥🔥🔥🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `50 الف`* \n👇⬇️👇⬇️👇🏽⬇️👇🏻⬇️👇⬇️\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 985896,
+        "from_me": false,
+        "timestamp": 1740004668000,
+        "text_data": "‎Your WhatsApp account is successfully connected to your Facebook Page and added to the Shahd Store Fc business portfolio.‎"
+      },
+      {
+        "msg_id": 985897,
+        "from_me": true,
+        "timestamp": 1740004668613,
+        "text_data": "✅ *`انضم لجروب الواتساب لتوصلك كل جديد:`*\n\n🔗 رابط الجروب `https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n\n📌 الجروب متاح لجميع المنصات:\n PS, XBOX, PC\n\n🔥 عروض FC 25 متاحة الآن اسألني لو مهتم!💬\n\n🕐:*مواعيد العمل*\n*من العشاء الي الفجر*🆔\n\n⚠️ *`اعذرني لو تأخرت عليك في الرد، عندي ضغط رسائل كبير، بس هرد عليك في أسرع وقت`*\n\n📢 *لو عايز تبيع كوينز #Coins:*\n\n- *أقل كمية:`300 الف`* \n\nرجاءً، جاوب على الأسئلة التالية علشان أرد عليك أسرع:\n\n- `1️⃣` ا (PS ) (XBOX ) (PC )؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية اللي معاك؟"
+      },
+      {
+        "msg_id": 1203667,
+        "from_me": false,
+        "timestamp": 1755407877000,
+        "text_data": "‏21041‏ هو رمز تأكيد ‏‎Facebook‎‏ الخاص بك"
+      },
+      {
+        "msg_id": 1203668,
+        "from_me": true,
+        "timestamp": 1755407877556,
+        "text_data": "✅ *`انضم لجروب الواتساب لتوصلك كل جديد:`*\n\n🔗 رابط الجروب `https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n\n📌 الجروب متاح لجميع المنصات:\n PS, XBOX, PC\n\n🔥 عروض FC 26 متاحة الآن اسألني لو مهتم!💬\n\n🕐:*مواعيد العمل*\n*من العشاء الي الفجر*🆔\n\n⚠️ *`اعذرني لو تأخرت عليك في الرد، عندي ضغط رسائل كبير، بس هرد عليك في أسرع وقت`*\n\n📢 *لو عايز تبيع كوينز #Coins:*\n\n- *أقل كمية:`300 الف`* \n\nرجاءً، جاوب على الأسئلة التالية علشان أرد عليك أسرع:\n\n- `1️⃣` ا (PS ) (XBOX ) (PC )؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية اللي معاك؟"
+      },
+      {
+        "msg_id": 1203669,
+        "from_me": false,
+        "timestamp": 1755408215000,
+        "text_data": "‏21041‏ هو رمز تأكيد ‏‎Facebook‎‏ الخاص بك"
+      }
+    ]
+  },
+  "append_only_events": []
+}

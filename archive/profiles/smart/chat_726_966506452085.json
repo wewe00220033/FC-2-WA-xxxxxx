@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_726_966506452085",
+  "linked_raw_file": "../raw/chat_726_966506452085.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 726,
+  "canonical_jid": "966506452085@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "account_security",
+  "platforms": [
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "966506452085"
+  ],
+  "emails": [],
+  "interactions_count": 3,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المتجر رد برسالة تلقائية بتفاصيل خدمة الرانك، وطلب صورة التشكيلة قبل الطلب لرانك 1 أو 2. كمان ذكر متطلبات دخول وإعداد للحساب على PlayStation، لكن مفيش طلب واضح من المستخدم أو تأكيد للطلب، والأسعار محذوفة.",
+  "editable_notes": []
+}

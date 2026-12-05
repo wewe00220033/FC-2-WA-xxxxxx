@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_731_chat_731",
+  "baseline_sha256": "ea35235c222a5e89728b1b549fdeaa09e860bce8ec09b25e9133b6d9719efc6d",
+  "immutable_raw": {
+    "chat_row_id": 731,
+    "canonical_jid": "chat_731",
+    "created_at": "2026-12-05T02:30:07+02:00",
+    "source_meta": {
+      "seq_num": 18,
+      "raw_count": 44
+    },
+    "messages": [
+      {
+        "msg_id": 3328,
+        "from_me": true,
+        "timestamp": 1686665687000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 3329,
+        "from_me": false,
+        "timestamp": 1686665691000,
+        "text_data": "هلا بك عملينا العزيز، متجر احمد شو يرحب بك ✨   \nمتوفر الآن كميات كبيرة من الكوينز والشحن سريع   ⏫   \nhttps://ahmedshow.net/ar?utm_source=whatsapp&utm_medium=bot   \n   \n📍اطلب الان و احصل على خصم خاص و فوري للكميات الكبيره من 5مليون و اكثر ( استخدم كود k55 ) سارع بالطلب 🥳   \n⏪ لمشاهدة جميع العروض و الهدايا و كوبونات الخصم 💯🎁 اضغط ع الرابط التالي   \nhttps://ahmedshow.net/offers   \n   \n1️⃣   *شراء كوينز* فيفا 23 ومعرفة الاسعار والعروض  🪙   \n2️⃣   *عندك كوينز* وتريد بيعها؟ ♻️   \n3️⃣   *عندك طلب* وترغب في متابعته؟  🔚   \n4️⃣   *الشكاوي والاقتراحات* 🔺   \n   \nاختر احد ارقام القائمه أعلاه 👆وقم بارسالة   \n   \nللتحدث مع خدمه العملاء، ارسل فقط # ويتم التواصل معك الآن..💬"
+      },
+      {
+        "msg_id": 3336,
+        "from_me": false,
+        "timestamp": 1686667634000,
+        "text_data": "مساء النور"
+      },
+      {
+        "msg_id": 3337,
+        "from_me": false,
+        "timestamp": 1686667643000,
+        "text_data": "معاك موظف خدمة العملاء حاب استفسر منك هل البوت (الرد الآلي) ساعدك على الشراء او تحتاج مساعده؟"
+      },
+      {
+        "msg_id": 3338,
+        "from_me": false,
+        "timestamp": 1686667653000,
+        "text_data": "حمل تطبيق  *متجر احمد شو* الان واستفيد من المزايا 🤩  💫   \n   \nhttps://ahmedshow.net/download-mobile"
+      },
+      {
+        "msg_id": 3339,
+        "from_me": true,
+        "timestamp": 1686667655000,
+        "text_data": "اي الاخبار"
+      },
+      {
+        "msg_id": 3340,
+        "from_me": true,
+        "timestamp": 1686667658000,
+        "text_data": "انا شهد"
+      },
+      {
+        "msg_id": 3341,
+        "from_me": true,
+        "timestamp": 1686667664000,
+        "text_data": "معايه تيم كامل"
+      },
+      {
+        "msg_id": 3342,
+        "from_me": true,
+        "timestamp": 1686667667000,
+        "text_data": "كل منصات"
+      },
+      {
+        "msg_id": 3343,
+        "from_me": true,
+        "timestamp": 1686667675000,
+        "text_data": "عندك اوردرات"
+      },
+      {
+        "msg_id": 3344,
+        "from_me": true,
+        "timestamp": 1686667678000,
+        "text_data": "كل مهام"
+      },
+      {
+        "msg_id": 3345,
+        "from_me": true,
+        "timestamp": 1686667685000,
+        "text_data": "وتحديات"
+      },
+      {
+        "msg_id": 3346,
+        "from_me": true,
+        "timestamp": 1686667694000,
+        "text_data": "فوت ديفجين كل شيء"
+      },
+      {
+        "msg_id": 3347,
+        "from_me": false,
+        "timestamp": 1686667695000,
+        "text_data": "نشحن كوينز"
+      },
+      {
+        "msg_id": 3348,
+        "from_me": true,
+        "timestamp": 1686667703000,
+        "text_data": "اوكي\nكوين لا"
+      },
+      {
+        "msg_id": 3349,
+        "from_me": true,
+        "timestamp": 1686667706000,
+        "text_data": "لعب فقط"
+      },
+      {
+        "msg_id": 3350,
+        "from_me": true,
+        "timestamp": 1686667712000,
+        "text_data": "و ليك نسبه"
+      },
+      {
+        "msg_id": 3351,
+        "from_me": true,
+        "timestamp": 1686667717000,
+        "text_data": "و انا موثقه"
+      },
+      {
+        "msg_id": 3352,
+        "from_me": true,
+        "timestamp": 1686667721000,
+        "text_data": "علي فيسبوك"
+      },
+      {
+        "msg_id": 3353,
+        "from_me": false,
+        "timestamp": 1686667724000,
+        "text_data": "لا مانلعب نشحن كوينز"
+      },
+      {
+        "msg_id": 3354,
+        "from_me": true,
+        "timestamp": 1686667734000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 3355,
+        "from_me": false,
+        "timestamp": 1686667737000,
+        "text_data": "الحمدلله"
+      },
+      {
+        "msg_id": 3356,
+        "from_me": true,
+        "timestamp": 1686667739000,
+        "text_data": "لو جالك بلغني"
+      },
+      {
+        "msg_id": 3357,
+        "from_me": false,
+        "timestamp": 1686667867000,
+        "text_data": "عطني توضيح  اكثر عن نشاطكم"
+      },
+      {
+        "msg_id": 3361,
+        "from_me": false,
+        "timestamp": 1686668791000,
+        "text_data": "عندكم حسابات في وسائل التواصل الاجتماعي؟"
+      },
+      {
+        "msg_id": 3362,
+        "from_me": true,
+        "timestamp": 1686669461000,
+        "text_data": "يس"
+      },
+      {
+        "msg_id": 3363,
+        "from_me": true,
+        "timestamp": 1686669489000,
+        "text_data": "https://www.facebook.com/profile.php?id=100047869145270&mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 3364,
+        "from_me": true,
+        "timestamp": 1686669497000,
+        "text_data": "ده اكونتي"
+      },
+      {
+        "msg_id": 3367,
+        "from_me": false,
+        "timestamp": 1686675159000,
+        "text_data": "تمام يالغالي ببلغ الاداره وفي حال وصلني رد برجع اتواصل معاك"
+      },
+      {
+        "msg_id": 3368,
+        "from_me": false,
+        "timestamp": 1686675162000,
+        "text_data": "شاكرين لك تواصلك معنا"
+      },
+      {
+        "msg_id": 4968,
+        "from_me": true,
+        "timestamp": 1687456105000,
+        "text_data": "‏انا شهد معاك\n‏متاح لعب فوت\n‏عندي فريق كامل  \nكل منصات و سوني\n‏و كل رانكات\n‏انا من قائمة الموثقين\n‏تراسيد ليست\n‏عندك اوردرات\n‏يكون في بينا شغل ان شاء الله\n‏ده اكونتي"
+      },
+      {
+        "msg_id": 4969,
+        "from_me": true,
+        "timestamp": 1687456110000,
+        "text_data": "https://www.facebook.com/shosho2023333?mibextid=LQQJ4d"
+      },
+      {
+        "msg_id": 4984,
+        "from_me": false,
+        "timestamp": 1687460860000,
+        "text_data": "ياهلا عزيزتي تشرفنا بتواصلكم"
+      },
+      {
+        "msg_id": 4985,
+        "from_me": false,
+        "timestamp": 1687460871000,
+        "text_data": "رقمك عندنا وفي حال قدمنا هالخدمة مستقبلا راح نتواصل معكم باذن الله"
+      },
+      {
+        "msg_id": 4986,
+        "from_me": true,
+        "timestamp": 1687461001000,
+        "text_data": "تسلملي ده من زوقك"
+      },
+      {
+        "msg_id": 4987,
+        "from_me": true,
+        "timestamp": 1687461009000,
+        "text_data": "بس ممكن تعملي دعايه"
+      },
+      {
+        "msg_id": 4988,
+        "from_me": true,
+        "timestamp": 1687461018000,
+        "text_data": "بس هاتاخد كام"
+      },
+      {
+        "msg_id": 4989,
+        "from_me": false,
+        "timestamp": 1687461605000,
+        "text_data": "اعتذر لايوجد وقت محدد"
+      },
+      {
+        "msg_id": 4990,
+        "from_me": false,
+        "timestamp": 1687461610000,
+        "text_data": "حمل تطبيق  *متجر احمد شو* الان واستفيد من المزايا 🤩  💫   \n   \nhttps://ahmedshow.net/download-mobile"
+      },
+      {
+        "msg_id": 4991,
+        "from_me": false,
+        "timestamp": 1687461643000,
+        "text_data": "متجرنا متخصص ب بيع و شراء الكوينز فيفا 23 وبطاقات الألعاب والهدايا   \n   \nحمل تطبيقنا 👆  ل مشاهدة خدماتنا المتاحة 👏🥳"
+      },
+      {
+        "msg_id": 4992,
+        "from_me": false,
+        "timestamp": 1687461874000,
+        "text_data": "ايضا  بإمكانك اضافة خدمة شحن الكوينز عندك 👍   \n   \nو اذا عندك اي طلبات شحن كوينز تقدر تشحن من خلال تطبيقنا مباشرة ✔️   \n   \n● متوفر كوينز من 100 الف كوينز الى 60 مليون كوينز و اكثر للحساب الواحد ✔️\n● نشحن ل جميع المنصات (سوني .. اكس بوكس .. بي سي ).\n● يوجد رابط متابعة يسهل عليك متابعة جميع طلباتكم أثناء الشحن ✔️\n● الشحن متاح على مدار 24 ساعة ⏰️"
+      }
+    ]
+  },
+  "append_only_events": []
+}

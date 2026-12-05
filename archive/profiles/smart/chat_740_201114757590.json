@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_740_201114757590",
+  "linked_raw_file": "../raw/chat_740_201114757590.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 740,
+  "canonical_jid": "201114757590@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "EA PRO",
+    "PC",
+    "PS4",
+    "PS5",
+    "PlayStation",
+    "Steam",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01114757590"
+  ],
+  "emails": [
+    "ahmedeltaweel180@gamil.com"
+  ],
+  "interactions_count": 155,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بين صاحبة متجر Shahd Store وشخص سبق له التعامل معاها في شغل FUT، وبتدور حول تجربة حسابات EA FC، ومشكلة Limit أثرت على قدرته في الدخول للحسابات، مع مناقشة إمكانية التعاون في لعب FUT وتأجير الحسابات. صاحبة المتجر وضحت نظام العمل ومواعيد استلام وتسليم الحساب، ونشرت قنوات الطلب والجروبات والعروض الخاصة بـ FC 26. في نهاية المحادثة الطرف طلب استعارة حساب عليه تشكيلة مقبولة مجانًا لفترة مؤقتة، وصاحبة المتجر رفضت بشكل مهذب لأن النشاط ده مش ضمن شغلها.",
+  "editable_notes": []
+}

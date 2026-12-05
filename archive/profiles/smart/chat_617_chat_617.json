@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_617_chat_617",
+  "linked_raw_file": "../raw/chat_617_chat_617.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 617,
+  "canonical_jid": "chat_617",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 5052,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal",
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة فيها خلاف شخصي ومهني حول الثقة والشغل من البيت وإدارة جروب، مع تأكيد الطرفين إن العلاقة كانت قائمة على المساعدة. لاحقًا ظهر تواصل تجاري متعلق بكوينز، لكن صاحبة الحساب أوضحت إنها بتتعامل بالسنايب فقط ومش بالشراء الفوري. مفيش تفاصيل مؤكدة عن منصة اللعب أو وسيلة دفع أو سرعة تحويل.",
+  "editable_notes": []
+}

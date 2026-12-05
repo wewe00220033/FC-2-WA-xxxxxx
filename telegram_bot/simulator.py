@@ -266,9 +266,9 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
     has_price_kw = any(_normalize_ar(k) in norm_u for k in _PRICE_INQUIRY_KW)
     dual_price_ask = has_price_kw and ("شراء" in norm_u and "بيع" in norm_u) and not has_coin_amount
 
-    # Explicit price question without conflicting directional order (includes 'سعر الشراء والبيع مع بعض')
+    # Explicit price question without conflicting directional order (includes 'سعر الشراء والبيع مع بعض' or generic 'السعر كام النهارده؟')
     if dual_price_ask or (
-        (not has_buy_verb) and (not has_sell_verb) and not specialized_non_coin and has_price_kw and has_coin_mention and not any(k in norm_u for k in ("سنايب", "snipe"))
+        (not has_buy_verb) and (not has_sell_verb) and not specialized_non_coin and has_price_kw and not any(k in norm_u for k in ("سنايب", "snipe"))
     ):
         return {
             "intent": "price_inquiry",
@@ -511,11 +511,48 @@ def generate_smart_reply(
             reply_text = str(menu_hit.get("answer_ar") or "")
         else:
             reply_text = safe_default_reply
+
+        # Grounded manual pricing calculator enrichment (ONLY when owner published config/pricing_live.json)
+        pricing_quote: dict[str, Any] | None = None
+        if resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
+            from engines.pricing_calculator import calculate_payout, load_pricing_config
+
+            p_live = load_pricing_config(root_path)
+            if p_live.get("published") and slots.get("amount"):
+                pm_map = {
+                    "Vodafone Cash": "vodafone_cash",
+                    "InstaPay": "instapay",
+                    "USDT": "binance_usdt",
+                }
+                t_key = pm_map.get(slots.get("payment_method", ""), "vodafone_cash")
+                q_out = calculate_payout(
+                    root_path,
+                    amount_input=slots["amount"],
+                    transfer_method=t_key,
+                    customer_id=user_id,
+                )
+                if q_out.get("ok"):
+                    pricing_quote = q_out
+                    if q_out.get("net_payout") is not None:
+                        reply_text = (
+                            f"﮼تمام ✅ الحسبة المعتمدة لـ `{q_out['label']}` ({q_out['tier_used']}): "
+                            f"الإجمالي `{q_out['gross_amount']}` قبل خصم `{q_out['fee_pct']}%` "
+                            f"والصافي `{q_out['net_payout']}` عبر `{q_out['transfer_method']}` — نورتني مكانك #سنيورة_شهد 👑"
+                        )
+            elif resolved_intent == "price_inquiry" and not slots.get("platform"):
+                reply_text = (
+                    "نورتني مكانك #سنيورة_شهد 👑\n"
+                    "عشان أقولك السعر المظبوط النهارده، قولي الأول: منصتك إيه (`PS4/PS5` أو `Xbox` أو `PC`) "
+                    "وعايز تبيع ولا تشتري وكم الكمية (`50K..50M`)؟"
+                )
+
         persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
         if not persona_eval["compliant"]:
             reply_text = safe_default_reply
             mode_used = "safe_persona_fallback"
             persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
+    else:
+        pricing_quote = None
 
     with _get_user_lock(int(user_id)):
         con = _open_bot_db(bot_db)
@@ -534,6 +571,7 @@ def generate_smart_reply(
         "missing_slots": missing_slots,
         "fts_hits_count": len(fts_hits),
         "mode": mode_used,
+        "pricing_quote": pricing_quote,
         "persona_score": persona_eval.get("score", 1.0),
         "persona_compliant": persona_eval.get("compliant", True),
         "fence_token": fence_tok,

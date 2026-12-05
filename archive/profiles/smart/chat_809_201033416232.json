@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_809_201033416232",
+  "linked_raw_file": "../raw/chat_809_201033416232.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 809,
+  "canonical_jid": "201033416232@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay"
+  ],
+  "governorate": "",
+  "phones": [
+    "01033416232"
+  ],
+  "emails": [],
+  "interactions_count": 47,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة عبارة عن تفاوض على بيع وشراء كوينز FC، والطرف كان عايز يبيع كمية على PC وسأل عن السعر ومدة السحب وطريقة التحويل. صاحب الحساب وضّح إن الماركت مفتوح وإن التحويل فوري مع إمكانية الدفع عبر InstaPay، لكنه طلب بيانات دخول حساب EA وأكواد تحقق، وده خلق مخاطرة أمنية كبيرة. حصل ارتباك في التواصل بخصوص السحب ومواعيد العمل، وانتهت المحادثة باعتراض الطرف واتهامه لصاحب الحساب بالتسبب في خسارة مالية ثم عمل بلوك.",
+  "editable_notes": []
+}

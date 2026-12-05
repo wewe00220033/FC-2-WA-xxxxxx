@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_793_21629297719",
+  "baseline_sha256": "cc334e2bf65c5d0eb7fc9536a42d61043620fd0d1e76b71c8d05e9215fed9cc6",
+  "immutable_raw": {
+    "chat_row_id": 793,
+    "canonical_jid": "21629297719@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 108,
+      "raw_count": 5
+    },
+    "messages": [
+      {
+        "msg_id": 21920,
+        "from_me": false,
+        "timestamp": 1689428921000,
+        "text_data": "السلام عليكم"
+      },
+      {
+        "msg_id": 21921,
+        "from_me": true,
+        "timestamp": 1689428922000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 21930,
+        "from_me": true,
+        "timestamp": 1689430679000,
+        "text_data": "عليكم السلام"
+      },
+      {
+        "msg_id": 21933,
+        "from_me": false,
+        "timestamp": 1689430708000,
+        "text_data": "انا عاوز ديبروين و ريناتو ممكن ؟!"
+      },
+      {
+        "msg_id": 21948,
+        "from_me": true,
+        "timestamp": 1689432049000,
+        "text_data": "حالياً محجوز"
+      }
+    ]
+  },
+  "append_only_events": []
+}

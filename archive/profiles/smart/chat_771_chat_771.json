@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_771_chat_771",
+  "linked_raw_file": "../raw/chat_771_chat_771.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 771,
+  "canonical_jid": "chat_771",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Bank Transfer",
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01094591331"
+  ],
+  "emails": [
+    "zzxxzzxx5557@gmail.com"
+  ],
+  "interactions_count": 1455,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن تعامل تجاري لبيع كوينز EA FC بنظام Snipe على منصة PlayStation، مع وجود تحقق من العميل قبل إتمام التعامل باستخدام مستندات وصور ومشاركة الموقع المباشر كجزء من الضمانات. حصل نقاش حول حالة الحساب، تسجيل الدخول، مراجعة الكوينز المسحوبة، وتحديد ما إذا كان التنفيذ فوري أو عادي، مع وجود اختلاف في تحديث السعر قبل الاتفاق. تم اختيار التنفيذ الفوري، ثم إرسال بيانات دفع عبر InstaPay وتأكيد إتمام الدفع، وبعدها إرسال تعليمات بتغيير باسورد الحساب. المحادثة بتوضح كمان وجود اهتمام بتأمين الحسابات ومتابعة أسعار اللاعبين والتشكيلات داخل Ultimate Team.",
+  "editable_notes": []
+}

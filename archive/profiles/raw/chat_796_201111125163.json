@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_796_201111125163",
+  "baseline_sha256": "ad3a4bbd61b88bc029ae0b5d9725e495f58ca685870608265573485c60b2eef4",
+  "immutable_raw": {
+    "chat_row_id": 796,
+    "canonical_jid": "201111125163@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 111,
+      "raw_count": 7
+    },
+    "messages": [
+      {
+        "msg_id": 22161,
+        "from_me": false,
+        "timestamp": 1689437076000,
+        "text_data": "بكام لعب ال٣٠ ماتش"
+      },
+      {
+        "msg_id": 22162,
+        "from_me": true,
+        "timestamp": 1689437076000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 60116,
+        "from_me": true,
+        "timestamp": 1695082736000,
+        "text_data": "جروب شغل"
+      },
+      {
+        "msg_id": 60119,
+        "from_me": true,
+        "timestamp": 1695082741000,
+        "text_data": "https://t.me/ShahdStore_Fc"
+      },
+      {
+        "msg_id": 60121,
+        "from_me": true,
+        "timestamp": 1695082768000,
+        "text_data": "كل حاجة بنزلها هناك"
+      },
+      {
+        "msg_id": 60124,
+        "from_me": true,
+        "timestamp": 1695082780000,
+        "text_data": "جهازك ايه"
+      },
+      {
+        "msg_id": 60125,
+        "from_me": true,
+        "timestamp": 1695082785000,
+        "text_data": "رانك كام"
+      }
+    ]
+  },
+  "append_only_events": []
+}

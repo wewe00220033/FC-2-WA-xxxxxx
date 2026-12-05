@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_807_201113648092",
+  "linked_raw_file": "../raw/chat_807_201113648092.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 807,
+  "canonical_jid": "201113648092@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01113648092"
+  ],
+  "emails": [],
+  "interactions_count": 78,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal",
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة فيها تعاملات تخص شراء وبيع كوينز EA FC على منصة PlayStation، مع استفسارات عن تنفيذ مباريات وشراء فاران وطريقة الدفع بالكوينز أو الفلوس. كمان صاحب الحساب عرض نظامين للشغل اليومي والمتقطع على PS فقط، مع نظام إحالة بمكافأة عند جلب عميل جديد، ووجّه الطرف لجروبات واتساب وتليجرام لمتابعة الشغل. في نهاية المحادثة ظهر استفسار عن شراء حساب Web App، لكن صاحب الحساب وضّح إن نشاطه كوينز فقط.",
+  "editable_notes": []
+}

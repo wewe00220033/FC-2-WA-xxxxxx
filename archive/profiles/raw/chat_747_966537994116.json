@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_747_966537994116",
+  "baseline_sha256": "8a34839361169ba9fc84c6d7745d1a4fb55473f1e92674adec34e20ab7729b7f",
+  "immutable_raw": {
+    "chat_row_id": 747,
+    "canonical_jid": "966537994116@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:13+02:00",
+    "source_meta": {
+      "seq_num": 39,
+      "raw_count": 5
+    },
+    "messages": [
+      {
+        "msg_id": 5788,
+        "from_me": true,
+        "timestamp": 1687635407000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 5789,
+        "from_me": false,
+        "timestamp": 1687635411000,
+        "text_data": "✨ *متجر  البرفيسور يرحب بكم* ✨\n\nعزيزي العميل لخدمتك بشكل اسرع يرجى الدخول للموقع لـ الشراء و ارسال رقم الطلب . \n\nhttps://iprofe.store/"
+      },
+      {
+        "msg_id": 5790,
+        "from_me": true,
+        "timestamp": 1687635419000,
+        "text_data": "Pc"
+      },
+      {
+        "msg_id": 5791,
+        "from_me": true,
+        "timestamp": 1687635429000,
+        "text_data": "٥ مليون بكام"
+      },
+      {
+        "msg_id": 5792,
+        "from_me": true,
+        "timestamp": 1687635437000,
+        "text_data": "عاوزه ابيع"
+      }
+    ]
+  },
+  "append_only_events": []
+}

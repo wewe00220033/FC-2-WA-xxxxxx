@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_717_201066317858",
+  "linked_raw_file": "../raw/chat_717_201066317858.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 717,
+  "canonical_jid": "201066317858@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01066317858"
+  ],
+  "emails": [],
+  "interactions_count": 3,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة فيها رابطين ورسالة دينية منقولة بتكرر عبارات الذكر. مفيش أي كلام عن بيع أو شراء كوينز EA FC 26 أو حسابات أو خدمات مرتبطة باللعبة.",
+  "editable_notes": []
+}

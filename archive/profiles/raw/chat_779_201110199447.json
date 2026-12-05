@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_779_201110199447",
+  "baseline_sha256": "0b38885de2179a7158e52cdc3975969829634500246249c601b3f1673dbb885c",
+  "immutable_raw": {
+    "chat_row_id": 779,
+    "canonical_jid": "201110199447@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 92,
+      "raw_count": 6
+    },
+    "messages": [
+      {
+        "msg_id": 20453,
+        "from_me": false,
+        "timestamp": 1689144634000,
+        "text_data": "السلام عليكم انا فاضي اقدر اعمل ديبروين"
+      },
+      {
+        "msg_id": 20454,
+        "from_me": true,
+        "timestamp": 1689144636000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 22347,
+        "from_me": true,
+        "timestamp": 1689438478000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 22348,
+        "from_me": true,
+        "timestamp": 1689438481000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 22370,
+        "from_me": false,
+        "timestamp": 1689439220000,
+        "text_data": "Ps4"
+      },
+      {
+        "msg_id": 329852,
+        "from_me": true,
+        "timestamp": 1708473446000,
+        "text_data": "1. كونسول ولا كمبيوتر؟\n2. هل الماركت مفتوح؟\n3. كم الكمية لديك؟"
+      }
+    ]
+  },
+  "append_only_events": []
+}

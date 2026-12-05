@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_739_chat_739",
+  "linked_raw_file": "../raw/chat_739_chat_739.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 739,
+  "canonical_jid": "chat_739",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "قنا",
+  "phones": [],
+  "emails": [
+    "ahmad21ad44@hotmail.com",
+    "egypt20210@gmail.com"
+  ],
+  "interactions_count": 936,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور أساسًا حول خدمة رفع رانك في ألعاب EA FC، مع نقاش عن التشكيلة ومشاركة بيانات الدخول للحساب. الطرف كان مستني وصول الحساب أو رجوع صاحبه، وظهرت مشكلة تسجيل خروج وتأخير من غير موعد مؤكد؛ كمان فيه منشورات ترويجية عن بيع كوينز وعروض ومنصات مختلفة.",
+  "editable_notes": []
+}

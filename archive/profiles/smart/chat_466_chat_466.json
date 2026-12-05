@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_466_chat_466",
+  "linked_raw_file": "../raw/chat_466_chat_466.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 466,
+  "canonical_jid": "chat_466",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS4",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Instapay",
+    "Vodafone Cash",
+    "محفظة إلكترونية"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01120387029"
+  ],
+  "emails": [
+    "fifa26.gang1@gmail.com",
+    "zasdownzasdown@gmail.com"
+  ],
+  "interactions_count": 306,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بين صاحب الحساب (مُشتري كوينز FC 26 عبر واتساب وجروب تجار) وطرف يبيع كوينز PC ويطلب تحويل فوري عبر Instapay أو محفظة. الاتفاق اتقفل على كمية وسعر، وبعدين اتعطل سحب الكوينز بسبب مشكلة اتصال بسيرفرات EA داخل اللعبة مع إن تطبيق EA شغال، واتطلب من الطرف يجرب حساب تاني أو يعمل تسجيل خروج من Steam. في المحادثة تبادل بيانات دخول وحسابات كتير، وده خطر أمني كبير ومحتاج مراجعة فورية.",
+  "editable_notes": []
+}

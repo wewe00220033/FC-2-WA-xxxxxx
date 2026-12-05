@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_725_966554008416",
+  "linked_raw_file": "../raw/chat_725_966554008416.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 725,
+  "canonical_jid": "966554008416@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "966554008416"
+  ],
+  "emails": [],
+  "interactions_count": 17,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بين طرف بيقدم خدمات متجر EA FC 26 وشخص بيعرض إنه عنده تيم وعنده إمكانية توفير خدمات على كل المنصات PS وPC وXbox. الطرف الأول وضّح إن الطلبات بتتم من خلال موقع متجر دحوم، وشرح متطلبات تنفيذ الطلب ومدة إنجاز اللعب خلال الفترة من الجمعة للثلاثاء. في النهاية وجّه الطرف صاحب العرض للتواصل مباشرة مع صاحب المتجر لمناقشة التعاون أو الطلبات.",
+  "editable_notes": []
+}

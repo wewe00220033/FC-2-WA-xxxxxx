@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_422_chat_422",
+  "linked_raw_file": "../raw/chat_422_chat_422.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 422,
+  "canonical_jid": "chat_422",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_target",
+  "platforms": [
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01127781244"
+  ],
+  "emails": [
+    "byas191919@gmail.com",
+    "egypt20210@gmail.com"
+  ],
+  "interactions_count": 417,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور حوالين اتفاق تجاري متعلق بلعب EA FC / Ultimate Team مقابل تنفيذ أوردرات رانك على حسابات العملاء، مع مناقشة توافر اللاعب ومدة التزامه ومستوى الرانك المتوقع. الطرف أبدى اهتمام بالعمل لفترة محدودة بسبب الدراسة والتمارين والشغل، وسأل عن المسؤولية لو محققش الرانك المتفق عليه. كمان ظهرت مناقشات عن بيع الكوينز، والاستفسار عن الحكم الديني للتجارة فيها، وطلب ضمانات وإثبات هوية وموقع مباشر قبل التعامل. في نهاية المحادثة ظهر اهتمام بعرض تشكيلة الحساب قبل بدء اللعب.",
+  "editable_notes": []
+}

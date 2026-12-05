@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_784_201555946488",
+  "linked_raw_file": "../raw/chat_784_201555946488.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 784,
+  "canonical_jid": "201555946488@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01555946488"
+  ],
+  "emails": [],
+  "interactions_count": 10,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بخصوص البحث عن أشخاص متاحين للعب مهام Level Up. الطرف سأل إذا كان المطلوب لسه قائم، وتم تأكيد الاحتياج، وبعدها حصل توضيح بخصوص المنصة. الطرف عرض المساعدة لو فيه احتياج لمهام على PC، لكن المطلوب اتحدد على PS، وانتهى الكلام بشكل ودي.",
+  "editable_notes": []
+}

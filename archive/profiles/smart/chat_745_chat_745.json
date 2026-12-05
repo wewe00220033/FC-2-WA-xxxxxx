@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_745_chat_745",
+  "linked_raw_file": "../raw/chat_745_chat_745.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 745,
+  "canonical_jid": "chat_745",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [
+    "osama.elmahdii2009@gmail.com"
+  ],
+  "interactions_count": 497,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة بتدور حوالين لعب مهام وتطوير رانك/ديفيجن في EA FC مقابل اتفاق على المقابل، مع كلام عن شغل Rivals وتوزيع العائد من غير نسبة. كمان ظهر دخول لحساب PlayStation وخطوات تحقق، ومعاه محتوى حساس متعلق بالهوية وبيانات الدخول؛ التفاصيل دي مستبعدة هنا.",
+  "editable_notes": []
+}

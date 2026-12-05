@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_769_chat_769",
+  "baseline_sha256": "717335a44e3066e949327ca95ab656d16bcd4ab607df5551d3b5a83e6587b8a6",
+  "immutable_raw": {
+    "chat_row_id": 769,
+    "canonical_jid": "chat_769",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 77,
+      "raw_count": 69
+    },
+    "messages": [
+      {
+        "msg_id": 11782,
+        "from_me": true,
+        "timestamp": 1688397570000,
+        "text_data": "عاوزه اشتري\n\nمليون 3\n\n ( PS ) \n\nبكام"
+      },
+      {
+        "msg_id": 11784,
+        "from_me": false,
+        "timestamp": 1688397673000,
+        "text_data": "٩٠٠ج المليون"
+      },
+      {
+        "msg_id": 11785,
+        "from_me": true,
+        "timestamp": 1688397695000,
+        "text_data": "كتير"
+      },
+      {
+        "msg_id": 11786,
+        "from_me": true,
+        "timestamp": 1688397704000,
+        "text_data": "عاوزه ٣ مليون"
+      },
+      {
+        "msg_id": 11787,
+        "from_me": false,
+        "timestamp": 1688397761000,
+        "text_data": "مش هعرف اقل من كدة"
+      },
+      {
+        "msg_id": 11788,
+        "from_me": true,
+        "timestamp": 1688397770000,
+        "text_data": "طيب و نسبتي"
+      },
+      {
+        "msg_id": 11789,
+        "from_me": true,
+        "timestamp": 1688397780000,
+        "text_data": "انت مش عارفني"
+      },
+      {
+        "msg_id": 11790,
+        "from_me": false,
+        "timestamp": 1688397787000,
+        "text_data": "لا"
+      },
+      {
+        "msg_id": 11791,
+        "from_me": true,
+        "timestamp": 1688397838000,
+        "text_data": "انا شهد"
+      },
+      {
+        "msg_id": 11792,
+        "from_me": true,
+        "timestamp": 1688397845000,
+        "text_data": "شهد محمد ابراهيم"
+      },
+      {
+        "msg_id": 11793,
+        "from_me": true,
+        "timestamp": 1688397851000,
+        "text_data": "في جروب اربيان"
+      },
+      {
+        "msg_id": 11794,
+        "from_me": true,
+        "timestamp": 1688397853000,
+        "text_data": "#Trusted_List"
+      },
+      {
+        "msg_id": 11795,
+        "from_me": false,
+        "timestamp": 1688398014000,
+        "text_data": "معرفكيش والله يا شهد"
+      },
+      {
+        "msg_id": 11796,
+        "from_me": true,
+        "timestamp": 1688398363000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 11797,
+        "from_me": true,
+        "timestamp": 1688398402000,
+        "text_data": "https://m.facebook.com/story.php?story_fbid=pfbid034rWctbFGxkNmFUeXozrN2319FbtHe4sz5uqKn9q9bDRscE6Vz82tiQ7KMRft3rvKl&id=100047869145270&mibextid=qC1gEa"
+      },
+      {
+        "msg_id": 11798,
+        "from_me": false,
+        "timestamp": 1688399580000,
+        "text_data": "طيب هي المشكلة فين دلوقتي 😃"
+      },
+      {
+        "msg_id": 11799,
+        "from_me": true,
+        "timestamp": 1688399582000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 11800,
+        "from_me": true,
+        "timestamp": 1688399918000,
+        "text_data": "عاوزه سعر اقل"
+      },
+      {
+        "msg_id": 11805,
+        "from_me": false,
+        "timestamp": 1688400756000,
+        "text_data": "هظبطلك ع٨٥٠"
+      },
+      {
+        "msg_id": 11806,
+        "from_me": true,
+        "timestamp": 1688401508000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 31192,
+        "from_me": true,
+        "timestamp": 1690215086000,
+        "text_data": "مساء الخير"
+      },
+      {
+        "msg_id": 31194,
+        "from_me": true,
+        "timestamp": 1690215117000,
+        "text_data": "( PS )"
+      },
+      {
+        "msg_id": 31196,
+        "from_me": false,
+        "timestamp": 1690215137000,
+        "text_data": "؟"
+      },
+      {
+        "msg_id": 31197,
+        "from_me": true,
+        "timestamp": 1690215144000,
+        "text_data": "نقله اهو"
+      },
+      {
+        "msg_id": 31198,
+        "from_me": true,
+        "timestamp": 1690215145000,
+        "text_data": "( PS )"
+      },
+      {
+        "msg_id": 31199,
+        "from_me": true,
+        "timestamp": 1690215147000,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 31200,
+        "from_me": true,
+        "timestamp": 1690215151000,
+        "text_data": "مستعجل"
+      },
+      {
+        "msg_id": 31201,
+        "from_me": false,
+        "timestamp": 1690215160000,
+        "text_data": "لا مش معايا والله"
+      },
+      {
+        "msg_id": 31202,
+        "from_me": true,
+        "timestamp": 1690215172000,
+        "text_data": "مين تاني"
+      },
+      {
+        "msg_id": 31203,
+        "from_me": true,
+        "timestamp": 1690215173000,
+        "text_data": "محتاج"
+      },
+      {
+        "msg_id": 31204,
+        "from_me": false,
+        "timestamp": 1690215180000,
+        "text_data": "معرفش والله"
+      },
+      {
+        "msg_id": 31205,
+        "from_me": true,
+        "timestamp": 1690215183000,
+        "text_data": "اوكي"
+      },
+      {
+        "msg_id": 31206,
+        "from_me": true,
+        "timestamp": 1690215184000,
+        "text_data": "تسلملي"
+      },
+      {
+        "msg_id": 811195,
+        "from_me": false,
+        "timestamp": 1732908088000,
+        "text_data": "بكام السنايب"
+      },
+      {
+        "msg_id": 811196,
+        "from_me": true,
+        "timestamp": 1732908088756,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `300 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 811197,
+        "from_me": true,
+        "timestamp": 1732908088761,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `300 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 811201,
+        "from_me": true,
+        "timestamp": 1732908109878,
+        "text_data": "الكميه"
+      },
+      {
+        "msg_id": 811203,
+        "from_me": false,
+        "timestamp": 1732908118000,
+        "text_data": "٨٠٠ او٧٠٠"
+      },
+      {
+        "msg_id": 811208,
+        "from_me": true,
+        "timestamp": 1732908127406,
+        "text_data": "( PS )"
+      },
+      {
+        "msg_id": 811209,
+        "from_me": false,
+        "timestamp": 1732908130000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 811210,
+        "from_me": true,
+        "timestamp": 1732908134478,
+        "text_data": "1900"
+      },
+      {
+        "msg_id": 811211,
+        "from_me": true,
+        "timestamp": 1732908136596,
+        "text_data": "فوري"
+      },
+      {
+        "msg_id": 811212,
+        "from_me": true,
+        "timestamp": 1732908140381,
+        "text_data": "1950"
+      },
+      {
+        "msg_id": 811213,
+        "from_me": true,
+        "timestamp": 1732908142024,
+        "text_data": "متاخر"
+      },
+      {
+        "msg_id": 811214,
+        "from_me": true,
+        "timestamp": 1732908144458,
+        "text_data": "جاهز"
+      },
+      {
+        "msg_id": 1265157,
+        "from_me": false,
+        "timestamp": 1758745588000,
+        "text_data": "هاي"
+      },
+      {
+        "msg_id": 1265158,
+        "from_me": true,
+        "timestamp": 1758745589524,
+        "text_data": "✅ *`انضم لجروب الواتساب لتوصلك كل جديد:`*\n\n🔗 رابط الجروب `https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw`\n\n📌 الجروب متاح لجميع المنصات:\n PS, XBOX, PC\n\n🔥 عروض FC 26 متاحة الآن اسألني لو مهتم!💬\n\n🕐:*مواعيد العمل*\n*من العشاء الي الفجر*🆔\n\n⚠️ *`اعذرني لو تأخرت عليك في الرد، عندي ضغط رسائل كبير، بس هرد عليك في أسرع وقت`*\n\n📢 *لو عايز تبيع كوينز #Coins:*\n\n- *أقل كمية:`50 الف`* \n\nرجاءً، جاوب على الأسئلة التالية علشان أرد عليك أسرع:\n\n- `1️⃣` ا (PS ) (XBOX ) (PC )؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية اللي معاك؟"
+      },
+      {
+        "msg_id": 1265164,
+        "from_me": false,
+        "timestamp": 1758745624000,
+        "text_data": "بتشتري بكام"
+      },
+      {
+        "msg_id": 1265168,
+        "from_me": false,
+        "timestamp": 1758745650000,
+        "text_data": "فين الجروب إللي بتنزلي فيه"
+      },
+      {
+        "msg_id": 1265188,
+        "from_me": true,
+        "timestamp": 1758745769237,
+        "text_data": "."
+      },
+      {
+        "msg_id": 1265198,
+        "from_me": false,
+        "timestamp": 1758745832000,
+        "text_data": "أسعارك كام كوينز بي أس أو بي سي"
+      },
+      {
+        "msg_id": 1265206,
+        "from_me": true,
+        "timestamp": 1758745883320,
+        "text_data": "🎮 سعر الكوينز:\n\n⚡ فوري: المليون = *5,000* ج.م\n⏳ عادي: المليون = *5,300* ج.م\n\n📌 اختار اللي يناسبك (فوري أو عادي) + اكتب السعر مع الاختيار في الكومنت/الرسالة ✅\n\n🚀 السحب: SNIPE فقط\n🎮 متاح: PS – Xbox\n\nابعتلي داتا سنايب فقط"
+      },
+      {
+        "msg_id": 1265207,
+        "from_me": true,
+        "timestamp": 1758745885796,
+        "text_data": "pc سعر مليون  3,500"
+      },
+      {
+        "msg_id": 1265214,
+        "from_me": false,
+        "timestamp": 1758745915000,
+        "text_data": "هو ليه لما حد نزل عنك فالجروب كله كان رياكت haha"
+      },
+      {
+        "msg_id": 1265225,
+        "from_me": true,
+        "timestamp": 1758745953029,
+        "text_data": "تجار، و نصابين"
+      },
+      {
+        "msg_id": 1265226,
+        "from_me": true,
+        "timestamp": 1758745958114,
+        "text_data": "ربنا يهديهم"
+      },
+      {
+        "msg_id": 1265243,
+        "from_me": false,
+        "timestamp": 1758746074000,
+        "text_data": "بتديهم"
+      },
+      {
+        "msg_id": 1265244,
+        "from_me": false,
+        "timestamp": 1758746076000,
+        "text_data": "بنديهم"
+      },
+      {
+        "msg_id": 1265247,
+        "from_me": false,
+        "timestamp": 1758746083000,
+        "text_data": "مش آنتي صاحبة الجروب؟"
+      },
+      {
+        "msg_id": 1265250,
+        "from_me": true,
+        "timestamp": 1758746106144,
+        "text_data": "لا"
+      },
+      {
+        "msg_id": 1265252,
+        "from_me": true,
+        "timestamp": 1758746111195,
+        "text_data": "انا ادمن فقط"
+      },
+      {
+        "msg_id": 1267123,
+        "from_me": false,
+        "timestamp": 1758815950000,
+        "text_data": "محتاجة دلوقتي سنايب"
+      },
+      {
+        "msg_id": 1267124,
+        "from_me": true,
+        "timestamp": 1758815950729,
+        "text_data": "✅ *`انضم لجروب الواتساب لتوصلك كل جديد:`*\n\n🔗 رابط الجروب `https://chat.whatsapp.com/DxtCcOoLhUK8WL4T4rlrLw`\n\n📌 الجروب متاح لجميع المنصات:\n PS, XBOX, PC\n\n🔥 عروض FC 26 متاحة الآن اسألني لو مهتم!💬\n\n🕐:*مواعيد العمل*\n*من العشاء الي الفجر*🆔\n\n⚠️ *`اعذرني لو تأخرت عليك في الرد، عندي ضغط رسائل كبير، بس هرد عليك في أسرع وقت`*\n\n📢 *لو عايز تبيع كوينز #Coins:*\n\n- *أقل كمية:`50 الف`* \n\nرجاءً، جاوب على الأسئلة التالية علشان أرد عليك أسرع:\n\n- `1️⃣` ا (PS ) (XBOX ) (PC )؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية اللي معاك؟"
+      },
+      {
+        "msg_id": 1267286,
+        "from_me": true,
+        "timestamp": 1758827060548,
+        "text_data": "للاسف"
+      },
+      {
+        "msg_id": 1267287,
+        "from_me": true,
+        "timestamp": 1758827063432,
+        "text_data": "( PS ) فقط"
+      },
+      {
+        "msg_id": 1267290,
+        "from_me": false,
+        "timestamp": 1758827077000,
+        "text_data": "على كام ؟"
+      },
+      {
+        "msg_id": 1267293,
+        "from_me": true,
+        "timestamp": 1758827096671,
+        "text_data": "🎮 سعر الكوينز:\n\n⚡ فوري: المليون = *4,300* ج.م\n⏳ عادي: المليون = *4,600* ج.م\n\n📌 اختار اللي يناسبك (فوري أو عادي) + اكتب السعر مع الاختيار في الكومنت/الرسالة ✅\n\n🚀 السحب: SNIPE فقط\n🎮 متاح: PS – Xbox\n\nابعتلي داتا سنايب فقط"
+      }
+    ]
+  },
+  "append_only_events": []
+}

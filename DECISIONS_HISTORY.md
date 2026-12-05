@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **19** | آخر تحديث: `2026-12-05T01:32:55+02:00`
+> عدد القرارات: **21** | آخر تحديث: `2026-12-05T02:33:21+02:00`
 
 ---
 
@@ -170,6 +170,17 @@
   - Log missing verbatim Rayeh Gay turns 46-48 into CONVERSATION_QA.md and state/qa_history.json before any further engineering work
   - Record all 16 user business & AI architecture requirements explicitly as OPEN decisions/needs_clarification inside dossiers 01, 03, 04, 06 and OPEN_BACKLOG_360.md without premature closure or IDE quota-burning archive searches (assigning discount % and PC/PS/Xbox tag extraction to Doko/Shelby)
   - Upgrade n8n-nod tool entry with all 4 official URLs (nod.n8n.io, github.com/n8n-io/nod, nod.n8n.io/docs/, blog.n8n.io/meet-nod/) and register pydantic-v2, langgraph-hitl, python-telegram-bot, and git-lfs-sharding bringing verified catalog to 39 tools
+- **`DEC-020` — Real HTTP Network Meter & Parallel Doko/Shelby Backfill Organizer** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Build engines/net_meter.py tracking real HTTP TX/RX bytes per provider
+  - Build engines/backfill_organizer.py running Doko and Shelby in parallel via external PowerShell without consuming IDE quota
+  - Add scripts/start_organizer.ps1, live /status metrics, and check_status.ps1
+- **`DEC-021` — Phase 5 Enterprise Suite: Dual Profiles, Manual Tiered Pricing Guard, 4-Layer GAN/HITL, Order Ops & Compact Shards** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Implement File-1 Immutable Raw + File-2 Mutable Smart Profiles and anti-fraud linkage graph (engines/profile_dual_store.py)
+  - Implement manual tiered pricing engine, Stop Guard ('ستوب رقم غلط!'), VIP toggle, and transfer fee calculator (engines/pricing_calculator.py)
+  - Implement 4-layer verification with 1-round self-review, GAN self-play, and Owner HITL queue (engines/gan_trainer.py)
+  - Implement 5-minute auto-followup timer, progressive intake + 6 dark bold backup codes check, and coin drift audit (engines/order_ops.py)
+  - Implement compact <20MB GitHub shard packer and cloud vision offload plan (engines/archive_packer.py)
+  - Update simulator, smart_sales_bot, persona_guard, settings (allow public business pricing + مساعد ذكي), catalog (41 tools), and tests/test_enterprise_suite.py (63/63 passing)
 
 ---
 
@@ -511,5 +522,32 @@
     - Log missing verbatim Rayeh Gay turns 46-48 into CONVERSATION_QA.md and state/qa_history.json before any further engineering work
     - Record all 16 user business & AI architecture requirements explicitly as OPEN decisions/needs_clarification inside dossiers 01, 03, 04, 06 and OPEN_BACKLOG_360.md without premature closure or IDE quota-burning archive searches (assigning discount % and PC/PS/Xbox tag extraction to Doko/Shelby)
     - Upgrade n8n-nod tool entry with all 4 official URLs (nod.n8n.io, github.com/n8n-io/nod, nod.n8n.io/docs/, blog.n8n.io/meet-nod/) and register pydantic-v2, langgraph-hitl, python-telegram-bot, and git-lfs-sharding bringing verified catalog to 39 tools
+
+---
+
+### `DEC-020` — Real HTTP Network Meter & Parallel Doko/Shelby Backfill Organizer
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T02:33:21+02:00` (`created`)
+  - السبب/التوضيح: Enable zero-quota continuous organization of 5,229 completed text chats with accurate bandwidth telemetry
+  - ➕ تمت إضافة: Build engines/net_meter.py tracking real HTTP TX/RX bytes per provider, Build engines/backfill_organizer.py running Doko and Shelby in parallel via external PowerShell without consuming IDE quota, Add scripts/start_organizer.ps1, live /status metrics, and check_status.ps1
+  - البنود المعتمدة في `v1`:
+    - Build engines/net_meter.py tracking real HTTP TX/RX bytes per provider
+    - Build engines/backfill_organizer.py running Doko and Shelby in parallel via external PowerShell without consuming IDE quota
+    - Add scripts/start_organizer.ps1, live /status metrics, and check_status.ps1
+
+---
+
+### `DEC-021` — Phase 5 Enterprise Suite: Dual Profiles, Manual Tiered Pricing Guard, 4-Layer GAN/HITL, Order Ops & Compact Shards
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T02:33:21+02:00` (`created`)
+  - السبب/التوضيح: Full user approval ('نفذ نفذ نفذ') to execute Phase 5 systems while Doko/Shelby backfill runs in external PowerShell
+  - ➕ تمت إضافة: Implement File-1 Immutable Raw + File-2 Mutable Smart Profiles and anti-fraud linkage graph (engines/profile_dual_store.py), Implement manual tiered pricing engine, Stop Guard ('ستوب رقم غلط!'), VIP toggle, and transfer fee calculator (engines/pricing_calculator.py), Implement 4-layer verification with 1-round self-review, GAN self-play, and Owner HITL queue (engines/gan_trainer.py), Implement 5-minute auto-followup timer, progressive intake + 6 dark bold backup codes check, and coin drift audit (engines/order_ops.py), Implement compact <20MB GitHub shard packer and cloud vision offload plan (engines/archive_packer.py), Update simulator, smart_sales_bot, persona_guard, settings (allow public business pricing + مساعد ذكي), catalog (41 tools), and tests/test_enterprise_suite.py (63/63 passing)
+  - البنود المعتمدة في `v1`:
+    - Implement File-1 Immutable Raw + File-2 Mutable Smart Profiles and anti-fraud linkage graph (engines/profile_dual_store.py)
+    - Implement manual tiered pricing engine, Stop Guard ('ستوب رقم غلط!'), VIP toggle, and transfer fee calculator (engines/pricing_calculator.py)
+    - Implement 4-layer verification with 1-round self-review, GAN self-play, and Owner HITL queue (engines/gan_trainer.py)
+    - Implement 5-minute auto-followup timer, progressive intake + 6 dark bold backup codes check, and coin drift audit (engines/order_ops.py)
+    - Implement compact <20MB GitHub shard packer and cloud vision offload plan (engines/archive_packer.py)
+    - Update simulator, smart_sales_bot, persona_guard, settings (allow public business pricing + مساعد ذكي), catalog (41 tools), and tests/test_enterprise_suite.py (63/63 passing)
 
 ---

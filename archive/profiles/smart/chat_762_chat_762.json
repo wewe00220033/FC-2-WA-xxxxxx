@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_762_chat_762",
+  "linked_raw_file": "../raw/chat_762_chat_762.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 762,
+  "canonical_jid": "chat_762",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS4",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01094591331"
+  ],
+  "emails": [
+    "aahhhh@gmail.com",
+    "alli194salm@gmail.com",
+    "dxxutd@gmail.com",
+    "max98fc+5@gmail.com"
+  ],
+  "interactions_count": 830,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal"
+  ],
+  "summary_ar": "المحادثة بتدور حوالين تنسيق شغل رانكات وأكاونتات بين المتجر وطرف شغال في السوق؛ فيه خلاف على قبول رانك ٣ و٤ مقارنة برانك ١ و٢، والطرف بيشرح طريقة محاسبة المتاجر وخبرته. بعد تأجيل بسبب ظرف عند الطرف، رجع يسأل عن الأوردرات المتاحة، بينما المتجر وضّح إن المتاح رانك ٤ فقط. كمان ظهر تبادل لبيانات تحقق واسترداد للحساب، وده محتاج تعامل أكثر أمانًا.",
+  "editable_notes": []
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_512_chat_512",
+  "linked_raw_file": "../raw/chat_512_chat_512.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 512,
+  "canonical_jid": "chat_512",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_target",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 69,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بدأت بطلب خدمة مرتبطة بتشكيلة ورانك، وبعدها ظهر اهتمام بسنايب أو نقل كوينز بين حسابين على منصة PlayStation. الطرف سأل عن السعر وطريقة التنفيذ، لكن ماوصلوش لاتفاق واضح وانتهت المحادثة باعتذار من صاحب الحساب. كمان اتبعت رسائل ترويجية متكررة للجروب بدل توضيح الخدمة المطلوبة.",
+  "editable_notes": []
+}

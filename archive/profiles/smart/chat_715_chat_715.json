@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_715_chat_715",
+  "linked_raw_file": "../raw/chat_715_chat_715.json",
+  "created_at": "2026-12-05T02:30:07+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 715,
+  "canonical_jid": "chat_715",
+  "whatsapp_nicknames": [],
+  "role_classification": "supplier_external",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "InstaPay"
+  ],
+  "governorate": "",
+  "phones": [
+    "01021095836"
+  ],
+  "emails": [
+    "a3ink@outlook.sa",
+    "abdallehalal@gmail.com",
+    "zasdownzasdown@gmail.com"
+  ],
+  "interactions_count": 461,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal"
+  ],
+  "summary_ar": "المحادثة أساسها تنسيق خدمة رفع رانك في EA FC، مع نقاش عن FUT وRivals والمنصة، لكن ظهر إن مشكلة Steam ممكن تعطل تنفيذ الخدمة. كمان فيه استفسارات عن EA Play Pro، ولاعبين لجهاز PlayStation، وطلب USDT ماكانش متاح وقتها. اتذكر طلب بيانات دخول وأكواد احتياطية للحساب، ودي معلومات حساسة ماينفعش تتشارك.",
+  "editable_notes": []
+}

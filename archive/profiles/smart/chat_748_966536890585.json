@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_748_966536890585",
+  "linked_raw_file": "../raw/chat_748_966536890585.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 748,
+  "canonical_jid": "966536890585@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Apple Pay",
+    "Mastercard",
+    "Visa",
+    "مدى"
+  ],
+  "governorate": "",
+  "phones": [
+    "966536890585"
+  ],
+  "emails": [],
+  "interactions_count": 5,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "العميل قال إن معاه ٥ مليون وسأل عن السعر، وبعدها وضّح إن المنصة PC. المتجر ردّ برسالة ترحيب ورابط شراء وذكر وسائل الدفع المتاحة، لكنه ما وضّحش إذا كان بيشتري كوينز من العميل ولا ردّ على استفساره عن السعر.",
+  "editable_notes": []
+}

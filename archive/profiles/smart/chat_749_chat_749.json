@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_749_chat_749",
+  "linked_raw_file": "../raw/chat_749_chat_749.json",
+  "created_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-05T02:32:13+02:00",
+  "chat_row_id": 749,
+  "canonical_jid": "chat_749",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS4",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Bank Transfer",
+    "Binance / USDT",
+    "Vodafone Cash"
+  ],
+  "governorate": "قنا",
+  "phones": [
+    "01094591331",
+    "2001094591331",
+    "447576920963"
+  ],
+  "emails": [
+    "ahmedfikrey57@gmail.com",
+    "ahmedriadfifa24@gmail.com",
+    "annoamer50@gmail.com",
+    "anwiliulem@hotmail.com",
+    "babababa22003300@gmail.com",
+    "bladefifashenawyfc@gmail.com",
+    "ds3jsw@waterisgone.com",
+    "f6fifa23@gmail.com",
+    "f_fc1@outlook.com",
+    "f_fc3@outlook.com",
+    "f_fc4@outlook.com",
+    "fcrarabshenawy25@gmail.com",
+    "fifahakuna@outlook.com",
+    "fifs8nm@waterisgone.com",
+    "gengn25+ea24@outlook.com",
+    "heshamnasr783@outlook.com",
+    "islamhesha@gmail.com",
+    "legendfifa457@outlook.com",
+    "lolo1792004@outlook.com",
+    "medowdr20042004@gmail.com"
+  ],
+  "interactions_count": 602,
+  "vip_tier": "standard",
+  "risk_flags": [
+    "boycott_signal",
+    "multi_account_or_referral_claim"
+  ],
+  "summary_ar": "المحادثة فيها تنسيق لطلبات بيع وشراء كوينز وحسابات EA FC، مع أسئلة عن السعر والكمية والمنصة ومواعيد التنفيذ، وكمان إحالات لجروبات تجار وقوائم ثقة. ظهر توقف مؤقت للشغل بسبب ظروف شخصية ورسائل بتوضح قنوات التواصل للحالات العالقة. كمان فيه طلب لبيانات دخول وأكواد لإتمام السحب، وده خطر أمني كبير؛ الأفضل عدم مشاركة بيانات الحساب أو رموز التحقق.",
+  "editable_notes": []
+}

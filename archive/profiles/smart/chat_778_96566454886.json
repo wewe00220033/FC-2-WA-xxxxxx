@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_778_96566454886",
+  "linked_raw_file": "../raw/chat_778_96566454886.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 778,
+  "canonical_jid": "96566454886@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_target",
+  "platforms": [
+    "Console",
+    "PS4",
+    "PlayStation"
+  ],
+  "payment_methods": [
+    "Binance / USDT",
+    "InstaPay",
+    "USDT",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "96566454886"
+  ],
+  "emails": [],
+  "interactions_count": 59,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بدأت بتواصل شخص جاي من بوست فيسبوك بخصوص تنفيذ مهام في FC 26، وكان مهتم باللعب على منصة PS4 وعنده لاعبين داخل الحساب. حصل تفاوض مبدئي على طريقة العمل والأسعار، مع طلب ضمان من شخص موثوق قبل بدء التعامل. بعد كده الطرف عرض بيع كمية كوينز على الكونسول، وصاحب الحساب وضّح آلية السحب ووسائل الدفع، لكن المحادثة انتهت بإساءات لفظية ومفيش تأكيد على إتمام الصفقة.",
+  "editable_notes": []
+}

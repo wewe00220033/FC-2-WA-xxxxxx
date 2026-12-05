@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_819_201066600906",
+  "linked_raw_file": "../raw/chat_819_201066600906.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 819,
+  "canonical_jid": "201066600906@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_target",
+  "platforms": [
+    "PS5",
+    "PlayStation"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01066600906"
+  ],
+  "emails": [],
+  "interactions_count": 14,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "العميل بيسأل عن تكلفة مهام دي بروين وفاران وجورتزكا، وكمان مدى توافر دي بروين حاليًا. صاحب الحساب وضح إن المنصة PS، وإن دي بروين محجوز وممكن يتاح بكرة، ورد بأسعار منفصلة لفاران وجورتزكا ودي بروين. المحادثة هدفها الاستفسار عن تنفيذ المهام والتوافر قبل الاتفاق.",
+  "editable_notes": []
+}

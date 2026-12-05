@@ -1,0 +1,332 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_789_201009431107",
+  "baseline_sha256": "eb371d71e1d8caf14d9397c8d1eb06f31b5f0daca392a6240ad06e4b68d92db1",
+  "immutable_raw": {
+    "chat_row_id": 789,
+    "canonical_jid": "201009431107@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 103,
+      "raw_count": 52
+    },
+    "messages": [
+      {
+        "msg_id": 21710,
+        "from_me": false,
+        "timestamp": 1689373915000,
+        "text_data": "تفاصيل لو عايز العب الفوت"
+      },
+      {
+        "msg_id": 21711,
+        "from_me": true,
+        "timestamp": 1689373916000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 60705,
+        "from_me": true,
+        "timestamp": 1695089437000,
+        "text_data": "جروب شغل"
+      },
+      {
+        "msg_id": 60707,
+        "from_me": true,
+        "timestamp": 1695089494000,
+        "text_data": "https://t.me/ShahdStore_Fc"
+      },
+      {
+        "msg_id": 60708,
+        "from_me": true,
+        "timestamp": 1695089502000,
+        "text_data": "كل حاجة بنزلها هناك"
+      },
+      {
+        "msg_id": 60709,
+        "from_me": true,
+        "timestamp": 1695089510000,
+        "text_data": "جهازك ايه"
+      },
+      {
+        "msg_id": 60710,
+        "from_me": true,
+        "timestamp": 1695089515000,
+        "text_data": "رانك كام"
+      },
+      {
+        "msg_id": 60869,
+        "from_me": false,
+        "timestamp": 1695108390000,
+        "text_data": "Ps5 rank 4 5"
+      },
+      {
+        "msg_id": 598444,
+        "from_me": false,
+        "timestamp": 1728442725000,
+        "text_data": "100الف"
+      },
+      {
+        "msg_id": 598445,
+        "from_me": true,
+        "timestamp": 1728442726188,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 598446,
+        "from_me": true,
+        "timestamp": 1728442726207,
+        "text_data": "✅ ✅\n❌\n*`انضم جروب لي يوصلك كل جديد`*\n❌\n`https://chat.whatsapp.com/EbD06XXr8AIHXroip5yNpX`\n- عليه جميع منصات PS, XBOX, PC\n✅✅\n- \n- *اسأل ع عروض Fc 25* 🤷🏻‍♀️\n- \n🆔 • *: مواعيد العمل*\n      • *من العشاء الي الفجر* 🆔\n🔥\n*`اعذرني لو تأخرت عليك ف الرد`*\n👈👈  *`عندي ضغط رسايل`* 👉👉\n🔥🔥🔥\n- *لو عاوز تبيع كوينز* #Coins : : \n- *اقل الكمية:  `200 الف`* \nرجاء كل ماتكون عاوز تبيع كوينز\n- 👈 *`لازم ترد ع اسئلة`* 👉\nعلشان يتم الرد عليك ف اقرب وقت ممكن\n⬇️👇🏽⬇️👇🏻⬇️👇\n- `1️⃣` . كونسول ولا كمبيوتر؟\n- `2️⃣` . هل الماركت مفتوح؟\n- `3️⃣` . كم الكمية لديك؟"
+      },
+      {
+        "msg_id": 598463,
+        "from_me": true,
+        "timestamp": 1728443326666,
+        "text_data": "- لازم تجاوب كل مره \n- تبيع فيها كوينز \n- بسهل عليك و علينا الوقت\n- \n- \nhttps://docs.google.com/spreadsheets/d/1SQlasC964voYqJgWm43Fw7ApImizFWHWY-Fx62HmAEo/edit?usp=drivesdkم\n- \n- \n- جاوب هنا"
+      },
+      {
+        "msg_id": 598483,
+        "from_me": false,
+        "timestamp": 1728443627000,
+        "text_data": "كونسل\nمفتوح ويب اب\n100k"
+      },
+      {
+        "msg_id": 598510,
+        "from_me": true,
+        "timestamp": 1728443823719,
+        "text_data": "*`3,000`*👀\n\nسعر مليون \nــــــــــــــــــــــ\nنقل فوري \nدفع فوري \nــــــــــــــــــــــــ\nجاهز؟    🤔"
+      },
+      {
+        "msg_id": 598520,
+        "from_me": false,
+        "timestamp": 1728444015000,
+        "text_data": "سنايب ولا باى ناو"
+      },
+      {
+        "msg_id": 598525,
+        "from_me": true,
+        "timestamp": 1728444055672,
+        "text_data": "سنايب فقط"
+      },
+      {
+        "msg_id": 598526,
+        "from_me": true,
+        "timestamp": 1728444057739,
+        "text_data": "جاهز؟"
+      },
+      {
+        "msg_id": 598529,
+        "from_me": false,
+        "timestamp": 1728444088000,
+        "text_data": "اه"
+      },
+      {
+        "msg_id": 598530,
+        "from_me": false,
+        "timestamp": 1728444136000,
+        "text_data": "تحويل فورى بس اهم حاجه انا جاهز"
+      },
+      {
+        "msg_id": 598531,
+        "from_me": true,
+        "timestamp": 1728444136621,
+        "text_data": "- (((ابعت داتا)))\n- 1️⃣ . ايميل حساب EA\n- 2️⃣ . باسووورد حساب EA\n- 3️⃣ . أكواد جديدة 6 Codes\n- https://www.facebook.com/share/p/Q2tUBnsQFADqcUAT/?mibextid=oFDknk"
+      },
+      {
+        "msg_id": 598532,
+        "from_me": true,
+        "timestamp": 1728444142252,
+        "text_data": "بسرعه بس"
+      },
+      {
+        "msg_id": 598533,
+        "from_me": true,
+        "timestamp": 1728444147508,
+        "text_data": "اكيد"
+      },
+      {
+        "msg_id": 598534,
+        "from_me": true,
+        "timestamp": 1728444151854,
+        "text_data": "دلوقتي"
+      },
+      {
+        "msg_id": 598536,
+        "from_me": false,
+        "timestamp": 1728444158000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 598540,
+        "from_me": false,
+        "timestamp": 1728444170000,
+        "text_data": "ثوانى هبعت الداتا"
+      },
+      {
+        "msg_id": 598542,
+        "from_me": true,
+        "timestamp": 1728444194162,
+        "text_data": "بسرعه ممكن"
+      },
+      {
+        "msg_id": 598544,
+        "from_me": false,
+        "timestamp": 1728444223000,
+        "text_data": "Hassansamy491@gmail.com\n#7Assansamy"
+      },
+      {
+        "msg_id": 598545,
+        "from_me": false,
+        "timestamp": 1728444228000,
+        "text_data": "هبعت الكود"
+      },
+      {
+        "msg_id": 598546,
+        "from_me": true,
+        "timestamp": 1728444235292,
+        "text_data": "- علشان تجيب تجيب اكواد\n-  خش هنا \nــــــــــــــــــــــــــــــــــــــــــــــــ\n👇👇👇👇👇👇\nـــــــــــــــــــــــــــــــــــــــــــــــــ\nhttps://www.facebook.com/share/p/Q2tUBnsQFADqcUAT/?mibextid=oFDknk\nـــــــــــــــــــــــــــــــــــــــــــــــــــــ\nلو معرفتش خلاص بقي مش هانشتري حاجه منك‼️\nلا بهزر 🤣🤐\n- تاابع معايا 🙏"
+      },
+      {
+        "msg_id": 598559,
+        "from_me": false,
+        "timestamp": 1728444330000,
+        "text_data": "20109695"
+      },
+      {
+        "msg_id": 598565,
+        "from_me": false,
+        "timestamp": 1728444350000,
+        "text_data": "تمام؟"
+      },
+      {
+        "msg_id": 598573,
+        "from_me": true,
+        "timestamp": 1728444382803,
+        "text_data": "`﮼تمام`  ✅"
+      },
+      {
+        "msg_id": 598576,
+        "from_me": true,
+        "timestamp": 1728444396844,
+        "text_data": "كودين كمان"
+      },
+      {
+        "msg_id": 598578,
+        "from_me": false,
+        "timestamp": 1728444407000,
+        "text_data": "30290442"
+      },
+      {
+        "msg_id": 598579,
+        "from_me": false,
+        "timestamp": 1728444414000,
+        "text_data": "46711790"
+      },
+      {
+        "msg_id": 598584,
+        "from_me": true,
+        "timestamp": 1728444428168,
+        "text_data": "`﮼تمام`  ✅"
+      },
+      {
+        "msg_id": 598588,
+        "from_me": false,
+        "timestamp": 1728444445000,
+        "text_data": "وقت اد ايه كدا ؟"
+      },
+      {
+        "msg_id": 598591,
+        "from_me": true,
+        "timestamp": 1728444475681,
+        "text_data": "يخلص اكلمك"
+      },
+      {
+        "msg_id": 598594,
+        "from_me": false,
+        "timestamp": 1728444501000,
+        "text_data": "تمام"
+      },
+      {
+        "msg_id": 598717,
+        "from_me": false,
+        "timestamp": 1728446047000,
+        "text_data": "ايه الاخبار"
+      },
+      {
+        "msg_id": 598733,
+        "from_me": true,
+        "timestamp": 1728446229210,
+        "text_data": "https://docs.google.com/spreadsheets/d/1C3EJ2VGPPZcMVBhYHF6vcrS2gpUcN_bWxVrF63MOpYk/edit?usp=drivesdk"
+      },
+      {
+        "msg_id": 598734,
+        "from_me": true,
+        "timestamp": 1728446230498,
+        "text_data": "اسعار الشيت اليومياً\n \n- الشيت عليه اسعار يومياً\n- بسعر الجديد \n- كل يوم بيتغير ع طول\n\n( يعني كل حاجه تلقائي - مش هاتحتاج تكلمني ف خاص ) \n\n- من غير ما حد يسألني\n- و السعر عحبك  ! \n- حط بيناتك ع طول ف الشيت\n\nمميزات الشيت\n\n- بيتم التأكيد عند لون الاخضر ع بينات\n- وعند الانتهاء بيتم لون الاحمر ع بينات\n- يعني كل حاجه تلقائي \n- مش هاتحتاج تكلمني ف خاص\n- ولما تعرف انو نقل كوينز…\n- خش اكتب بنفسك اتسحب كام\n- 🟢 بسهل عليك وعلينا الوقت 🟢"
+      },
+      {
+        "msg_id": 598735,
+        "from_me": true,
+        "timestamp": 1728446236317,
+        "text_data": "- شوف اتسحب كام اكتبه\n- اكتب رقم كاش\n\n             👈   *`في الشيت`*  👉"
+      },
+      {
+        "msg_id": 598760,
+        "from_me": false,
+        "timestamp": 1728446467000,
+        "text_data": "مش بيعمل ايديت"
+      },
+      {
+        "msg_id": 598763,
+        "from_me": true,
+        "timestamp": 1728446485397,
+        "text_data": "- 1️⃣ تحميل للأيفون  ————————————————— https://apps.apple.com/eg/app/google-sheets/id842849113?l=ar  —————————————————\n- 2️⃣ تحميل للأندرويد —————————————————https://play.google.com/store/apps/details?id=com.google.android.apps.docs.editors.sheets&pcampaignid=web_share"
+      },
+      {
+        "msg_id": 598764,
+        "from_me": true,
+        "timestamp": 1728446488242,
+        "text_data": "حمله"
+      },
+      {
+        "msg_id": 598765,
+        "from_me": false,
+        "timestamp": 1728446569000,
+        "text_data": "كتبت"
+      },
+      {
+        "msg_id": 598774,
+        "from_me": true,
+        "timestamp": 1728446716547,
+        "text_data": "شوف الشيت"
+      },
+      {
+        "msg_id": 598775,
+        "from_me": true,
+        "timestamp": 1728446718777,
+        "text_data": "- تعليمات هامة بعد انتهاء الطلب :  \n👇👇👇👇👇👇👇👇👇\n-  *`غير   🙏 باسورد`*  🔑  \n-  غير   🙏 *`Password`*  🔑  \n-  غير   🙏 *`كلمة السر`*  🔑\n👆👆👆👆👆👆👆👆👆\n🌐🌐🌐🌐🌐🌐🌐🌐🌐\n⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️ لتجنب مشاكل   بعد الإنتهاء من تنفيذ الطلب يجب تغيير كامة المرور الخاصه بحسابك وذلك لتجنب اي اختراقات قد تحدث مستقبلاً ( لايتحمل المتجر اي مسؤولية تجاه الحساب في حال عدم تغيير كلمة المرور )"
+      },
+      {
+        "msg_id": 598872,
+        "from_me": true,
+        "timestamp": 1728447376979,
+        "text_data": "كل شخص يقول رايه بصراحه \n\nhttps://www.facebook.com/share/p/8EkXx2BaX37TFU4U/\n\nـــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ\n\nhttps://www.facebook.com/groups/343399129400197/permalink/1790616188011810/"
+      },
+      {
+        "msg_id": 598873,
+        "from_me": true,
+        "timestamp": 1728447382958,
+        "text_data": "رايك يهمني كومنتاات تفاعل"
+      },
+      {
+        "msg_id": 598875,
+        "from_me": true,
+        "timestamp": 1728447395789,
+        "text_data": "مرقباك 👀"
+      }
+    ]
+  },
+  "append_only_events": []
+}

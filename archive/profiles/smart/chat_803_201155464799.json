@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_803_201155464799",
+  "linked_raw_file": "../raw/chat_803_201155464799.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 803,
+  "canonical_jid": "201155464799@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01155464799"
+  ],
+  "emails": [],
+  "interactions_count": 15,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة عبارة عن استفسار من عميل عايز يبيع كوينز FC 26، وذكر إن الكمية المتاحة عنده نص مليون، واللعب على كونسول والـMarket مفتوح. صاحب الحساب وضّح إن التسعير بيكون على أساس سعر المليون، ووجّه العميل لجروب واتساب وقنوات تليجرام لتنظيم الطلبات. مفيش تأكيد على إتمام اتفاق أو تنفيذ تحويل، وفيه تنبيه لاحق إن الشغل متوقف مؤقتًا بسبب ظروف شخصية.",
+  "editable_notes": []
+}

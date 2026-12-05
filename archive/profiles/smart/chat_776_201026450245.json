@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_776_201026450245",
+  "linked_raw_file": "../raw/chat_776_201026450245.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 776,
+  "canonical_jid": "201026450245@s.whatsapp.net",
+  "whatsapp_nicknames": [],
+  "role_classification": "general",
+  "platforms": [],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [
+    "01026450245"
+  ],
+  "emails": [],
+  "interactions_count": 1,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة قصيرة جدًا ومفيهاش غير رسالة افتتاحية من صاحب الحساب بيقول فيها «مساء الخير». مفيش أي تفاصيل عن بيع أو شراء كوينز أو حسابات أو كروت شحن، ومفيش تفاعل من الطرف التاني.",
+  "editable_notes": []
+}

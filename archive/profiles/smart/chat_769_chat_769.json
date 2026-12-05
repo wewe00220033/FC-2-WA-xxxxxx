@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_769_chat_769",
+  "linked_raw_file": "../raw/chat_769_chat_769.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 769,
+  "canonical_jid": "chat_769",
+  "whatsapp_nicknames": [],
+  "role_classification": "merchant_wa",
+  "platforms": [
+    "PC",
+    "PS",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [],
+  "governorate": "",
+  "phones": [],
+  "emails": [],
+  "interactions_count": 69,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة فيها شراء وبيع كوينز EA FC، مع تفاوض على السعر والكمية والمنصة، وحديث عن التحويل الفوري والسنايب. صاحب الحساب بيعرّف نفسه كأدمن في جروب وبيعرض أسعار وخيارات فوري وعادي، لكن بعض الرسائل الترويجية المتكررة ما جاوبتش مباشرة على طلب السنايب.",
+  "editable_notes": []
+}

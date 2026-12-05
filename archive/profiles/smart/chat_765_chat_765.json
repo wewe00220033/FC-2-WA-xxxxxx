@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "file_role": "mutable_smart_profile_file_2",
+  "immutable": false,
+  "profile_key": "chat_765_chat_765",
+  "linked_raw_file": "../raw/chat_765_chat_765.json",
+  "created_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-05T02:32:14+02:00",
+  "chat_row_id": 765,
+  "canonical_jid": "chat_765",
+  "whatsapp_nicknames": [],
+  "role_classification": "customer_seller",
+  "platforms": [
+    "PC",
+    "PS5",
+    "PlayStation",
+    "Xbox"
+  ],
+  "payment_methods": [
+    "Binance / USDT",
+    "InstaPay",
+    "Vodafone Cash"
+  ],
+  "governorate": "",
+  "phones": [
+    "01067842955",
+    "01552121153"
+  ],
+  "emails": [
+    "1-futchampion2024@gmail.com",
+    "ahmedhamdiahmedhamdi772@gmail.com",
+    "futchampion2024@gmail.com",
+    "rt.fpty@outlook.com"
+  ],
+  "interactions_count": 763,
+  "vip_tier": "standard",
+  "risk_flags": [],
+  "summary_ar": "المحادثة بتوضح نشاط تجاري في بيع وشراء Coins الخاصة بـ EA FC، مع تركيز أساسي على صفقات Snipe Trade وشراء الكوينز من العملاء، بالإضافة لبيع حسابات Ultimate Team ونسخ اللعبة بنظام Primary وFull. فيه تفاوض متكرر على الرانكات والكميات وسرعة التحويل، مع تمييز بين السحب الفوري والعادي، والتعامل مع منصات PlayStation وXbox وPC. كمان فيه مؤشرات على إدارة معاملات من خلال إيصالات InstaPay وجداول متابعة الطلبات، والتسويق عبر جروبات واتساب. صاحب الحساب بيستخدم عروض جاهزة، لكن محتاج يوحد الأسعار وشروط التعامل ويوضح مدة التنفيذ بشكل أدق.",
+  "editable_notes": []
+}

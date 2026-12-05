@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "file_role": "immutable_raw_file_1",
+  "immutable": true,
+  "allow_delete": false,
+  "profile_key": "chat_819_201066600906",
+  "baseline_sha256": "0d0d057a032db49adab95d473554f8271bb892af7cd971c15e16a9f379c57ab9",
+  "immutable_raw": {
+    "chat_row_id": 819,
+    "canonical_jid": "201066600906@s.whatsapp.net",
+    "created_at": "2026-12-05T02:32:14+02:00",
+    "source_meta": {
+      "seq_num": 140,
+      "raw_count": 14
+    },
+    "messages": [
+      {
+        "msg_id": 24423,
+        "from_me": false,
+        "timestamp": 1689569781000,
+        "text_data": "لو سمحت \nهى مهام دي بروين / فاران / جورتزكا تكلفتها كام؟"
+      },
+      {
+        "msg_id": 24424,
+        "from_me": true,
+        "timestamp": 1689569783000,
+        "text_data": "شكراً لك على رسالتك. نحن لسنا متوفرين في الوقت الحالي، ولكننا سنرد عليك في أسرع وقت ممكن."
+      },
+      {
+        "msg_id": 25335,
+        "from_me": false,
+        "timestamp": 1689673688000,
+        "text_data": "Hi"
+      },
+      {
+        "msg_id": 25426,
+        "from_me": false,
+        "timestamp": 1689690021000,
+        "text_data": "لو سمحت \nهى مهام دي بروين / فاران / جورتزكا تكلفتها كام؟"
+      },
+      {
+        "msg_id": 25967,
+        "from_me": false,
+        "timestamp": 1689774342000,
+        "text_data": "دي بروين متاح ولا لا؟"
+      },
+      {
+        "msg_id": 25973,
+        "from_me": true,
+        "timestamp": 1689774629000,
+        "text_data": "اني منصه"
+      },
+      {
+        "msg_id": 25974,
+        "from_me": true,
+        "timestamp": 1689774638000,
+        "text_data": "محجوز"
+      },
+      {
+        "msg_id": 25975,
+        "from_me": false,
+        "timestamp": 1689774639000,
+        "text_data": "Ps"
+      },
+      {
+        "msg_id": 25976,
+        "from_me": true,
+        "timestamp": 1689774649000,
+        "text_data": "فاران ٦٠٠"
+      },
+      {
+        "msg_id": 25977,
+        "from_me": false,
+        "timestamp": 1689774667000,
+        "text_data": "طيب ديبروين امتى يبقي متاح؟"
+      },
+      {
+        "msg_id": 25978,
+        "from_me": false,
+        "timestamp": 1689774670000,
+        "text_data": "وكام"
+      },
+      {
+        "msg_id": 25979,
+        "from_me": true,
+        "timestamp": 1689774671000,
+        "text_data": "جورتزكا ٤٥٠"
+      },
+      {
+        "msg_id": 25980,
+        "from_me": true,
+        "timestamp": 1689774677000,
+        "text_data": "٨٠٠"
+      },
+      {
+        "msg_id": 25981,
+        "from_me": true,
+        "timestamp": 1689774685000,
+        "text_data": "ممكن بكره"
+      }
+    ]
+  },
+  "append_only_events": []
+}
