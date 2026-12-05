@@ -182,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ab.add_argument("--question", required=True)
     p_ab.add_argument("--user-id", type=int, default=1)
     p_ab.add_argument("--live-llm", action="store_true")
+    p_ab.add_argument("--ephemeral", action="store_true", help="Do not persist profile changes for ad-hoc probe")
 
     p_dp = sub.add_parser("sync-dual-profiles", help="Build File 1 (Immutable Raw) + File 2 (Smart Mutable Profile) safely RO from DB")
     p_dp.add_argument("--limit", type=int, default=100)
@@ -220,6 +221,17 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ps = sub.add_parser("pack-shards", help="Export compact .jsonl.zst / .jsonl.gz shards (<20MB) + cloud-vision offload manifest")
     p_ps.add_argument("--max-mb", type=float, default=20.0)
+
+    p_os = sub.add_parser("order-start", help="Start customer order tracking & 5-minute auto-followup timer")
+    p_os.add_argument("--customer", required=True)
+    p_os.add_argument("--speed", default="instant", choices=["instant", "normal"])
+    p_os.add_argument("--delay-sec", type=int, default=300)
+
+    sub.add_parser("order-due", help="Check overdue customer orders needing follow-up nudge")
+
+    p_oa = sub.add_parser("order-audit", help="Inspect order coin audit log or verify observed coin balance drift")
+    p_oa.add_argument("--order-id", required=True)
+    p_oa.add_argument("--observed", type=int, default=None)
 
     sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 29 intents, persona 100%%, memory lint)")
 
@@ -481,7 +493,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(get_network_usage_summary(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "ask-brain":
-        res = generate_smart_reply(ROOT, user_id=args.user_id, user_text=args.question, use_llm=args.live_llm)
+        res = generate_smart_reply(
+            ROOT,
+            user_id=args.user_id,
+            user_text=args.question,
+            use_llm=args.live_llm,
+            persist_profile=not args.ephemeral,
+        )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "sync-dual-profiles":
@@ -549,6 +567,24 @@ def main(argv: list[str] | None = None) -> int:
         c_res = build_cloud_vision_offload_plan(ROOT)
         print(json.dumps({"shards": s_res, "cloud_vision_plan": c_res}, ensure_ascii=False, indent=2))
         return 0 if s_res.get("ok") else 1
+    if args.cmd == "order-start":
+        from engines.order_ops import register_order_intent
+        res = register_order_intent(ROOT, customer_id=args.customer, transfer_speed=args.speed, followup_delay_sec=args.delay_sec)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "order-due":
+        from engines.order_ops import check_due_followups
+        res = check_due_followups(ROOT)
+        print(json.dumps({"due_count": len(res), "items": res}, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "order-audit":
+        from engines.order_ops import audit_coin_drift, get_order_audit_history
+        if args.observed is not None:
+            res = audit_coin_drift(ROOT, order_id=args.order_id, current_observed_balance=args.observed)
+        else:
+            res = get_order_audit_history(ROOT, order_id=args.order_id)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
     if args.cmd == "evals":
         from evals.run_evals import run_all_evals
         res = run_all_evals(ROOT)

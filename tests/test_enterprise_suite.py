@@ -10,22 +10,27 @@ import sqlite3
 import tempfile
 import unittest
 
+from unittest import mock  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 from engines.archive_packer import build_cloud_vision_offload_plan, pack_chats_for_github  # noqa: E402
 from engines.gan_trainer import (  # noqa: E402
+    enqueue_hitl_item,
     evaluate_candidate_with_evidence,
     load_hitl_queue,
     record_hitl_decision,
+    rerun_hitl_recheck,
     run_gan_self_play_session,
     verify_four_layers_with_self_review,
 )
-from engines.memory_compactor import init_memory_fts  # noqa: E402
+from engines.memory_compactor import init_memory_fts, upsert_chat_memory  # noqa: E402
 from engines.order_ops import (  # noqa: E402
     advance_account_intake,
     audit_coin_drift,
     check_due_followups,
     evaluate_backup_codes_submission,
+    get_order_audit_history,
     record_coin_snapshot,
     record_internal_withdrawal,
     register_order_intent,
@@ -40,11 +45,13 @@ from engines.profile_dual_store import (  # noqa: E402
     attempt_mutate_raw_profile,
     compare_profiles,
     ensure_immutable_raw_profile,
+    get_smart_profile,
     investigate_identity_claim,
     rebuild_identity_index,
     upsert_smart_profile,
 )
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
+from telegram_bot.smart_sales_bot import run_telegram_bot  # noqa: E402
 
 
 class TestEnterpriseSuite(unittest.TestCase):
@@ -307,6 +314,228 @@ class TestEnterpriseSuite(unittest.TestCase):
             self.assertTrue(plan["ok"])
             self.assertEqual(plan["total_images_on_disk"], 1)
             self.assertEqual(plan["voice_execution"], "local_gemini_plus_silero_vad")
+
+    def test_customer_persistent_ai_profile_and_cross_fts5_anti_fraud(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            # 1) Turn 1 creates File 1 Immutable Raw + File 2 Smart Profile automatically
+            t1 = generate_smart_reply(sb, user_id=445, user_text="عايز ابيع 2M كوينز PS5 انستاباي", use_llm=False)
+            self.assertEqual(t1["profile_summary"]["interactions_count"], 1)
+            prof1 = get_smart_profile(sb, "tg_445")
+            self.assertTrue(any("PS5" in p or "PlayStation" in p for p in prof1.get("platforms", [])))
+
+            t2 = generate_smart_reply(sb, user_id=445, user_text="السعر كام النهارده؟", use_llm=False)
+            self.assertEqual(t2["profile_summary"]["interactions_count"], 2)
+            raw_doc = json.loads((sb / "archive" / "profiles" / "raw" / "tg_445.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(raw_doc["immutable_raw"]["messages"]), 1)
+            self.assertEqual(len(raw_doc["append_only_events"]), 1)
+
+            # 2) Pre-existing File 2 Smart Profile hydrates new session without prior tg_conversations rows
+            upsert_smart_profile(
+                sb,
+                profile_key="tg_446",
+                updates={
+                    "chat_row_id": 0,
+                    "canonical_jid": "tg_446@telegram",
+                    "platforms": ["Xbox"],
+                    "payment_methods": ["Vodafone Cash"],
+                    "interactions_count": 3,
+                    "role_classification": "customer_seller",
+                },
+            )
+            t_hyd = generate_smart_reply(sb, user_id=446, user_text="السعر كام النهارده؟", use_llm=False)
+            self.assertEqual(t_hyd["slots"].get("platform"), "Xbox")
+            self.assertNotIn("منصتك", t_hyd["reply"])
+            self.assertEqual(t_hyd["profile_summary"]["interactions_count"], 4)
+
+            # 3) Cross-FTS5 anti-fraud lookup across pipeline.db
+            pipe_db = sb / "state" / "pipeline.db"
+            con = _open_pipeline_db(pipe_db)
+            try:
+                upsert_chat_memory(
+                    con,
+                    seq_num=9,
+                    chat_row_id=99,
+                    canonical_jid="201055443322@s.whatsapp.net",
+                    compacted={
+                        "primary_topic": "coins_fc",
+                        "raw_messages_count": 2,
+                        "compacted_messages_count": 2,
+                        "greeting_noise_dropped": 0,
+                        "polished_compacted": "عميل بيتكلم عن حزب المقاطعة ورقمه التاني 01055443322",
+                    },
+                    root_path=sb,
+                )
+                con.commit()
+            finally:
+                con.close()
+            fts_inv = investigate_identity_claim(sb, text_claim="رقمي التاني 01055443322")
+            self.assertEqual(fts_inv["verdict"], "high_risk_boycott_affiliation")
+            self.assertGreaterEqual(len(fts_inv["fts_matches"]), 1)
+
+    def test_pricing_stop_guard_extended_rules_and_unit_note(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            self.assertFalse(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000, "flat_mode": True, "tier_large_1m_to_50m": None})["saved"])
+            self.assertFalse(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000, "foreign_supplier_sell_per_1m": 0, "tier_large_1m_to_50m": 900})["saved"])
+            self.assertFalse(
+                save_manual_pricing(
+                    sb,
+                    {"merchant_sell_per_1m": 1000, "tier_large_1m_to_50m": 950, "vip": {"enabled": True, "price_per_1m": 950}},
+                )["saved"]
+            )
+            self.assertFalse(
+                save_manual_pricing(
+                    sb,
+                    {"merchant_sell_per_1m": 1000, "tier_large_1m_to_50m": 950, "transfer_fees_pct": {"vodafone_cash": 60.0}},
+                )["saved"]
+            )
+            ok_p = save_manual_pricing(
+                sb,
+                {
+                    "merchant_sell_per_1m": 1000,
+                    "tier_small_50k_to_under_500k": 800,
+                    "tier_mid_500k_to_under_1m": 900,
+                    "tier_large_1m_to_50m": 950,
+                    "transfer_fees_pct": {"vodafone_cash": 1.0},
+                },
+            )
+            self.assertTrue(ok_p["saved"])
+            q100 = calculate_payout(sb, amount_input="100K", transfer_method="vodafone_cash")
+            self.assertTrue(q100["ok"])
+            self.assertIn("unit_label_note", q100)
+
+    def test_telegram_owner_set_pricing_calc_and_hitl_decide_flow(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            (sb / "config" / "local_paths.json").write_text(
+                json.dumps({"telegram_bot": {"token": "000000000:TEST", "allowed_chat_id": 1124247595}}),
+                encoding="utf-8",
+            )
+            item = enqueue_hitl_item(
+                sb,
+                question="السلام عليكم",
+                proposed_reply="وعليكم السلام نورتني #سنيورة_شهد 👑",
+                verification_trace={"resolution": "parallel_consensus_passed"},
+            )
+            rid = item["review_id"]
+
+            sent: list[tuple[int, str]] = []
+            batches = [
+                {
+                    "result": [
+                        {"update_id": 1, "message": {"chat": {"id": 555555}, "text": "/set_pricing sell=1000 large=950"}},
+                        {"update_id": 2, "message": {"chat": {"id": 1124247595}, "text": "/set_pricing sell=1000 mid=900 large=850"}},
+                        {"update_id": 3, "message": {"chat": {"id": 1124247595}, "text": "/set_pricing sell=1000 small=800 mid=900 large=950 vip=975"}},
+                        {"update_id": 4, "message": {"chat": {"id": 1124247595}, "text": "/calc 2M vip"}},
+                        {"update_id": 5, "message": {"chat": {"id": 1124247595}, "text": f"/hitl {rid} صح ممتاز"}},
+                    ]
+                }
+            ]
+
+            class StopBot(BaseException):
+                pass
+
+            def fake_post(token: str, method: str, data: dict, timeout: int = 30):
+                if method == "getUpdates":
+                    if batches:
+                        return batches.pop(0)
+                    raise StopBot()
+                if method == "sendMessage":
+                    sent.append((int(data["chat_id"]), str(data["text"])))
+                return {"ok": True}
+
+            with mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_post):
+                with self.assertRaises(StopBot):
+                    run_telegram_bot(sb)
+
+            self.assertEqual(len(sent), 5)
+            self.assertIn("مخصص لمالك المتجر", sent[0][1])
+            self.assertIn("ستوب رقم غلط", sent[1][1])
+            self.assertIn("تم اعتماد وحفظ", sent[2][1])
+            self.assertIn("الآلة الحاسبة", sent[3][1])
+            self.assertIn("1950.0", sent[3][1])
+            self.assertIn("approved", sent[4][1])
+
+    def test_gan_critic_strict_greeting_paid_flag_and_hitl_recheck(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            # Greeting reply missing "وعليكم" must fail critic
+            bad_greet = evaluate_candidate_with_evidence(
+                sb,
+                question="السلام عليكم",
+                candidate_reply="نورتني مكانك #سنيورة_شهد 👑",
+                has_profile=False,
+            )
+            self.assertFalse(bad_greet["passed"])
+            self.assertTrue(any("MISSING_GREETING_MIRROR" in e for e in bad_greet["issues"]))
+
+            # All free layers fail -> needs_paid_model=True
+            esc = verify_four_layers_with_self_review(
+                sb,
+                question="السلام عليكم",
+                layer1_fn=lambda p: {"ok": True, "text": "أنا ذكاء اصطناعي"},
+                layer2_fn=lambda p: {"ok": True, "text": "أنا روبوت"},
+                layer3_arbiter_fn=lambda p: {"ok": True, "text": "أنا بوت"},
+                layer4_paid_fn=None,
+            )
+            self.assertFalse(esc["ok"])
+            self.assertTrue(esc["trace"]["needs_paid_model"])
+
+            # Mark HITL item for recheck with owner note and re-run cleanly
+            parent_id = esc["hitl_review_id"]
+            record_hitl_decision(sb, review_id=parent_id, decision="راجع تاني", note="رد ب وعليكم السلام")
+            re_res = rerun_hitl_recheck(
+                sb,
+                review_id=parent_id,
+                layer1_fn=lambda p: {"ok": True, "text": "وعليكم السلام ورحمة الله، نورتني مكانك #سنيورة_شهد 👑"},
+                layer2_fn=lambda p: {"ok": True, "text": "وعليكم السلام نورتني #سنيورة_شهد 👑"},
+            )
+            self.assertTrue(re_res["ok"])
+            self.assertEqual(re_res["parent_review_id"], parent_id)
+            q_items = {it["review_id"]: it for it in load_hitl_queue(sb)["items"]}
+            self.assertEqual(q_items[parent_id].get("recheck_child_id"), re_res["hitl_review_id"])
+
+    def test_order_ops_max_followups_strict_codes_and_audit_history(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            t0 = 1_700_000_000.0
+            reg = register_order_intent(sb, customer_id=888, followup_delay_sec=300, now_ts=t0)
+            oid = reg["order_id"]
+
+            d1 = check_due_followups(sb, now_ts=t0 + 305, max_followups=3)
+            self.assertEqual(len(d1), 1)
+            self.assertFalse(d1[0]["followup_exhausted"])
+            d2 = check_due_followups(sb, now_ts=t0 + 610, max_followups=3)
+            self.assertEqual(len(d2), 1)
+            d3 = check_due_followups(sb, now_ts=t0 + 915, max_followups=3)
+            self.assertEqual(len(d3), 1)
+            self.assertTrue(d3[0]["followup_exhausted"])
+            # 4th check must NOT spam
+            self.assertEqual(check_due_followups(sb, now_ts=t0 + 1500, max_followups=3), [])
+
+            # Partial (<6) fresh codes without confirmed login_opened=True must be rejected
+            part = evaluate_backup_codes_submission(
+                sb,
+                order_id=oid,
+                codes=[{"code": "11223344", "style": "bold_dark", "used": False}, {"code": "22334455", "style": "bold_dark", "used": False}],
+                login_opened=None,
+            )
+            self.assertFalse(part["accepted"])
+
+            # Snapshot + audit history check
+            record_coin_snapshot(sb, order_id=oid, coins_balance=1_500_000, is_initial=True, note="intake check")
+            audit_coin_drift(sb, order_id=oid, current_observed_balance=1_500_000)
+            hist = get_order_audit_history(sb, order_id=oid)
+            self.assertTrue(hist["ok"])
+            self.assertGreaterEqual(len(hist["audit_log"]), 2)
+
+    def test_live_qa_log_has_no_compaction_summary_leakage(self) -> None:
+        qa_md = ROOT / "CONVERSATION_QA.md"
+        if qa_md.is_file():
+            txt = qa_md.read_text(encoding="utf-8")
+            self.assertNotIn("<CONTEXT_SUMMARY>", txt)
+            self.assertNotIn("RESUMING MY OWN TASK", txt)
 
 
 if __name__ == "__main__":

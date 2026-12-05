@@ -166,8 +166,9 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 "• /status — حالة تفريغ الشاتات والفويسات والصور دلوقتي\n"
                                 "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
                                 "• /loop — آخر ملخصات دورة المراجعة الذاتية\n"
-                                "• /hitl — مراجعة طلبات الاعتماد المنتظرة (صح / غلط / راجع تاني)\n"
-                                "• /calc <الكمية> — حساب الآلة الحاسبة للتحويلات\n"
+                                "• /set_pricing sell=1000 small=800 mid=900 large=950 [vip=975] — ضبط الأسعار يدوياً\n"
+                                "• /hitl أو /hitl <ID> <صح|غلط|راجع تاني> [ملاحظة] — طابور الاعتماد\n"
+                                "• /calc <الكمية> [الوسيلة] [vip] — الآلة الحاسبة للتحويلات\n"
                                 "• /check_claim <نص/رقم> — فحص ربط الأرقام والتلاعب\n\n"
                                 "أو ابعت أي رسالة عميل (بيع/شراء كوينز/حسابات/سنايب) أو فويس أو صورة إيصال عشان تختبر ذكاء الرد لايف!"
                             )
@@ -191,7 +192,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         continue
 
                     cmd_head = (text.split() or [""])[0]
-                    if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim"} and not (owner_id > 0 and chat_id == owner_id):
+                    if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim", "/set_pricing"} and not (owner_id > 0 and chat_id == owner_id):
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⛔ الأمر ده مخصص لمالك المتجر فقط."})
                         continue
                     if text == "/status" and owner_id > 0 and chat_id == owner_id:
@@ -203,18 +204,128 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                     if text == "/loop" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
                         continue
-                    if text == "/hitl" and owner_id > 0 and chat_id == owner_id:
-                        from engines.gan_trainer import load_hitl_queue
-                        hq = load_hitl_queue(root_path).get("items") or []
-                        pend = [x for x in hq if x.get("status") == "pending_owner_approval"][-5:]
-                        msg_h = "\n".join(f"• {x['review_id']}: {x['question'][:60]}" for x in pend) or "✅ لا توجد مراجعات معلقة الآن."
-                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"📋 طابور موافقة المالك:\n{msg_h}"[:4000]})
+                    if cmd_head == "/set_pricing" and owner_id > 0 and chat_id == owner_id:
+                        from engines.pricing_calculator import save_manual_pricing
+                        updates_p: dict[str, Any] = {}
+                        vip_upd: dict[str, Any] = {}
+                        parse_err = ""
+                        for tok in text.split()[1:]:
+                            if "=" not in tok:
+                                continue
+                            k_raw, v_raw = tok.split("=", 1)
+                            k_p = k_raw.strip().lower()
+                            v_p = v_raw.strip()
+                            try:
+                                if k_p == "sell":
+                                    updates_p["merchant_sell_per_1m"] = float(v_p)
+                                elif k_p == "small":
+                                    updates_p["tier_small_50k_to_under_500k"] = float(v_p)
+                                elif k_p == "mid":
+                                    updates_p["tier_mid_500k_to_under_1m"] = float(v_p)
+                                elif k_p == "large":
+                                    updates_p["tier_large_1m_to_50m"] = float(v_p)
+                                elif k_p == "foreign":
+                                    updates_p["foreign_supplier_sell_per_1m"] = float(v_p)
+                                elif k_p == "min_margin":
+                                    updates_p["min_margin_per_1m"] = float(v_p)
+                                elif k_p == "flat":
+                                    updates_p["flat_mode"] = v_p.lower() in {"1", "true", "on", "yes"}
+                                elif k_p == "vip":
+                                    if v_p.lower() in {"off", "false", "0"}:
+                                        vip_upd["enabled"] = False
+                                    else:
+                                        vip_upd["enabled"] = True
+                                        vip_upd["price_per_1m"] = float(v_p)
+                            except ValueError:
+                                parse_err = f"قيمة غير صالحة لـ {k_p}: {v_p}"
+                                break
+                        if vip_upd:
+                            updates_p["vip"] = vip_upd
+                        if parse_err or not updates_p:
+                            reply_sp = (
+                                f"⚠️ {parse_err}\n" if parse_err else ""
+                            ) + "الصيغة المعتمدة:\n/set_pricing sell=1000 small=800 mid=900 large=950 [vip=975|off]"
+                        else:
+                            sp_res = save_manual_pricing(root_path, updates_p)
+                            if not sp_res.get("saved"):
+                                errs_txt = "\n".join(f"• {e}" for e in (sp_res.get("errors") or []))
+                                reply_sp = f"🛑 ستوب رقم غلط! تم رفض حفظ الأسعار:\n{errs_txt}"
+                            else:
+                                r_saved = (sp_res.get("config") or {}).get("rates_per_1m") or {}
+                                v_saved = r_saved.get("vip") or {}
+                                reply_sp = (
+                                    "✅ تم اعتماد وحفظ جدول الأسعار اليدوي بنجاح:\n"
+                                    f"• البيع المرجعي: {r_saved.get('merchant_sell_per_1m')}\n"
+                                    f"• 50K..500K: {r_saved.get('tier_small_50k_to_under_500k')}\n"
+                                    f"• 500K..1M: {r_saved.get('tier_mid_500k_to_under_1m')}\n"
+                                    f"• 1M..50M: {r_saved.get('tier_large_1m_to_50m')}\n"
+                                    f"• VIP: {'On (' + str(v_saved.get('price_per_1m')) + ')' if v_saved.get('enabled') else 'Off'}"
+                                )
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply_sp[:4000]})
                         continue
-                    if text.startswith("/calc") and owner_id > 0 and chat_id == owner_id:
-                        from engines.pricing_calculator import calculate_payout
-                        arg = text[5:].strip() or "1M"
-                        cq = calculate_payout(root_path, amount_input=arg)
-                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"🧮 الآلة الحاسبة ({arg}):\n{cq}"[:4000]})
+                    if cmd_head == "/hitl" and owner_id > 0 and chat_id == owner_id:
+                        from engines.gan_trainer import load_hitl_queue, record_hitl_decision
+                        h_args = text.split()[1:]
+                        if not h_args:
+                            hq = load_hitl_queue(root_path).get("items") or []
+                            pend = [x for x in hq if x.get("status") == "pending_owner_approval"][-5:]
+                            msg_h = "\n".join(
+                                f"• {x['review_id']}: {x['question'][:60]}\n  للاعتماد: /hitl {x['review_id']} صح | غلط | راجع تاني"
+                                for x in pend
+                            ) or "✅ لا توجد مراجعات معلقة الآن."
+                            _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"📋 طابور موافقة المالك:\n{msg_h}"[:4000]})
+                        else:
+                            rid = h_args[0]
+                            if len(h_args) >= 3 and f"{h_args[1]} {h_args[2]}" == "راجع تاني":
+                                dec_tok = "راجع تاني"
+                                dec_note = " ".join(h_args[3:])
+                            else:
+                                dec_tok = h_args[1] if len(h_args) >= 2 else ""
+                                dec_note = " ".join(h_args[2:])
+                            d_res = record_hitl_decision(root_path, review_id=rid, decision=dec_tok, note=dec_note)
+                            if d_res.get("ok"):
+                                d_txt = f"✅ تم تسجيل قرار المالك للمراجعة {rid}: {d_res['item']['status']}"
+                            else:
+                                d_txt = f"⚠️ تعذر تسجيل القرار للمراجعة {rid}: {d_res.get('reason', 'قرار غير صالح')}\nاستخدم: /hitl <ID> صح|غلط|راجع تاني [ملاحظة]"
+                            _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": d_txt[:4000]})
+                        continue
+                    if cmd_head == "/calc" and owner_id > 0 and chat_id == owner_id:
+                        from engines.pricing_calculator import VALID_TRANSFER_METHODS, calculate_payout
+                        c_args = text.split()[1:]
+                        c_amt = "1M"
+                        c_method = "vodafone_cash"
+                        c_vip = False
+                        for tok in c_args:
+                            tl = tok.strip().lower()
+                            if tl == "vip":
+                                c_vip = True
+                            elif tl in VALID_TRANSFER_METHODS:
+                                c_method = tl
+                            elif tl in {"instapay", "انستاباي"}:
+                                c_method = "instapay"
+                            elif tl in {"usdt", "binance"}:
+                                c_method = "binance_usdt"
+                            else:
+                                c_amt = tok
+                        cq = calculate_payout(root_path, amount_input=c_amt, transfer_method=c_method, is_vip=c_vip)
+                        if not cq.get("ok"):
+                            calc_txt = f"⚠️ تعذر الحساب ({c_amt}): {cq.get('reason')}"
+                        else:
+                            if cq.get("pending_provider_extraction"):
+                                fee_line = f"• نسبة الخصم: معلّقة ({cq.get('note')})"
+                            else:
+                                fee_line = (
+                                    f"• خصم التحويل ({cq['transfer_method']}): {cq['fee_pct']}% (-{cq['fee_amount']})\n"
+                                    f"• الصافي النهائي للتحويل: {cq['net_payout']}"
+                                )
+                            note_line = f"\nℹ️ {cq['unit_label_note']}" if cq.get("unit_label_note") else ""
+                            calc_txt = (
+                                f"🧮 الآلة الحاسبة المعتمدة ({cq['label']}):\n"
+                                f"• الشريحة: {cq['tier_used']} (سعر المليون: {cq['rate_per_1m']})\n"
+                                f"• الإجمالي قبل الخصم: {cq['gross_amount']}\n"
+                                f"{fee_line}{note_line}"
+                            )
+                        _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": calc_txt[:4000]})
                         continue
                     if text.startswith("/check_claim") and owner_id > 0 and chat_id == owner_id:
                         from engines.profile_dual_store import investigate_identity_claim

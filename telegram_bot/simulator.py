@@ -12,6 +12,7 @@ from typing import Any
 from engines.entity_memory import list_active_skills_index
 from engines.menu_catalog import log_pending_owner_question, lookup_menu_answer
 from engines.pipeline_orchestrator import search_memory_fts
+from engines.profile_dual_store import get_smart_profile, record_customer_chat_profile
 from engines.store import load_settings, now_iso, read_json, resolve_cfg_path
 from guards.persona_guard import (
     evaluate_reply_persona,
@@ -349,6 +350,7 @@ def generate_smart_reply(
     user_id: int,
     user_text: str,
     use_llm: bool = True,
+    persist_profile: bool = True,
 ) -> dict[str, Any]:
     """Produce context-aware smart Egyptian Arabic reply grounded in FTS5 + playbook + persona."""
     root_path = pathlib.Path(root).resolve()
@@ -374,6 +376,12 @@ def generate_smart_reply(
     hist = list(reversed(hist_rows))
     combined_ctx = " ".join(r[1] for r in hist if r[0] == "user")
     slots = extract_order_slots(combined_ctx)
+    uid_norm = f"tg_{int(user_id)}"
+    cust_profile = get_smart_profile(root_path, uid_norm)
+    if not slots.get("platform") and (cust_profile.get("platforms") or []):
+        slots["platform"] = str(cust_profile["platforms"][0])
+    if not slots.get("payment_method") and (cust_profile.get("payment_methods") or []):
+        slots["payment_method"] = str(cust_profile["payment_methods"][0])
 
     # Match best playbook scenario without list-order sell_coins bias (fallback to BASE_SCENARIOS when playbook absent)
     norm_u = _normalize_ar(user_text)
@@ -437,9 +445,21 @@ def generate_smart_reply(
                 wrapped_user = wrap_untrusted(user_text, tag_name="untrusted_customer_message")
                 persona_header = format_persona_prompt_block(settings, persona_doc=persona)
                 menu_hint = menu_hit.get("answer_ar", "") if menu_hit else "غير متاح مباشرة — التزم بالسيناريو والأسئلة الـ 3 الأساسية فقط"
+                cust_prof_hint = (
+                    {
+                        "interactions": int(cust_profile.get("interactions_count", 0)),
+                        "platforms": cust_profile.get("platforms") or [],
+                        "payment_methods": cust_profile.get("payment_methods") or [],
+                        "preferences": cust_profile.get("preferences") or [],
+                        "vip_tier": cust_profile.get("vip_tier", "standard"),
+                    }
+                    if cust_profile
+                    else "عميل جديد بدون بروفايل سابق"
+                )
                 prompt = (
                     f"{persona_header}\n"
                     f"- الأسئلة الأساسية للتأهيل عند الحاجة: {' / '.join(p_cfg['onboarding_questions'])}\n"
+                    f"- بروفايل العميل الدائم (File 2 Smart Profile): {cust_prof_hint}\n"
                     f"- التفاصيل اللي العميل حددها لحد دلوقتي: {slots or 'لسه ما حددش'}\n"
                     f"- النواقص اللي محتاج تسألي عليها فقط: {missing_readable or 'كل الأساسيات واضحة — لخّصيله الطلب وأكدي معاه التنفيذ'}\n"
                     f"- السيناريو الأقرب: {(matched_sc or {}).get('title', 'استفسار عام')}\n"
@@ -564,6 +584,29 @@ def generate_smart_reply(
         finally:
             con.close()
 
+    profile_summary: dict[str, Any] = {
+        "profile_key": uid_norm,
+        "interactions_count": int(cust_profile.get("interactions_count", 0)),
+        "platforms": list(cust_profile.get("platforms") or []),
+        "payment_methods": list(cust_profile.get("payment_methods") or []),
+        "preferences": list(cust_profile.get("preferences") or []),
+    }
+    if persist_profile:
+        updated_prof = record_customer_chat_profile(
+            root_path,
+            user_id=user_id,
+            user_text=user_text,
+            slots=slots,
+            intent=resolved_intent,
+        )
+        profile_summary = {
+            "profile_key": updated_prof.get("profile_key", uid_norm),
+            "interactions_count": int(updated_prof.get("interactions_count", 1)),
+            "platforms": list(updated_prof.get("platforms") or []),
+            "payment_methods": list(updated_prof.get("payment_methods") or []),
+            "preferences": list(updated_prof.get("preferences") or []),
+        }
+
     return {
         "reply": reply_text,
         "intent": resolved_intent,
@@ -572,6 +615,7 @@ def generate_smart_reply(
         "fts_hits_count": len(fts_hits),
         "mode": mode_used,
         "pricing_quote": pricing_quote,
+        "profile_summary": profile_summary,
         "persona_score": persona_eval.get("score", 1.0),
         "persona_compliant": persona_eval.get("compliant", True),
         "fence_token": fence_tok,

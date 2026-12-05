@@ -114,8 +114,9 @@ def check_due_followups(
     *,
     now_ts: float | None = None,
     reschedule_sec: int = 300,
+    max_followups: int = 3,
 ) -> list[dict[str, Any]]:
-    """Find customer orders overdue >= 5 minutes without payload and return polite nudge messages."""
+    """Find customer orders overdue >= 5 minutes without payload and return polite nudge messages (capped at max_followups)."""
     ts_now = time.time() if now_ts is None else float(now_ts)
     con = _open_ops_db(root)
     due_out: list[dict[str, Any]] = []
@@ -132,9 +133,11 @@ def check_due_followups(
         ).fetchall()
         for r in rows:
             cnt = int(r["followup_count"]) + 1
+            exhausted = cnt >= max(1, int(max_followups))
+            next_due = 0.0 if exhausted else (ts_now + max(1, int(reschedule_sec)))
             con.execute(
                 "UPDATE customer_orders SET followup_count = ?, followup_due_ts = ?, updated_at = ? WHERE order_id = ?",
-                (cnt, ts_now + max(1, int(reschedule_sec)), now_iso(), r["order_id"]),
+                (cnt, next_due, now_iso(), r["order_id"]),
             )
             due_out.append(
                 {
@@ -142,6 +145,7 @@ def check_due_followups(
                     "customer_id": r["customer_id"],
                     "state": r["state"],
                     "followup_attempt": cnt,
+                    "followup_exhausted": exhausted,
                     "message": SAVED_TRANSFER_REPLIES["followup_5m"],
                 }
             )
@@ -210,13 +214,13 @@ def evaluate_backup_codes_submission(
     has_gray_or_used = any(
         bool(c.get("used")) or str(c.get("style", "")).lower() == "gray_light" for c in codes
     )
-    if login_opened is False or has_gray_or_used or fresh_count == 0 or len(codes) < 1:
+    if login_opened is False or has_gray_or_used or fresh_count == 0 or (login_opened is None and fresh_count < 6) or len(codes) < 1:
         return {
             "accepted": False,
             "reason": "STALE_OR_FAILED_BACKUP_CODES",
             "reply": (
                 "للاسف جربت الأكواد كلها ومش شغالة، واضح إن فيها أكواد مستخدمة (رمادي فاتح) "
-                "أو قديمة — ادخل جدد الـ 6 أكواد دلوقتي وابعتلي السوداء الغامقة الجديدة فوراً عشان نبدأ."
+                "أو قديمة أو ناقصة — ادخل جدد الـ 6 أكواد السوداء الغامقة الجديدة دلوقتي وابعتلي الستة كاملين فوراً عشان نبدأ."
             ),
         }
 
@@ -344,6 +348,26 @@ def audit_coin_drift(root: str | pathlib.Path, *, order_id: str, current_observe
             "expected_coins": expected,
             "observed_coins": obs,
             "missing_coins": 0,
+        }
+    finally:
+        con.close()
+
+
+def get_order_audit_history(root: str | pathlib.Path, *, order_id: str) -> dict[str, Any]:
+    """Return full customer order state and chronological timestamped coin audit events."""
+    con = _open_ops_db(root)
+    try:
+        row = con.execute("SELECT * FROM customer_orders WHERE order_id = ?", (order_id,)).fetchone()
+        if not row:
+            return {"ok": False, "reason": "order_not_found"}
+        logs = con.execute(
+            "SELECT id, event_type, coins_value, note, created_at FROM coin_audit_log WHERE order_id = ? ORDER BY id ASC",
+            (order_id,),
+        ).fetchall()
+        return {
+            "ok": True,
+            "order": dict(row),
+            "audit_log": [dict(r) for r in logs],
         }
     finally:
         con.close()

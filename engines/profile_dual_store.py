@@ -263,6 +263,7 @@ def upsert_smart_profile(
         "governorate": str(updates.get("governorate") or existing.get("governorate") or ""),
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
         "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
+        "preferences": sorted({*(existing.get("preferences") or []), *(updates.get("preferences") or [])}),
         "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
         "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
         "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
@@ -279,6 +280,7 @@ def upsert_smart_profile(
         f"- **الألقاب على واتساب:** `{', '.join(merged['whatsapp_nicknames']) or '-'}`",
         f"- **المنصات:** `{', '.join(merged['platforms']) or '-'}` | **المحافظة:** `{merged['governorate'] or '-'}`",
         f"- **وسائل الدفع:** `{', '.join(merged['payment_methods']) or '-'}`",
+        f"- **التفضيلات:** `{', '.join(merged['preferences']) or '-'}`",
         f"- **الأرقام المرصودة:** `{', '.join(merged['phones']) or '-'}`",
         f"- **إيميلات مذكورة:** `{', '.join(merged['emails']) or '-'}`",
         f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(merged['risk_flags']) or 'سليم'}`",
@@ -286,6 +288,111 @@ def upsert_smart_profile(
         "",
     ]
     atomic_write_text(m_path, "\n".join(md_lines))
+    return merged
+
+
+def get_smart_profile(root: str | pathlib.Path, profile_key: str) -> dict[str, Any]:
+    """Read File 2 (Mutable Smart Profile) for a profile key, returning {} if absent."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    p = _profile_dir(root_path, settings) / "smart" / f"{profile_key}.json"
+    if not p.is_file():
+        return {}
+    data = read_json(p, default={})
+    return data if isinstance(data, dict) else {}
+
+
+def record_customer_chat_profile(
+    root: str | pathlib.Path,
+    *,
+    user_id: str | int,
+    user_text: str,
+    slots: dict[str, Any] | None = None,
+    intent: str = "",
+) -> dict[str, Any]:
+    """
+    Persist every live/simulated customer turn into File 1 (append-only Immutable Raw) and
+    File 2 (Mutable Smart Profile) so the assistant remembers platform, payment method, and preferences.
+    """
+    import time
+
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    uid_raw = str(user_id).strip()
+    pk = f"tg_{int(uid_raw)}" if uid_raw.lstrip("-").isdigit() else f"tg_{re.sub(r'[^A-Za-z0-9._-]+', '_', uid_raw)}"
+    canonical_jid = f"{pk}@telegram"
+
+    raw_path = _profile_dir(root_path, settings) / "raw" / f"{pk}.json"
+    raw_doc = read_json(raw_path, default={}) if raw_path.is_file() else {}
+    existing_raw_cnt = len((raw_doc.get("immutable_raw") or {}).get("messages", [])) + len(
+        raw_doc.get("append_only_events", [])
+    )
+    ensure_immutable_raw_profile(
+        root_path,
+        profile_key=pk,
+        chat_row_id=0,
+        canonical_jid=canonical_jid,
+        raw_messages=[
+            {
+                "msg_id": existing_raw_cnt + 1,
+                "from_me": False,
+                "timestamp": int(time.time()),
+                "text_data": user_text,
+            }
+        ],
+        source_meta={"channel": "telegram_simulator", "user_id": uid_raw},
+    )
+
+    existing_smart = get_smart_profile(root_path, pk)
+    feats = _extract_profile_features(
+        canonical_jid=canonical_jid,
+        raw_texts=[user_text],
+        nicknames=[],
+        ai_organized=None,
+    )
+    platforms = list(feats.get("platforms") or [])
+    payments = list(feats.get("payment_methods") or [])
+    prefs: list[str] = []
+    if isinstance(slots, dict):
+        if slots.get("platform") and str(slots["platform"]) not in platforms:
+            platforms.append(str(slots["platform"]))
+        if slots.get("payment_method") and str(slots["payment_method"]) not in payments:
+            payments.append(str(slots["payment_method"]))
+        if slots.get("transfer_type"):
+            prefs.append(f"transfer_type:{slots['transfer_type']}")
+        if slots.get("account_tier"):
+            prefs.append(f"account_tier:{slots['account_tier']}")
+    if intent in {
+        "buy_coins",
+        "sell_coins",
+        "accounts_sharing",
+        "snipe_wholesale",
+        "fut_boosting_challenges",
+        "digital_cards_store",
+    }:
+        prefs.append(f"service:{intent}")
+
+    new_cnt = int(existing_smart.get("interactions_count", 0)) + 1
+    merged = upsert_smart_profile(
+        root_path,
+        profile_key=pk,
+        updates={
+            "chat_row_id": 0,
+            "canonical_jid": canonical_jid,
+            "platforms": platforms,
+            "payment_methods": payments,
+            "preferences": prefs,
+            "governorate": feats.get("governorate") or "",
+            "phones": feats.get("phones") or [],
+            "emails": feats.get("emails") or [],
+            "interactions_count": new_cnt,
+            "risk_flags": feats.get("risk_flags") or [],
+            "role_classification": feats.get("role_classification") or "general",
+            "summary_ar": feats.get("summary_ar") or "",
+        },
+    )
+    if feats.get("phones") or feats.get("emails") or feats.get("risk_flags"):
+        rebuild_identity_index(root_path)
     return merged
 
 
@@ -381,7 +488,17 @@ def investigate_identity_claim(
     query_text = " ".join(x for x in (phone, email, username, text_claim) if x).strip()
     candidate_phones = {_normalize_phone(p) for p in ([phone] + _PHONE_RE.findall(query_text)) if _normalize_phone(p)}
     candidate_emails = {e.lower() for e in ([email] + _EMAIL_RE.findall(query_text)) if e and "@" in e}
-    candidate_nicks = {username.strip().lower()} if username.strip() else set()
+    _claim_stop = {
+        "انا", "أنا", "من", "على", "في", "رقم", "رقمي", "صاحبي", "صحبي",
+        "اخويا", "أخويا", "حساب", "ايميل", "الايميل", "ايميلي", "تبع", "بتاع", "طرف",
+        "ده", "دي", "كده", "اللي", "عندي", "معايا", "جاي", "اسمه", "رقمه",
+    }
+    claim_tokens = {
+        tok.lower()
+        for tok in re.findall(r"[A-Za-z0-9_\u0621-\u064A]{3,}", text_claim or "")
+        if tok.lower() not in _claim_stop and not tok.isdigit()
+    }
+    candidate_nicks = ({username.strip().lower()} if username.strip() else set()) | claim_tokens
 
     matched_keys: set[str] = set()
     match_reasons: list[dict[str, str]] = []
@@ -394,7 +511,7 @@ def investigate_identity_claim(
             matched_keys.add(pk)
             match_reasons.append({"type": "email_match", "value": em, "profile_key": pk})
     for nk, pks in (idx.get("by_nickname") or {}).items():
-        if any(cn in nk or nk in cn for cn in candidate_nicks):
+        if any(len(cn) >= 3 and (cn in nk or nk in cn) for cn in candidate_nicks):
             for pk in pks:
                 matched_keys.add(pk)
                 match_reasons.append({"type": "nickname_match", "value": nk, "profile_key": pk})
@@ -421,19 +538,69 @@ def investigate_identity_claim(
     if len(candidate_phones) > 1 or _MANIPULATION_RE.search(query_text):
         risk_summary.add("multi_number_or_referral_claim")
 
+    fts_matches: list[dict[str, Any]] = []
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db") if "pipeline_db" in settings.get("paths", {}) else (root_path / "state" / "pipeline.db")
+    fts_terms: list[str] = []
+    for term in sorted(candidate_phones | candidate_emails | claim_tokens):
+        safe_toks = re.findall(r"[A-Za-z0-9_\u0621-\u064A]{3,}", term)
+        for st in safe_toks:
+            q_tok = f'"{st}"'
+            if q_tok not in fts_terms:
+                fts_terms.append(q_tok)
+    if pipe_db.is_file() and fts_terms:
+        fts_query = " OR ".join(fts_terms[:6])
+        try:
+            fcon = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+            fcon.row_factory = sqlite3.Row
+            try:
+                frows = fcon.execute(
+                    """
+                    SELECT chat_memories_fts.rowid AS seq_num,
+                           COALESCE(m.chat_row_id, 0) AS chat_row_id,
+                           chat_memories_fts.canonical_jid,
+                           chat_memories_fts.primary_topic,
+                           chat_memories_fts.summary_text
+                    FROM chat_memories_fts
+                    LEFT JOIN chat_memories m ON m.seq_num = chat_memories_fts.rowid
+                    WHERE chat_memories_fts MATCH ?
+                    LIMIT 5
+                    """,
+                    (fts_query,),
+                ).fetchall()
+                for fr in frows:
+                    stxt = str(fr["summary_text"] or "")
+                    if _BOYCOTT_RE.search(stxt):
+                        risk_summary.add("boycott_signal")
+                    fts_matches.append(
+                        {
+                            "seq_num": int(fr["seq_num"]),
+                            "chat_row_id": int(fr["chat_row_id"]),
+                            "canonical_jid": str(fr["canonical_jid"] or ""),
+                            "primary_topic": str(fr["primary_topic"] or ""),
+                            "snippet": stxt[:200],
+                        }
+                    )
+            finally:
+                fcon.close()
+        except sqlite3.Error:
+            fts_matches = []
+
     verdict = "clear"
     if "boycott_signal" in risk_summary:
         verdict = "high_risk_boycott_affiliation"
-    elif "multi_account_or_referral_claim" in risk_summary or len(matched_profiles) > 1:
+    elif "multi_account_or_referral_claim" in risk_summary or "multi_number_or_referral_claim" in risk_summary or len(matched_profiles) > 1:
         verdict = "review_cross_linked_identity"
     elif matched_profiles:
         verdict = "known_profile_linked"
+    elif fts_matches:
+        verdict = "fts_history_linked"
 
     return {
         "verdict": verdict,
         "risk_flags": sorted(risk_summary),
         "matched_profiles": matched_profiles,
         "match_reasons": match_reasons,
+        "fts_matches": fts_matches,
         "searched_phones": sorted(candidate_phones),
         "searched_emails": sorted(candidate_emails),
     }
@@ -491,8 +658,14 @@ def sync_dual_profiles_from_db(
 
             raw_msgs: list[dict[str, Any]] = []
             nicknames: list[str] = []
+            total_db_msgs = 0
             if m_con is not None:
                 try:
+                    cnt_row = m_con.execute(
+                        "SELECT COUNT(*) FROM message WHERE chat_row_id = ? AND text_data IS NOT NULL AND text_data != ''",
+                        (cid,),
+                    ).fetchone()
+                    total_db_msgs = int(cnt_row[0]) if cnt_row else 0
                     m_rows = m_con.execute(
                         "SELECT _id, from_me, timestamp, text_data FROM message WHERE chat_row_id = ? ORDER BY timestamp ASC, _id ASC LIMIT 400",
                         (cid,),
@@ -516,7 +689,12 @@ def sync_dual_profiles_from_db(
                 chat_row_id=cid,
                 canonical_jid=jid,
                 raw_messages=raw_msgs,
-                source_meta={"seq_num": int(r["seq_num"]), "raw_count": int(r["raw_count"] or 0)},
+                source_meta={
+                    "seq_num": int(r["seq_num"]),
+                    "raw_count": int(r["raw_count"] or 0),
+                    "total_messages_in_db": total_db_msgs or len(raw_msgs),
+                    "truncated": total_db_msgs > 400,
+                },
             )
             if raw_res.get("action") == "created":
                 created_raw += 1

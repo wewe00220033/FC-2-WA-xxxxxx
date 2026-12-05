@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **21** | آخر تحديث: `2026-12-05T02:33:21+02:00`
+> عدد القرارات: **22** | آخر تحديث: `2026-12-05T02:46:39+02:00`
 
 ---
 
@@ -181,6 +181,13 @@
   - Implement 5-minute auto-followup timer, progressive intake + 6 dark bold backup codes check, and coin drift audit (engines/order_ops.py)
   - Implement compact <20MB GitHub shard packer and cloud vision offload plan (engines/archive_packer.py)
   - Update simulator, smart_sales_bot, persona_guard, settings (allow public business pricing + مساعد ذكي), catalog (41 tools), and tests/test_enterprise_suite.py (63/63 passing)
+- **`DEC-022` — Deep 360 Final Audit: Repair Turn 51 QA Log, Wire Persistent Customer AI Memory, Harden Stop Guard/GAN/OrderOps & Owner Telegram Controls** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Repair Turn 51 verbatim user text in qa_history.json and CONVERSATION_QA.md with regression guard
+  - Wire persistent File-1/File-2 customer AI profile memory into simulator.py with cross-FTS5 lookup fix in investigate_identity_claim
+  - Harden pricing Stop Guard (flat_mode, VIP > large, fee caps, unit note) and add Telegram /set_pricing, /hitl decide, and formatted /calc
+  - Harden gan_trainer greeting critic, needs_paid_model trace flag, and rerun_hitl_recheck
+  - Cap check_due_followups at 3 attempts, tighten 6-code verification, add get_order_audit_history and order-start/due/audit CLI commands
+  - Pass 69/69 unit tests, 29/29 evals intents, 0 verify --public-repo errors, and update OPEN_BACKLOG_360 + README
 
 ---
 
@@ -549,5 +556,20 @@
     - Implement 5-minute auto-followup timer, progressive intake + 6 dark bold backup codes check, and coin drift audit (engines/order_ops.py)
     - Implement compact <20MB GitHub shard packer and cloud vision offload plan (engines/archive_packer.py)
     - Update simulator, smart_sales_bot, persona_guard, settings (allow public business pricing + مساعد ذكي), catalog (41 tools), and tests/test_enterprise_suite.py (63/63 passing)
+
+---
+
+### `DEC-022` — Deep 360 Final Audit: Repair Turn 51 QA Log, Wire Persistent Customer AI Memory, Harden Stop Guard/GAN/OrderOps & Owner Telegram Controls
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T02:46:39+02:00` (`created`)
+  - السبب/التوضيح: Owner requested comprehensive pre-sleep 360 final audit and gap closure without halting external Doko/Shelby organizer
+  - ➕ تمت إضافة: Repair Turn 51 verbatim user text in qa_history.json and CONVERSATION_QA.md with regression guard, Wire persistent File-1/File-2 customer AI profile memory into simulator.py with cross-FTS5 lookup fix in investigate_identity_claim, Harden pricing Stop Guard (flat_mode, VIP > large, fee caps, unit note) and add Telegram /set_pricing, /hitl decide, and formatted /calc, Harden gan_trainer greeting critic, needs_paid_model trace flag, and rerun_hitl_recheck, Cap check_due_followups at 3 attempts, tighten 6-code verification, add get_order_audit_history and order-start/due/audit CLI commands, Pass 69/69 unit tests, 29/29 evals intents, 0 verify --public-repo errors, and update OPEN_BACKLOG_360 + README
+  - البنود المعتمدة في `v1`:
+    - Repair Turn 51 verbatim user text in qa_history.json and CONVERSATION_QA.md with regression guard
+    - Wire persistent File-1/File-2 customer AI profile memory into simulator.py with cross-FTS5 lookup fix in investigate_identity_claim
+    - Harden pricing Stop Guard (flat_mode, VIP > large, fee caps, unit note) and add Telegram /set_pricing, /hitl decide, and formatted /calc
+    - Harden gan_trainer greeting critic, needs_paid_model trace flag, and rerun_hitl_recheck
+    - Cap check_due_followups at 3 attempts, tighten 6-code verification, add get_order_audit_history and order-start/due/audit CLI commands
+    - Pass 69/69 unit tests, 29/29 evals intents, 0 verify --public-repo errors, and update OPEN_BACKLOG_360 + README
 
 ---

@@ -137,6 +137,13 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
     if sell_f <= 0:
         errors.append("ستوب رقم غلط! سعر البيع المرجعي لا يمكن أن يكون صفر أو سالب.")
 
+    foreign_sell = rates.get("foreign_supplier_sell_per_1m")
+    if foreign_sell is not None and float(foreign_sell) <= 0:
+        errors.append("ستوب رقم غلط! سعر المورد الأجنبي لا يمكن أن يكون صفر أو سالب.")
+
+    if flat_mode and t_large is None:
+        errors.append("ستوب رقم غلط! وضع السعر الموحد (flat_mode) مفعل بدون إدخال سعر الشريحة الموحدة (tier_large_1m_to_50m).")
+
     named_buy_tiers: list[tuple[str, Any]] = [("tier_large_1m_to_50m", t_large)]
     if not flat_mode:
         named_buy_tiers.extend([("tier_mid_500k_to_under_1m", t_mid), ("tier_small_50k_to_under_500k", t_small)])
@@ -174,8 +181,16 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
                 errors.append(
                     f"ستوب رقم غلط! سعر VIP ({vf}) بيكسر حد أدنى مكسب {min_margin:.0f} عن سعر البيع ({sell_f})."
                 )
-            elif t_large is not None and vf < float(t_large):
-                errors.append(f"ستوب رقم غلط! سعر VIP ({vf}) أقل من السعر العادي للأعلى شريحة ({t_large}).")
+            elif (not flat_mode) and t_large is not None and vf <= float(t_large):
+                errors.append(f"ستوب رقم غلط! سعر VIP ({vf}) لازم يكون أكبر من السعر العادي للأعلى شريحة ({t_large}).")
+
+    tf_cfg = cfg.get("transfer_fees_pct") or {}
+    for m_key in VALID_TRANSFER_METHODS:
+        m_val = tf_cfg.get(m_key)
+        if m_val is not None:
+            mv = float(m_val)
+            if mv < 0.0 or mv >= 50.0:
+                errors.append(f"ستوب رقم غلط! نسبة خصم وسيلة {m_key} غير منطقية ({mv}%) — راجع الرقم!")
 
     return {
         "ok": len(errors) == 0,
@@ -276,9 +291,11 @@ def calculate_payout(
     gross = round(millions * per_1m, 2)
     tf = cfg.get("transfer_fees_pct") or {}
     method_key = transfer_method if transfer_method in VALID_TRANSFER_METHODS else "vodafone_cash"
+    rejected_mid = {str(x).upper() for x in (rules.get("reject_mid_small_labels") or [])}
+    unit_note = "تذكير: شرائح السوق المعتمدة هي 50K و500K و1M..50M" if parsed["label"].upper() in rejected_mid else ""
     fee_pct = tf.get(method_key)
     if fee_pct is None:
-        return {
+        out_pending: dict[str, Any] = {
             "ok": True,
             "label": parsed["label"],
             "millions": millions,
@@ -292,11 +309,14 @@ def calculate_payout(
             "pending_provider_extraction": True,
             "note": f"نسبة خصم وسيلة {method_key} لسه قيد الاستخراج عبر المزودين أو الإدخال اليدوي.",
         }
+        if unit_note:
+            out_pending["unit_label_note"] = unit_note
+        return out_pending
 
     pct_f = float(fee_pct)
     fee_amt = round(gross * (pct_f / 100.0), 2)
     net_amt = round(gross - fee_amt, 2)
-    return {
+    out_ok: dict[str, Any] = {
         "ok": True,
         "label": parsed["label"],
         "millions": millions,
@@ -309,3 +329,6 @@ def calculate_payout(
         "net_payout": net_amt,
         "pending_provider_extraction": False,
     }
+    if unit_note:
+        out_ok["unit_label_note"] = unit_note
+    return out_ok

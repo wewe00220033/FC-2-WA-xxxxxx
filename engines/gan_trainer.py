@@ -122,11 +122,14 @@ def evaluate_candidate_with_evidence(
         # Prevent ungrounded price fabrication before manual owner table publication
         issues.append("UNPUBLISHED_PRICE_INVENTION: المالك لم يعتمد جدول أسعار منشور بعد")
 
-    if "السعر كام" in q_low and not has_profile and not any(w in r_txt for w in ("منص", "PS", "Xbox", "PC", "كمي")):
+    if any(k in q_low for k in ("السعر كام", "الاسعار", "الأسعار", "بكام")) and not has_profile and not any(w in r_txt for w in ("منص", "PS", "Xbox", "PC", "كمي")):
         issues.append("BLIND_PRICE_WITHOUT_PROFILE: لازم نسأل العميل عن المنصة/الكمية أو البروفايل الأول")
 
-    if ("السلام عليكم" in q_low or q_low in {"اهلا", "أهلاً", "هاي"}) and "عليكم" not in r_txt and "اهلا" not in r_txt and "نورت" not in r_txt:
-        issues.append("MISSING_GREETING_MIRROR: رد السلام لم يعكس روح التحية")
+    if "السلام عليكم" in q_low:
+        if "وعليكم" not in r_txt and "عليكم السلام" not in r_txt:
+            issues.append("MISSING_GREETING_MIRROR: رد السلام لم يرد بتحية وعليكم السلام")
+    elif q_low in {"اهلا", "أهلاً", "هاي"} and "اهلا" not in r_txt and "أهلاً" not in r_txt and "نورت" not in r_txt:
+        issues.append("MISSING_GREETING_MIRROR: رد الترحيب لم يعكس روح التحية")
 
     return {
         "passed": len(issues) == 0,
@@ -267,6 +270,7 @@ def verify_four_layers_with_self_review(
         "resolution": resolution,
         "layers_used": layers_used,
         "self_review_triggered": self_review_triggered,
+        "needs_paid_model": resolution == "escalated_needs_paid_or_owner",
         "layer1_issues": c1["issues"],
         "layer2_issues": c2["issues"],
     }
@@ -320,3 +324,45 @@ def run_gan_self_play_session(
         results.append({"question": q, **out})
     passed = sum(1 for r in results if r["ok"])
     return {"ok": True, "total": len(results), "passed": passed, "results": results}
+
+
+def rerun_hitl_recheck(
+    root: str | pathlib.Path,
+    *,
+    review_id: str,
+    layer1_fn: Callable[[str], dict[str, Any]] | None = None,
+    layer2_fn: Callable[[str], dict[str, Any]] | None = None,
+    layer3_arbiter_fn: Callable[[str], dict[str, Any]] | None = None,
+    layer4_paid_fn: Callable[[str], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Re-run 4-layer verification on a HITL item marked 'راجع تاني', linking owner_note and child review_id."""
+    root_path = pathlib.Path(root).resolve()
+    q_data = load_hitl_queue(root_path)
+    target = next((it for it in (q_data.get("items") or []) if it.get("review_id") == review_id), None)
+    if not target:
+        return {"ok": False, "reason": "review_id_not_found"}
+
+    orig_q = str(target.get("question") or "").strip()
+    owner_note = str(target.get("owner_note") or "").strip()
+    prompt_q = f"{orig_q}\n[ملاحظة المالك لإعادة المراجعة: {owner_note}]" if owner_note else orig_q
+
+    res = verify_four_layers_with_self_review(
+        root_path,
+        question=prompt_q,
+        has_profile=False,
+        layer1_fn=layer1_fn,
+        layer2_fn=layer2_fn,
+        layer3_arbiter_fn=layer3_arbiter_fn,
+        layer4_paid_fn=layer4_paid_fn,
+        queue_for_hitl=True,
+    )
+
+    q_fresh = load_hitl_queue(root_path)
+    for it in q_fresh.get("items") or []:
+        if it.get("review_id") == review_id:
+            it["recheck_child_id"] = res.get("hitl_review_id", "")
+            it["updated_at"] = now_iso()
+            break
+    q_fresh["updated_at"] = now_iso()
+    atomic_write_json(_hitl_path(root_path), q_fresh)
+    return {"ok": True, "parent_review_id": review_id, **res}
