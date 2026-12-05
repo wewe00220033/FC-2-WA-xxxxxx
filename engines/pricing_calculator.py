@@ -332,3 +332,28 @@ def calculate_payout(
     if unit_note:
         out_ok["unit_label_note"] = unit_note
     return out_ok
+
+
+def update_vip_members(
+    root: str | pathlib.Path,
+    *,
+    add_ids: list[str | int] | None = None,
+    remove_ids: list[str | int] | None = None,
+) -> dict[str, Any]:
+    """Add or remove specific VIP customer IDs inside config/pricing_live.json."""
+    cfg = load_pricing_config(root)
+    rates = dict(cfg.get("rates_per_1m") or {})
+    vip = dict(rates.get("vip") or {"enabled": False, "price_per_1m": None, "member_ids": []})
+    members = {str(x).strip() for x in (vip.get("member_ids") or []) if str(x).strip()}
+    for aid in add_ids or []:
+        s = str(aid).strip()
+        if s:
+            members.add(s)
+    for rid in remove_ids or []:
+        members.discard(str(rid).strip())
+    vip["member_ids"] = sorted(members)
+    rates["vip"] = vip
+    cfg["rates_per_1m"] = rates
+    cfg["updated_at"] = now_iso()
+    atomic_write_json(_pricing_path(root), cfg)
+    return {"ok": True, "member_ids": vip["member_ids"], "vip_enabled": bool(vip.get("enabled"))}

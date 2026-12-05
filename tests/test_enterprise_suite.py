@@ -40,6 +40,7 @@ from engines.pricing_calculator import (  # noqa: E402
     calculate_payout,
     parse_coin_amount_millions,
     save_manual_pricing,
+    update_vip_members,
 )
 from engines.profile_dual_store import (  # noqa: E402
     attempt_mutate_raw_profile,
@@ -404,6 +405,11 @@ class TestEnterpriseSuite(unittest.TestCase):
             q100 = calculate_payout(sb, amount_input="100K", transfer_method="vodafone_cash")
             self.assertTrue(q100["ok"])
             self.assertIn("unit_label_note", q100)
+
+            vm = update_vip_members(sb, add_ids=["777001"], remove_ids=[])
+            self.assertIn("777001", vm["member_ids"])
+            vm2 = update_vip_members(sb, remove_ids=["777001"])
+            self.assertNotIn("777001", vm2["member_ids"])
 
     def test_telegram_owner_set_pricing_calc_and_hitl_decide_flow(self) -> None:
         with tempfile.TemporaryDirectory() as td:

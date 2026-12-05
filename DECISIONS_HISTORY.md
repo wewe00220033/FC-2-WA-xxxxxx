@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **22** | آخر تحديث: `2026-12-05T02:46:39+02:00`
+> عدد القرارات: **23** | آخر تحديث: `2026-12-05T06:28:06+02:00`
 
 ---
 
@@ -188,6 +188,11 @@
   - Harden gan_trainer greeting critic, needs_paid_model trace flag, and rerun_hitl_recheck
   - Cap check_due_followups at 3 attempts, tighten 6-code verification, add get_order_audit_history and order-start/due/audit CLI commands
   - Pass 69/69 unit tests, 29/29 evals intents, 0 verify --public-repo errors, and update OPEN_BACKLOG_360 + README
+- **`DEC-023` — Create zizo/ Readable Agent Portal, Split CONVERSATION_QA Shards (<220KB), Verbatim 360 Memory & Profile Likes/VIP Controls** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - Create zizo/CONVERSATION_QA.md resolving 404 link and link zizo/qa_parts/*.md split shards (<220KB) for zero-truncation external agent audits
+  - Create zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md and zizo/ZIZO_MEMORY_360.json capturing 100% of Zizo's spoken clauses (implemented + open future items)
+  - Add 10 captured micro-details to OPEN_BACKLOG_360.md and Dossiers 01 & 04 (supplier daily pitch, Google Sheet/OCR price input, screenshot 6-code intake, all 6 coin-loss causes, likes/dislikes)
+  - Add likes/dislikes fields to Smart Profile store + simulator and add update_vip_members (/vip_add, /vip_remove, vip-members CLI)
 
 ---
 
@@ -571,5 +576,18 @@
     - Harden gan_trainer greeting critic, needs_paid_model trace flag, and rerun_hitl_recheck
     - Cap check_due_followups at 3 attempts, tighten 6-code verification, add get_order_audit_history and order-start/due/audit CLI commands
     - Pass 69/69 unit tests, 29/29 evals intents, 0 verify --public-repo errors, and update OPEN_BACKLOG_360 + README
+
+---
+
+### `DEC-023` — Create zizo/ Readable Agent Portal, Split CONVERSATION_QA Shards (<220KB), Verbatim 360 Memory & Profile Likes/VIP Controls
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T06:28:06+02:00` (`created`)
+  - السبب/التوضيح: User provided https://github.com/.../blob/main/zizo/CONVERSATION_QA.md to share with external review agents and requested 100% letter-complete extraction into files and Memory
+  - ➕ تمت إضافة: Create zizo/CONVERSATION_QA.md resolving 404 link and link zizo/qa_parts/*.md split shards (<220KB) for zero-truncation external agent audits, Create zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md and zizo/ZIZO_MEMORY_360.json capturing 100% of Zizo's spoken clauses (implemented + open future items), Add 10 captured micro-details to OPEN_BACKLOG_360.md and Dossiers 01 & 04 (supplier daily pitch, Google Sheet/OCR price input, screenshot 6-code intake, all 6 coin-loss causes, likes/dislikes), Add likes/dislikes fields to Smart Profile store + simulator and add update_vip_members (/vip_add, /vip_remove, vip-members CLI)
+  - البنود المعتمدة في `v1`:
+    - Create zizo/CONVERSATION_QA.md resolving 404 link and link zizo/qa_parts/*.md split shards (<220KB) for zero-truncation external agent audits
+    - Create zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md and zizo/ZIZO_MEMORY_360.json capturing 100% of Zizo's spoken clauses (implemented + open future items)
+    - Add 10 captured micro-details to OPEN_BACKLOG_360.md and Dossiers 01 & 04 (supplier daily pitch, Google Sheet/OCR price input, screenshot 6-code intake, all 6 coin-loss causes, likes/dislikes)
+    - Add likes/dislikes fields to Smart Profile store + simulator and add update_vip_members (/vip_add, /vip_remove, vip-members CLI)
 
 ---

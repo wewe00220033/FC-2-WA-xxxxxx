@@ -451,6 +451,8 @@ def generate_smart_reply(
                         "platforms": cust_profile.get("platforms") or [],
                         "payment_methods": cust_profile.get("payment_methods") or [],
                         "preferences": cust_profile.get("preferences") or [],
+                        "likes": cust_profile.get("likes") or [],
+                        "dislikes": cust_profile.get("dislikes") or [],
                         "vip_tier": cust_profile.get("vip_tier", "standard"),
                     }
                     if cust_profile
@@ -590,6 +592,8 @@ def generate_smart_reply(
         "platforms": list(cust_profile.get("platforms") or []),
         "payment_methods": list(cust_profile.get("payment_methods") or []),
         "preferences": list(cust_profile.get("preferences") or []),
+        "likes": list(cust_profile.get("likes") or []),
+        "dislikes": list(cust_profile.get("dislikes") or []),
     }
     if persist_profile:
         updated_prof = record_customer_chat_profile(
@@ -605,6 +609,8 @@ def generate_smart_reply(
             "platforms": list(updated_prof.get("platforms") or []),
             "payment_methods": list(updated_prof.get("payment_methods") or []),
             "preferences": list(updated_prof.get("preferences") or []),
+            "likes": list(updated_prof.get("likes") or []),
+            "dislikes": list(updated_prof.get("dislikes") or []),
         }
 
     return {

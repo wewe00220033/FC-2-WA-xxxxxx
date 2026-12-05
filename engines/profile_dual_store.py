@@ -264,6 +264,8 @@ def upsert_smart_profile(
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
         "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
         "preferences": sorted({*(existing.get("preferences") or []), *(updates.get("preferences") or [])}),
+        "likes": sorted({*(existing.get("likes") or []), *(updates.get("likes") or [])}),
+        "dislikes": sorted({*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])}),
         "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
         "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
         "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
@@ -281,6 +283,7 @@ def upsert_smart_profile(
         f"- **المنصات:** `{', '.join(merged['platforms']) or '-'}` | **المحافظة:** `{merged['governorate'] or '-'}`",
         f"- **وسائل الدفع:** `{', '.join(merged['payment_methods']) or '-'}`",
         f"- **التفضيلات:** `{', '.join(merged['preferences']) or '-'}`",
+        f"- **يحب:** `{', '.join(merged['likes']) or '-'}` | **يكره / يتضايق من:** `{', '.join(merged['dislikes']) or '-'}`",
         f"- **الأرقام المرصودة:** `{', '.join(merged['phones']) or '-'}`",
         f"- **إيميلات مذكورة:** `{', '.join(merged['emails']) or '-'}`",
         f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(merged['risk_flags']) or 'سليم'}`",
@@ -309,6 +312,8 @@ def record_customer_chat_profile(
     user_text: str,
     slots: dict[str, Any] | None = None,
     intent: str = "",
+    likes: list[str] | None = None,
+    dislikes: list[str] | None = None,
 ) -> dict[str, Any]:
     """
     Persist every live/simulated customer turn into File 1 (append-only Immutable Raw) and
@@ -382,6 +387,8 @@ def record_customer_chat_profile(
             "platforms": platforms,
             "payment_methods": payments,
             "preferences": prefs,
+            "likes": list(likes or []),
+            "dislikes": list(dislikes or []),
             "governorate": feats.get("governorate") or "",
             "phones": feats.get("phones") or [],
             "emails": feats.get("emails") or [],

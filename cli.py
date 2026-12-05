@@ -209,6 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     p_cp.add_argument("--method", default="vodafone_cash")
     p_cp.add_argument("--vip", action="store_true")
 
+    p_vm = sub.add_parser("vip-members", help="Add or remove specific customer IDs in VIP pricing list")
+    p_vm.add_argument("--add", nargs="*", default=[])
+    p_vm.add_argument("--remove", nargs="*", default=[])
+
     p_gv = sub.add_parser("gan-verify", help="Run 4-layer verification with Self-Review ('يراجع تاني') & enqueue HITL item")
     p_gv.add_argument("--question", required=True)
     p_gv.add_argument("--live", action="store_true")
@@ -533,6 +537,11 @@ def main(argv: list[str] | None = None) -> int:
         res = calculate_payout(ROOT, amount_input=args.amount, transfer_method=args.method, is_vip=args.vip)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
+    if args.cmd == "vip-members":
+        from engines.pricing_calculator import update_vip_members
+        res = update_vip_members(ROOT, add_ids=args.add, remove_ids=args.remove)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
     if args.cmd == "gan-verify":
         from engines.gan_trainer import verify_four_layers_with_self_review
         if args.live:

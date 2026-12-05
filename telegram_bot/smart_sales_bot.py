@@ -167,6 +167,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 "• /brain — إحصائيات عقل البوت والقاموس والمواضيع\n"
                                 "• /loop — آخر ملخصات دورة المراجعة الذاتية\n"
                                 "• /set_pricing sell=1000 small=800 mid=900 large=950 [vip=975] — ضبط الأسعار يدوياً\n"
+                                "• /vip_add <ID> و /vip_remove <ID> — إضافة أو إزالة عميل VIP\n"
                                 "• /hitl أو /hitl <ID> <صح|غلط|راجع تاني> [ملاحظة] — طابور الاعتماد\n"
                                 "• /calc <الكمية> [الوسيلة] [vip] — الآلة الحاسبة للتحويلات\n"
                                 "• /check_claim <نص/رقم> — فحص ربط الأرقام والتلاعب\n\n"
@@ -192,8 +193,21 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         continue
 
                     cmd_head = (text.split() or [""])[0]
-                    if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim", "/set_pricing"} and not (owner_id > 0 and chat_id == owner_id):
+                    if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim", "/set_pricing", "/vip_add", "/vip_remove"} and not (owner_id > 0 and chat_id == owner_id):
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⛔ الأمر ده مخصص لمالك المتجر فقط."})
+                        continue
+                    if cmd_head in {"/vip_add", "/vip_remove"} and owner_id > 0 and chat_id == owner_id:
+                        from engines.pricing_calculator import update_vip_members
+                        v_ids = [tok.strip() for tok in text.split()[1:] if tok.strip()]
+                        if not v_ids:
+                            _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⚠️ اكتب ID العميل بعد الأمر، مثال: /vip_add 555555"})
+                        else:
+                            v_res = update_vip_members(
+                                root_path,
+                                add_ids=v_ids if cmd_head == "/vip_add" else None,
+                                remove_ids=v_ids if cmd_head == "/vip_remove" else None,
+                            )
+                            _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": f"✅ قائمة VIP المحدثة: {v_res['member_ids']}"[:4000]})
                         continue
                     if text == "/status" and owner_id > 0 and chat_id == owner_id:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_owner_status(root_path)[:4000]})

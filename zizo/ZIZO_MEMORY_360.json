@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..54 (both implemented in code and open future/pending-data items, with zero omissions).",
+  "owner_persona": {
+    "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
+    "handle": "#سنيورة_شهد",
+    "forbidden_self_labels": ["ذكاء اصطناعي", "روبوت", "بوت"],
+    "allowed_assistant_label": "مساعد ذكي",
+    "greeting_mirror_rule": "السلام عليكم -> وعليكم السلام",
+    "status": "implemented_and_enforced"
+  },
+  "domains": {
+    "terminal_teacher_and_governance": {
+      "metaphor": "1+1=2 Teacher Mode in classroom checking FTS5 & records before answering",
+      "terminal_first_cli": "cli.py ask-brain --question ...",
+      "governance_knowledge_split": true,
+      "cafe_menu_style": true,
+      "status": "implemented"
+    },
+    "pricing_calculator_and_stop_guard": {
+      "roles": {
+        "with_customers": "تاجر",
+        "with_traders_and_foreign": "مورد",
+        "foreign_pitch": "أنا مورد وعندي كمية كل يوم كذا بقدر أجيبها من العملاء",
+        "supports_sourcing_from_supplier_and_selling_to_traders_or_customers": true
+      },
+      "units": {
+        "min": "50K",
+        "mid": "500K",
+        "large_range": "1M..50M",
+        "reject_mid_small_labels": ["100K", "200K"]
+      },
+      "manual_entry_channels": {
+        "implemented": ["config/pricing_live.json", "cli.py set-pricing", "cli.py vip-members", "telegram /set_pricing", "telegram /vip_add", "telegram /vip_remove"],
+        "open_future": ["google_sheet_sync", "price_image_ocr_intake"]
+      },
+      "stop_guard_rules": ["reversed_tiers_blocked", "typo_spike_+1000_blocked", "min_margin_25_per_1m", "flat_mode_needs_rate", "vip_strictly_above_large", "fee_pct_under_50"],
+      "transfer_fee_calculator": {
+        "methods": ["vodafone_cash", "other_wallets", "instapay", "binance_usdt", "traders_suppliers"],
+        "status": "calculator_built_fees_pending_provider_extraction_without_ide_quota"
+      }
+    },
+    "dual_profiles_and_anti_fraud": {
+      "file_1_raw": "archive/profiles/raw/*.json (immutable baseline_sha256 + append_only_events, allow_delete=false)",
+      "file_2_smart": "archive/profiles/smart/*.json + .md (mutable, comparable, cumulative across sessions)",
+      "cross_session_ai_memory_parity": ["ChatGPT", "Claude", "Gemini", "DeepSeek", "Qwen", "Kimi", "Z.AI GLM", "Microsoft Edge"],
+      "profile_fields": ["whatsapp_nicknames", "role_classification", "platforms", "payment_methods", "governorate", "phones", "emails", "interactions_count", "preferences", "likes", "dislikes", "vip_tier", "risk_flags"],
+      "anti_fraud_graph": "Never delete chat history or IDs; cross-link phone/friend/email/nickname/FTS5 history to detect traders or boycott affiliation",
+      "boycott_group": {
+        "status": "pending_owner_archive_from_second_phone_after_17k_complete",
+        "current_msgstore_mentions": ["cid=556", "cid=15890 SNIPE"]
+      }
+    },
+    "gan_four_layer_and_hitl": {
+      "self_play": "Generator-Critic dialogue verified in engines/gan_trainer.py",
+      "parallel_layers": "Layer 1 + Layer 2 concurrent -> 1 bounded self-review round ('يراجع تاني') -> Layer 3 Arbiter receives full package (Question + Layer 1 + Layer 2) -> Layer 4 Paid model flag -> Owner HITL (صح / غلط / راجع تاني)",
+      "open_tuning_note": "ARB-Q3: how self-review autonomously verifies right vs wrong remains open for continuous refinement without assuming memory recall is 100% accurate"
+    },
+    "customer_ops": {
+      "followup_timer_max_sec": 300,
+      "max_followup_nudges": 3,
+      "saved_transfer_replies": ["instant", "normal", "followup_5m"],
+      "account_intake_sequence": ["email", "password_and_ea_security_link", "6_fresh_bold_dark_backup_codes_via_screenshot_or_text"],
+      "anti_laziness_policy": "If system login fails, reply strictly that all tested codes failed (even if user insists some are unused) to enforce fresh generation of 6 dark bold codes",
+      "coin_drift_audit_causes": [
+        "double_sell_to_another_trader_or_supplier",
+        "shared_with_friend",
+        "brother_played_while_working",
+        "ea_ban_or_coin_wipe",
+        "customer_forgot_buying_player_or_accidental_spend",
+        "malicious_defamation_funded_by_rival_merchants"
+      ]
+    },
+    "scale_cloud_and_repo_policy": {
+      "chats_shards_format": ".jsonl.gz / .jsonl.zst (<20MB per shard)",
+      "voice_processing": "local_only (Gemini + Silero VAD)",
+      "image_processing": "cloud_offload (22,388 images / 2,005.59 MB -> 3 GitHub buckets + remote hosted vision reader writing analysis back to GitHub)",
+      "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true) until self-training reaches 100% zero errors -> Private later",
+      "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
+      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (41 tools)"
+    }
+  }
+}
