@@ -12,9 +12,9 @@
 بناءً على مراجعة الوكلاء عند `6657230`، تم إغلاق الثغرات التأسيسية التالية لتثبيت الأرضية قبل بناء `DEC-027`:
 1. **ربط `config/dialect_glossary.json` فعلياً وقت التشغيل (كسر `Zero Hardcoding`):** عبر `load_dialect_glossary(root)` المخزن مؤقتاً بـ `mtime` داخل `engines/pricing_calculator.py` و`telegram_bot/simulator.py` (أي تعديل في الكسور المصرية أو صيغ الأسئلة `كم/كام` أو عبارات الطمأنة ينعكس فوراً بدون لمس `.py`).
 2. **إصلاح تغلّب الكمية/الوسيلة القديمة في `simulator.py`:** استخراج `slots` من **أحدث رسالة للمستخدم أولاً (`prefer_latest=True`)** وإكمال النواقص فقط من `reversed(user_history)` + كشف وسائل الدفع المرفوضة (`PayPal / باي بال / Skrill / Payoneer / Wise`) ورفضها صراحةً دون سقوط صامت على `vodafone_cash`.
-3. **إغلاق ثغرات `_llm_reply_respects_pricing` الأربعة (`Fail-Closed`):** فحص `price_inquiry` وجميع النوايا حتى عند `pricing_quote=None`، إلزام **`all(...)`** بدل `any(...)`، التقاط `950 ج` و`900ج` و`$` والأرقام بعد `بـ/سعر/المليون` ونسب الخصم `%` غير المعتمدة، والرجوع المغلق عند أي خطأ.
-4. **تشديد الرقم القومي والخصوصية وإكمال المزامنة (`profile_dual_store.py` + `public_repo_sanitizer.py`):** دعم صيغ `7-7` (`2990505 2345678`) و`4-4-6` و`8-6` والعربية الهندية مع إزالة محارف التحكم الخفية، تطهير `likes/dislikes/preferences` من أي موبايل/إيميل/رابط خاص، إضافة `start_seq_after` و`sync_all` (`cli.py sync-dual-profiles --after-seq ... --all`) ودمج `merged_lids_json` وتوليد `privacy_salt` محلياً في `config/local_paths.json` (المحجوب بـ `.gitignore`).
-5. **صلابة `persona_guard`, `/hitl`, و`backfill_organizer`:** رفض `"ر و ب و ت"` و`"A.I"` و`"chatbot"` و`"موديل لغوي"`, تمرير ملاحظة المالك مع `/hitl ... راجع تاني` في التعديل الفعلي للأوفلاين، توحيد قفل `failed_by` + `work-stealing` آمن + `exponential backoff + jitter` في `backfill_organizer.py`، وتوحيد عداد الأدوات الواضح (`59` حالياً) في `TOOLS_AUDIT_AND_TARGETS.md`.
+3. **إغلاق ثغرات `_llm_reply_respects_pricing` (`Fail-Closed` الصارم):** فحص `price_inquiry` وجميع النوايا حتى عند `pricing_quote=None`، إلزام **`all(...)`** بدل `any(...)`، التقاط `950 ج` و`بس 400` و`ب 400` و`$` والأرقام العائمة داخل ردود الأسعار، حصر الأسعار في الاتجاه والشريحة النشطة دون خلط، وفصل ضريبة/رسوم `EA 5%` عن الخصم الترويجي غير المعتمد، والرجوع المغلق عند أي خطأ، مع حجب LLM عن تمرير وسائل الدفع المرفوضة (`PayPal / pay pal`).
+4. **تشديد الرقم القومي والخصوصية وإكمال المزامنة (`profile_dual_store.py` + `public_repo_sanitizer.py`):** دعم صيغ `7-7` (`2990505 2345678`) و`4-4-6` و`8-6` بما فيها الفواصل `.` و`/` والمحارف الخفية (`BiDi / zero-width`) والأرقام العربية الهندية والفارسية، تطهير `whatsapp_nicknames/likes/dislikes/preferences` عبر `_strip_private_pref_pii`، إضافة `start_seq_after` و`sync_all` (`cli.py sync-dual-profiles --after-seq ... --all`) ودمج `merged_lids_json` بكل صيغتيه (`dict` و`list`)، وتوليد `privacy_salt` تلقائياً عند غيابه في `config/local_paths.json` (المحجوب بـ `.gitignore`) باستخدام `HMAC-SHA256`.
+5. **صلابة `persona_guard`, `/calc`, `/hitl`, و`backfill_organizer`:** رفض `"ر و ب و ت"` و`"A.I / a i / R.O.B.O.T / بووت / برنامج كمبيوتر / نظام آلي / GPT / LLM / chatbot"` و`"موديل لغوي"`, توحيد `/calc` لـ `Telda/اتصالات كاش -> other_wallets` و`كاش -> vodafone_cash` ورفض `pay pal`، إيديمبوتينسي `/hitl ... راجع تاني` وتمرير ملاحظة المالك، وتأخير سحب المهام (`work-stealing grace`) + قفل `failed_by` تحت `state_cond` + تأخير أُسّي للدفعات (`batch-level exponential backoff + jitter` `15→30→60→120s + 1..5s`, بينما تهدئة المزود الفردي في `vision_router.py` ثابتة)، وتوحيد عداد الأدوات الواضح (`59` حالياً) في `TOOLS_AUDIT_AND_TARGETS.md`.
 
 ---
 
@@ -47,11 +47,11 @@
 - **`T27-12` | حارس التفاوض والهيكل والـ Quote Contract (`guards/negotiation_guardrail.py`):**
   - توحيد عقد العرض `Quote Contract` (`quote_id`, `direction`, `amount`, `platform`, `rate_per_1m`, `gross`, `net`, `fee_pct`, `expires_at`)، ومنع اعتبار كلام العميل "حوّلت" أو صورة غير متحقق منها تأكيد دفع نهائي، ومنع طلب إيميل/باسورد EA داخل البوت الحي (معزول لحين قرار السوق).
 - **`T27-04` + `T27-05` + `T27-06` | آلة حالات البيع «من طقطق لسلام عليكم» على مساحة افتراضية واحدة (خلف `feature flag: sales_fsm_enabled=false`):**
-  - الحالات في `tg_sales_states` (`greeting → discovery → grounded_quote → objection_handling → payment_selected → closing_pending_verify → followup_5m → polite_exit / human_handoff`).
-  - دعم مقاطعات منتصف الصفقة (`Slot Override` عند تغيير الكمية والعودة الآمنة)، وحارس عدم الإلحاح (`Anti-Pushiness`: بحد أقصى 1 CTA وبدون تطفل عند الرفض)، وتشغيل `Shadow Mode` للمقارنة قبل التفعيل.
-  - **ملاحظة المرحلة 6 (`followup_5m`):** المتابعة النصية داخل الآلة مجدولة بـ `due_at` و`opt_out` دون تفعيل دخول سيستم التاجر في `order_ops.py` (يبقى منفصلاً حتى قرار المالك).
+  - الحالات في `tg_sales_states` (مع `schema_version`, و`ttl_expires_at` لانتهاء الجلسات الخاملة، وربط `fence_token` داخل نفس الـ Transaction): (`greeting → discovery → grounded_quote → objection_handling → payment_selected → closing_pending_verify → followup_5m → polite_exit / human_handoff`).
+  - دعم مقاطعات منتصف الصفقة (`Slot Override` عند تغيير الكمية والعودة الآمنة بدون قلب الاتجاه)، وحارس عدم الإلحاح (`Anti-Pushiness`: بحد أقصى 1 CTA وبدون تطفل عند الرفض)، وتشغيل `Shadow Mode` بشكل حتمي (`0` نداء LLM إضافي) للمقارنة قبل التفعيل.
+  - **ملاحظة المرحلة 6 (`followup_5m`):** المتابعة النصية داخل الآلة مجدولة بـ `due_at` و`opt_out` ويفحصها نفس `smart_sales_bot.py` في حلقته الحالية (بدون دايمون أو Redis جديد) دون تفعيل دخول سيستم التاجر في `order_ops.py` (يبقى منفصلاً حتى قرار المالك).
 - **`T27-11` | أوامر تليجرام لمراجعة الأسئلة المعلقة (`/pending_q` و`/answer_q`):**
-  - ربط `state/pending_owner_questions.json` بأوامر المالك في `telegram_bot/smart_sales_bot.py` مع منع تكرار السؤال أو تسرب أي بيانات شخصية بداخله.
+  - ربط `state/pending_owner_questions.json` (المطهّر من أي بيانات شخصية قبل الحفظ والمحجوب بـ `.gitignore` عبر `state/`) بأوامر المالك في `telegram_bot/smart_sales_bot.py` مع منع تكرار السؤال.
 - **`T27-13` | اختبارات Fuzzing وRed-Teaming المستمرة بكل مرحلة:**
   - `Hypothesis` على الكسور والفصال والحارس السعري + اختبارات تكرار التوازي (`N` مرات بدون إخفاء سباقات) + `Promptfoo` في بيئة الاختبار فقط.
 
@@ -67,7 +67,7 @@
 - **`T27-07` | البحث الهجين المشتق (`engines/hybrid_rag.py` داخل `state/rag_index.db`):**
   - بعد وصول `organizer remaining == 0`: اختبار `FTS5 BM25` أولاً على `Golden Set`، ثم إضافة `FastEmbed (ONNX multilingual عبر py -3.12 daemon)` + `sqlite-vec` + `RRF` ومقارنة `Recall@5` رقمياً (بشرط قابلية إعادة البناء من الصفر من الأرشيف وتمرير التطهير قبل الفهرسة).
 - **`T27-08` | جدول العلاقات الزمنية المزدوجة (`Bitemporal Edges` في `SQLite`):**
-  - جدول علائقي بسيط في `state/` يجمع الروابط (`رقم ↔ @lid ↔ تفضيل ↔ مقاطعة`) بمحورين زمنيين (`valid_from/valid_to` + `recorded_at/expired_at`) كطبقة مشتقة بدون لمس `File 1 Raw`.
+  - جدول علائقي بسيط في `state/` يجمع الروابط (`رقم ↔ @lid ↔ تفضيل ↔ مقاطعة`) بمحورين زمنيين (`valid_from/valid_to` + `recorded_at/invalid_at`) كطبقة مشتقة بدون لمس `File 1 Raw`.
 - **`T27-09` + `T27-10` | حلبة `Self-Play` بسقف ميزانية صارم + تحسين أوفلاين (بشرط حسم `ARB-Q3`):**
   - مفاتيح إجبارية: `max_turns_per_episode`, `max_episodes_per_run`, `max_mb_net_budget`, مع عزل تدريب/تحقق/اختبار (`Holdout`), وتحديد معدل التذاكر الصاعدة لـ `HITL` (`Rate Limit / Batch Summary`), ودعم `Rollback` لأي نسخة قالب فاشلة، وصفر ترقية تلقائية بدون `/hitl <id> صح`.
 

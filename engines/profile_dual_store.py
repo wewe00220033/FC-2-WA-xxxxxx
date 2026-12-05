@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import pathlib
 import re
+import secrets
 import sqlite3
 from typing import Any
 
@@ -23,12 +25,12 @@ _INVIS_RE = re.compile(r"[\u200b-\u200f\ufeff\u0640]")
 _NID_RE = re.compile(
     r"(?<!\d)[23](?:"
     r"\d{13}"
-    r"|\d{2}[-\s]\d{4}[-\s]\d{7}"
-    r"|\d{6}[-\s]\d{7}"
-    r"|\d{7}[-\s]\d{6}"
-    r"|\d{3}[-\s]\d{4}[-\s]\d{6}"
-    r"|\d{2}[-\s]\d{4}[-\s]\d{4}[-\s]\d{3}"
-    r"|\d{3}[-\s]\d{4}[-\s]\d{4}[-\s]\d{2}"
+    r"|\d{2}[-.\s/]\d{4}[-.\s/]\d{7}"
+    r"|\d{6}[-.\s/]\d{7}"
+    r"|\d{7}[-.\s/]\d{6}"
+    r"|\d{3}[-.\s/]\d{4}[-.\s/]\d{6}"
+    r"|\d{2}[-.\s/]\d{4}[-.\s/]\d{4}[-.\s/]\d{3}"
+    r"|\d{3}[-.\s/]\d{4}[-.\s/]\d{4}[-.\s/]\d{2}"
     r")(?!\d)"
 )
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+?2?01[0125]\d{8}|\d{10,13})(?!\d)")
@@ -75,18 +77,34 @@ def _strip_private_pref_pii(text: str) -> str:
     return cleaned
 
 
+def _ensure_privacy_salt(root: pathlib.Path) -> str:
+    lp = root / "config" / "local_paths.json"
+    existing = read_json(lp, default={}) if lp.is_file() else {}
+    if not isinstance(existing, dict):
+        existing = {}
+    salt = str(existing.get("privacy_salt") or "").strip()
+    if not salt:
+        salt = secrets.token_hex(16)
+        existing["privacy_salt"] = salt
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(lp, existing)
+    return salt
+
+
 def _hash_national_id(nid: str, root: str | pathlib.Path | None = None) -> str:
-    """Return a non-reversible deterministic SHA-256 fingerprint for a 14-digit National ID."""
+    """Return a salted HMAC-SHA256 fingerprint (auto-seeding config/local_paths.json when root is provided)."""
     clean_nid = re.sub(r"\D+", "", _normalize_digits(nid))
     salt = ""
     if root is not None:
         try:
-            lp = pathlib.Path(root).resolve() / "config" / "local_paths.json"
-            if lp.is_file():
-                salt = str(read_json(lp, default={}).get("privacy_salt") or "")
+            salt = _ensure_privacy_salt(pathlib.Path(root).resolve())
         except Exception:
             salt = ""
-    digest = hashlib.sha256(f"wb-nid:{salt}:{clean_nid}".encode("utf-8")).hexdigest()[:16]
+    msg = f"wb-nid:{clean_nid}".encode("utf-8")
+    if salt:
+        digest = hmac.new(salt.encode("utf-8"), msg, hashlib.sha256).hexdigest()[:16]
+    else:
+        digest = hashlib.sha256(f"wb-nid::{clean_nid}".encode("utf-8")).hexdigest()[:16]
     return f"nid_{digest}"
 
 
@@ -803,7 +821,12 @@ def sync_dual_profiles_from_db(
                 chat_row_ids: list[int] = [cid]
                 try:
                     merged_lids = json.loads(str(r["merged_lids_json"] or "[]"))
-                    if isinstance(merged_lids, list):
+                    if isinstance(merged_lids, dict):
+                        for raw_cid in merged_lids.get("chat_row_ids") or []:
+                            mcid = int(raw_cid)
+                            if mcid not in chat_row_ids:
+                                chat_row_ids.append(mcid)
+                    elif isinstance(merged_lids, list):
                         for item in merged_lids:
                             if isinstance(item, dict) and item.get("chat_row_id") is not None:
                                 mcid = int(item["chat_row_id"])

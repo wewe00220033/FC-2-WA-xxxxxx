@@ -149,12 +149,19 @@ def parse_coin_amount_millions(
 
     default_exact: list[tuple[str, float, str]] = [
         ("مليونين ونصف", 2.5, "2.5M"),
+        ("مليونين و نصف", 2.5, "2.5M"),
         ("مليونين ونص", 2.5, "2.5M"),
+        ("مليونين و نص", 2.5, "2.5M"),
         ("مليونين وربع", 2.25, "2.25M"),
+        ("مليونين و ربع", 2.25, "2.25M"),
         ("مليون ونصف", 1.5, "1.5M"),
+        ("مليون و نصف", 1.5, "1.5M"),
         ("مليون ونص", 1.5, "1.5M"),
+        ("مليون و نص", 1.5, "1.5M"),
         ("مليون وربع", 1.25, "1.25M"),
+        ("مليون و ربع", 1.25, "1.25M"),
         ("مليون وتلت", 1.333, "1.333M"),
+        ("مليون و تلت", 1.333, "1.333M"),
         ("مليون الا ربع", 0.75, "750K"),
         ("مليون إلا ربع", 0.75, "750K"),
         ("ربع مليون", 0.25, "250K"),
@@ -176,25 +183,27 @@ def parse_coin_amount_millions(
             lb = f"{int(vm)}M" if float(vm).is_integer() else f"{vm:g}M"
         exact_map[p_norm] = (vm, lb)
 
-    candidates: list[tuple[int, float, str]] = []
+    candidates: list[tuple[int, int, float, str]] = []
 
     for suf_key, frac_delta in merged_suffixes.items():
-        suf_pat = r"\s+".join(re.escape(part) for part in suf_key.split())
+        if suf_key.startswith("و") and not suf_key.startswith("و "):
+            suf_pat = r"و\s*" + r"\s+".join(re.escape(part) for part in suf_key[1:].split())
+        else:
+            suf_pat = r"\s+".join(re.escape(part) for part in suf_key.split())
         pat = rf"(\d+(?:\.\d+)?)\s*مليون\s+{suf_pat}"
         for fm in re.finditer(pat, raw):
             val_m = round(float(fm.group(1)) + float(frac_delta), 3)
             lbl = f"{int(val_m)}M" if float(val_m).is_integer() else f"{val_m:g}M"
-            candidates.append((fm.start(), val_m, lbl))
+            candidates.append((fm.start(), fm.end(), val_m, lbl))
 
     for phrase in sorted(exact_map.keys(), key=len, reverse=True):
         if phrase == "مليون":
             continue
         val_m, lbl = exact_map[phrase]
         for em in re.finditer(re.escape(phrase), raw):
-            # Avoid overlapping sub-match inside "<digit> مليون وربع" already captured with higher specificity
-            if any(c_pos <= em.start() < c_pos + 16 for c_pos, _, _ in candidates):
+            if any(c_pos <= em.start() < c_end for c_pos, c_end, _, _ in candidates):
                 continue
-            candidates.append((em.start(), val_m, lbl))
+            candidates.append((em.start(), em.end(), val_m, lbl))
 
     for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(m|k|مليون|الف|ألف|كي)\b", raw, re.I):
         num = float(m.group(1))
@@ -207,15 +216,19 @@ def parse_coin_amount_millions(
         else:
             val_m = round(num, 6)
             lbl = f"{int(num)}M" if num.is_integer() else f"{num:g}M"
-        # Skip if part of "<digit> مليون <suffix>" already matched starting at same digit
-        if any(c_pos == m.start() for c_pos, _, _ in candidates):
+        if any(c_pos <= m.start() < c_end for c_pos, c_end, _, _ in candidates):
             continue
-        candidates.append((m.start(), val_m, lbl))
+        candidates.append((m.start(), m.end(), val_m, lbl))
+
+    for sm in re.finditer(r"(?<![\d.])\bمليون\b", raw):
+        if any(c_pos <= sm.start() < c_end for c_pos, c_end, _, _ in candidates):
+            continue
+        candidates.append((sm.start(), sm.end(), 1.0, "1M"))
 
     if candidates:
         candidates.sort(key=lambda item: item[0])
         chosen = candidates[-1] if prefer_latest else candidates[0]
-        return {"ok": True, "millions": chosen[1], "label": chosen[2]}
+        return {"ok": True, "millions": chosen[2], "label": chosen[3]}
 
     if re.search(r"\bمليون\b", raw):
         return {"ok": True, "millions": 1.0, "label": "1M"}

@@ -399,6 +399,10 @@ def _execute_bundles_parallel(
     state_lock = threading.Lock()
     state_cond = threading.Condition(state_lock)
     in_flight = [0]
+    in_flight_by_lane: dict[str, int] = {p: 0 for p in lane_list}
+    done_by_lane: dict[str, int] = {p: 0 for p in lane_list}
+    started_lanes: set[str] = set()
+    idle_since: dict[str, float] = {}
     results_by_seq: dict[int, dict[str, Any]] = {}
     requeued: set[int] = set()
     failed_by: dict[int, set[str]] = {}
@@ -407,19 +411,35 @@ def _execute_bundles_parallel(
     def _acquire_bundle(lane_prov: str) -> dict[str, Any] | None:
         while not stop_event.is_set():
             with state_cond:
+                started_lanes.add(lane_prov)
                 try:
                     picked = lane_queues[lane_prov].get_nowait()
+                    idle_since.pop(lane_prov, None)
                     in_flight[0] += 1
+                    in_flight_by_lane[lane_prov] = in_flight_by_lane.get(lane_prov, 0) + 1
                     return picked
                 except queue.Empty:
                     pass
 
-                # Safe work-stealing if another lane still has eligible queued items and this lane isn't cooling down
+                # Safe work-stealing once peer lane has started or entered cooldown (never starve peer startup on small batches)
                 health_snap = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
                 cool_self = int((health_snap.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
+                now_m = time.monotonic()
+                if lane_prov not in idle_since:
+                    idle_since[lane_prov] = now_m
+                idle_elapsed = now_m - idle_since[lane_prov]
+
                 if cool_self == 0:
                     for op in lane_list:
                         if op == lane_prov:
+                            continue
+                        cool_op = int((health_snap.get(op) or {}).get("cooldown_remaining_sec", 0) or 0)
+                        peer_ready_for_steal = (
+                            cool_op > 0
+                            or (op in started_lanes and (lane_queues[op].qsize() > 1 or done_by_lane.get(op, 0) > 0))
+                            or idle_elapsed >= 0.25
+                        )
+                        if not peer_ready_for_steal:
                             continue
                         stolen_items: list[dict[str, Any]] = []
                         chosen: dict[str, Any] | None = None
@@ -436,19 +456,25 @@ def _execute_bundles_parallel(
                         for ret_item in stolen_items:
                             lane_queues[op].put(ret_item)
                         if chosen is not None:
+                            idle_since.pop(lane_prov, None)
                             in_flight[0] += 1
+                            in_flight_by_lane[lane_prov] = in_flight_by_lane.get(lane_prov, 0) + 1
                             return chosen
 
                 any_other_pending = any(not lane_queues[op].empty() for op in lane_list if op != lane_prov)
                 if in_flight[0] == 0 and not any_other_pending:
                     return None
-                state_cond.wait(timeout=0.15)
+                wait_slice = 0.05 if any_other_pending else 0.15
+                state_cond.wait(timeout=wait_slice)
         return None
 
-    def _finish_bundle(reput_lane: str | None = None, reput_bundle: dict[str, Any] | None = None) -> None:
+    def _finish_bundle(lane_prov: str, reput_lane: str | None = None, reput_bundle: dict[str, Any] | None = None) -> None:
         with state_cond:
             if reput_lane is not None and reput_bundle is not None:
                 lane_queues[reput_lane].put(reput_bundle)
+            else:
+                done_by_lane[lane_prov] = done_by_lane.get(lane_prov, 0) + 1
+            in_flight_by_lane[lane_prov] = max(0, in_flight_by_lane.get(lane_prov, 0) - 1)
             in_flight[0] = max(0, in_flight[0] - 1)
             state_cond.notify_all()
 
@@ -472,7 +498,7 @@ def _execute_bundles_parallel(
                     and op not in failed_seq_set
                 ]
                 if other_ready:
-                    _finish_bundle(reput_lane=other_ready[0], reput_bundle=bundle)
+                    _finish_bundle(lane_prov, reput_lane=other_ready[0], reput_bundle=bundle)
                     stop_event.wait(min(float(cool_rem), 8.0))
                     continue
 
@@ -499,7 +525,7 @@ def _execute_bundles_parallel(
                         requeued.add(seq_num)
                     alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
                 if not already_retried and alt_lanes:
-                    _finish_bundle(reput_lane=alt_lanes[0], reput_bundle=bundle)
+                    _finish_bundle(lane_prov, reput_lane=alt_lanes[0], reput_bundle=bundle)
                     continue
 
                 if skip_write_on_local_fallback:
@@ -522,7 +548,7 @@ def _execute_bundles_parallel(
                         results_by_seq[seq_num] = item_res
                     if on_item_done:
                         on_item_done(item_res)
-                    _finish_bundle()
+                    _finish_bundle(lane_prov)
                     continue
 
             with db_lock:
@@ -538,7 +564,7 @@ def _execute_bundles_parallel(
                 results_by_seq[seq_num] = item_res
             if on_item_done:
                 on_item_done(item_res)
-            _finish_bundle()
+            _finish_bundle(lane_prov)
 
     with ThreadPoolExecutor(max_workers=len(lane_list)) as pool:
         futs = [pool.submit(_lane_worker, p) for p in lane_list]

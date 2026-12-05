@@ -99,15 +99,18 @@ _TAG_STRIP_RE = re.compile(
 
 _NID_D = r"[0-9\u0660-\u0669\u06F0-\u06F9]"
 _NID_START = r"[23\u0662\u0663\u06F2\u06F3]"
+_NID_ZW = r"[\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]*"
+_NID_ZWD = rf"{_NID_ZW}{_NID_D}"
+_NID_SEP = rf"{_NID_ZW}[-.\s/]{_NID_ZW}"
 _NID_PATTERN = re.compile(
     rf"(?<!{_NID_D}){_NID_START}(?:"
-    rf"{_NID_D}{{13}}"
-    rf"|{_NID_D}{{2}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{7}}"
-    rf"|{_NID_D}{{6}}[-\s]{_NID_D}{{7}}"
-    rf"|{_NID_D}{{7}}[-\s]{_NID_D}{{6}}"
-    rf"|{_NID_D}{{3}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{6}}"
-    rf"|{_NID_D}{{2}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{3}}"
-    rf"|{_NID_D}{{3}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{2}}"
+    rf"(?:{_NID_ZWD}){{13}}"
+    rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
+    rf"|(?:{_NID_ZWD}){{6}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
+    rf"|(?:{_NID_ZWD}){{7}}{_NID_SEP}(?:{_NID_ZWD}){{6}}"
+    rf"|(?:{_NID_ZWD}){{3}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{6}}"
+    rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{3}}"
+    rf"|(?:{_NID_ZWD}){{3}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{2}}"
     rf")(?!{_NID_D})"
 )
 

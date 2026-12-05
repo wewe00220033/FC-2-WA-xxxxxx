@@ -848,10 +848,12 @@ class TestEnterpriseSuite(unittest.TestCase):
             g_doc["question_aliases"]["price_inquiry_tokens"].append("بقد ايه")
             g_path.write_text(json.dumps(g_doc, ensure_ascii=False, indent=2), encoding="utf-8")
             self.assertEqual(parse_coin_amount_millions("عايز مليونين وتلت كوينز", root=sb)["millions"], 2.333)
+            self.assertEqual(parse_coin_amount_millions("3 مليون و ربع", root=sb)["millions"], 3.25)
+            self.assertEqual(parse_coin_amount_millions("كنت عايز 2M بس خلاص خليها مليون بس", root=sb, prefer_latest=True)["label"], "1M")
             dyn_q = generate_smart_reply(sb, user_id=9201, user_text="بقد ايه الكوينز النهارده؟", use_llm=False)
             self.assertEqual(dyn_q["intent"], "price_inquiry")
 
-            # 2) Multi-turn & same-turn slot override (newest beats oldest, unsupported payment rejected explicitly)
+            # 2) Multi-turn & same-turn slot override (newest beats oldest, trade direction preserved, unsupported payment rejected explicitly even with use_llm=True)
             self.assertTrue(
                 save_manual_pricing(
                     sb,
@@ -860,59 +862,88 @@ class TestEnterpriseSuite(unittest.TestCase):
                         "tier_small_50k_to_under_500k": 800,
                         "tier_mid_500k_to_under_1m": 900,
                         "tier_large_1m_to_50m": 950,
+                        "vip": {"enabled": True, "price_per_1m": 975},
                         "transfer_fees_pct": {"vodafone_cash": 1.0, "other_wallets": 2.0, "instapay": 0.0},
                     },
                 )["saved"]
             )
             generate_smart_reply(sb, user_id=9202, user_text="عايز أبيع 2M كوينز PS5 تيلدا", use_llm=False)
             turn2 = generate_smart_reply(sb, user_id=9202, user_text="خليها 1M بدل كده وخليها انستاباي", use_llm=False)
+            self.assertEqual(turn2["intent"], "sell_coins")
             self.assertEqual(turn2["slots"]["amount"], "1M")
             self.assertEqual(turn2["slots"]["payment_method"], "InstaPay")
             self.assertEqual(turn2["pricing_quote"]["gross_amount"], 950.0)
+            turn3_dir = generate_smart_reply(sb, user_id=9202, user_text="خليها 3M كوينز", use_llm=False)
+            self.assertEqual(turn3_dir["intent"], "sell_coins")
+            self.assertEqual(turn3_dir["pricing_quote"]["direction"], "sell_to_merchant")
+            self.assertEqual(turn3_dir["pricing_quote"]["gross_amount"], 2850.0)
             unsup_res = generate_smart_reply(sb, user_id=9203, user_text="عايز أبيع 2M PS5 باي بال", use_llm=False)
             self.assertIn("PayPal", unsup_res["reply"])
             self.assertIsNone(unsup_res["pricing_quote"])
-            unsup_space = generate_smart_reply(sb, user_id=9203, user_text="عايز أبيع 2M PS5 pay pal", use_llm=False)
-            self.assertIn("PayPal", unsup_space["reply"])
+            with mock.patch("engines.vision_router.VisionRouter.from_project") as m_vr_pp:
+                m_vr_pp.return_value.ask_text_with_failover.return_value = {"ok": True, "provider": "doko", "text": "تمام نحولك PayPal فوراً"}
+                unsup_space = generate_smart_reply(sb, user_id=9203, user_text="عايز أبيع 2M PS5 pay pal", use_llm=True)
+            self.assertIn("غير متاحة", unsup_space["reply"])
             self.assertIsNone(unsup_space["pricing_quote"])
 
-            # 3) Post-LLM pricing guardrail closes all 4 audit bypasses (unpublished 950ج, price_inquiry, mixed numbers, discount %)
+            # 3) Post-LLM pricing guardrail closes ALL bypasses (unpublished 950ج, price_inquiry, mixed unprefixed numbers, wrong tier/direction, discount %, EA tax 5%)
             self.assertFalse(_llm_reply_respects_pricing("العامل النهارده 950 ج فوري", pricing_published=False, pricing_quote=None, intent="price_inquiry")[0])
             sample_quote = {"ok": True, "direction": "both", "rate_per_1m": 1000.0, "gross_amount": 1000.0}
             self.assertFalse(_llm_reply_respects_pricing("سعر المليون 300 جنيه", pricing_published=True, pricing_quote=sample_quote, intent="price_inquiry")[0])
-            self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس ليك عرض 400 جنيه", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
-            self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس 400", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
-            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 1200", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
-            self.assertFalse(_llm_reply_respects_pricing("هديك خصم خاص 10%", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0, "fee_pct": 1.0}, intent="sell_coins")[0])
-            self.assertFalse(_llm_reply_respects_pricing("السعر 5000 جنيه!", pricing_published=True, pricing_quote=None, intent="price_inquiry", pricing_cfg={"published": True, "rates_per_1m": {"merchant_sell_per_1m": 1000, "tier_large_1m_to_50m": 950}})[0])
+            sell_q = {"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0, "gross_amount": 950.0, "fee_pct": 1.0, "net_payout": 940.5}
+            buy_q = {"ok": True, "direction": "buy_from_merchant", "rate_per_1m": 1000.0, "gross_amount": 1000.0}
+            pub_cfg = {"published": True, "rates_per_1m": {"merchant_sell_per_1m": 1000, "tier_small_50k_to_under_500k": 800, "tier_large_1m_to_50m": 950, "vip": {"enabled": True, "price_per_1m": 975}}}
+            self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس ليك عرض 400 جنيه", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس 400", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 1000 بس لو عايز بسرعة 950", pricing_published=True, pricing_quote=buy_q, intent="buy_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 800 جنيه", pricing_published=True, pricing_quote=buy_q, intent="buy_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("هشتري منك المليون بـ 1000 جنيه صافي", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 975 جنيه", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 1200", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("هديك خصم خاص 5%", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("هديك خصم خاص 10%", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertTrue(_llm_reply_respects_pricing("خصم 5% ضريبة EA", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertTrue(_llm_reply_respects_pricing("بعد خصم التحويل 1%", pricing_published=True, pricing_quote=sell_q, intent="sell_coins", pricing_cfg=pub_cfg)[0])
+            self.assertFalse(_llm_reply_respects_pricing("السعر 5000 جنيه!", pricing_published=True, pricing_quote=None, intent="price_inquiry", pricing_cfg=pub_cfg)[0])
 
-            # 4) All Egyptian NID split formats scrubbed (7-7, 4-4-6, 8-6, Arabic-Indic), phone preserved, semantic likes PII scrubbed
-            for nid_sample in ("2990505 2345678", "2990 1011 234567", "29901011-234567", "٢٩٩٠٥٠٥ ٢٣٤٥٦٧٨"):
+            # 4) All Egyptian NID split/masked/BiDi/Persian formats scrubbed & auto privacy_salt HMAC differs across workspaces
+            for nid_sample in ("2990505 2345678", "2990 1011 234567", "29901011-234567", "2990.1011.234567", "29901011/234567", "2990505\u200f2345678", "٢٩٩٠٥٠٥ ٢٣٤٥٦٧٨", "۲۹۹۰۵۰۵ ۲۳۴۵۶۷۸"):
                 clean_s, _ = sanitize_public_text(f"رقمي {nid_sample}", rules={"national_id"})
-                self.assertEqual(clean_s, "رقمي [REDACTED_NATIONAL_ID]", f"Failed NID scrub on: {nid_sample}")
+                self.assertEqual(clean_s, "رقمي [REDACTED_NATIONAL_ID]", f"Failed NID scrub on: {nid_sample!r}")
                 self.assertEqual(_strip_hard_secrets(f"رقمي {nid_sample}"), "رقمي [REDACTED_NATIONAL_ID]")
-            self.assertEqual(_hash_national_id("2990505 2345678"), _hash_national_id("٢٩٩٠٥٠٥٢٣٤٥٦٧٨"))
+            h_sb_a = _hash_national_id("2990505 2345678", sb)
+            h_sb_b = _hash_national_id("٢٩٩٠٥٠٥٢٣٤٥٦٧٨", sb)
+            self.assertEqual(h_sb_a, h_sb_b)
+            self.assertTrue((sb / "config" / "local_paths.json").is_file())
+            self.assertTrue(bool(json.loads((sb / "config" / "local_paths.json").read_text(encoding="utf-8")).get("privacy_salt")))
+            with tempfile.TemporaryDirectory() as td_other:
+                sb_other = pathlib.Path(td_other)
+                h_other = _hash_national_id("2990505 2345678", sb_other)
+                self.assertNotEqual(h_sb_a, h_other)
             phone_keep, _ = sanitize_public_text("رقمي 01012345678", rules={"national_id"})
             self.assertIn("01012345678", phone_keep)
 
-            likes_pii = generate_smart_reply(sb, user_id=9204, user_text="بحب انستاباي على test@example.com و 01099887766", use_llm=False)
+            likes_pii = generate_smart_reply(sb, user_id=9204, user_text="بحب انستاباي على test@example.com و 01099887766 بطاقة 2990.1011.234567 و 2990505\u200b2345678", use_llm=False)
             self.assertNotIn("test@example.com", " ".join(likes_pii["profile_summary"]["likes"]))
             self.assertNotIn("01099887766", " ".join(likes_pii["profile_summary"]["likes"]))
+            raw_masked_txt = (sb / "archive" / "profiles" / "raw" / "tg_9204.json").read_text(encoding="utf-8")
+            self.assertNotIn("2990.1011.234567", raw_masked_txt)
+            self.assertNotIn("2990505\u200b2345678", raw_masked_txt)
             self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
 
-            # 5) Spaced-letter robot & A.I. bypasses caught by persona_guard
+            # 5) Spaced/tatweel/abbreviation bypasses caught by persona_guard
             cfg_s = json.loads((sb / "config" / "settings.json").read_text(encoding="utf-8"))
-            for bad_p in ("انا ر و ب و ت المتجر", "As A.I helper", "I am a chatbot", "موديل لغوي"):
+            for bad_p in ("انا ر و ب و ت المتجر", "انا بـ وت", "As A.I helper", "I am a i bot", "I am R.O.B.O.T", "بووت", "برنامج كمبيوتر", "نظام آلي", "موديل LLM", "أنا GPT", "I am a chatbot", "موديل لغوي"):
                 self.assertFalse(evaluate_reply_persona(bad_p, settings=cfg_s)["compliant"], f"Missed persona violation: {bad_p}")
 
-            # 6) Conversation-level pagination (start_seq_after + sync_all) & merged @lid chats in sync_dual_profiles_from_db
+            # 6) Conversation-level pagination & BOTH list and dict forms of merged_lids_json
             pipe_db = sb / "state" / "pipeline.db"
             pcon = _open_pipeline_db(pipe_db)
             try:
                 init_memory_fts(pcon)
                 pcon.execute(
                     "INSERT INTO queue_chats (seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid, merged_lids_json, first_ts, last_ts, messages_count, voices_count, images_count, status, updated_at) "
-                    "VALUES (10, 'text_queue', 101, 101, '201011111111@s.whatsapp.net', '[{\"chat_row_id\": 102}]', 1000, 1010, 2, 0, 0, 'complete', '2026-12-05'), "
+                    "VALUES (10, 'text_queue', 101, 101, '201011111111@s.whatsapp.net', '{\"chat_row_ids\": [101, 102], \"merged_lids\": [\"998877@lid\"]}', 1000, 1010, 2, 0, 0, 'complete', '2026-12-05'), "
                     "(20, 'text_queue', 103, 103, '201022222222@s.whatsapp.net', '[]', 1000, 1010, 1, 0, 0, 'complete', '2026-12-05')"
                 )
                 pcon.execute(

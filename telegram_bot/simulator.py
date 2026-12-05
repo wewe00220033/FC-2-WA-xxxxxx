@@ -52,6 +52,12 @@ _UNSUPPORTED_PM_PATTERNS: tuple[tuple[str, str], ...] = (
     ("payeer", "Payeer"),
     ("wise", "Wise"),
     ("ويسترن", "Western Union"),
+    ("stc pay", "STC Pay"),
+    ("stcpay", "STC Pay"),
+    ("zelle", "Zelle"),
+    ("cashapp", "CashApp"),
+    ("revolut", "Revolut"),
+    ("كاشيو", "CashU"),
 )
 
 
@@ -334,21 +340,34 @@ _CURRENCY_PRICE_MENTION_RE = re.compile(
     r"(?:"
     r"(?<![A-Za-z0-9_.\d])\d+(?:[.,]\d+)?\s*(?:جنيه|ج\.م\.?|egp|l\.?e\.?|دولار|ريال|\$|ج(?![\w\u0621-\u064A]))"
     r"|\$\s*\d+(?:[.,]\d+)?"
-    r"|\b(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ)\s*\d{2,5}\b"
-    r"|\b(?:خصم|discount|عمولة)\s*(?:خاص\s*)?\d{1,3}(?:[.,]\d+)?\s*%"
+    r"|\b(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ?)\s*\d{2,5}\b"
     r")",
     re.IGNORECASE,
 )
 
 _DISCOUNT_PCT_RE = re.compile(
-    r"\b(?:خصم|discount|عمولة)\s*(?:خاص\s*)?(\d{1,3}(?:\.\d+)?)\s*%",
+    r"((?:\S+\s+){0,4}?(?:خصم|discount|عمولة|ضريبة|رسوم)\s*(?:خاص\s*|التحويل\s*)?(\d{1,3}(?:\.\d+)?)\s*[%٪](?:\s+\S+){0,4})",
+    re.IGNORECASE,
+)
+
+_FEE_TAX_CONTEXT_RE = re.compile(
+    r"(?:ضريب|tax|ea\b|عمول|رسوم|تحويل|فودافون|فودفون|انستاباي|تيلدا|اتصالات|اورنج|محافظ|usdt)",
+    re.IGNORECASE,
+)
+_PROMO_DISCOUNT_CONTEXT_RE = re.compile(
+    r"(?:خصم\s*خاص|هعملك\s*خصم|هديك\s*خصم|ليك\s*خصم|تخفيض|discount|اوفر)",
     re.IGNORECASE,
 )
 
 _PRICE_NUM_EXTRACT_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م\.?|egp|l\.?e\.?|دولار|ريال|\$|ج(?![\w\u0621-\u064A]))", re.I),
     re.compile(r"\$\s*(\d+(?:\.\d+)?)", re.I),
-    re.compile(r"(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ)\s*(\d{2,5})(?!\s*(?:[km]|مليون|الف|ألف|كوين|ساع|دقيق|يوم|رسا|شات|حساب|خطو|اكواد|أكواد|%|٪))\b", re.I),
+    re.compile(r"(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ?)\s*(\d{2,5})(?!\s*(?:[km]|مليون|الف|ألف|كوين|ساع|دقيق|ثاني|يوم|رسا|شات|حساب|خطو|اكواد|أكواد|%|٪))\b", re.I),
+)
+
+_STANDALONE_PRICE_NUM_RE = re.compile(
+    r"(?<![A-Za-z0-9_.\d])(\d{2,5}(?:\.\d+)?)(?!\s*(?:[kmh]|%|٪|مليون|الف|ألف|كي|ساع|دقيق|ثاني|يوم|ايام|أيام|شهر|سن[ةه]|كوين|ماتش|فوز|حساب|اكونت|أكونت|اكواد|أكواد|نقط|ovr|اوفر|رنك|رانك))\b",
+    re.I,
 )
 
 
@@ -357,7 +376,7 @@ def _collect_allowed_pricing_values(
     pricing_cfg: dict[str, Any] | None,
 ) -> tuple[set[float], set[float]]:
     allowed_vals: set[float] = set()
-    allowed_fees: set[float] = {5.0}  # Standard EA 5% market tax mention
+    allowed_fees: set[float] = set()
 
     def _add_quote_dict(qd: Any) -> None:
         if not isinstance(qd, dict):
@@ -375,16 +394,18 @@ def _collect_allowed_pricing_values(
             except (TypeError, ValueError):
                 pass
 
-    if isinstance(pricing_quote, dict) and pricing_quote.get("ok"):
+    has_active_quote = isinstance(pricing_quote, dict) and bool(pricing_quote.get("ok"))
+    q_dir = str((pricing_quote or {}).get("direction") or "") if has_active_quote else ""
+    if has_active_quote:
         _add_quote_dict(pricing_quote)
         _add_quote_dict(pricing_quote.get("buy_from_merchant"))
         _add_quote_dict(pricing_quote.get("sell_to_merchant"))
 
-    if isinstance(pricing_cfg, dict) and pricing_cfg.get("published"):
+    # Strict direction/tier binding: when a concrete buy/sell quote exists, NEVER leak other tiers or opposite direction!
+    if isinstance(pricing_cfg, dict) and pricing_cfg.get("published") and q_dir not in {"buy_from_merchant", "sell_to_merchant"}:
         rates = pricing_cfg.get("rates_per_1m") or {}
         for rk in (
             "merchant_sell_per_1m",
-            "foreign_supplier_sell_per_1m",
             "tier_small_50k_to_under_500k",
             "tier_mid_500k_to_under_1m",
             "tier_large_1m_to_50m",
@@ -395,18 +416,13 @@ def _collect_allowed_pricing_values(
                     allowed_vals.add(float(rv))
                 except (TypeError, ValueError):
                     pass
-        vip = rates.get("vip") or {}
-        if isinstance(vip, dict) and vip.get("enabled") and vip.get("price_per_1m") is not None:
-            try:
-                allowed_vals.add(float(vip["price_per_1m"]))
-            except (TypeError, ValueError):
-                pass
-        for fk, fv in (pricing_cfg.get("transfer_fees_pct") or {}).items():
-            if fk != "extraction_status" and fv is not None:
-                try:
-                    allowed_fees.add(float(fv))
-                except (TypeError, ValueError):
-                    pass
+        if q_dir != "both":
+            for fk, fv in (pricing_cfg.get("transfer_fees_pct") or {}).items():
+                if fk != "extraction_status" and fv is not None:
+                    try:
+                        allowed_fees.add(float(fv))
+                    except (TypeError, ValueError):
+                        pass
     return allowed_vals, allowed_fees
 
 
@@ -418,7 +434,7 @@ def _llm_reply_respects_pricing(
     intent: str = "",
     pricing_cfg: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
-    """Fail-closed post-LLM guardrail rejecting any hallucinated currency price, mixed bad price, or fake discount."""
+    """Fail-closed post-LLM guardrail rejecting any hallucinated currency price, mixed bad price, wrong tier/direction, or fake discount."""
     try:
         txt = (reply or "").strip()
         if not txt:
@@ -428,17 +444,22 @@ def _llm_reply_respects_pricing(
             "",
             re.sub(r"[\u200b-\u200f\ufeff]", "", txt).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")),
         )
-        has_price_mention = bool(_CURRENCY_PRICE_MENTION_RE.search(clean_txt) or _CURRENCY_PRICE_MENTION_RE.search(txt))
+        has_money_mention = bool(_CURRENCY_PRICE_MENTION_RE.search(clean_txt) or _CURRENCY_PRICE_MENTION_RE.search(txt))
+        pct_matches = list(_DISCOUNT_PCT_RE.finditer(clean_txt))
         if not pricing_published:
-            if has_price_mention:
+            if has_money_mention or pct_matches:
                 return False, "UNPUBLISHED_PRICE_INVENTION"
             return True, ""
 
-        # Reject unauthorized discount % claims across all intents
         allowed_vals, allowed_fees = _collect_allowed_pricing_values(pricing_quote, pricing_cfg)
-        for dm in _DISCOUNT_PCT_RE.finditer(clean_txt):
-            pct_val = float(dm.group(1))
-            if not any(abs(pct_val - af) <= 0.1 for af in allowed_fees):
+        for dm in pct_matches:
+            ctx_win = dm.group(1)
+            pct_val = float(dm.group(2))
+            if _PROMO_DISCOUNT_CONTEXT_RE.search(ctx_win) and not _FEE_TAX_CONTEXT_RE.search(ctx_win):
+                return False, "UNAUTHORIZED_DISCOUNT_PCT"
+            is_ea_tax = abs(pct_val - 5.0) <= 0.1 and bool(re.search(r"(?:ضريب|ea\b|tax)", ctx_win, re.I))
+            in_allowed_fees = any(abs(pct_val - af) <= 0.1 for af in allowed_fees)
+            if not (is_ea_tax or in_allowed_fees):
                 return False, "UNAUTHORIZED_DISCOUNT_PCT"
 
         quoted_nums: list[float] = []
@@ -449,10 +470,27 @@ def _llm_reply_respects_pricing(
                 except (TypeError, ValueError):
                     pass
 
-        if has_price_mention or quoted_nums:
+        if has_money_mention or intent in {"price_inquiry", "buy_coins", "sell_coins", "pricing_vip"}:
+            for sm in _STANDALONE_PRICE_NUM_RE.finditer(clean_txt):
+                prefix_win = clean_txt[max(0, sm.start() - 12) : sm.start()].lower()
+                if re.search(r"(?:ps|fc|ovr|رقم|كود|202\d)\s*$", prefix_win):
+                    continue
+                val_raw = sm.group(1)
+                if val_raw.startswith("01") and len(re.sub(r"\D+", "", val_raw)) == 11:
+                    continue
+                try:
+                    val_f = float(val_raw)
+                    if not (10.0 <= val_f <= 99999.0):
+                        continue
+                    # Ignore transaction/coin/game rank/minute noise without money/price context unless reply mentions money or high-value numbers >= 200
+                    if has_money_mention or val_f >= 100.0:
+                        quoted_nums.append(val_f)
+                except (TypeError, ValueError):
+                    pass
+
+        if has_money_mention or quoted_nums:
             if not allowed_vals or not quoted_nums:
                 return False, "UNVERIFIED_PRICE_MENTION"
-            # ALL extracted monetary prices in the reply must match grounded owner/calculated values
             if not all(any(abs(qv - av) <= 1.0 for av in allowed_vals) for qv in quoted_nums):
                 return False, "CONTRADICTED_GROUNDED_PRICE"
         return True, ""
@@ -684,17 +722,27 @@ def generate_smart_reply(
         from engines.bot_brain_builder import BASE_SCENARIOS
         scenarios = BASE_SCENARIOS
     matched_sc = _match_playbook_scenario(norm_u, scenarios, glossary=glossary)
+    curr_active_u = _NEGATED_BUY_SELL_RE.sub(" ", norm_u)
+    has_curr_buy_verb = any(_normalize_ar(k) in curr_active_u for k in _BUY_STRONG_KW)
+    has_curr_sell_verb = any(_normalize_ar(k) in curr_active_u for k in _SELL_STRONG_KW) or bool(_SELL_COINS_CONTEXT_RE.search(curr_active_u))
     is_slot_followup = bool(
         curr_slots
-        and not any(q in norm_u for q in ("الفرق", "متاح", "ايه هي", "ما هي", "وسايل الدفع", "بتاخد وقت"))
-        and (matched_sc is None or matched_sc.get("intent") in {"payment_methods", "transfer_speed"})
+        and not has_curr_buy_verb
+        and not has_curr_sell_verb
+        and not any(q in norm_u for q in ("الفرق", "متاح", "ايه هي", "ما هي", "وسايل الدفع", "بتاخد وقت", "سنايب", "اكونت", "حساب", "كارت", "فوت", "بان"))
+        and (matched_sc is None or matched_sc.get("intent") in {"payment_methods", "transfer_speed", "buy_coins", "sell_coins", "price_inquiry"})
     )
     if is_slot_followup:
+        inherited_sc = None
         for prev_u in reversed(user_msgs[:-1]):
             prev_sc = _match_playbook_scenario(_normalize_ar(prev_u), scenarios, glossary=glossary)
-            if prev_sc and prev_sc.get("intent") in {"sell_coins", "buy_coins", "price_inquiry", "accounts_sharing"}:
-                matched_sc = prev_sc
+            if prev_sc and prev_sc.get("intent") in {"sell_coins", "buy_coins", "accounts_sharing"}:
+                inherited_sc = prev_sc
                 break
+            if inherited_sc is None and prev_sc and prev_sc.get("intent") == "price_inquiry":
+                inherited_sc = prev_sc
+        if inherited_sc is not None:
+            matched_sc = inherited_sc
 
     # Search live FTS5 memories for grounding
     fts_hits: list[dict[str, Any]] = []
@@ -803,7 +851,7 @@ def generate_smart_reply(
     persona_eval: dict[str, Any] = {"compliant": True, "score": 1.0, "violations": []}
     p_cfg = persona_config(settings)
 
-    if use_llm:
+    if use_llm and not (slots.get("unsupported_payment_method") and not slots.get("payment_method")):
         try:
             from engines.vision_router import VisionRouter
 
