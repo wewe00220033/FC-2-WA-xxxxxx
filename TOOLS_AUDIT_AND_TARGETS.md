@@ -157,8 +157,8 @@
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `39` | **آخر تحديث للكتالوج:** `2026-12-05T01:32:19+02:00`
-- **التوزيع حسب الحالة:** `adopted=13` | `partial=5` | `target=14` | `deferred=3` | `benchmark=4`
+- **إجمالي الأدوات المسجلة:** `41` | **آخر تحديث للكتالوج:** `2026-12-05T02:05:55+02:00`
+- **التوزيع حسب الحالة:** `adopted=13` | `partial=5` | `target=16` | `deferred=3` | `benchmark=4`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki

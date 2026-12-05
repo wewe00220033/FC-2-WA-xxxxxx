@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-05T01:32:19+02:00",
+  "updated_at": "2026-12-05T02:05:55+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -1266,6 +1266,74 @@
           "url": "https://docs.github.com/en/repositories/working-with-files/managing-large-files",
           "source": "GitHub Docs",
           "note": "سياسة حدود GitHub الفعلية (تحذير 50MB ومنع 100MB)"
+        }
+      ]
+    },
+    {
+      "tool_id": "splink-entity-resolution",
+      "name": "Splink (Probabilistic Entity Resolution)",
+      "category": "ربط الهويات وكشف التلاعب العابر للأرقام",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / UK Ministry of Justice",
+      "url": "https://github.com/moj-analytical-services/splink",
+      "role_in_project": "ربط الأرقام المتعددة والإيميلات واليوزرات والأصدقاء بحساب العميل الأصلي لكشف التلاعب أو الانتماء لجروب المقاطعة.",
+      "adopt_or_replicate": "اعتماد منطق ربط السجلات الاحتمالي والمطابقة الحتمية على DuckDB/SQLite لبناء ملف 2 القابل للمقارنة بدون لمس ملف 1 الخام.",
+      "risk_note": "يتطلب مطابقة حتمية أولاً على أرقام الهاتف والـ ID قبل الاعتماد على درجات التشابه النصي.",
+      "updated_at": "2026-12-05T02:05:55+02:00",
+      "last_reviewed_at": "2026-12-05T02:05:55+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "دمج قواعد مطابقة الأرقام المتبدلة وإحالات الأصدقاء في محرك CRM"
+      ],
+      "similar_tools": [
+        "graphiti",
+        "mem0"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/moj-analytical-services/splink",
+          "source": "GitHub",
+          "note": "مستودع Splink الرسمي لربط الهويات"
+        },
+        {
+          "url": "https://moj-analytical-services.github.io/splink/",
+          "source": "Official Docs",
+          "note": "توثيق Splink وأداء DuckDB"
+        }
+      ]
+    },
+    {
+      "tool_id": "zstd-jsonl-sharding",
+      "name": "Zstandard (.jsonl.zst) Compact Archiving",
+      "category": "ضغط وأرشفة المحادثات الضخمة بأقل مساحة على GitHub",
+      "pricing_model": "مفتوح المصدر (BSD)",
+      "source_platform": "GitHub / Meta Zstd & python-zstandard",
+      "url": "https://github.com/indygreg/python-zstandard",
+      "role_in_project": "ضغط الـ 17,477 محادثة والـ 5,229 شات نصي بشرائح .jsonl.zst أو Parquet بأقل حجم ممكن تحت سقف GitHub (50MB warning / 100MB block).",
+      "adopt_or_replicate": "توليد شرائح JSONL مضغوطة بـ Zstd (<= 25MB للشريحة) كبديل أرخص وأسرع من الملفات الفردية أو Git LFS.",
+      "risk_note": "المحتوى المضغوط ثنائي يحتاج فحص sanitize قبل الضغط وإما فهرس FTS5 محلي للاستعلام الفوري.",
+      "updated_at": "2026-12-05T02:05:55+02:00",
+      "last_reviewed_at": "2026-12-05T02:05:55+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "مقارنة حجم 17,477 محادثة بصيغة .jsonl.zst مقابل Parquet المقسّم"
+      ],
+      "similar_tools": [
+        "git-lfs-sharding",
+        "whatsapp-chat-exporter"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/indygreg/python-zstandard",
+          "source": "GitHub",
+          "note": "مكتبة python-zstandard للضغط المتدفق"
+        },
+        {
+          "url": "https://facebook.github.io/zstd/",
+          "source": "Official Docs",
+          "note": "موقع Zstandard الرسمي لمعيار الضغط السريع"
         }
       ]
     }
