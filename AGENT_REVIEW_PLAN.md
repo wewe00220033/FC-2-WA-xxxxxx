@@ -13,7 +13,8 @@
    - تشغيل `unittest` + `verify --public-repo` (`0` أخطاء، صفر أسرار/مفاتيح/أسعار حساسة).
    - التأكد إن ملف [CONVERSATION_QA.md](CONVERSATION_QA.md) ("رايح جاي") محدث وبعض عينات `archive/transcripts/*.md` مرفوعة للمراجعة.
 2. **خطوة 2 — إرسال برومبت المراجعة للوكلاء الخارجيين:**
-   - انسخ **البرومبت رقم #4** من [PROMPTS_PACK.md](PROMPTS_PACK.md) وابعته للوكلاء مع رابط الريبو العام:
+   - للمراجعة المزدوجة الحالية (**فحص `DEC-026` على `9ae0221` + مراجعة خطة وتاسكات `DEC-027_PROPOSED_PLAN.md` المجمدة التنفيذ**): انسخ البرومبت المحدّث من [zizo/DEC027_AUDIT_PROMPT.md](zizo/DEC027_AUDIT_PROMPT.md) مع [DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md).
+   - أو استخدم البرومبتات الموضوعية (#1..#7) من [PROMPTS_PACK.md](PROMPTS_PACK.md) وابعتهم للوكلاء مع رابط الريبو العام:
      `https://github.com/wewe00220033/FC-2-WA-xxxxxx`
 3. **خطوة 3 — استقبال التقرير وتصنيف الملاحظات (صح / غلط / تحسين):**
    - كل وكيل هيطلع تقرير من 4 أقسام:

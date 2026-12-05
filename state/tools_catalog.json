@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-05T09:19:09+02:00",
+  "updated_at": "2026-12-05T11:36:00+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -1843,6 +1843,108 @@
           "url": "https://pypi.org/project/pytest-rerunfailures/",
           "source": "PyPI",
           "note": "صفحة الحزمة والإصدارات"
+        }
+      ]
+    },
+    {
+      "tool_id": "lightrag",
+      "name": "LightRAG Graph-Enhanced RAG",
+      "category": "بحث معرفي هجين بالعلاقات أقوى من الـ RAG السطحي العادي",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub",
+      "url": "https://github.com/HKUDS/LightRAG",
+      "role_in_project": "مقترح لـ DEC-027 لبناء طبقة علاقات ثنائية المستوى (كيانات + روابط زمنية) فوق FTS5 وsqlite-vec.",
+      "adopt_or_replicate": "استلهام/استخدام استخراج الكيانات والعلاقات لربط الأسعار والألقاب والتجار والمقاطعة تلقائياً.",
+      "risk_note": "مجمّد التنفيذ في DEC-027 — لا يُثبت ولا يُشغّل قبل إتمام طابور backfill_organizer ومراجعة الوكلاء لتكلفة التوكنات.",
+      "updated_at": "2026-12-05T11:36:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:36:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: المرحلة C (T27-08) بعد إغلاق طابور الشاتات واعتماد DEC-027"
+      ],
+      "similar_tools": [
+        "graphiti",
+        "cognee",
+        "sqlite-vec"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/HKUDS/LightRAG",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لـ HKUDS/LightRAG"
+        },
+        {
+          "url": "https://hkuds.github.io/LightRAG/",
+          "source": "Docs",
+          "note": "التوثيق الرسمي للبحث ثنائي المستوى"
+        }
+      ]
+    },
+    {
+      "tool_id": "salesgpt",
+      "name": "SalesGPT Stage-Aware Closing Pattern",
+      "category": "آلة حالات إغلاق الصفقة من البداية للنهاية (من طقطق لسلام عليكم)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub",
+      "url": "https://github.com/filip-michalsky/SalesGPT",
+      "role_in_project": "مرجع معماري في خطة DEC-027 (T27-04..T27-06) لتقسيم المحادثة لمراحل الترحيب والتأهيل والتسعير والتفاوض وقفل الصفقة.",
+      "adopt_or_replicate": "بناء آلة حالات بايثون خفيفة مستلهمة منه ومن LangGraph مربوطة بـ Stop-Guard وروح #سنيورة_شهد.",
+      "risk_note": "مرفوض ربط LangChain الثقيل أو إعطاء صلاحية خصم غير محمي — مجمّد لحين مراجعة خطة DEC-027.",
+      "updated_at": "2026-12-05T11:36:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:36:00+02:00",
+      "status": "benchmark",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: المرحلة B من DEC-027 بعد اعتماد الوكلاء والمالك"
+      ],
+      "similar_tools": [
+        "langgraph-hitl"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/filip-michalsky/SalesGPT",
+          "source": "GitHub",
+          "note": "مستودع SalesGPT الرسمي لإدارة مراحل البيع"
+        },
+        {
+          "url": "https://github.com/langchain-ai/langgraph",
+          "source": "GitHub",
+          "note": "إطار LangGraph التكميلي للحالات والـ HITL"
+        }
+      ]
+    },
+    {
+      "tool_id": "dspy",
+      "name": "DSPy Self-Optimizing Prompt & Signatures",
+      "category": "تدريب ذاتي وتحسين آلي للبرومبت من تجارب المحاكاة رايح جاي",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "role_in_project": "مقترح لـ DEC-027 (T27-10) لتحويل قوالب المبيعات والاعتراضات إلى موديولات تتحسن بالقياس فوق محرك Self-Play.",
+      "adopt_or_replicate": "تحسين مقترحات الردود بالقياس على إتمام الصفقة ودقة pricing_calculator قبل عرضها على بوابة المالك HITL.",
+      "risk_note": "مجمّد لحين اعتماد آلية المراجعة الذاتية ARB-Q3 وبموافقة بشرية قبل ترقية أي قالب حي.",
+      "updated_at": "2026-12-05T11:36:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:36:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: المرحلة D (T27-10) من خطة DEC-027 بعد مراجعة الوكلاء"
+      ],
+      "similar_tools": [
+        "instructor-guardrails",
+        "promptfoo"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/stanfordnlp/dspy",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لـ stanfordnlp/dspy"
+        },
+        {
+          "url": "https://dspy.ai/",
+          "source": "Official Docs",
+          "note": "توثيق التوقيعات والمحسنات"
         }
       ]
     }
