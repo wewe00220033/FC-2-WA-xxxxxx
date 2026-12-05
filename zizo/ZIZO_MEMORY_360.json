@@ -77,7 +77,13 @@
       "image_processing": "cloud_offload (22,388 images / 2,005.59 MB -> 3 GitHub buckets + remote hosted vision reader writing analysis back to GitHub)",
       "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true) until self-training reaches 100% zero errors -> Private later",
       "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
-      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (41 tools)"
+      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (41 tools)",
+      "evidence_audit_and_aliases": {
+        "focus_dump": "zizo/CONVERSATION__________QA.md (628 lines, ~114KB)",
+        "domain_aliases": ["جروب المقطعه / المقاطعة", "شهد السنيورا / السنيورا شهد", "خالد (Owner/HITL)", "شلبي (ChatGPT_Shelby)", "الدوق (ChatGPT_Doko)", "بطة"],
+        "testing_modes": ["telegram_live_bot", "terminal_cli_ask_brain"],
+        "verification_mandate": "Evidence-only verification and full-codebase anti-regression check on every claim"
+      }
     }
   }
 }

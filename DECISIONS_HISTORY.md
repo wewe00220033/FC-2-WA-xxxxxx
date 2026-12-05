@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **23** | آخر تحديث: `2026-12-05T06:28:06+02:00`
+> عدد القرارات: **24** | آخر تحديث: `2026-12-05T06:53:17+02:00`
 
 ---
 
@@ -193,6 +193,11 @@
   - Create zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md and zizo/ZIZO_MEMORY_360.json capturing 100% of Zizo's spoken clauses (implemented + open future items)
   - Add 10 captured micro-details to OPEN_BACKLOG_360.md and Dossiers 01 & 04 (supplier daily pitch, Google Sheet/OCR price input, screenshot 6-code intake, all 6 coin-loss causes, likes/dislikes)
   - Add likes/dislikes fields to Smart Profile store + simulator and add update_vip_members (/vip_add, /vip_remove, vip-members CLI)
+- **`DEC-024` — ربط CONVERSATION__________QA.md وتحديث بوابة الوكلاء والبرومبت بالدليل ومنع الارتداد** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
+  - ربط ملف المالك المركّز zizo/CONVERSATION__________QA.md (~114 KB / 628 سطراً) في صدارة بوابة zizo/CONVERSATION_QA.md ووثيقة المتطلبات وZIZO_MEMORY_360.json
+  - إضافة الجزء 12/12 (zizo/qa_parts/part_12_turns_55_55.md) وتوثيق الجولة #55 حرفياً في CONVERSATION_QA.md
+  - حفظ قالب evidence-audit-anti-regression-prompt وقاعدة الفحص بالدليل ومنع الارتداد في /prompt-cowboy
+  - التحقق الكامل بالدليل على الكومِت والرفع على main قبل إرسال المراجعة للوكلاء
 
 ---
 
@@ -589,5 +594,18 @@
     - Create zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md and zizo/ZIZO_MEMORY_360.json capturing 100% of Zizo's spoken clauses (implemented + open future items)
     - Add 10 captured micro-details to OPEN_BACKLOG_360.md and Dossiers 01 & 04 (supplier daily pitch, Google Sheet/OCR price input, screenshot 6-code intake, all 6 coin-loss causes, likes/dislikes)
     - Add likes/dislikes fields to Smart Profile store + simulator and add update_vip_members (/vip_add, /vip_remove, vip-members CLI)
+
+---
+
+### `DEC-024` — ربط CONVERSATION__________QA.md وتحديث بوابة الوكلاء والبرومبت بالدليل ومنع الارتداد
+
+- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T06:53:17+02:00` (`created`)
+  - السبب/التوضيح: تلبية طلب المالك لحفظ قالب البرومبت وتحديث البوابة ورفع كافة المستجدات إلى GitHub قبل إرسال الوكلاء
+  - ➕ تمت إضافة: ربط ملف المالك المركّز zizo/CONVERSATION__________QA.md (~114 KB / 628 سطراً) في صدارة بوابة zizo/CONVERSATION_QA.md ووثيقة المتطلبات وZIZO_MEMORY_360.json, إضافة الجزء 12/12 (zizo/qa_parts/part_12_turns_55_55.md) وتوثيق الجولة #55 حرفياً في CONVERSATION_QA.md, حفظ قالب evidence-audit-anti-regression-prompt وقاعدة الفحص بالدليل ومنع الارتداد في /prompt-cowboy, التحقق الكامل بالدليل على الكومِت والرفع على main قبل إرسال المراجعة للوكلاء
+  - البنود المعتمدة في `v1`:
+    - ربط ملف المالك المركّز zizo/CONVERSATION__________QA.md (~114 KB / 628 سطراً) في صدارة بوابة zizo/CONVERSATION_QA.md ووثيقة المتطلبات وZIZO_MEMORY_360.json
+    - إضافة الجزء 12/12 (zizo/qa_parts/part_12_turns_55_55.md) وتوثيق الجولة #55 حرفياً في CONVERSATION_QA.md
+    - حفظ قالب evidence-audit-anti-regression-prompt وقاعدة الفحص بالدليل ومنع الارتداد في /prompt-cowboy
+    - التحقق الكامل بالدليل على الكومِت والرفع على main قبل إرسال المراجعة للوكلاء
 
 ---
