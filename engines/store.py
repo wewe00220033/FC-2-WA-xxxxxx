@@ -9,6 +9,7 @@ import os
 import pathlib
 import re
 import tempfile
+import time
 from typing import Any
 
 _CAIRO_TZ = _dt.timezone(_dt.timedelta(hours=2))
@@ -60,7 +61,14 @@ def atomic_write_text(path: pathlib.Path, content: str) -> None:
             fh.write(normalized)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp_path, path)
+        for attempt in range(6):
+            try:
+                os.replace(tmp_path, path)
+                break
+            except PermissionError:
+                if attempt >= 5:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
     finally:
         if tmp_path.exists():
             tmp_path.unlink(missing_ok=True)

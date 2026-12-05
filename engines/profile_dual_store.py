@@ -15,8 +15,13 @@ from guards.public_repo_sanitizer import sanitize_public_text
 
 _SAFE_IDENTITY_RULES = frozenset({"citation_tag", "national_id", "token"})
 
-_NID_RE = re.compile(r"(?<!\d)[23]\d{13}(?!\d)")
+_DIGIT_TRANS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_NID_RE = re.compile(r"(?<!\d)[23](?:\d{13}|\d{2}[-\s]\d{4}[-\s]\d{7})(?!\d)")
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+?2?01[0125]\d{8}|\d{10,13})(?!\d)")
+
+
+def _normalize_digits(text: str) -> str:
+    return (text or "").translate(_DIGIT_TRANS)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _BOYCOTT_RE = re.compile(r"(?:مقاطع[ةه]|قاطع|بتوع\s*المقاطع|ضد\s*التجار|تشويه|افترا|حزب)", re.I)
 _MANIPULATION_RE = re.compile(r"(?:صاحبي|صحبي|اخويا|رقمي\s+التاني|رقم\s+تاني|محفظتي\s+التانية|معايا\s+حساب|مسح|اتصفر)", re.I)
@@ -52,7 +57,7 @@ def _strip_hard_secrets(text: str) -> str:
 
 def _hash_national_id(nid: str, root: str | pathlib.Path | None = None) -> str:
     """Return a non-reversible deterministic SHA-256 fingerprint for a 14-digit National ID."""
-    clean_nid = re.sub(r"\D+", "", nid or "")
+    clean_nid = re.sub(r"\D+", "", _normalize_digits(nid))
     salt = ""
     if root is not None:
         try:
@@ -202,7 +207,7 @@ def _extract_profile_features(
     root: str | pathlib.Path | None = None,
 ) -> dict[str, Any]:
     joined_raw = "\n".join(raw_texts + nicknames)
-    nid_hashes = sorted({_hash_national_id(nid, root) for nid in _NID_RE.findall(joined_raw)})
+    nid_hashes = sorted({_hash_national_id(nid, root) for nid in _NID_RE.findall(_normalize_digits(joined_raw))})
     # Scrub 14-digit National IDs & live tokens BEFORE phone/email regex matching so NID digits never leak as phones
     joined = _strip_hard_secrets(joined_raw)
     lower_j = joined.lower()
@@ -287,6 +292,14 @@ def upsert_smart_profile(
     if updates.get("add_note"):
         notes = [*notes, {"timestamp": now_iso(), "note": _strip_hard_secrets(str(updates["add_note"]))}][-30:]
 
+    def _clean_list(items: Any) -> list[str]:
+        out_l: list[str] = []
+        for x in items or []:
+            sx = _strip_hard_secrets(str(x or "").strip())
+            if sx and sx not in out_l:
+                out_l.append(sx)
+        return sorted(out_l)
+
     merged: dict[str, Any] = {
         "schema_version": "1.0",
         "file_role": "mutable_smart_profile_file_2",
@@ -296,8 +309,8 @@ def upsert_smart_profile(
         "created_at": existing.get("created_at") or now_iso(),
         "updated_at": now_iso(),
         "chat_row_id": int(updates.get("chat_row_id", existing.get("chat_row_id", 0))),
-        "canonical_jid": str(updates.get("canonical_jid", existing.get("canonical_jid", ""))),
-        "whatsapp_nicknames": sorted({*(existing.get("whatsapp_nicknames") or []), *(updates.get("whatsapp_nicknames") or [])}),
+        "canonical_jid": _strip_hard_secrets(str(updates.get("canonical_jid", existing.get("canonical_jid", "")))),
+        "whatsapp_nicknames": _clean_list([*(existing.get("whatsapp_nicknames") or []), *(updates.get("whatsapp_nicknames") or [])]),
         "role_classification": str(
             updates.get("role_classification")
             if (overwrite_editable or not existing.get("role_classification") or existing.get("role_classification") == "general")
@@ -305,17 +318,17 @@ def upsert_smart_profile(
         ),
         "platforms": sorted({*(existing.get("platforms") or []), *(updates.get("platforms") or [])}),
         "payment_methods": sorted({*(existing.get("payment_methods") or []), *(updates.get("payment_methods") or [])}),
-        "governorate": str(updates.get("governorate") or existing.get("governorate") or ""),
+        "governorate": _strip_hard_secrets(str(updates.get("governorate") or existing.get("governorate") or "")),
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
         "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
         "national_id_hashes": sorted({*(existing.get("national_id_hashes") or []), *(updates.get("national_id_hashes") or [])}),
-        "preferences": sorted({*(existing.get("preferences") or []), *(updates.get("preferences") or [])}),
-        "likes": sorted({*(existing.get("likes") or []), *(updates.get("likes") or [])}),
-        "dislikes": sorted({*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])}),
+        "preferences": _clean_list([*(existing.get("preferences") or []), *(updates.get("preferences") or [])]),
+        "likes": _clean_list([*(existing.get("likes") or []), *(updates.get("likes") or [])]),
+        "dislikes": _clean_list([*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])]),
         "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
         "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
         "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
-        "summary_ar": str(updates.get("summary_ar") or existing.get("summary_ar") or ""),
+        "summary_ar": _strip_hard_secrets(str(updates.get("summary_ar") or existing.get("summary_ar") or "")),
         "editable_notes": notes,
     }
     atomic_write_json(j_path, merged)
@@ -551,7 +564,7 @@ def investigate_identity_claim(
     idx = read_json(idx_path, default=None) or rebuild_identity_index(root_path)
 
     raw_query_text = " ".join(x for x in (phone, email, username, text_claim) if x).strip()
-    candidate_nid_hashes = {_hash_national_id(nid, root_path) for nid in _NID_RE.findall(raw_query_text)}
+    candidate_nid_hashes = {_hash_national_id(nid, root_path) for nid in _NID_RE.findall(_normalize_digits(raw_query_text))}
     query_text = _strip_hard_secrets(raw_query_text)
     candidate_phones = {_normalize_phone(p) for p in ([_strip_hard_secrets(phone)] + _PHONE_RE.findall(query_text)) if _normalize_phone(p)}
     candidate_emails = {e.lower() for e in ([email] + _EMAIL_RE.findall(query_text)) if e and "@" in e}
@@ -703,8 +716,15 @@ def sync_dual_profiles_from_db(
     updated_smart = 0
     synced_keys: list[str] = []
 
+    max_entity_bytes = int((settings.get("guards") or {}).get("max_entity_file_bytes", 5242880) or 5242880)
+    page_batch = 2000
+
     try:
-        where_ai = "WHERE m.ai_organized_json LIKE '%\"status\"%\"done\"%'" if only_ai_done else ""
+        where_ai = (
+            "WHERE json_valid(m.ai_organized_json) AND COALESCE(json_extract(m.ai_organized_json, '$.status'), '') = 'done'"
+            if only_ai_done
+            else ""
+        )
         rows = p_con.execute(
             f"""
             SELECT m.seq_num, m.chat_row_id, m.canonical_jid, m.raw_count, m.summary_text, m.ai_organized_json
@@ -730,6 +750,7 @@ def sync_dual_profiles_from_db(
             raw_msgs: list[dict[str, Any]] = []
             nicknames: list[str] = []
             total_db_msgs = 0
+            truncated_by_size = False
             if m_con is not None:
                 try:
                     cnt_row = m_con.execute(
@@ -737,15 +758,31 @@ def sync_dual_profiles_from_db(
                         (cid,),
                     ).fetchone()
                     total_db_msgs = int(cnt_row[0]) if cnt_row else 0
-                    m_rows = m_con.execute(
-                        "SELECT _id, from_me, timestamp, text_data FROM message WHERE chat_row_id = ? ORDER BY timestamp ASC, _id ASC LIMIT 400",
-                        (cid,),
-                    ).fetchall()
-                    raw_msgs = [
-                        {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
-                        for mr in m_rows
-                        if mr[3]
-                    ]
+                    last_id = -1
+                    acc_bytes = 0
+                    size_budget = max(262144, max_entity_bytes - 65536)
+                    while True:
+                        m_rows = m_con.execute(
+                            "SELECT _id, from_me, timestamp, text_data FROM message "
+                            "WHERE chat_row_id = ? AND _id > ? ORDER BY _id ASC LIMIT ?",
+                            (cid, last_id, page_batch),
+                        ).fetchall()
+                        if not m_rows:
+                            break
+                        for mr in m_rows:
+                            last_id = max(last_id, int(mr[0]))
+                            if not mr[3]:
+                                continue
+                            msg_obj = {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
+                            est_b = len(msg_obj["text_data"].encode("utf-8")) + 96
+                            if acc_bytes + est_b > size_budget and raw_msgs:
+                                truncated_by_size = True
+                                break
+                            raw_msgs.append(msg_obj)
+                            acc_bytes += est_b
+                        if truncated_by_size or len(m_rows) < page_batch:
+                            break
+                    raw_msgs.sort(key=lambda it: (int(it.get("timestamp", 0)), int(it.get("msg_id", 0))))
                     subj_row = m_con.execute("SELECT subject FROM chat WHERE _id = ?", (cid,)).fetchone()
                     if subj_row and subj_row[0]:
                         nicknames.append(str(subj_row[0]))
@@ -764,7 +801,7 @@ def sync_dual_profiles_from_db(
                     "seq_num": int(r["seq_num"]),
                     "raw_count": int(r["raw_count"] or 0),
                     "total_messages_in_db": total_db_msgs or len(raw_msgs),
-                    "truncated": total_db_msgs > 400,
+                    "truncated_by_file_cap": truncated_by_size,
                 },
             )
             if raw_res.get("action") == "created":

@@ -17,7 +17,7 @@ from engines.chat_organizer import build_chat_digest, organize_chat_with_provide
 from engines.memory_compactor import compact_chat_messages, init_memory_fts, upsert_chat_memory
 from engines.net_meter import get_network_usage_summary
 from engines.pipeline_orchestrator import _export_chat_transcript_md
-from engines.store import atomic_write_json, load_settings, now_iso, resolve_cfg_path
+from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
 
 
 def _fallback_from_summary(
@@ -203,7 +203,8 @@ def _query_pending_organizer_rows(
           AND (
               m.ai_organized_json IS NULL
               OR m.ai_organized_json = ''
-              OR m.ai_organized_json NOT LIKE '%"status"%"done"%'
+              OR NOT json_valid(m.ai_organized_json)
+              OR COALESCE(json_extract(m.ai_organized_json, '$.status'), '') != 'done'
           )
         ORDER BY CASE WHEN q.queue_name = 'media_queue' THEN 0 ELSE 1 END ASC,
                  q.priority_tier ASC,
@@ -238,7 +239,13 @@ def count_remaining_organizable_chats(
             """
             SELECT q.queue_name, q.status,
                    COUNT(*) AS tot,
-                   SUM(CASE WHEN m.ai_organized_json LIKE '%"status"%"done"%' THEN 1 ELSE 0 END) AS done_cnt
+                   SUM(
+                       CASE
+                           WHEN json_valid(m.ai_organized_json)
+                            AND COALESCE(json_extract(m.ai_organized_json, '$.status'), '') = 'done'
+                           THEN 1 ELSE 0
+                       END
+                   ) AS done_cnt
             FROM queue_chats q
             LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
             WHERE (
@@ -270,7 +277,12 @@ def _prepare_chat_bundle(
 ) -> dict[str, Any]:
     seq_num = int(row["seq_num"])
     cid = int(row["chat_row_id"])
-    meta = json.loads(str(row["merged_lids_json"] or "{}"))
+    try:
+        meta = json.loads(str(row["merged_lids_json"] or "{}"))
+    except Exception:
+        meta = {}
+    if not isinstance(meta, dict):
+        meta = {}
     all_cids = [int(x) for x in (meta.get("chat_row_ids") or [cid])]
 
     media_rows = con.execute(
@@ -376,12 +388,15 @@ def _execute_bundles_parallel(
     skip_write_on_local_fallback: bool,
     on_item_done: Callable[[dict[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Distribute prepared chats concurrently across dedicated per-provider lanes (Doko || Shelby)."""
-    work_q: queue.Queue[dict[str, Any]] = queue.Queue()
-    for b in bundles:
-        work_q.put(b)
+    """Distribute prepared chats deterministically Round-Robin across Doko || Shelby with safe cross-lane failover."""
+    lane_list = [p for p in providers if p in {"doko", "shelby"}] or ["doko", "shelby"]
+    lane_queues: dict[str, queue.Queue[dict[str, Any]]] = {p: queue.Queue() for p in lane_list}
+    for idx, b in enumerate(bundles):
+        lane_queues[lane_list[idx % len(lane_list)]].put(b)
+
     db_lock = threading.Lock()
     state_lock = threading.Lock()
+    state_cond = threading.Condition(state_lock)
     in_flight = [0]
     results_by_seq: dict[int, dict[str, Any]] = {}
     requeued: set[int] = set()
@@ -390,42 +405,26 @@ def _execute_bundles_parallel(
 
     def _acquire_bundle(lane_prov: str) -> dict[str, Any] | None:
         while not stop_event.is_set():
-            with state_lock:
-                picked: dict[str, Any] | None = None
-                deferred_same_prov: list[dict[str, Any]] = []
-                while True:
-                    try:
-                        cand = work_q.get_nowait()
-                    except queue.Empty:
-                        break
-                    if lane_prov in failed_by.get(int(cand["seq_num"]), set()):
-                        deferred_same_prov.append(cand)
-                        continue
-                    picked = cand
-                    break
-                for d_item in deferred_same_prov:
-                    work_q.put(d_item)
-                if picked is None and deferred_same_prov and len(providers) <= 1:
-                    picked = work_q.get_nowait()
-                if picked is not None:
+            with state_cond:
+                try:
+                    picked = lane_queues[lane_prov].get_nowait()
                     in_flight[0] += 1
                     return picked
-                if in_flight[0] == 0:
-                    try:
-                        picked = work_q.get_nowait()
-                        in_flight[0] += 1
-                        return picked
-                    except queue.Empty:
-                        return None
-            time.sleep(0.15)
+                except queue.Empty:
+                    pass
+
+                any_other_pending = any(not lane_queues[op].empty() for op in lane_list if op != lane_prov)
+                if in_flight[0] == 0 and not any_other_pending:
+                    return None
+                state_cond.wait(timeout=0.15)
         return None
 
-    def _release_bundle(reput: dict[str, Any] | None = None) -> None:
-        with state_lock:
-            if reput is not None:
-                work_q.put(reput)
+    def _finish_bundle(reput_lane: str | None = None, reput_bundle: dict[str, Any] | None = None) -> None:
+        with state_cond:
+            if reput_lane is not None and reput_bundle is not None:
+                lane_queues[reput_lane].put(reput_bundle)
             in_flight[0] = max(0, in_flight[0] - 1)
-            work_q.task_done()
+            state_cond.notify_all()
 
     def _lane_worker(lane_prov: str) -> None:
         while not stop_event.is_set():
@@ -438,13 +437,14 @@ def _execute_bundles_parallel(
             health = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
             cool_rem = int((health.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
             if cool_rem > 0:
-                other_ready = any(
-                    int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
-                    for op in providers
+                other_ready = [
+                    op for op in lane_list
                     if op != lane_prov
-                )
+                    and int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
+                    and op not in failed_by.get(seq_num, set())
+                ]
                 if other_ready:
-                    _release_bundle(reput=bundle)
+                    _finish_bundle(reput_lane=other_ready[0], reput_bundle=bundle)
                     stop_event.wait(min(float(cool_rem), 8.0))
                     continue
 
@@ -469,8 +469,9 @@ def _execute_bundles_parallel(
                     already_retried = seq_num in requeued
                     if not already_retried:
                         requeued.add(seq_num)
-                if not already_retried and len(providers) > 1:
-                    _release_bundle(reput=bundle)
+                alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
+                if not already_retried and alt_lanes:
+                    _finish_bundle(reput_lane=alt_lanes[0], reput_bundle=bundle)
                     continue
 
                 if skip_write_on_local_fallback:
@@ -493,7 +494,7 @@ def _execute_bundles_parallel(
                         results_by_seq[seq_num] = item_res
                     if on_item_done:
                         on_item_done(item_res)
-                    _release_bundle()
+                    _finish_bundle()
                     continue
 
             with db_lock:
@@ -509,9 +510,8 @@ def _execute_bundles_parallel(
                 results_by_seq[seq_num] = item_res
             if on_item_done:
                 on_item_done(item_res)
-            _release_bundle()
+            _finish_bundle()
 
-    lane_list = [p for p in providers if p in {"doko", "shelby"}] or ["doko", "shelby"]
     with ThreadPoolExecutor(max_workers=len(lane_list)) as pool:
         futs = [pool.submit(_lane_worker, p) for p in lane_list]
         for f in futs:
@@ -564,6 +564,11 @@ def backfill_completed_chats(
     src_con: sqlite3.Connection | None = None
     if src_db.is_file():
         src_con = sqlite3.connect(f"file:{src_db.as_posix()}?mode=ro", uri=True)
+        try:
+            src_con.execute("PRAGMA temp_store=MEMORY;")
+            src_con.execute("PRAGMA mmap_size=268435456;")
+        except sqlite3.Error:
+            pass
 
     try:
         if apply:
@@ -740,6 +745,35 @@ def _write_organizer_status(
     atomic_write_json(root_path / "state" / "organizer_status.json", payload)
 
 
+def _notify_owner_long_stall(root_path: pathlib.Path, message: str) -> bool:
+    """Send a single filtered Telegram warning only on prolonged worker stalls (>= stall_alert_sec)."""
+    try:
+        import urllib.request
+
+        settings = load_settings(root_path)
+        wd_cfg = settings.get("organizer_watchdog", {})
+        if not bool(wd_cfg.get("telegram_alert_on_long_stall", True)):
+            return False
+        lp_path = resolve_cfg_path(root_path, settings, "local_paths_json")
+        lp = read_json(lp_path, default={}) if lp_path.is_file() else {}
+        tg_cfg = lp.get("telegram_bot", {}) if isinstance(lp, dict) else {}
+        token = str(tg_cfg.get("token") or "").strip()
+        chat_id = int(tg_cfg.get("allowed_chat_id", 0) or 0)
+        if not token or chat_id <= 0 or token.startswith("000000000"):
+            return False
+        payload = json.dumps({"chat_id": chat_id, "text": message[:3900]}, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= getattr(resp, "status", 200) < 300
+    except Exception:
+        return False
+
+
 def run_organizer_daemon(
     root: str | pathlib.Path,
     *,
@@ -769,6 +803,11 @@ def run_organizer_daemon(
     pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
     vr = VisionRouter.from_project(root_path)
+    settings_wd = load_settings(root_path)
+    stall_alert_sec = max(60, int((settings_wd.get("organizer_watchdog") or {}).get("stall_alert_sec", 1800) or 1800))
+    last_progress_ts = [time.time()]
+    stall_alert_sent = [False]
+    stop_watchdog = threading.Event()
     stats: dict[str, Any] = {
         "started_ts": time.time(),
         "started_at": now_iso(),
@@ -797,6 +836,36 @@ def run_organizer_daemon(
     )
     last_status_flush[0] = time.time()
 
+    def _watchdog_loop() -> None:
+        while not stop_watchdog.wait(min(15.0, float(stall_alert_sec) / 4.0)):
+            with item_lock:
+                idle_sec = time.time() - last_progress_ts[0]
+                already_alerted = stall_alert_sent[0]
+                snap_stats = dict(stats)
+            if idle_sec >= stall_alert_sec and not already_alerted:
+                stall_mins = round(idle_sec / 60.0, 1)
+                msg = (
+                    f"⚠️ تنبيه توقف طويل للمنظّم (PID {os.getpid()}): "
+                    f"مفيش تقدم جديد بقاله {stall_mins} دقيقة (آخر شات #{snap_stats.get('last_seq', 0)}). "
+                    "افتح تيرمنال start_organizer.ps1 واتأكد إن السوكيت/التيرمنال مش متجمد."
+                )
+                with item_lock:
+                    stall_alert_sent[0] = True
+                try:
+                    _write_organizer_status(
+                        root_path,
+                        state="stalled_watchdog",
+                        stats=snap_stats,
+                        last_error=msg[:180],
+                        include_pending_media_text=include_pending_media_text,
+                    )
+                except Exception:
+                    pass
+                _notify_owner_long_stall(root_path, msg)
+
+    wd_thread = threading.Thread(target=_watchdog_loop, name="organizer-watchdog", daemon=True)
+    wd_thread.start()
+
     def _handle_progress(item: dict[str, Any]) -> None:
         with item_lock:
             seq = int(item.get("seq_num", 0))
@@ -813,6 +882,8 @@ def run_organizer_daemon(
                 elif prov == "shelby":
                     stats["shelby_done"] += 1
                 fail_counts.pop(seq, None)
+                last_progress_ts[0] = time.time()
+                stall_alert_sent[0] = False
                 print(
                     f"[ORG #{stats['done_this_run']}] seq={seq} prov={prov} model={item.get('model','')} "
                     f"net={kb}KB msgs={item.get('raw_messages_count',0)}",
@@ -820,6 +891,8 @@ def run_organizer_daemon(
                 )
             elif st == "empty":
                 stats["done_this_run"] += 1
+                last_progress_ts[0] = time.time()
+                stall_alert_sent[0] = False
             else:
                 cnt = fail_counts.get(seq, 0) + 1
                 fail_counts[seq] = cnt
@@ -906,6 +979,11 @@ def run_organizer_daemon(
         )
         print("\n[ORGANIZER] Paused cleanly by Ctrl+C. Checkpoint preserved.", flush=True)
     finally:
+        stop_watchdog.set()
+        try:
+            wd_thread.join(timeout=2.0)
+        except Exception:
+            pass
         try:
             rebuild_bot_brain(root_path)
         except Exception:

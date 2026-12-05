@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..54 (both implemented in code and open future/pending-data items, with zero omissions).",
+  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..64 (both implemented in code and open future/pending-data items, with zero omissions).",
   "owner_persona": {
     "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
     "handle": "#سنيورة_شهد",
@@ -79,7 +79,20 @@
       "image_processing": "deferred_do_not_upload_now (22,388 images / 2,005.59 MB inventoried only; kept off public repo — Private/optional later if ever enabled)",
       "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true; live_bot_rules keep customer receipt numbers intact) until self-training reaches 100% zero errors -> Private later",
       "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
-      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (41 tools)",
+      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (56 tools with explicit readiness & deferred rules)",
+      "dec_026_updates": {
+        "zero_skip_chats": true,
+        "no_400_msg_cap_full_chat_sync_only_5mb_file_limit": true,
+        "dialect_fraction_glossary": "config/dialect_glossary.json (كم/كام, 1M, 1.5M, 3.25M, الكسور, طمأنة السحب)",
+        "organizer_stall_watchdog_sec": 1800,
+        "post_llm_deterministic_guardrail": true
+      },
+      "dec_027_planned_architecture": {
+        "name": "Per-Model Isolated Workspace Factory",
+        "shared_readonly_inputs": ["immutable_raw_chats", "full_transcribed_organized_chats"],
+        "per_model_isolation": "workspaces/models/<model_id>/ (separate model_brain.db + commerce_template + strict no-cross-model-write lock)",
+        "commerce_template_scope": ["customer_sell_buy", "merchant_supplier_local", "import_export_china_travel", "egp_usd_pricing", "flexible_morning_evening_greetings", "expected_unexpected_qa_and_self_learning", "external_comparator"]
+      },
       "evidence_audit_and_aliases": {
         "focus_dump": "zizo/CONVERSATION__________QA.md (628 lines, ~114KB)",
         "domain_aliases": ["جروب المقطعه / المقاطعة", "شهد السنيورا / السنيورا شهد", "خالد (Owner/HITL)", "شلبي (ChatGPT_Shelby)", "الدوق (ChatGPT_Doko)", "بطة"],

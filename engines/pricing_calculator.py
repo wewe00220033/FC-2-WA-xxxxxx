@@ -86,26 +86,51 @@ def load_pricing_config(root: str | pathlib.Path) -> dict[str, Any]:
 
 
 def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]:
-    """Parse FC coin quantities strictly in K / M business units (50K..50M)."""
+    """Parse FC coin quantities strictly in K / M business units (50K..50M) including Egyptian fractions."""
     if isinstance(text_or_num, (int, float)):
         val_m = float(text_or_num)
         return {"ok": True, "millions": val_m, "label": f"{val_m:g}M"}
 
     raw = str(text_or_num or "").strip().lower()
-    raw = raw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")).replace(",", "")
-    if "مليون ونص" in raw or "مليون ونصف" in raw:
-        return {"ok": True, "millions": 1.5, "label": "1.5M"}
-    if "ربع مليون" in raw:
-        return {"ok": True, "millions": 0.25, "label": "250K"}
-    if "نص مليون" in raw or "نصف مليون" in raw:
-        return {"ok": True, "millions": 0.5, "label": "500K"}
-    if "مليونين" in raw:
-        return {"ok": True, "millions": 2.0, "label": "2M"}
-    if raw == "مليون":
-        return {"ok": True, "millions": 1.0, "label": "1M"}
+    raw = raw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫،", "01234567890123456789.,"))
+    # Convert decimal comma (e.g. '1,5m' or '3,25 مليون') while removing thousands separators ('1,000')
+    raw = re.sub(r"(\d+),(\d{1,2})(?=\s*(?:m|k|مليون|الف|ألف|كي|\b))", r"\1.\2", raw, flags=re.I)
+    raw = raw.replace(",", "")
+
+    for pat, frac_delta in (
+        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*ربع", 0.25),
+        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*تلت", 1.0 / 3.0),
+        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*نص(?:ف)?", 0.5),
+        (r"(\d+(?:\.\d+)?)\s*مليون\s+(?:الا|إلا)\s*ربع", -0.25),
+    ):
+        fm = re.search(pat, raw)
+        if fm:
+            val_m = round(float(fm.group(1)) + frac_delta, 3)
+            lbl = f"{int(val_m)}M" if float(val_m).is_integer() else f"{val_m:g}M"
+            return {"ok": True, "millions": val_m, "label": lbl}
+
+    for phrase, val_m, lbl in (
+        ("مليونين ونص", 2.5, "2.5M"),
+        ("مليونين وربع", 2.25, "2.25M"),
+        ("مليون ونصف", 1.5, "1.5M"),
+        ("مليون ونص", 1.5, "1.5M"),
+        ("مليون وربع", 1.25, "1.25M"),
+        ("مليون وتلت", 1.333, "1.333M"),
+        ("مليون الا ربع", 0.75, "750K"),
+        ("مليون إلا ربع", 0.75, "750K"),
+        ("ربع مليون", 0.25, "250K"),
+        ("نصف مليون", 0.5, "500K"),
+        ("نص مليون", 0.5, "500K"),
+        ("مليونين", 2.0, "2M"),
+        ("اتنين مليون", 2.0, "2M"),
+    ):
+        if phrase in raw:
+            return {"ok": True, "millions": val_m, "label": lbl}
 
     m = re.search(r"(\d+(?:\.\d+)?)\s*(m|k|مليون|الف|ألف|كي)\b", raw, re.I)
     if not m:
+        if re.search(r"\bمليون\b", raw):
+            return {"ok": True, "millions": 1.0, "label": "1M"}
         return {"ok": False, "millions": 0.0, "reason": "unrecognized_amount_unit"}
     num = float(m.group(1))
     if not math.isfinite(num):
@@ -128,20 +153,25 @@ def _safe_finite_float(val: Any) -> float | None:
     return f if math.isfinite(f) else None
 
 
-def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
+def validate_pricing_config(cfg: dict[str, Any], *, settings: dict[str, Any] | None = None) -> dict[str, Any]:
     """
     Hard Stop Guard ('ستوب رقم غلط!'):
-    Blocks reversed tiers, typo spikes (+1000 / exceeding sell rate), or margin < 25 per 1M.
+    Blocks reversed tiers, typo spikes (+1000 / exceeding sell rate), unknown transfer methods, or margin below floor.
     """
     errors: list[str] = []
+    pricing_cfg = (settings or {}).get("pricing") if isinstance(settings, dict) else {}
+    default_margin = _safe_finite_float((pricing_cfg or {}).get("min_margin_per_1m", 25.0)) or 25.0
+    default_ratio = _safe_finite_float((pricing_cfg or {}).get("min_buy_to_sell_ratio", 0.5)) or 0.5
+    max_fee_pct = _safe_finite_float((pricing_cfg or {}).get("max_fee_pct", 50.0)) or 50.0
+
     rates = cfg.get("rates_per_1m") or {}
     sell_ref = rates.get("merchant_sell_per_1m")
-    min_margin = _safe_finite_float(rates.get("min_margin_per_1m", 25.0))
+    min_margin = _safe_finite_float(rates.get("min_margin_per_1m", default_margin))
     if min_margin is None or min_margin < 0:
-        min_margin = 25.0
-    min_ratio = _safe_finite_float(rates.get("min_buy_to_sell_ratio", 0.5))
+        min_margin = default_margin
+    min_ratio = _safe_finite_float(rates.get("min_buy_to_sell_ratio", default_ratio))
     if min_ratio is None or not (0.0 < min_ratio < 1.0):
-        min_ratio = 0.5
+        min_ratio = default_ratio
     flat_mode = bool(rates.get("flat_mode", False))
 
     t_small = rates.get("tier_small_50k_to_under_500k")
@@ -224,11 +254,17 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
                 errors.append(f"ستوب رقم غلط! سعر VIP ({vf}) لازم يكون أكبر من السعر العادي للأعلى شريحة ({t_large}).")
 
     tf_cfg = cfg.get("transfer_fees_pct") or {}
+    allowed_fee_keys = set(VALID_TRANSFER_METHODS) | {"extraction_status"}
+    for extra_k in sorted(tf_cfg.keys()):
+        if extra_k not in allowed_fee_keys:
+            errors.append(
+                f"ستوب رقم غلط! وسيلة التحويل '{extra_k}' غير معروفة أو غير معتمدة — المتاح: {', '.join(VALID_TRANSFER_METHODS)}"
+            )
     for m_key in VALID_TRANSFER_METHODS:
         m_val = tf_cfg.get(m_key)
         if m_val is not None:
             mv = _safe_finite_float(m_val)
-            if mv is None or mv < 0.0 or mv >= 50.0:
+            if mv is None or mv < 0.0 or mv >= max_fee_pct:
                 errors.append(f"ستوب رقم غلط! نسبة خصم وسيلة {m_key} غير منطقية ({m_val}%) — راجع الرقم!")
 
     return {
@@ -241,6 +277,7 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
 def save_manual_pricing(root: str | pathlib.Path, updates: dict[str, Any], *, publish: bool = True) -> dict[str, Any]:
     """Validate manual owner pricing strictly with Stop Guard before persisting config/pricing_live.json."""
     cfg = load_pricing_config(root)
+    settings_doc = load_settings(root)
     rates = dict(cfg.get("rates_per_1m") or {})
     for k in (
         "flat_mode",
@@ -267,7 +304,7 @@ def save_manual_pricing(root: str | pathlib.Path, updates: dict[str, Any], *, pu
     cfg["published"] = bool(publish)
     cfg["updated_at"] = now_iso()
 
-    guard = validate_pricing_config(cfg)
+    guard = validate_pricing_config(cfg, settings=settings_doc)
     if not guard["ok"]:
         return {"saved": False, **guard}
 

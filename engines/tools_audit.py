@@ -185,14 +185,25 @@ def run_tools_audit(
             key_tools=key_tools,
         )
         prev_md = md_path.read_text(encoding="utf-8") if md_path.is_file() else "# TOOLS_AUDIT_AND_TARGETS\n\n"
-        pattern = re.compile(rf"{re.escape(AUTO_START)}.*?{re.escape(AUTO_END)}", re.DOTALL)
-        if pattern.search(prev_md):
-            next_md = pattern.sub(lambda _: auto_block, prev_md)
+        pattern = re.compile(
+            rf"(?m)^{re.escape(AUTO_START)}[ \t]*$.*?^{re.escape(AUTO_END)}[ \t]*$",
+            re.DOTALL,
+        )
+        matches = list(pattern.finditer(prev_md))
+        if len(matches) > 1:
+            errors.append(f"Multiple {AUTO_START}..{AUTO_END} standalone blocks in {md_rel}")
+        elif matches:
+            next_md = pattern.sub(lambda _: auto_block, prev_md, count=1)
+            prev_prefix = prev_md[: matches[0].start()].strip()
+            if prev_prefix and prev_prefix not in next_md:
+                errors.append(f"Refused destructive shrink of manual documentation in {md_rel}")
+            elif next_md != prev_md:
+                atomic_write_text(md_path, next_md)
         else:
             sep = "" if prev_md.endswith("\n\n") else ("\n" if prev_md.endswith("\n") else "\n\n")
             next_md = f"{prev_md}{sep}{auto_block}\n"
-        if next_md != prev_md:
-            atomic_write_text(md_path, next_md)
+            if len(next_md) >= len(prev_md):
+                atomic_write_text(md_path, next_md)
 
     return {
         "ok": len(errors) == 0,

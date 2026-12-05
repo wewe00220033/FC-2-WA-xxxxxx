@@ -36,7 +36,8 @@
     "dual_profiles_dir": "archive/profiles",
     "shards_dir": "archive/shards",
     "hitl_queue_json": "state/hitl_review_queue.json",
-    "order_ops_db": "state/order_ops.db"
+    "order_ops_db": "state/order_ops.db",
+    "dialect_glossary_json": "config/dialect_glossary.json"
   },
   "id_format": {
     "prefix": "WA",
@@ -181,6 +182,7 @@
     "secret_patterns_check": true,
     "allow_public_business_prices": true,
     "allow_public_margins": true,
+    "redact_historical_transcript_cash_prices": true,
     "required_voice_role": "fc_business",
     "enforce_public_archive_sanitized": true,
     "public_redaction_rules": [
@@ -348,5 +350,14 @@
       "deferred",
       "benchmark"
     ]
+  },
+  "pricing": {
+    "min_buy_to_sell_ratio": 0.5,
+    "min_margin_per_1m": 25.0,
+    "max_fee_pct": 50.0
+  },
+  "organizer_watchdog": {
+    "stall_alert_sec": 1800,
+    "telegram_alert_on_long_stall": true
   }
 }

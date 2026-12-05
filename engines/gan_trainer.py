@@ -142,6 +142,14 @@ def evaluate_candidate_with_evidence(
     }
 
 
+def _extract_norm_numbers(text: str) -> list[str]:
+    norm = (text or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫،", "01234567890123456789.,"))
+    # Strip comma thousands separators ('1,000' -> '1000') while keeping decimal dot
+    norm = re.sub(r"(?<=\d),(?=\d{3}\b)", "", norm)
+    norm = re.sub(r"(\d+),(\d{1,2})\b", r"\1.\2", norm)
+    return re.findall(r"\d+(?:\.\d+)?", norm)
+
+
 def _replies_agree(a_txt: str, b_txt: str, a_ok: bool, b_ok: bool) -> bool:
     if not (a_ok and b_ok):
         return False
@@ -149,8 +157,8 @@ def _replies_agree(a_txt: str, b_txt: str, a_ok: bool, b_ok: bool) -> bool:
     nb = " ".join((b_txt or "").split())[:220]
     if na == nb:
         return True
-    nums_a = re.findall(r"\d+(?:[.,]\d+)?", a_txt or "")
-    nums_b = re.findall(r"\d+(?:[.,]\d+)?", b_txt or "")
+    nums_a = _extract_norm_numbers(a_txt)
+    nums_b = _extract_norm_numbers(b_txt)
     if nums_a != nums_b:
         return False
     toks_a = set(na.split())
@@ -161,10 +169,18 @@ def _replies_agree(a_txt: str, b_txt: str, a_ok: bool, b_ok: bool) -> bool:
     return overlap >= 0.45
 
 
+def _safe_gan_fts_query(text: str) -> str:
+    tokens = re.findall(r"[\w\u0621-\u064A]{3,}", text or "")
+    stop = {"عايز", "محتاج", "السلام", "عليكم", "لو", "سمحت"}
+    cleaned = [f'"{t}"' for t in tokens[:4] if t.lower() not in stop]
+    return " OR ".join(cleaned) if cleaned else '"كوينز"'
+
+
 def verify_four_layers_with_self_review(
     root: str | pathlib.Path,
     *,
     question: str,
+    eval_question: str | None = None,
     has_profile: bool = False,
     layer1_fn: Callable[[str], dict[str, Any]] | None = None,
     layer2_fn: Callable[[str], dict[str, Any]] | None = None,
@@ -180,10 +196,11 @@ def verify_four_layers_with_self_review(
       4) If Layer 3 fails -> Escalate to Layer 4 Paid Model (or HITL owner review queue).
     """
     root_path = pathlib.Path(root).resolve()
+    base_q = (eval_question or question).strip()
     fts_status = "ok"
     fts_error = ""
     try:
-        fts_hits = search_memory_fts(root_path, question, limit=2, include_snippets=True)
+        fts_hits = search_memory_fts(root_path, _safe_gan_fts_query(base_q), limit=2, include_snippets=True)
     except Exception as exc:
         fts_hits = []
         fts_status = "error"
@@ -209,8 +226,8 @@ def verify_four_layers_with_self_review(
 
     t1 = str(r1.get("text") or "").strip()
     t2 = str(r2.get("text") or "").strip()
-    c1 = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t1, has_profile=has_profile)
-    c2 = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t2, has_profile=has_profile)
+    c1 = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t1, has_profile=has_profile)
+    c2 = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t2, has_profile=has_profile)
 
     layers_used = ["layer1_parallel", "layer2_parallel"]
     self_review_triggered = False
@@ -237,8 +254,8 @@ def verify_four_layers_with_self_review(
 
         t1b = str(r1b.get("text") or "").strip() or t1
         t2b = str(r2b.get("text") or "").strip() or t2
-        c1b = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t1b, has_profile=has_profile)
-        c2b = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t2b, has_profile=has_profile)
+        c1b = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t1b, has_profile=has_profile)
+        c2b = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t2b, has_profile=has_profile)
 
         if _replies_agree(t1b, t2b, c1b["passed"], c2b["passed"]):
             final_reply = t1b
@@ -260,7 +277,7 @@ def verify_four_layers_with_self_review(
             )
             r3 = _safe_call(layer3_arbiter_fn, arb_prompt, "layer3_arbiter")
             t3 = str(r3.get("text") or "").strip()
-            c3 = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t3, has_profile=has_profile)
+            c3 = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t3, has_profile=has_profile)
             if t3 and c3["passed"]:
                 final_reply = t3
                 resolution = "layer3_arbiter_passed"
@@ -273,7 +290,7 @@ def verify_four_layers_with_self_review(
                 )
                 r4 = _safe_call(layer4_paid_fn, paid_prompt, "layer4_paid")
                 t4 = str(r4.get("text") or "").strip()
-                c4 = evaluate_candidate_with_evidence(root_path, question=question, candidate_reply=t4, has_profile=has_profile)
+                c4 = evaluate_candidate_with_evidence(root_path, question=base_q, candidate_reply=t4, has_profile=has_profile)
                 if t4 and c4["passed"]:
                     final_reply = t4
                     resolution = "layer4_paid_resolved"
@@ -366,6 +383,7 @@ def rerun_hitl_recheck(
     res = verify_four_layers_with_self_review(
         root_path,
         question=prompt_q,
+        eval_question=orig_q,
         has_profile=False,
         layer1_fn=layer1_fn,
         layer2_fn=layer2_fn,

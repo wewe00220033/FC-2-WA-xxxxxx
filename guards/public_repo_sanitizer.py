@@ -100,7 +100,7 @@ _TAG_STRIP_RE = re.compile(
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("citation_tag", _TAG_STRIP_RE, ""),
     ("facebook_link", re.compile(rf"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/(?!(?:{_FB_PUBLIC_SECTIONS}))[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_SOCIAL_LINK]"),
-    ("national_id", re.compile(r"(?<!\d)[23]\d{13}(?!\d)"), "[REDACTED_NATIONAL_ID]"),
+    ("national_id", re.compile(r"(?<![0-9\u0660-\u0669\u06F0-\u06F9])[23\u0662\u0663\u06F2\u06F3](?:[0-9\u0660-\u0669\u06F0-\u06F9]{13}|[0-9\u0660-\u0669\u06F0-\u06F9]{2}[-\s][0-9\u0660-\u0669\u06F0-\u06F9]{4}[-\s][0-9\u0660-\u0669\u06F0-\u06F9]{7})(?![0-9\u0660-\u0669\u06F0-\u06F9])"), "[REDACTED_NATIONAL_ID]"),
     (
         "token",
         re.compile(
@@ -197,10 +197,14 @@ def active_public_rules(root: str | pathlib.Path | None = None) -> set[str]:
         return set(DEFAULT_PUBLIC_REDACTION_RULES)
     configured = guards.get("public_redaction_rules")
     allowed = set(str(x) for x in (guards.get("closed_legacy_allowed_rules") or DEFAULT_CLOSED_LEGACY_ALLOWED_RULES))
+    allow_public_prices = bool(guards.get("allow_public_business_prices", False))
+    redact_hist_prices = bool(guards.get("redact_historical_transcript_cash_prices", True))
     if isinstance(configured, list) and configured:
         base = {str(x) for x in configured}
     else:
         base = {rule_id for rule_id, _, _ in REDACT_RULES}
+    if allow_public_prices and not redact_hist_prices:
+        base -= {"cash_price", "cash_price_prefix", "colloquial_cash_price"}
     return {r for r in base if r not in allowed}
 
 
@@ -359,16 +363,55 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
 
     # Extra hard-secret & National ID hygiene check across dual profiles & shards (never strips legacy closed phones)
     scanned_extra = 0
-    for sub_dir in (root_path / "archive" / "profiles" / "raw", root_path / "archive" / "profiles" / "smart"):
-        if not sub_dir.is_dir():
-            continue
-        for fp in sorted(sub_dir.glob("*.json")):
+    raw_prof_dir = root_path / "archive" / "profiles" / "raw"
+    smart_prof_dir = root_path / "archive" / "profiles" / "smart"
+    idx_prof_file = root_path / "archive" / "profiles" / "identity_index.json"
+
+    if raw_prof_dir.is_dir():
+        for fp in sorted(raw_prof_dir.glob("*.json")):
             scanned_extra += 1
             raw = fp.read_text(encoding="utf-8")
             rel = fp.relative_to(root_path).as_posix()
             _, p_hits = sanitize_public_text(raw, rules=hard_secret_rules)
             if p_hits:
                 findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
+
+    mutable_prof_files: list[pathlib.Path] = []
+    if smart_prof_dir.is_dir():
+        mutable_prof_files.extend(sorted(smart_prof_dir.glob("*.json")))
+        mutable_prof_files.extend(sorted(smart_prof_dir.glob("*.md")))
+    if idx_prof_file.is_file():
+        mutable_prof_files.append(idx_prof_file)
+
+    for fp in mutable_prof_files:
+        scanned_extra += 1
+        raw = fp.read_text(encoding="utf-8")
+        rel = fp.relative_to(root_path).as_posix()
+        if fp.suffix.lower() == ".json":
+            try:
+                parsed_p = json.loads(raw)
+            except Exception:
+                cleaned_p, p_hits = sanitize_public_text(raw, rules=set(hard_secret_rules))
+                if p_hits:
+                    findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
+                    if apply and cleaned_p != raw:
+                        fp.write_text(cleaned_p, encoding="utf-8")
+                        modified_files.append(rel)
+                continue
+            j_hits_p: list[SanitizeHit] = []
+            cleaned_obj_p = _sanitize_json_tree(parsed_p, rules=set(hard_secret_rules), hits_acc=j_hits_p)
+            if j_hits_p:
+                findings.append({"file": rel, "hits": len(j_hits_p), "rules": sorted({h.rule_id for h in j_hits_p})})
+                if apply:
+                    fp.write_text(json.dumps(cleaned_obj_p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    modified_files.append(rel)
+        else:
+            cleaned_p, p_hits = sanitize_public_text(raw, rules=set(hard_secret_rules))
+            if p_hits:
+                findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
+                if apply and cleaned_p != raw:
+                    fp.write_text(cleaned_p, encoding="utf-8")
+                    modified_files.append(rel)
 
     shards_dir = root_path / "archive" / "shards"
     if shards_dir.is_dir():

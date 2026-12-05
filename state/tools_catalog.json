@@ -1575,6 +1575,276 @@
           "note": "التوثيق الرسمي لواجهة Google Sheets API ببايثون"
         }
       ]
+    },
+    {
+      "tool_id": "instructor-guardrails",
+      "name": "Instructor Structured Output & Retry",
+      "category": "إلزام مخرجات JSON محققة والتصحيح الذاتي للموديل (ARB-Q3 & القوالب)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/567-labs/instructor",
+      "role_in_project": "تطبيق حارس المخرجات الحتمي على Pydantic/JSON لمنع اختراع أسعار عند published=false وإلزام التصحيح الذاتي في ARB-Q3 ومصنع القوالب.",
+      "adopt_or_replicate": "النمط البرمجي محقون في حارس ما بعد الـ LLM والمراجعة الذاتية، بينما المكتبة الكاملة تستهدف مرحلة القوالب المعزولة DEC-027.",
+      "risk_note": "إعادة التوليد التلقائي مع موديل ضعيف قد تزيد استهلاك المزود جولة إضافية؛ تُقيد بحد أقصى محاولة واحدة.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "partial",
+      "taken": [
+        "Deterministic Post-LLM Price & Persona Guardrail + Structured Self-Review Feedback in simulator.py and gan_trainer.py"
+      ],
+      "not_taken_yet": [
+        "استخدام مكتبة instructor المباشر مع قوالب الكاشير المعزولة لكل Model في DEC-027"
+      ],
+      "similar_tools": [
+        "pydantic-v2",
+        "promptfoo"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/567-labs/instructor",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة Instructor"
+        },
+        {
+          "url": "https://python.useinstructor.com/",
+          "source": "Official Docs",
+          "note": "دليل التحقق المهيكَل والتصحيح الذاتي عبر Pydantic"
+        }
+      ]
+    },
+    {
+      "tool_id": "fastembed-onnx",
+      "name": "Qdrant FastEmbed (ONNX Only)",
+      "category": "توليد Embeddings محلي بدون PyTorch للبحث الهجين (RAG)",
+      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/qdrant/fastembed",
+      "role_in_project": "مكمل مستقبلي لأداة sqlite-vec لتوليد متجهات دلالية للمعامية المصرية فوق ONNX Runtime فقط بدون PyTorch.",
+      "adopt_or_replicate": "رفع دقة استرجاع FTS5 بفهم المترادفات المصرية مثل الفايف مقابل PS5.",
+      "risk_note": "لا يُثبّت ولا يُشغّل الآن — مؤجل لما بعد اكتمال تنظيم 5,265 محادثة ويُشغّل فقط داخل بيئة py -3.12 المعزولة لغياب wheels لـ Python 3.15.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: بعد انتهاء طابور backfill_organizer وبناء فهرس Hybrid RAG في py -3.12"
+      ],
+      "similar_tools": [
+        "sqlite-vec",
+        "onnxruntime"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/qdrant/fastembed",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمحرك FastEmbed المبني على ONNX"
+        },
+        {
+          "url": "https://qdrant.github.io/fastembed/",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي وقائمة النماذج متعددة اللغات بلا PyTorch"
+        }
+      ]
+    },
+    {
+      "tool_id": "pyarabic",
+      "name": "PyArabic Text Normalizer",
+      "category": "تطبيع الحروف العربية والأرقام الهندية في البحث والفحص",
+      "pricing_model": "مفتوح المصدر (GPL-3.0)",
+      "source_platform": "GitHub / PyPI",
+      "url": "https://github.com/linuxscout/pyarabic",
+      "role_in_project": "توحيد التشكيل والهمزات والأرقام العربية الهندية وقت البحث وحماية الرقم القومي ومقارنة الأسعار بدون تعديل الملف الخام أبداً.",
+      "adopt_or_replicate": "ترقية اختيارية فورية عند فتح مرحلة قاموس العامية والـ Hybrid RAG بدون مساس بالنص الخام.",
+      "risk_note": "ممنوع تطبيق التطبيع على ملفات File 1 Raw لعدم تغيير كلام العميل الأصلي؛ يقتصر على البحث والمطابقة.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: عند توسعة طبقة Hybrid RAG وتوحيد قاموس المصطلحات"
+      ],
+      "similar_tools": [
+        "rapidfuzz"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/linuxscout/pyarabic",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة PyArabic للغة العربية"
+        },
+        {
+          "url": "https://pypi.org/project/PyArabic/",
+          "source": "PyPI",
+          "note": "صفحة الحزمة وتوافق Pure Python"
+        }
+      ]
+    },
+    {
+      "tool_id": "rapidfuzz",
+      "name": "RapidFuzz Fuzzy String Matching",
+      "category": "مطابقة تقريبية للألقاب والأخطاء الإملائية بالعامية",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/rapidfuzz/RapidFuzz",
+      "role_in_project": "توحيد مطابقة أسماء المحافظ والألقاب في كشف التلاعب والردود الذكية مع الأخطاء الإملائية الشائعة.",
+      "adopt_or_replicate": "إيجاد التشابه الصوتي/الكتابي السريع بشرط عتبة تشابه صارمة >= 85% لمنع الخلط بين أسماء متقاربة.",
+      "risk_note": "عتبة منخفضة قد تخلط أسماء مثل أحمد وأمجد؛ مؤجلة حتى اختبار العتبة والتحقق من wheel على Python 3.15.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: مع مرحلة تحسين investigate_identity_claim بعد اكتمال ألقاب CRM-Q3"
+      ],
+      "similar_tools": [
+        "splink-entity-resolution",
+        "pyarabic"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/rapidfuzz/RapidFuzz",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة RapidFuzz"
+        },
+        {
+          "url": "https://rapidfuzz.github.io/RapidFuzz/",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي وخوارزميات التقييم السريع"
+        }
+      ]
+    },
+    {
+      "tool_id": "tenacity",
+      "name": "Tenacity Retry & Backoff",
+      "category": "تنظيم إعادة المحاولة والمهل الزمنية للاتصالات الشبكية",
+      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/jd/tenacity",
+      "role_in_project": "استبدال حلقات time.sleep اليدوية في اتصالات المزودين والبوت بسياسات backoff + jitter موحدة وسقف 2-3 محاولات.",
+      "adopt_or_replicate": "منع تجميد العمليات وتكرار الضغط على السيرفرات وتقليل إهدار باقة النت أثناء الانقطاع.",
+      "risk_note": "كثرة المحاولات عند سقوط مزود تستهلك باقة؛ يجب تقييدها بحد أقصى من settings.json.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: عند إعادة هيكلة محولات الشبكة بعد انتهاء موجة التنظيم الحالية"
+      ],
+      "similar_tools": [
+        "hatchet"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/jd/tenacity",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة Tenacity"
+        },
+        {
+          "url": "https://tenacity.readthedocs.io/",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي لسياسات Exponential Backoff وJitter"
+        }
+      ]
+    },
+    {
+      "tool_id": "sqlite-utils",
+      "name": "sqlite-utils CLI & Library",
+      "category": "تنظيف استعلامات FTS5 وتحويل الشاردات لجداول فحص سريعة",
+      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/simonw/sqlite-utils",
+      "role_in_project": "الرفيق الرسمي لـ Datasette لتنظيف فهارس FTS5 واستكشاف شاردات JSONL بسرعة في التيرمنال.",
+      "adopt_or_replicate": "تسريع فحص المالك لقواعد البيانات المحلية دون لمس بيانات التشغيل الحية.",
+      "risk_note": "أداة إدارة وفحص في التيرمنال فقط ولا تدخل في مسار رد البوت الحي.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: عند تشغيل لوحة التصفح Datasette Read-Only للمالك"
+      ],
+      "similar_tools": [
+        "datasette"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/simonw/sqlite-utils",
+          "source": "GitHub",
+          "note": "المستودع الرسمي من Simon Willison"
+        },
+        {
+          "url": "https://sqlite-utils.datasette.io/",
+          "source": "Official Docs",
+          "note": "الدليل الرسمي للفهرسة والتعامل مع JSONL"
+        }
+      ]
+    },
+    {
+      "tool_id": "duckdb",
+      "name": "DuckDB Analytical Engine",
+      "category": "استعلام SQL تحليلي مباشر فوق شاردات archive/shards/*.jsonl.gz",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/duckdb/duckdb",
+      "role_in_project": "تشغيل تقارير إحصائية فورية فوق ملفات .jsonl.gz المضغوطة دون فك ضغط ودون قفل pipeline.db.",
+      "adopt_or_replicate": "إخراج إحصائيات البيزنس (المحافظ، ساعات الذروة، ألقاب التجار) في أجزاء من الثانية عند الطلب.",
+      "risk_note": "أداة تقارير CLI للمالك فقط وممنوع تحميلها داخل عملية بوت تليجرام الحية لتجنب حجم مكتبة التوزيع بالبوت.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: بعد ضغط الشاردات الكاملة لكل الـ 17,477 محادثة وتصدير التقارير"
+      ],
+      "similar_tools": [
+        "datasette",
+        "sqlite-utils"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/duckdb/duckdb",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمحرك DuckDB"
+        },
+        {
+          "url": "https://duckdb.org/docs/data/json/overview.html",
+          "source": "Official Docs",
+          "note": "دليل الاستعلام المباشر عن ملفات JSON المضغوطة"
+        }
+      ]
+    },
+    {
+      "tool_id": "pytest-rerunfailures",
+      "name": "pytest-rerunfailures Concurrency Stress",
+      "category": "كشف الاختبارات المتذبذبة وأعطال التوازي في التطوير",
+      "pricing_model": "مفتوح المصدر (MPL-2.0)",
+      "source_platform": "GitHub / PyPI",
+      "url": "https://github.com/pytest-dev/pytest-rerunfailures",
+      "role_in_project": "إضافة اختبار تطويرية لفحص اختبارات الخيوط المتوازية عشرات المرات آلياً لمنع عودة ثغرات Race Condition.",
+      "adopt_or_replicate": "حماية التوازي بين Doko وShelby بضغطة أمر في CI وبيئة الاختبار.",
+      "risk_note": "مقيدة لبيئة الاختبار فقط — ممنوع استخدامها لإخفاء فشل حقيقي بدل إصلاح الجذر.",
+      "updated_at": "2026-12-05T11:05:00+02:00",
+      "last_reviewed_at": "2026-12-05T11:05:00+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "موعد التفعيل المقترح: عند ربط CI لاختبارات الإجهاد المتكررة"
+      ],
+      "similar_tools": [
+        "hypothesis"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/pytest-dev/pytest-rerunfailures",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لإضافة pytest-rerunfailures"
+        },
+        {
+          "url": "https://pypi.org/project/pytest-rerunfailures/",
+          "source": "PyPI",
+          "note": "صفحة الحزمة والإصدارات"
+        }
+      ]
     }
   ]
 }

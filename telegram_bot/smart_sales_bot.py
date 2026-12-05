@@ -219,7 +219,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": _format_loop_tail(root_path)[:4000]})
                         continue
                     if cmd_head == "/set_pricing" and owner_id > 0 and chat_id == owner_id:
-                        from engines.pricing_calculator import save_manual_pricing
+                        from engines.pricing_calculator import VALID_TRANSFER_METHODS, save_manual_pricing
                         updates_p: dict[str, Any] = {}
                         vip_upd: dict[str, Any] = {}
                         parse_err = ""
@@ -252,6 +252,9 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                         vip_upd["price_per_1m"] = float(v_p)
                                 elif k_p.startswith("fee_"):
                                     m_fee = k_p[4:]
+                                    if m_fee not in VALID_TRANSFER_METHODS:
+                                        parse_err = f"وسيلة الدفع '{m_fee}' غير معروفة — المتاح: {', '.join(VALID_TRANSFER_METHODS)}"
+                                        break
                                     tf_upd = dict(updates_p.get("transfer_fees_pct") or {})
                                     tf_upd[m_fee] = float(v_p)
                                     tf_upd["extraction_status"] = "owner_manual_entry"
@@ -307,11 +310,16 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 d_txt = f"✅ تم تسجيل قرار المالك للمراجعة {rid}: {d_res['item']['status']}"
                                 if d_res["item"]["status"] == "recheck_requested":
                                     from engines.gan_trainer import rerun_hitl_recheck
+                                    def _recheck_clean_q(pr_txt: str) -> str:
+                                        base = pr_txt.split("\n[ملاحظة المالك لإعادة المراجعة:", 1)[0]
+                                        if "\nالسؤال: " in base:
+                                            base = base.split("\nالسؤال: ", 1)[1].split("\nردك السابق:", 1)[0]
+                                        return base.strip() or pr_txt
                                     re_out = rerun_hitl_recheck(
                                         root_path,
                                         review_id=rid,
-                                        layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9901, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
-                                        layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9902, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+                                        layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9901, user_text=_recheck_clean_q(pr), use_llm=False, persist_profile=False)["reply"]},
+                                        layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9902, user_text=_recheck_clean_q(pr), use_llm=False, persist_profile=False)["reply"]},
                                     )
                                     if re_out.get("hitl_review_id"):
                                         d_txt += f"\n🔄 تم تشغيل إعادة المراجعة تلقائياً (النسخة الجديدة: {re_out['hitl_review_id']})"

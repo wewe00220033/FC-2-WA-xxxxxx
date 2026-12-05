@@ -667,6 +667,167 @@ class TestEnterpriseSuite(unittest.TestCase):
             self.assertIn("معامل أو وسيلة دفع غير معروفة (paypal)", sent_tg[1])
             self.assertIn("إعادة المراجعة تلقائياً", sent_tg[2])
 
+    def test_dec026_likes_md_recheck_fractions_llmlock_and_no_400_cap(self) -> None:
+        from engines.gan_trainer import _replies_agree, verify_four_layers_with_self_review
+        from engines.pipeline_orchestrator import _open_pipeline_db
+        from engines.profile_dual_store import sync_dual_profiles_from_db
+        from engines.tools_audit import run_tools_audit
+        from guards.public_repo_sanitizer import sanitize_public_archive_files
+
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+
+            # 1) National ID inside likes/dislikes + Arabic-Indic digits must NEVER leak to smart JSON or smart MD
+            nid_pref = generate_smart_reply(
+                sb,
+                user_id=9101,
+                user_text="بحب التحويل ببطاقة 29901011234567 ومعايا ٢٩٩٠٥٠٥٢٣٤٥٦٧٨ ومش بحب التاخير وبحب التعامل السريع",
+                use_llm=False,
+            )
+            self.assertIn("التعامل السريع", nid_pref["profile_summary"]["likes"])
+            self.assertNotIn("التاخير", nid_pref["profile_summary"]["likes"])
+            self.assertIn("التاخير", nid_pref["profile_summary"]["dislikes"])
+            smart_md = (sb / "archive" / "profiles" / "smart" / "tg_9101.md").read_text(encoding="utf-8")
+            self.assertNotIn("29901011234567", smart_md)
+            self.assertNotIn("٢٩٩٠٥٠٥٢٣٤٥٦٧٨", smart_md)
+            self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
+            # Even if smart MD gets polluted directly, sanitize_public_archive_files(apply=True) catches and cleans it
+            (sb / "archive" / "profiles" / "smart" / "tg_9101.md").write_text(smart_md + "\n29901011234567\n", encoding="utf-8")
+            rem = sanitize_public_archive_files(sb, apply=True)
+            self.assertGreaterEqual(rem["files_with_findings"], 1)
+            self.assertNotIn("29901011234567", (sb / "archive" / "profiles" / "smart" / "tg_9101.md").read_text(encoding="utf-8"))
+
+            # 2) Post-LLM unpublished price invention blocker when use_llm=True
+            with mock.patch("engines.vision_router.VisionRouter.from_project") as m_vr:
+                m_vr.return_value.ask_text_with_failover.return_value = {
+                    "ok": True,
+                    "provider": "doko",
+                    "text": "نورتني مكانك #سنيورة_شهد 👑 المليون النهارده بـ 950 جنيه!",
+                }
+                blocked_llm = generate_smart_reply(sb, user_id=9102, user_text="بكم المليون اليوم؟", use_llm=True)
+            self.assertNotIn("950 جنيه", blocked_llm["reply"])
+
+            # 3) Egyptian fractions + Telda other_wallets + ambiguous price_inquiry dual quote + fee_paypal rejection
+            self.assertEqual(parse_coin_amount_millions("3 مليون وربع")["millions"], 3.25)
+            self.assertEqual(parse_coin_amount_millions("1,5M")["millions"], 1.5)
+            self.assertFalse(
+                save_manual_pricing(
+                    sb,
+                    {
+                        "merchant_sell_per_1m": 1000,
+                        "tier_small_50k_to_under_500k": 800,
+                        "tier_mid_500k_to_under_1m": 900,
+                        "tier_large_1m_to_50m": 950,
+                        "transfer_fees_pct": {"paypal": 99.0},
+                    },
+                )["saved"]
+            )
+            self.assertTrue(
+                save_manual_pricing(
+                    sb,
+                    {
+                        "merchant_sell_per_1m": 1000,
+                        "tier_small_50k_to_under_500k": 800,
+                        "tier_mid_500k_to_under_1m": 900,
+                        "tier_large_1m_to_50m": 950,
+                        "transfer_fees_pct": {"vodafone_cash": 1.0, "other_wallets": 2.0},
+                    },
+                )["saved"]
+            )
+            telda_res = generate_smart_reply(sb, user_id=9103, user_text="هبيعلك مليون ونص كوينز PS5 تيلدا", use_llm=False)
+            self.assertEqual(telda_res["slots"]["amount"], "1.5M")
+            self.assertEqual(telda_res["pricing_quote"]["transfer_method"], "other_wallets")
+            dual_q = generate_smart_reply(sb, user_id=9104, user_text="كم اسعار 1M اليوم؟", use_llm=False)
+            self.assertEqual(dual_q["intent"], "price_inquiry")
+            self.assertEqual(dual_q["pricing_quote"]["direction"], "both")
+
+            # 4) Withdrawal reassurance & GAN number agreement + FTS5 punctuation safety + HITL recheck non-empty reply
+            reassure = generate_smart_reply(sb, user_id=9105, user_text="عامل ايه يا صديقي خلصتوا السحب ولا لسه؟", use_llm=False)
+            self.assertEqual(reassure["intent"], "order_reassurance")
+            self.assertIn("حاضر", reassure["reply"])
+            self.assertTrue(_replies_agree("السعر 1,000 جنيه", "السعر ١٠٠٠ جنيه", True, True))
+
+            pipe_db = sb / "state" / "pipeline.db"
+            pcon = _open_pipeline_db(pipe_db)
+            try:
+                init_memory_fts(pcon)
+                pcon.execute(
+                    "INSERT INTO queue_chats (seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid, merged_lids_json, first_ts, last_ts, messages_count, voices_count, images_count, status, updated_at) "
+                    "VALUES (7, 'text_queue', 77, 77, '201077777777@s.whatsapp.net', '[]', 1000, 1010, 450, 0, 0, 'complete', '2026-12-05')"
+                )
+                pcon.execute(
+                    "INSERT INTO chat_memories (seq_num, chat_row_id, canonical_jid, primary_topic, raw_count, compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at) "
+                    "VALUES (7, 77, '201077777777@s.whatsapp.net', 'coins_fc', 450, 450, 0, 'ملخص شات طويل', '{\"status\":\"done\"}', '2026-12-05')"
+                )
+                pcon.commit()
+            finally:
+                pcon.close()
+            msg_db = sb / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+            msg_db.parent.mkdir(parents=True, exist_ok=True)
+            mcon = sqlite3.connect(str(msg_db))
+            try:
+                mcon.execute("CREATE TABLE chat (_id INTEGER PRIMARY KEY, subject TEXT)")
+                mcon.execute("CREATE TABLE message (_id INTEGER PRIMARY KEY, chat_row_id INTEGER, from_me INTEGER, timestamp INTEGER, text_data TEXT)")
+                mcon.execute("INSERT INTO chat VALUES (77, 'عميل قديم PS5')")
+                mcon.executemany(
+                    "INSERT INTO message VALUES (?, 77, 0, ?, ?)",
+                    [(i, 1730000000000 + i, f"رسالة رقم {i}") for i in range(1, 451)],
+                )
+                mcon.commit()
+            finally:
+                mcon.close()
+            sync_dual_profiles_from_db(sb, limit=10)
+            raw_450 = json.loads((sb / "archive" / "profiles" / "raw" / "chat_77_201077777777.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(raw_450["immutable_raw"]["messages"]), 450)
+
+            fts_safe = verify_four_layers_with_self_review(
+                sb,
+                question="السعر كام النهارده؟ / PS5",
+                layer1_fn=lambda q: {"ok": True, "text": "قولي بس كونسول ولا كمبيوتر الأول #سنيورة_شهد 👑"},
+                layer2_fn=lambda q: {"ok": True, "text": "قولي بس كونسول ولا كمبيوتر الأول #سنيورة_شهد 👑"},
+            )
+            self.assertEqual(fts_safe["trace"]["fts_status"], "ok")
+
+            (sb / "config" / "local_paths.json").write_text(json.dumps({"telegram_bot": {"token": "000000000:TEST", "allowed_chat_id": 1124247595}}), encoding="utf-8")
+            h_item = enqueue_hitl_item(sb, question="السلام عليكم", proposed_reply="أهلاً", verification_trace={"resolution": "x"})
+            sent_tg2: list[str] = []
+            tg_batches2 = [{"result": [
+                {"update_id": 10, "message": {"chat": {"id": 1124247595}, "text": "/set_pricing sell=1000 large=950 fee_paypal=2"}},
+                {"update_id": 11, "message": {"chat": {"id": 1124247595}, "text": f"/hitl {h_item['review_id']} راجع تاني حسن الترحيب"}},
+            ]}]
+
+            class StopTG2(BaseException):
+                pass
+
+            def fake_tg2(token: str, method: str, data: dict, timeout: int = 30):
+                if method == "getUpdates":
+                    if tg_batches2:
+                        return tg_batches2.pop(0)
+                    raise StopTG2()
+                if method == "sendMessage":
+                    sent_tg2.append(str(data["text"]))
+                return {"ok": True}
+
+            with mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_tg2):
+                with self.assertRaises(StopTG2):
+                    run_telegram_bot(sb)
+            self.assertIn("غير معروفة", sent_tg2[0])
+            hq = load_hitl_queue(sb)["items"]
+            parent_item = next(x for x in hq if x["review_id"] == h_item["review_id"])
+            child_item = next(x for x in hq if x["review_id"] == parent_item["recheck_child_id"])
+            self.assertTrue(bool(child_item["proposed_reply"].strip()))
+
+            # 5) tools-audit --sync must NOT swallow inline prose mentioning TOOLS_AUDIT_AUTO_START
+            (sb / "TOOLS_AUDIT_AND_TARGETS.md").write_text(
+                "# Doc\n\nشرح مهم جداً يشير إلى `<!-- TOOLS_AUDIT_AUTO_START -->` داخل النص.\n\n<!-- TOOLS_AUDIT_AUTO_START -->\nقديم\n<!-- TOOLS_AUDIT_AUTO_END -->\n",
+                encoding="utf-8",
+            )
+            from shutil import copy2
+            copy2(ROOT / "state" / "tools_catalog.json", sb / "state" / "tools_catalog.json")
+            run_tools_audit(sb, sync=True)
+            doc_after = (sb / "TOOLS_AUDIT_AND_TARGETS.md").read_text(encoding="utf-8")
+            self.assertIn("شرح مهم جداً يشير إلى", doc_after)
+
 
 if __name__ == "__main__":
     unittest.main()

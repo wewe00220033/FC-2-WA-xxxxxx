@@ -74,13 +74,11 @@ def extract_order_slots(text: str) -> dict[str, str]:
             slots["payment_method"] = pm_name
             break
 
-    amt_m = re.search(r"(\d+(?:\.\d+)?)\s*(مليون|الف|ألف|m|k)\b", norm, re.I)
-    if amt_m:
-        slots["amount"] = f"{amt_m.group(1)} {amt_m.group(2)}"
-    elif "نص مليون" in norm:
-        slots["amount"] = "500K"
-    elif "مليون" in norm:
-        slots["amount"] = "1M"
+    from engines.pricing_calculator import parse_coin_amount_millions
+
+    parsed_amt = parse_coin_amount_millions(norm)
+    if parsed_amt.get("ok"):
+        slots["amount"] = str(parsed_amt["label"])
 
     for tier_kw, tier_name in (("primary", "Primary Share"), ("برايمري", "Primary Share"), ("secondary", "Secondary Share"), ("سكندري", "Secondary Share"), ("full", "Full Account"), ("فول", "Full Account")):
         if tier_kw in norm:
@@ -182,7 +180,24 @@ _SELL_STRONG_KW = (
     "اصرفهم",
     "اخلص فيهم",
 )
-_PRICE_INQUIRY_KW = ("بكام", "كام السعر", "سعر", "اسعار", "الاسعار", "عامل كام", "عامله كام", "يعمل كام", "يعملوا كام", "تمن", "ثمن")
+_PRICE_INQUIRY_KW = (
+    "بكام",
+    "بكم",
+    "كام السعر",
+    "كم السعر",
+    "السعر كم",
+    "سعر",
+    "اسعار",
+    "الاسعار",
+    "عامل كام",
+    "عامل كم",
+    "عامله كام",
+    "يعمل كام",
+    "يعمل كم",
+    "يعملوا كام",
+    "تمن",
+    "ثمن",
+)
 _ACCOUNT_STRONG_KW = (
     "اكونت",
     "اكونتات",
@@ -212,11 +227,62 @@ _NON_COIN_DOMAIN_CUES: dict[str, tuple[str, ...]] = {
     "digital_cards_store": ("razer", "ريزر", "psn", "ايتونز", "itunes", "جوجل بلاي", "google play", "كارت", "كروت", "بطاقه", "جيفت", "gift", "mtcgame"),
     "snipe_wholesale": ("سنايب", "snipe", "استوك", "ويب اب", "web app", "جمله"),
     "fut_boosting_challenges": ("فوت تشامبيونز", "رانك", "rank", "رايفلز", "رافلز", "rivals", "سكواد باتل", "squad battles", "ماتشات", "تلعبلي", "تصفيات", "sbc"),
-    "account_security_recovery": ("اتسحب", "سحب", "ريكفر", "ريكفري", "recovery", "جيميل", "gmail", "اوتلوك", "outlook", "تامين", "تو ستيبس", "sign out"),
+    "account_security_recovery": ("اتسحب", "سحب الحساب", "مسحوب", "سرق", "ريكفر", "ريكفري", "recovery", "جيميل", "gmail", "اوتلوك", "outlook", "تامين", "تو ستيبس", "sign out"),
     "safety_assurance": ("بان", "تصفير", "حظر", "امان", "ضمان", "مضمون", "ضريبه", "خطر"),
     "transfer_speed": ("بياخد وقت", "قد ايه", "امتي", "مده", "الفرق بين"),
     "accounts_sharing": ("اكونت", "اكونتات", "حسابات", "برايمري", "سكندري", "فول", "primary", "secondary", "full account", "تضمين", "اشتراك", "بلس", "ps plus"),
 }
+_WITHDRAWAL_REASSURANCE_CUES = (
+    "خلصتوا السحب",
+    "سحبتوا كوين",
+    "سحبتو كوين",
+    "لسه ما سحبتوش",
+    "السحب وصل فين",
+    "الحساب اتفتح",
+)
+_CURRENCY_PRICE_MENTION_RE = re.compile(
+    r"(?:\b\d+(?:[.,]\d+)?\s*(?:جنيه|ج\.م|egp|l\.?e\.?|دولار|\$)\b"
+    r"|\bبـ?\s*\d+(?:[.,]\d+)?\s*(?:جنيه|ج)\b"
+    r"|\b(?:المليون|السعر)\s+(?:بـ?\s*)?\d{2,5}\b)",
+    re.IGNORECASE,
+)
+
+
+def _llm_reply_respects_pricing(
+    reply: str,
+    *,
+    pricing_published: bool,
+    pricing_quote: dict[str, Any] | None,
+    intent: str,
+) -> tuple[bool, str]:
+    """Deterministic post-LLM guardrail rejecting hallucinated currency prices or contradicted grounded numbers."""
+    txt = (reply or "").strip()
+    if not txt:
+        return False, "EMPTY_LLM_REPLY"
+    if not pricing_published and _CURRENCY_PRICE_MENTION_RE.search(txt):
+        return False, "UNPUBLISHED_PRICE_INVENTION"
+    if (
+        pricing_published
+        and isinstance(pricing_quote, dict)
+        and pricing_quote.get("ok")
+        and pricing_quote.get("direction") in {"buy_from_merchant", "sell_to_merchant"}
+        and intent in {"buy_coins", "sell_coins"}
+        and _CURRENCY_PRICE_MENTION_RE.search(txt)
+    ):
+        allowed_vals: list[float] = []
+        for fld in ("rate_per_1m", "gross_amount", "net_payout"):
+            v = pricing_quote.get(fld)
+            if v is not None:
+                try:
+                    allowed_vals.append(float(v))
+                except (TypeError, ValueError):
+                    pass
+        if allowed_vals:
+            clean_txt = re.sub(r"(?<=\d),(?=\d{3}\b)", "", txt.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")))
+            quoted = [float(m.group(1)) for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م|egp|دولار)", clean_txt, re.I)]
+            if quoted and not any(any(abs(qv - av) <= 1.0 for av in allowed_vals) for qv in quoted):
+                return False, "CONTRADICTED_GROUNDED_PRICE"
+    return True, ""
 
 
 def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -267,7 +333,15 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
     has_price_kw = any(_normalize_ar(k) in norm_u for k in _PRICE_INQUIRY_KW)
     dual_price_ask = has_price_kw and ("شراء" in norm_u and "بيع" in norm_u) and not has_coin_amount
 
-    # Explicit price question without conflicting directional order (includes 'سعر الشراء والبيع مع بعض' or generic 'السعر كام النهارده؟')
+    if any(_normalize_ar(w_kw) in norm_u for w_kw in _WITHDRAWAL_REASSURANCE_CUES) and domain_hits["account_security_recovery"] == 0:
+        return {
+            "intent": "order_reassurance",
+            "title": "طمأنة العميل على حالة السحب والتنفيذ",
+            "required_slots": [],
+            "smart_reply_ar": "عينيا يا فندم حاضر هراجعلك فوراً وأشوفلك الدنيا وصلت لفين في التنفيذ وأطمنك حالاً — نورتني مكانك #سنيورة_شهد 👑",
+        }
+
+    # Explicit price question without conflicting directional order (includes 'سعر الشراء والبيع مع بعض' or generic 'السعر كام/كم النهارده؟')
     if dual_price_ask or (
         (not has_buy_verb) and (not has_sell_verb) and not specialized_non_coin and has_price_kw and not any(k in norm_u for k in ("سنايب", "snipe"))
     ):
@@ -345,16 +419,18 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
 
 
 def _extract_likes_dislikes(text: str) -> tuple[list[str], list[str]]:
+    from engines.profile_dual_store import _strip_hard_secrets
+
     raw = " ".join((text or "").split())
     likes: list[str] = []
     dislikes: list[str] = []
-    stop_pat = r"(?=\s*(?:[،.\n!?؟]|و?(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|بحب|أحب|احب|يفضل)|$))"
-    for m in re.finditer(rf"(?:بحب|احب|أحب|يفضل|بفضل)\s+(.{{2,40}}?){stop_pat}", raw):
-        val = m.group(1).strip()
+    stop_pat = r"(?=\s*(?:[،.\n!?؟]|و?(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|لا\s*أحب|لا\s*احب|اتضايق|بتضايق|بحب|أحب|احب|يفضل)|$))"
+    for m in re.finditer(rf"(?<!مش\s)(?<!ما\s)(?<!لا\s)(?:بحب|احب|أحب|يفضل|بفضل)\s+(.{{2,40}}?){stop_pat}", raw):
+        val = _strip_hard_secrets(m.group(1).strip())
         if val and val not in likes:
             likes.append(val)
-    for m in re.finditer(rf"(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|اتضايق\s*من|بتضايق\s*من)\s+(.{{2,40}}?){stop_pat}", raw):
-        val = m.group(1).strip()
+    for m in re.finditer(rf"(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|لا\s*أحب|لا\s*احب|اتضايق\s*من|بتضايق\s*من)\s+(.{{2,40}}?){stop_pat}", raw):
+        val = _strip_hard_secrets(m.group(1).strip())
         if val and val not in dislikes:
             dislikes.append(val)
     return likes[:5], dislikes[:5]
@@ -435,35 +511,73 @@ def generate_smart_reply(
     # Pre-compute grounded pricing quote BEFORE LLM call so both live LLM & offline replies use exact owner rates
     pricing_quote: dict[str, Any] | None = None
     pricing_hint: str = "التسعير اليدوي غير منشور بعد — ممنوع ذكر أو تخمين أي سعر نقدي حالياً."
+    p_live: dict[str, Any] = {"published": False}
     if resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
         from engines.pricing_calculator import calculate_payout, load_pricing_config
 
         p_live = load_pricing_config(root_path)
-        if p_live.get("published") and slots.get("amount"):
+        if p_live.get("published"):
             pm_map = {
                 "Vodafone Cash": "vodafone_cash",
+                "Etisalat Cash": "other_wallets",
+                "Orange Cash": "other_wallets",
+                "Telda": "other_wallets",
+                "تحويل بنكي": "other_wallets",
                 "InstaPay": "instapay",
                 "USDT": "binance_usdt",
+                "Binance / USDT": "binance_usdt",
             }
             t_key = pm_map.get(slots.get("payment_method", ""), "vodafone_cash")
-            dir_mode = "buy_from_merchant" if resolved_intent == "buy_coins" else "sell_to_merchant"
-            q_out = calculate_payout(
-                root_path,
-                amount_input=slots["amount"],
-                transfer_method=t_key,
-                customer_id=user_id,
-                direction=dir_mode,
-            )
-            if q_out.get("ok"):
-                pricing_quote = q_out
-                pricing_hint = (
-                    f"الاتجاه={dir_mode} | الكمية={q_out['label']} | الشريحة={q_out['tier_used']} | "
-                    f"سعر المليون={q_out['rate_per_1m']} | الإجمالي={q_out['gross_amount']} | "
-                    f"الوسيلة={q_out['transfer_method']} | نسبة_الخصم={q_out['fee_pct']} | الصافي={q_out['net_payout']}"
+            if resolved_intent == "price_inquiry" and (slots.get("amount") or slots.get("platform")):
+                amt_q = slots.get("amount") or "1M"
+                q_buy = calculate_payout(
+                    root_path,
+                    amount_input=amt_q,
+                    transfer_method=t_key,
+                    customer_id=user_id,
+                    direction="buy_from_merchant",
                 )
-        elif p_live.get("published"):
-            r_cfg = p_live.get("rates_per_1m") or {}
-            pricing_hint = f"أسعار المالك المعلنة منشورة؛ اسأل العميل أولاً عن الكمية المحددة (`50K..50M`) والاتجاه (بيع/شراء) بدون تأليف."
+                q_sell = calculate_payout(
+                    root_path,
+                    amount_input=amt_q,
+                    transfer_method=t_key,
+                    customer_id=user_id,
+                    direction="sell_to_merchant",
+                )
+                if q_buy.get("ok") or q_sell.get("ok"):
+                    pricing_quote = {
+                        "ok": True,
+                        "direction": "both",
+                        "label": (q_sell.get("label") or q_buy.get("label") or amt_q),
+                        "transfer_method": t_key,
+                        "rate_per_1m": q_buy.get("rate_per_1m") if q_buy.get("ok") else q_sell.get("rate_per_1m"),
+                        "buy_from_merchant": q_buy if q_buy.get("ok") else None,
+                        "sell_to_merchant": q_sell if q_sell.get("ok") else None,
+                    }
+                    pricing_hint = (
+                        f"الاتجاه=استفسار عام (بيع وشراء لـ {pricing_quote['label']}) | "
+                        f"سعر الشراء من التاجر (بيع لك)={q_buy.get('rate_per_1m')} ({q_buy.get('gross_amount')}) | "
+                        f"سعر البيع للتاجر (شراء منك)={q_sell.get('rate_per_1m')} (صافي={q_sell.get('net_payout')}) | "
+                        f"الوسيلة={t_key}"
+                    )
+            elif slots.get("amount"):
+                dir_mode = "buy_from_merchant" if resolved_intent == "buy_coins" else "sell_to_merchant"
+                q_out = calculate_payout(
+                    root_path,
+                    amount_input=slots["amount"],
+                    transfer_method=t_key,
+                    customer_id=user_id,
+                    direction=dir_mode,
+                )
+                if q_out.get("ok"):
+                    pricing_quote = q_out
+                    pricing_hint = (
+                        f"الاتجاه={dir_mode} | الكمية={q_out['label']} | الشريحة={q_out['tier_used']} | "
+                        f"سعر المليون={q_out['rate_per_1m']} | الإجمالي={q_out['gross_amount']} | "
+                        f"الوسيلة={q_out['transfer_method']} | نسبة_الخصم={q_out['fee_pct']} | الصافي={q_out['net_payout']}"
+                    )
+            else:
+                pricing_hint = "أسعار المالك المعلنة منشورة؛ اسأل العميل أولاً عن الكمية المحددة (`50K..50M`) والاتجاه (بيع/شراء) بدون تأليف."
 
     # Smart LLM generation via ChatGPT_Doko <-> ChatGPT_Shelby with 100% Owner Persona Guard
     reply_text = ""
@@ -536,14 +650,24 @@ def generate_smart_reply(
                     if llm_res.get("ok") and llm_res.get("text"):
                         cand_text = str(llm_res["text"]).strip()
                         cand_eval = evaluate_reply_persona(cand_text, settings=settings, intent=resolved_intent)
+                        price_ok, price_err = _llm_reply_respects_pricing(
+                            cand_text,
+                            pricing_published=bool(p_live.get("published")),
+                            pricing_quote=pricing_quote,
+                            intent=resolved_intent,
+                        )
+                        all_violations = list(cand_eval.get("violations") or [])
+                        if not price_ok:
+                            all_violations.append({"code": price_err, "detail": "LLM violated grounded pricing rule"})
+                        combined_ok = bool(cand_eval["compliant"]) and price_ok
                         record_provider_persona_outcome(
                             root_path,
                             used_prov,
-                            passed=cand_eval["compliant"],
-                            violations=cand_eval["violations"],
+                            passed=combined_ok,
+                            violations=all_violations,
                             settings=settings,
                         )
-                        if cand_eval["compliant"]:
+                        if combined_ok:
                             reply_text = cand_text
                             persona_eval = cand_eval
                             mode_used = f"llm_{used_prov}"
@@ -585,7 +709,20 @@ def generate_smart_reply(
             reply_text = safe_default_reply
 
         if pricing_quote and pricing_quote.get("ok"):
-            if pricing_quote.get("direction") == "buy_from_merchant":
+            if pricing_quote.get("direction") == "both":
+                qb = pricing_quote.get("buy_from_merchant") or {}
+                qs = pricing_quote.get("sell_to_merchant") or {}
+                buy_part = f"• لو عايز **تشتري مننا** `{pricing_quote['label']}`: سعر المليون `{qb.get('rate_per_1m')}` (الإجمالي `{qb.get('gross_amount')}`)" if qb else ""
+                sell_part = (
+                    f"• لو عايز **تبيع لينا** `{pricing_quote['label']}` ({qs.get('tier_used')}): سعر المليون `{qs.get('rate_per_1m')}` (الإجمالي `{qs.get('gross_amount')}`"
+                    + (f"، والصافي `{qs.get('net_payout')}` بعد خصم `{qs.get('fee_pct')}%`" if qs.get("net_payout") is not None else "")
+                    + ")"
+                    if qs
+                    else ""
+                )
+                details = "\n".join(x for x in (buy_part, sell_part) if x)
+                reply_text = f"﮼تمام ✅ التسعير الرسمي المعتمد دلوقتي لـ `{pricing_quote['label']}`:\n{details}\nقُلي تحب ننفذ بيع ولا شراء — نورتني مكانك #سنيورة_شهد 👑"
+            elif pricing_quote.get("direction") == "buy_from_merchant":
                 reply_text = (
                     f"﮼تمام ✅ حسبة شراء `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
                     f"سعر المليون `{pricing_quote['rate_per_1m']}` والإجمالي المعتمد `{pricing_quote['gross_amount']}` "
@@ -603,12 +740,15 @@ def generate_smart_reply(
                     f"الإجمالي `{pricing_quote['gross_amount']}` (قبل خصم وسيلة `{pricing_quote['transfer_method']}` "
                     "اللي لسه نسبة خصمها قيد المراجعة النهائية) — نورتني مكانك #سنيورة_شهد 👑"
                 )
-        elif resolved_intent == "price_inquiry" and not slots.get("platform"):
+        elif resolved_intent == "price_inquiry" and not slots.get("platform") and not slots.get("amount"):
             reply_text = (
                 "نورتني مكانك #سنيورة_شهد 👑\n"
                 "عشان أقولك السعر المظبوط النهارده، قولي الأول: منصتك إيه (`PS4/PS5` أو `Xbox` أو `PC`) "
                 "وعايز تبيع ولا تشتري وكم الكمية (`50K..50M`)؟"
             )
+
+        if "السلام عليكم" in (user_text or "") and "وعليكم" not in reply_text and "عليكم السلام" not in reply_text:
+            reply_text = f"وعليكم السلام ورحمة الله وبركاته! {reply_text}"
 
         persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
         if not persona_eval["compliant"]:

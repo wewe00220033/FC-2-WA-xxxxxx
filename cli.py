@@ -203,6 +203,11 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--vip-price", type=float, default=None)
     p_sp.add_argument("--min-margin", type=float, default=25.0)
     p_sp.add_argument("--flat", action="store_true")
+    p_sp.add_argument("--fee-vf", type=float, default=None, help="Vodafone Cash fee percent")
+    p_sp.add_argument("--fee-wallets", type=float, default=None, help="Other wallets fee percent")
+    p_sp.add_argument("--fee-instapay", type=float, default=None, help="InstaPay fee percent")
+    p_sp.add_argument("--fee-usdt", type=float, default=None, help="Binance USDT fee percent")
+    p_sp.add_argument("--fee-traders", type=float, default=None, help="Traders/Suppliers fee percent")
 
     p_cp = sub.add_parser("calc-payout", help="Calculate payout with manual rates & transfer fees for 50K..50M")
     p_cp.add_argument("--amount", required=True)
@@ -518,18 +523,27 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "set-pricing":
         from engines.pricing_calculator import save_manual_pricing
-        res = save_manual_pricing(
-            ROOT,
-            {
-                "flat_mode": args.flat,
-                "merchant_sell_per_1m": args.sell_ref,
-                "tier_small_50k_to_under_500k": args.small,
-                "tier_mid_500k_to_under_1m": args.mid,
-                "tier_large_1m_to_50m": args.large,
-                "min_margin_per_1m": args.min_margin,
-                "vip": {"enabled": args.vip_on, "price_per_1m": args.vip_price},
-            },
-        )
+        payload_sp: dict[str, object] = {
+            "flat_mode": args.flat,
+            "merchant_sell_per_1m": args.sell_ref,
+            "tier_small_50k_to_under_500k": args.small,
+            "tier_mid_500k_to_under_1m": args.mid,
+            "tier_large_1m_to_50m": args.large,
+            "min_margin_per_1m": args.min_margin,
+            "vip": {"enabled": args.vip_on, "price_per_1m": args.vip_price},
+        }
+        fee_map = {
+            "vodafone_cash": args.fee_vf,
+            "other_wallets": args.fee_wallets,
+            "instapay": args.fee_instapay,
+            "binance_usdt": args.fee_usdt,
+            "traders_suppliers": args.fee_traders,
+        }
+        tf_set = {k: v for k, v in fee_map.items() if v is not None}
+        if tf_set:
+            tf_set["extraction_status"] = "owner_manual_entry"
+            payload_sp["transfer_fees_pct"] = tf_set
+        res = save_manual_pricing(ROOT, payload_sp)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("saved") else 1
     if args.cmd == "calc-payout":
@@ -573,11 +587,16 @@ def main(argv: list[str] | None = None) -> int:
         from engines.gan_trainer import record_hitl_decision, rerun_hitl_recheck
         res = record_hitl_decision(ROOT, review_id=args.id, decision=args.decision, note=args.note)
         if res.get("ok") and (res.get("item") or {}).get("status") == "recheck_requested":
+            def _recheck_q(pr_txt: str) -> str:
+                base = pr_txt.split("\n[ملاحظة المالك لإعادة المراجعة:", 1)[0]
+                if "\nالسؤال: " in base:
+                    base = base.split("\nالسؤال: ", 1)[1].split("\nردك السابق:", 1)[0]
+                return base.strip() or pr_txt
             re_out = rerun_hitl_recheck(
                 ROOT,
                 review_id=args.id,
-                layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9901, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
-                layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9902, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+                layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9901, user_text=_recheck_q(pr), use_llm=False, persist_profile=False)["reply"]},
+                layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9902, user_text=_recheck_q(pr), use_llm=False, persist_profile=False)["reply"]},
             )
             res["recheck_result"] = re_out
         print(json.dumps(res, ensure_ascii=False, indent=2))
