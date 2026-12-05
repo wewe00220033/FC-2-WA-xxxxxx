@@ -32,6 +32,15 @@ def _norm_text(text: str) -> str:
 def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return owner persona policy merged with safe defaults."""
     raw = (settings or {}).get("owner_persona") or {}
+    _base_phrases = [
+        "زيزو", "zizo", "ذكاء اصطناعي", "الذكاء الاصطناعي", "برنامج ذكي", "بوت المتجر",
+        "نموذج لغوي", "موديل لغوي", "مساعد آلي", "مساعد افتراضي", "روبوت", "a.i",
+        "chatbot", "chatgpt", "claude", "anthropic", "gemini", "as an ai", "ai language model",
+    ]
+    _base_patterns = [
+        r"(?<![\w\u0621-\u064A])(?:انا|أنا|بصفتي|بصفتى|اعتبرني)[\s،,;:\-ـ]+(?:[^\s.،!؟\n]+[\s،,;:\-ـ]+){0,3}(?:مجرد[\s،,;:\-ـ]+)?(?:بوت|bot)(?![ةه\w\u0621-\u064A])",
+        r"(?<![\w\u0621-\u064A])(?:ر\s+و\s+ب\s+و\s+ت|ب\s+و\s+ت|ذ\s+ك\s+ا\s+ء\s+ا\s+ص\s+ط\s+ن\s+ا\s+ع\s+ي)(?![\w\u0621-\u064A])",
+    ]
     return {
         "owner_name": str(raw.get("owner_name") or "سنيورة شهد"),
         "store_name": str(raw.get("store_name") or "السنيورة"),
@@ -48,33 +57,8 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
         "allowed_assistant_phrases": list(
             raw.get("allowed_assistant_phrases") or ["مساعد ذكي", "خدمة عملاء السنيورة", "الدعم"]
         ),
-        "forbidden_reply_phrases": list(
-            raw.get("forbidden_reply_phrases")
-            or [
-                "زيزو",
-                "zizo",
-                "ذكاء اصطناعي",
-                "الذكاء الاصطناعي",
-                "برنامج ذكي",
-                "بوت المتجر",
-                "نموذج لغوي",
-                "مساعد آلي",
-                "مساعد افتراضي",
-                "روبوت",
-                "chatgpt",
-                "claude",
-                "anthropic",
-                "gemini",
-                "as an ai",
-                "ai language model",
-            ]
-        ),
-        "forbidden_reply_patterns": list(
-            raw.get("forbidden_reply_patterns")
-            or [
-                r"(?<![\w\u0621-\u064A])(?:انا|أنا|بصفتي|بصفتى|اعتبرني)[\s،,;:\-ـ]+(?:[^\s.،!؟\n]+[\s،,;:\-ـ]+){0,3}(?:مجرد[\s،,;:\-ـ]+)?(?:بوت|bot)(?![ةه\w\u0621-\u064A])"
-            ]
-        ),
+        "forbidden_reply_phrases": list(dict.fromkeys([*list(raw.get("forbidden_reply_phrases") or []), *_base_phrases])),
+        "forbidden_reply_patterns": list(dict.fromkeys([*list(raw.get("forbidden_reply_patterns") or []), *_base_patterns])),
         "self_masculine_patterns": list(
             raw.get("self_masculine_patterns")
             or [

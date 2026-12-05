@@ -14,14 +14,28 @@ from engines.store import atomic_write_json, atomic_write_text, load_settings, n
 from guards.public_repo_sanitizer import sanitize_public_text
 
 _SAFE_IDENTITY_RULES = frozenset({"citation_tag", "national_id", "token"})
+_PRIVATE_PREF_RULES = frozenset(
+    {"citation_tag", "national_id", "token", "egy_mobile", "phone_mention", "email", "credential", "facebook_link"}
+)
 
 _DIGIT_TRANS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
-_NID_RE = re.compile(r"(?<!\d)[23](?:\d{13}|\d{2}[-\s]\d{4}[-\s]\d{7})(?!\d)")
+_INVIS_RE = re.compile(r"[\u200b-\u200f\ufeff\u0640]")
+_NID_RE = re.compile(
+    r"(?<!\d)[23](?:"
+    r"\d{13}"
+    r"|\d{2}[-\s]\d{4}[-\s]\d{7}"
+    r"|\d{6}[-\s]\d{7}"
+    r"|\d{7}[-\s]\d{6}"
+    r"|\d{3}[-\s]\d{4}[-\s]\d{6}"
+    r"|\d{2}[-\s]\d{4}[-\s]\d{4}[-\s]\d{3}"
+    r"|\d{3}[-\s]\d{4}[-\s]\d{4}[-\s]\d{2}"
+    r")(?!\d)"
+)
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+?2?01[0125]\d{8}|\d{10,13})(?!\d)")
 
 
 def _normalize_digits(text: str) -> str:
-    return (text or "").translate(_DIGIT_TRANS)
+    return _INVIS_RE.sub("", text or "").translate(_DIGIT_TRANS)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _BOYCOTT_RE = re.compile(r"(?:مقاطع[ةه]|قاطع|بتوع\s*المقاطع|ضد\s*التجار|تشويه|افترا|حزب)", re.I)
 _MANIPULATION_RE = re.compile(r"(?:صاحبي|صحبي|اخويا|رقمي\s+التاني|رقم\s+تاني|محفظتي\s+التانية|معايا\s+حساب|مسح|اتصفر)", re.I)
@@ -52,6 +66,12 @@ _GOV_LIST = (
 def _strip_hard_secrets(text: str) -> str:
     """Keep business numbers/prices/phones/emails intact while scrubbing live API keys and 14-digit National IDs."""
     cleaned, _ = sanitize_public_text(text or "", rules=_SAFE_IDENTITY_RULES)
+    return cleaned
+
+
+def _strip_private_pref_pii(text: str) -> str:
+    """Scrub phones, emails, social links, credentials, tokens, and NIDs from semantic preference/like lists."""
+    cleaned, _ = sanitize_public_text(text or "", rules=_PRIVATE_PREF_RULES)
     return cleaned
 
 
@@ -292,10 +312,11 @@ def upsert_smart_profile(
     if updates.get("add_note"):
         notes = [*notes, {"timestamp": now_iso(), "note": _strip_hard_secrets(str(updates["add_note"]))}][-30:]
 
-    def _clean_list(items: Any) -> list[str]:
+    def _clean_list(items: Any, *, strict_pii: bool = False) -> list[str]:
         out_l: list[str] = []
+        scrubber = _strip_private_pref_pii if strict_pii else _strip_hard_secrets
         for x in items or []:
-            sx = _strip_hard_secrets(str(x or "").strip())
+            sx = scrubber(str(x or "").strip())
             if sx and sx not in out_l:
                 out_l.append(sx)
         return sorted(out_l)
@@ -322,9 +343,9 @@ def upsert_smart_profile(
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
         "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
         "national_id_hashes": sorted({*(existing.get("national_id_hashes") or []), *(updates.get("national_id_hashes") or [])}),
-        "preferences": _clean_list([*(existing.get("preferences") or []), *(updates.get("preferences") or [])]),
-        "likes": _clean_list([*(existing.get("likes") or []), *(updates.get("likes") or [])]),
-        "dislikes": _clean_list([*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])]),
+        "preferences": _clean_list([*(existing.get("preferences") or []), *(updates.get("preferences") or [])], strict_pii=True),
+        "likes": _clean_list([*(existing.get("likes") or []), *(updates.get("likes") or [])], strict_pii=True),
+        "dislikes": _clean_list([*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])], strict_pii=True),
         "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
         "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
         "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
@@ -695,10 +716,13 @@ def sync_dual_profiles_from_db(
     *,
     limit: int = 50,
     only_ai_done: bool = True,
+    start_seq_after: int = 0,
+    sync_all: bool = False,
 ) -> dict[str, Any]:
     """
     Create/update File 1 (Immutable Raw) + File 2 (Smart Profile) from read-only pipeline.db + msgstore.db + wa.db
     without acquiring any write locks on pipeline.db (safe while external organizer runs concurrently).
+    Supports seq_num cursor pagination (`start_seq_after` / `sync_all=True`) and merged `@lid` chat_row_ids.
     """
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
@@ -708,126 +732,213 @@ def sync_dual_profiles_from_db(
 
     ext_w4b = resolve_cfg_path(root_path, settings, "extracted_dir") / "w4b" / "decrypted"
     msg_db = ext_w4b / "msgstore.db"
+    wa_db = ext_w4b / "wa.db"
 
     p_con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
     p_con.row_factory = sqlite3.Row
     m_con = sqlite3.connect(f"file:{msg_db.as_posix()}?mode=ro", uri=True) if msg_db.is_file() else None
+    w_con = sqlite3.connect(f"file:{wa_db.as_posix()}?mode=ro", uri=True) if wa_db.is_file() else None
     created_raw = 0
     updated_smart = 0
     synced_keys: list[str] = []
+    truncated_keys: list[str] = []
+    next_seq_cursor = int(start_seq_after)
+    total_eligible = 0
+    has_more = False
 
     max_entity_bytes = int((settings.get("guards") or {}).get("max_entity_file_bytes", 5242880) or 5242880)
     page_batch = 2000
 
     try:
-        where_ai = (
-            "WHERE json_valid(m.ai_organized_json) AND COALESCE(json_extract(m.ai_organized_json, '$.status'), '') = 'done'"
-            if only_ai_done
-            else ""
+        where_parts: list[str] = ["m.seq_num > ?"]
+        if only_ai_done:
+            where_parts.append(
+                "json_valid(m.ai_organized_json) AND COALESCE(json_extract(m.ai_organized_json, '$.status'), '') = 'done'"
+            )
+        where_sql = "WHERE " + " AND ".join(where_parts)
+
+        cnt_eligible_row = p_con.execute(
+            f"SELECT COUNT(*) FROM chat_memories m {where_sql}",
+            (int(start_seq_after),),
+        ).fetchone()
+        total_eligible = int(cnt_eligible_row[0]) if cnt_eligible_row else 0
+
+        # Check if queue_chats has merged_lids_json for joining all merged @lid chat_row_ids
+        has_queue_tbl = bool(
+            p_con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='queue_chats'").fetchone()
         )
-        rows = p_con.execute(
-            f"""
-            SELECT m.seq_num, m.chat_row_id, m.canonical_jid, m.raw_count, m.summary_text, m.ai_organized_json
-            FROM chat_memories m
-            {where_ai}
-            ORDER BY m.seq_num ASC
-            LIMIT ?
-            """,
-            (max(1, int(limit)),),
-        ).fetchall()
+        select_merged = ", COALESCE(q.merged_lids_json, '[]') AS merged_lids_json" if has_queue_tbl else ", '[]' AS merged_lids_json"
+        join_sql = "LEFT JOIN queue_chats q ON q.seq_num = m.seq_num" if has_queue_tbl else ""
 
-        for r in rows:
-            cid = int(r["chat_row_id"])
-            jid = str(r["canonical_jid"] or f"chat_{cid}")
-            pk = _safe_key(jid, cid)
-            ai_obj = None
-            if r["ai_organized_json"]:
+        batch_lim = max(1, int(limit))
+        cursor_seq = int(start_seq_after)
+        while True:
+            rows = p_con.execute(
+                f"""
+                SELECT m.seq_num, m.chat_row_id, m.canonical_jid, m.raw_count, m.summary_text, m.ai_organized_json{select_merged}
+                FROM chat_memories m
+                {join_sql}
+                {where_sql}
+                ORDER BY m.seq_num ASC
+                LIMIT ?
+                """,
+                (cursor_seq, batch_lim),
+            ).fetchall()
+            if not rows:
+                break
+
+            for r in rows:
+                cursor_seq = max(cursor_seq, int(r["seq_num"]))
+                next_seq_cursor = cursor_seq
+                cid = int(r["chat_row_id"])
+                jid = str(r["canonical_jid"] or f"chat_{cid}")
+                pk = _safe_key(jid, cid)
+                ai_obj = None
+                if r["ai_organized_json"]:
+                    try:
+                        ai_obj = json.loads(str(r["ai_organized_json"]))
+                    except Exception:
+                        ai_obj = None
+
+                chat_row_ids: list[int] = [cid]
                 try:
-                    ai_obj = json.loads(str(r["ai_organized_json"]))
+                    merged_lids = json.loads(str(r["merged_lids_json"] or "[]"))
+                    if isinstance(merged_lids, list):
+                        for item in merged_lids:
+                            if isinstance(item, dict) and item.get("chat_row_id") is not None:
+                                mcid = int(item["chat_row_id"])
+                                if mcid not in chat_row_ids:
+                                    chat_row_ids.append(mcid)
+                            elif isinstance(item, int) and item not in chat_row_ids:
+                                chat_row_ids.append(item)
                 except Exception:
-                    ai_obj = None
+                    pass
 
-            raw_msgs: list[dict[str, Any]] = []
-            nicknames: list[str] = []
-            total_db_msgs = 0
-            truncated_by_size = False
-            if m_con is not None:
-                try:
-                    cnt_row = m_con.execute(
-                        "SELECT COUNT(*) FROM message WHERE chat_row_id = ? AND text_data IS NOT NULL AND text_data != ''",
-                        (cid,),
-                    ).fetchone()
-                    total_db_msgs = int(cnt_row[0]) if cnt_row else 0
-                    last_id = -1
-                    acc_bytes = 0
-                    size_budget = max(262144, max_entity_bytes - 65536)
-                    while True:
-                        m_rows = m_con.execute(
-                            "SELECT _id, from_me, timestamp, text_data FROM message "
-                            "WHERE chat_row_id = ? AND _id > ? ORDER BY _id ASC LIMIT ?",
-                            (cid, last_id, page_batch),
-                        ).fetchall()
-                        if not m_rows:
-                            break
-                        for mr in m_rows:
-                            last_id = max(last_id, int(mr[0]))
-                            if not mr[3]:
-                                continue
-                            msg_obj = {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
-                            est_b = len(msg_obj["text_data"].encode("utf-8")) + 96
-                            if acc_bytes + est_b > size_budget and raw_msgs:
-                                truncated_by_size = True
+                raw_msgs: list[dict[str, Any]] = []
+                latest_tail_msgs: list[dict[str, Any]] = []
+                nicknames: list[str] = []
+                total_db_msgs = 0
+                truncated_by_size = False
+                if m_con is not None:
+                    try:
+                        placeholders = ",".join("?" for _ in chat_row_ids)
+                        cnt_row = m_con.execute(
+                            f"SELECT COUNT(*) FROM message WHERE chat_row_id IN ({placeholders}) AND text_data IS NOT NULL AND text_data != ''",
+                            tuple(chat_row_ids),
+                        ).fetchone()
+                        total_db_msgs = int(cnt_row[0]) if cnt_row else 0
+                        last_id = -1
+                        acc_bytes = 0
+                        size_budget = max(262144, max_entity_bytes - 65536)
+                        while True:
+                            m_rows = m_con.execute(
+                                f"SELECT _id, from_me, timestamp, text_data FROM message "
+                                f"WHERE chat_row_id IN ({placeholders}) AND _id > ? ORDER BY _id ASC LIMIT ?",
+                                (*chat_row_ids, last_id, page_batch),
+                            ).fetchall()
+                            if not m_rows:
                                 break
-                            raw_msgs.append(msg_obj)
-                            acc_bytes += est_b
-                        if truncated_by_size or len(m_rows) < page_batch:
-                            break
-                    raw_msgs.sort(key=lambda it: (int(it.get("timestamp", 0)), int(it.get("msg_id", 0))))
-                    subj_row = m_con.execute("SELECT subject FROM chat WHERE _id = ?", (cid,)).fetchone()
-                    if subj_row and subj_row[0]:
-                        nicknames.append(str(subj_row[0]))
-                except sqlite3.Error:
-                    raw_msgs = []
-            if not raw_msgs:
-                raw_msgs = [{"msg_id": 0, "from_me": False, "timestamp": 0, "text_data": str(r["summary_text"] or "")}]
+                            for mr in m_rows:
+                                last_id = max(last_id, int(mr[0]))
+                                if not mr[3]:
+                                    continue
+                                msg_obj = {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
+                                est_b = len(msg_obj["text_data"].encode("utf-8")) + 96
+                                if acc_bytes + est_b > size_budget and raw_msgs:
+                                    truncated_by_size = True
+                                    break
+                                raw_msgs.append(msg_obj)
+                                acc_bytes += est_b
+                            if truncated_by_size or len(m_rows) < page_batch:
+                                break
+                        raw_msgs.sort(key=lambda it: (int(it.get("timestamp", 0)), int(it.get("msg_id", 0))))
+                        if truncated_by_size:
+                            tail_rows = m_con.execute(
+                                f"SELECT _id, from_me, timestamp, text_data FROM message "
+                                f"WHERE chat_row_id IN ({placeholders}) AND text_data IS NOT NULL AND text_data != '' "
+                                f"ORDER BY _id DESC LIMIT 200",
+                                tuple(chat_row_ids),
+                            ).fetchall()
+                            latest_tail_msgs = [
+                                {"msg_id": int(mr[0]), "from_me": bool(mr[1]), "timestamp": int(mr[2] or 0), "text_data": str(mr[3] or "")}
+                                for mr in reversed(tail_rows)
+                            ]
+                        for c_item in chat_row_ids:
+                            subj_row = m_con.execute("SELECT subject FROM chat WHERE _id = ?", (c_item,)).fetchone()
+                            if subj_row and subj_row[0] and str(subj_row[0]) not in nicknames:
+                                nicknames.append(str(subj_row[0]))
+                    except sqlite3.Error:
+                        raw_msgs = []
+                if w_con is not None and jid:
+                    try:
+                        w_row = w_con.execute(
+                            "SELECT display_name, wa_name FROM wa_contacts WHERE jid = ? LIMIT 1",
+                            (jid,),
+                        ).fetchone()
+                        if w_row:
+                            for wn in w_row:
+                                if wn and str(wn).strip() and str(wn).strip() not in nicknames:
+                                    nicknames.append(str(wn).strip())
+                    except sqlite3.Error:
+                        pass
+                if not raw_msgs:
+                    raw_msgs = [{"msg_id": 0, "from_me": False, "timestamp": 0, "text_data": str(r["summary_text"] or "")}]
 
-            raw_res = ensure_immutable_raw_profile(
-                root_path,
-                profile_key=pk,
-                chat_row_id=cid,
-                canonical_jid=jid,
-                raw_messages=raw_msgs,
-                source_meta={
-                    "seq_num": int(r["seq_num"]),
-                    "raw_count": int(r["raw_count"] or 0),
-                    "total_messages_in_db": total_db_msgs or len(raw_msgs),
-                    "truncated_by_file_cap": truncated_by_size,
-                },
-            )
-            if raw_res.get("action") == "created":
-                created_raw += 1
+                if truncated_by_size:
+                    truncated_keys.append(pk)
 
-            feats = _extract_profile_features(
-                canonical_jid=jid,
-                raw_texts=[m["text_data"] for m in raw_msgs],
-                nicknames=nicknames,
-                ai_organized=ai_obj,
-                root=root_path,
-            )
-            upsert_smart_profile(
-                root_path,
-                profile_key=pk,
-                updates={
-                    "chat_row_id": cid,
-                    "canonical_jid": jid,
-                    "whatsapp_nicknames": nicknames,
-                    "interactions_count": int(r["raw_count"] or len(raw_msgs)),
-                    **feats,
-                },
-            )
-            updated_smart += 1
-            synced_keys.append(pk)
+                raw_res = ensure_immutable_raw_profile(
+                    root_path,
+                    profile_key=pk,
+                    chat_row_id=cid,
+                    canonical_jid=jid,
+                    raw_messages=raw_msgs,
+                    source_meta={
+                        "seq_num": int(r["seq_num"]),
+                        "raw_count": int(r["raw_count"] or 0),
+                        "total_messages_in_db": total_db_msgs or len(raw_msgs),
+                        "truncated_by_file_cap": truncated_by_size,
+                        "sync_completeness": "truncated_by_file_cap" if truncated_by_size else "complete",
+                        "merged_chat_row_ids": chat_row_ids,
+                    },
+                )
+                if raw_res.get("action") == "created":
+                    created_raw += 1
+
+                feature_msgs = latest_tail_msgs if latest_tail_msgs else raw_msgs
+                feats = _extract_profile_features(
+                    canonical_jid=jid,
+                    raw_texts=[m["text_data"] for m in feature_msgs],
+                    nicknames=nicknames,
+                    ai_organized=ai_obj,
+                    root=root_path,
+                )
+                upsert_smart_profile(
+                    root_path,
+                    profile_key=pk,
+                    updates={
+                        "chat_row_id": cid,
+                        "canonical_jid": jid,
+                        "whatsapp_nicknames": nicknames,
+                        "interactions_count": int(r["raw_count"] or total_db_msgs or len(raw_msgs)),
+                        **feats,
+                    },
+                )
+                updated_smart += 1
+                synced_keys.append(pk)
+
+            if not sync_all or len(rows) < batch_lim:
+                break
+
+        rem_row = p_con.execute(
+            f"SELECT COUNT(*) FROM chat_memories m {where_sql}",
+            (next_seq_cursor,),
+        ).fetchone()
+        remaining_after = int(rem_row[0]) if rem_row else 0
+        has_more = remaining_after > 0
     finally:
+        if w_con is not None:
+            w_con.close()
         if m_con is not None:
             m_con.close()
         p_con.close()
@@ -840,4 +951,8 @@ def sync_dual_profiles_from_db(
         "smart_updated": updated_smart,
         "profiles_total": idx["profiles_total"],
         "boycott_flagged": len(idx["boycott_profiles"]),
+        "next_seq_cursor": next_seq_cursor,
+        "has_more": has_more,
+        "total_eligible": total_eligible,
+        "truncated_profiles": truncated_keys,
     }

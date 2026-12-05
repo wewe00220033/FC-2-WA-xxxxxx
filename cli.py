@@ -186,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_dp = sub.add_parser("sync-dual-profiles", help="Build File 1 (Immutable Raw) + File 2 (Smart Mutable Profile) safely RO from DB")
     p_dp.add_argument("--limit", type=int, default=100)
+    p_dp.add_argument("--after-seq", type=int, default=0, help="Pagination cursor: sync chats with seq_num > N")
+    p_dp.add_argument("--all", action="store_true", help="Paginate cleanly through ALL eligible chats instead of stopping after --limit")
     p_dp.add_argument("--include-pending", action="store_true")
 
     p_ic = sub.add_parser("investigate-claim", help="Cross-check phone/email/username/friend claim across profiles for tampering or boycott cues")
@@ -513,7 +515,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "sync-dual-profiles":
         from engines.profile_dual_store import sync_dual_profiles_from_db
-        res = sync_dual_profiles_from_db(ROOT, limit=args.limit, only_ai_done=not args.include_pending)
+        res = sync_dual_profiles_from_db(
+            ROOT,
+            limit=args.limit,
+            only_ai_done=not args.include_pending,
+            start_seq_after=args.after_seq,
+            sync_all=args.all,
+        )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
     if args.cmd == "investigate-claim":

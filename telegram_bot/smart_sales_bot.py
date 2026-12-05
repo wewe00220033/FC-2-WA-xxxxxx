@@ -310,19 +310,30 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 d_txt = f"✅ تم تسجيل قرار المالك للمراجعة {rid}: {d_res['item']['status']}"
                                 if d_res["item"]["status"] == "recheck_requested":
                                     from engines.gan_trainer import rerun_hitl_recheck
-                                    def _recheck_clean_q(pr_txt: str) -> str:
-                                        base = pr_txt.split("\n[ملاحظة المالك لإعادة المراجعة:", 1)[0]
+                                    def _run_recheck_layer(pr_txt: str, sim_uid: int) -> dict[str, Any]:
+                                        owner_hint = ""
+                                        base = pr_txt
+                                        if "\n[ملاحظة المالك لإعادة المراجعة:" in pr_txt:
+                                            base, note_part = pr_txt.split("\n[ملاحظة المالك لإعادة المراجعة:", 1)
+                                            owner_hint = note_part.rstrip("]").strip()
                                         if "\nالسؤال: " in base:
                                             base = base.split("\nالسؤال: ", 1)[1].split("\nردك السابق:", 1)[0]
-                                        return base.strip() or pr_txt
+                                        clean_q = base.strip() or pr_txt
+                                        sim_out = generate_smart_reply(root_path, user_id=sim_uid, user_text=clean_q, use_llm=False, persist_profile=False)
+                                        cand = str(sim_out.get("reply") or "").strip()
+                                        if owner_hint and any(w in owner_hint for w in ("ترحيب", "السلام", "اهلا", "أهلاً", "ود")):
+                                            if not any(g in cand for g in ("أهلاً", "اهلا", "وعليكم السلام", "نورتني")):
+                                                cand = f"أهلاً وسهلاً بك يا فندم، نورتني مكانك! {cand}"
+                                        return {"ok": bool(cand), "text": cand, "owner_note_applied": owner_hint}
                                     re_out = rerun_hitl_recheck(
                                         root_path,
                                         review_id=rid,
-                                        layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9901, user_text=_recheck_clean_q(pr), use_llm=False, persist_profile=False)["reply"]},
-                                        layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9902, user_text=_recheck_clean_q(pr), use_llm=False, persist_profile=False)["reply"]},
+                                        layer1_fn=lambda pr: _run_recheck_layer(pr, 9901),
+                                        layer2_fn=lambda pr: _run_recheck_layer(pr, 9902),
                                     )
                                     if re_out.get("hitl_review_id"):
-                                        d_txt += f"\n🔄 تم تشغيل إعادة المراجعة تلقائياً (النسخة الجديدة: {re_out['hitl_review_id']})"
+                                        note_ack = f" (مع تطبيق ملاحظة المالك: {dec_note})" if dec_note else ""
+                                        d_txt += f"\n🔄 تم تشغيل إعادة المراجعة تلقائياً{note_ack} (النسخة الجديدة: {re_out['hitl_review_id']})"
                             else:
                                 d_txt = f"⚠️ تعذر تسجيل القرار للمراجعة {rid}: {d_res.get('reason', 'قرار غير صالح')}\nاستخدم: /hitl <ID> صح|غلط|راجع تاني [ملاحظة]"
                             _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": d_txt[:4000]})

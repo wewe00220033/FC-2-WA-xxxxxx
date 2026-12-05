@@ -97,10 +97,24 @@ _TAG_STRIP_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+_NID_D = r"[0-9\u0660-\u0669\u06F0-\u06F9]"
+_NID_START = r"[23\u0662\u0663\u06F2\u06F3]"
+_NID_PATTERN = re.compile(
+    rf"(?<!{_NID_D}){_NID_START}(?:"
+    rf"{_NID_D}{{13}}"
+    rf"|{_NID_D}{{2}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{7}}"
+    rf"|{_NID_D}{{6}}[-\s]{_NID_D}{{7}}"
+    rf"|{_NID_D}{{7}}[-\s]{_NID_D}{{6}}"
+    rf"|{_NID_D}{{3}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{6}}"
+    rf"|{_NID_D}{{2}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{3}}"
+    rf"|{_NID_D}{{3}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{4}}[-\s]{_NID_D}{{2}}"
+    rf")(?!{_NID_D})"
+)
+
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("citation_tag", _TAG_STRIP_RE, ""),
     ("facebook_link", re.compile(rf"https?://(?:www\.|m\.)?(?:facebook|fb)\.com/(?!(?:{_FB_PUBLIC_SECTIONS}))[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_SOCIAL_LINK]"),
-    ("national_id", re.compile(r"(?<![0-9\u0660-\u0669\u06F0-\u06F9])[23\u0662\u0663\u06F2\u06F3](?:[0-9\u0660-\u0669\u06F0-\u06F9]{13}|[0-9\u0660-\u0669\u06F0-\u06F9]{2}[-\s][0-9\u0660-\u0669\u06F0-\u06F9]{4}[-\s][0-9\u0660-\u0669\u06F0-\u06F9]{7})(?![0-9\u0660-\u0669\u06F0-\u06F9])"), "[REDACTED_NATIONAL_ID]"),
+    ("national_id", _NID_PATTERN, "[REDACTED_NATIONAL_ID]"),
     (
         "token",
         re.compile(

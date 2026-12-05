@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import queue
+import random
 import sqlite3
 import threading
 import time
@@ -413,6 +414,31 @@ def _execute_bundles_parallel(
                 except queue.Empty:
                     pass
 
+                # Safe work-stealing if another lane still has eligible queued items and this lane isn't cooling down
+                health_snap = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
+                cool_self = int((health_snap.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
+                if cool_self == 0:
+                    for op in lane_list:
+                        if op == lane_prov:
+                            continue
+                        stolen_items: list[dict[str, Any]] = []
+                        chosen: dict[str, Any] | None = None
+                        while not lane_queues[op].empty():
+                            try:
+                                cand = lane_queues[op].get_nowait()
+                            except queue.Empty:
+                                break
+                            c_seq = int(cand["seq_num"])
+                            if chosen is None and lane_prov not in failed_by.get(c_seq, set()):
+                                chosen = cand
+                                break
+                            stolen_items.append(cand)
+                        for ret_item in stolen_items:
+                            lane_queues[op].put(ret_item)
+                        if chosen is not None:
+                            in_flight[0] += 1
+                            return chosen
+
                 any_other_pending = any(not lane_queues[op].empty() for op in lane_list if op != lane_prov)
                 if in_flight[0] == 0 and not any_other_pending:
                     return None
@@ -437,11 +463,13 @@ def _execute_bundles_parallel(
             health = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
             cool_rem = int((health.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
             if cool_rem > 0:
+                with state_cond:
+                    failed_seq_set = set(failed_by.get(seq_num, set()))
                 other_ready = [
                     op for op in lane_list
                     if op != lane_prov
                     and int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
-                    and op not in failed_by.get(seq_num, set())
+                    and op not in failed_seq_set
                 ]
                 if other_ready:
                     _finish_bundle(reput_lane=other_ready[0], reput_bundle=bundle)
@@ -464,12 +492,12 @@ def _execute_bundles_parallel(
 
             status = str(org_res.get("status") or "local_fallback")
             if status not in {"done", "empty"}:
-                with db_lock:
+                with state_cond:
                     failed_by.setdefault(seq_num, set()).add(lane_prov)
                     already_retried = seq_num in requeued
                     if not already_retried:
                         requeued.add(seq_num)
-                alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
+                    alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
                 if not already_retried and alt_lanes:
                     _finish_bundle(reput_lane=alt_lanes[0], reput_bundle=bundle)
                     continue
@@ -956,20 +984,26 @@ def run_organizer_daemon(
 
             done_in_batch = sum(1 for x in proc_items if x.get("status") in {"done", "empty"})
             if done_in_batch == 0:
+                consec_zero = int(stats.get("_consecutive_zero_batches", 0)) + 1
+                stats["_consecutive_zero_batches"] = consec_zero
+                base_wait = min(120, 15 * (2 ** min(3, consec_zero - 1)))
+                wait_sec = base_wait + random.randint(1, 5)
                 _write_organizer_status(
                     root_path,
                     state="cooldown_backoff",
                     stats=stats,
-                    last_error="Both Doko & Shelby failed this batch; sleeping 30s before resume",
+                    last_error=f"Both Doko & Shelby failed this batch; sleeping {wait_sec}s before resume",
                     include_pending_media_text=include_pending_media_text,
                 )
-                print("[ORGANIZER] Batch yielded 0 successes; backing off 30s (checkpoint safe)...", flush=True)
-                time.sleep(30)
-            elif stats["done_this_run"] % 100 < len(proc_items):
-                try:
-                    rebuild_bot_brain(root_path)
-                except Exception:
-                    pass
+                print(f"[ORGANIZER] Batch yielded 0 successes; backing off {wait_sec}s (checkpoint safe)...", flush=True)
+                time.sleep(wait_sec)
+            else:
+                stats["_consecutive_zero_batches"] = 0
+                if stats["done_this_run"] % 100 < len(proc_items):
+                    try:
+                        rebuild_bot_brain(root_path)
+                    except Exception:
+                        pass
     except KeyboardInterrupt:
         _write_organizer_status(
             root_path,

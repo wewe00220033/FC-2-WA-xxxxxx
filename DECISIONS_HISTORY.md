@@ -1,7 +1,7 @@
 # سجل القرارات والتعديلات التاريخي (`DECISIONS_HISTORY`)
 
 > **القانون الصارم:** كل قرار جديد أو معدل بيتسجل كإصدار جديد؛ **الأقدم فوق والأجدد تحته**، ومفيش أي قرار قديم بيتمسح نهائياً — عشان تقدر ترجع لأي نسخة في أي لحظة.
-> عدد القرارات: **26** | آخر تحديث: `2026-12-05T11:14:17+02:00`
+> عدد القرارات: **26** | آخر تحديث: `2026-12-05T12:51:17+02:00`
 
 ---
 
@@ -204,13 +204,13 @@
   - تشديد Stop-Guard (نقص الصفر/شرائح فارغة/flat vip/وسيلة دفع مجهولة/ربع مليون ومليون ونص) وإصلاح /calc وfee_* وربط /hitl راجع تاني مع إضافة اختبارات DEC-025 في test_enterprise_suite.py
   - إصلاح تطبيع المسافات بـ persona_guard وكونسول/الأرقام والـ FTS5 بـ gan_trainer وDRY-RUN بـ backfill_organizer وiter_lines بـ net_meter وحذف الدالة الميتة بـ archive_packer واستثناء !.env.example
   - إبقاء الصور واللوجن الخارجي لسيستم التاجر مؤجلين بدون تعقيد البوت الآن بقرار المالك في الجولة #57، وإضافة 7 أدوات OSS لكتالوج الأدوات
-- **`DEC-026` — تقفيل مراجعات 7bc97e1 وقرارات المالك بدون قص وتثبيت خطة القوالب المعزولة DEC-027** (الحالة: `ACTIVE` | الإصدار الحالي: `v1`)
-  - مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#64 بما فيها ذيل Gist الكامل)، مع مرونة atomic_write_text على ويندوز ضد أقفال PermissionError.
-  - استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md (145+ سطر) وتقييد أداتَي AUTO_START/END في engines/tools_audit.py بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 56 أداة بتحديد موعد وظروف وأضرار ومميزات كل أداة مستقبلية دون تثبيت فوري.
-  - حل عطل Race Condition في backfill_organizer.py بالتوزيع التبادلي الحتمي Round-Robin + Condition، واستخدام json_extract وisinstance(meta, dict)، ومراقب التوقف الطويل لتيليجرام (> 30m) مع الإبقاء التام على جميع المحادثات ولو قصيرة («السلام عليكم»).
-  - إلغاء حد 400 رسالة في profile_dual_store.py لصالح Pagination كامل حتى سقف 5 MB، وتطهير likes/dislikes/preferences/nicknames وsmart/*.md وidentity_index.json مع دعم الأرقام العربية الهندية.
-  - إضافة config/dialect_glossary.json (كم/كام، 1M، 1.5M، 3.25M، الكسور، وطمأنة السحب الودودة)، وتفعيل حارس ما بعد الـ LLM الحتمي، وتسعير الاتجاهين لـ price_inquiry، وتوجيه Telda/Etisalat/Orange لـ other_wallets، ورفض fee_paypal، وإصلاح /hitl راجع تاني + مرآة وعليكم السلام، وpytest.ini لتجنب تصادم الجذر.
-  - تثبيت خطة DEC-027 للمرحلة القادمة: مصنع القوالب المعزولة لكل Model (مجلد مقفول وقاعدة model_brain.db مستقلة وقالب كاشير/تجارة/موردين/استيراد شامل بدون تداخل بين الموديلات).
+- **`DEC-026` — تقفيل مراجعات 7bc97e1 وقرارات المالك بدون قص وتثبيت خطة القوالب المعزولة DEC-027** (الحالة: `ACTIVE` | الإصدار الحالي: `v2`)
+  - مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#66 شاملاً ذيلي Gist a969c60a و9ab31582).
+  - استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md وتقييد أداتَي AUTO_START/END بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 59 أداة (بإضافة lightrag/salesgpt/dspy كأهداف/مراجع فقط دون تثبيت).
+  - إصلاح backfill_organizer.py بـ Round-Robin + Condition + work-stealing + قفل failed_by تحت state_cond + exponential backoff + jitter + json_extract + مراقب التوقف الطويل لتيليجرام (> 30m) + عدم تخطي أي محادثة ولو قصيرة.
+  - إلغاء حد 400 رسالة في profile_dual_store.py لصالح ترقيم الرسائل والمحادثات (start_seq_after/sync_all/merged_lids_json) بسقف 5 MB وتطهير likes/dislikes/preferences من PII ودعم صيغ الرقم القومي 7-7/4-4-6/8-6 والأرقام العربية الهندية وتوليد privacy_salt محلياً.
+  - ربط config/dialect_glossary.json فعلياً وقت التشغيل عبر load_dialect_glossary (mtime cache)، وترجيح أحدث رسالة في extract_order_slots (prefer_latest=True) ورفض PayPal صراحةً، وإغلاق ثغرات _llm_reply_respects_pricing الأربعة بمنطق Fail-Closed وall(...) و950 ج وخصم %، وتشديد persona_guard.py وتمرير ملاحظة /hitl راجع تاني.
+  - تثبيت وتنقيح خطة DEC-027 المنقّحة v2 في DEC-027_PROPOSED_PLAN.md (مجمّدة التنفيذ لأمر المالك — Gold Set + Lean Python Sales FSM + Guardrail + Per-Model Workspace + Derived Hybrid RAG/Bitemporal SQLite بدون NeMo/Graphiti/LightRAG/LangChain bloat).
 
 ---
 
@@ -639,7 +639,7 @@
 
 ### `DEC-026` — تقفيل مراجعات 7bc97e1 وقرارات المالك بدون قص وتثبيت خطة القوالب المعزولة DEC-027
 
-- **الإصدار `v1`** [✅ فعّال حالياً] — `2026-12-05T11:14:17+02:00` (`created`)
+- **الإصدار `v1`** [📦 نسخة تاريخية (باك أب)] — `2026-12-05T11:14:17+02:00` (`created`)
   - السبب/التوضيح: الالتزام الدقيق بجميع ملاحظات ومكتشفات مراجعة 7bc97e1 وأمر المالك بالتنفيذ والالتزام بعدم تخطي أي محادثة أو قص 400 رسالة وشرح جدوى وأضرار وتوقيت الأدوات.
   - ➕ تمت إضافة: مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#64 بما فيها ذيل Gist الكامل)، مع مرونة atomic_write_text على ويندوز ضد أقفال PermissionError., استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md (145+ سطر) وتقييد أداتَي AUTO_START/END في engines/tools_audit.py بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 56 أداة بتحديد موعد وظروف وأضرار ومميزات كل أداة مستقبلية دون تثبيت فوري., حل عطل Race Condition في backfill_organizer.py بالتوزيع التبادلي الحتمي Round-Robin + Condition، واستخدام json_extract وisinstance(meta, dict)، ومراقب التوقف الطويل لتيليجرام (> 30m) مع الإبقاء التام على جميع المحادثات ولو قصيرة («السلام عليكم»)., إلغاء حد 400 رسالة في profile_dual_store.py لصالح Pagination كامل حتى سقف 5 MB، وتطهير likes/dislikes/preferences/nicknames وsmart/*.md وidentity_index.json مع دعم الأرقام العربية الهندية., إضافة config/dialect_glossary.json (كم/كام، 1M، 1.5M، 3.25M، الكسور، وطمأنة السحب الودودة)، وتفعيل حارس ما بعد الـ LLM الحتمي، وتسعير الاتجاهين لـ price_inquiry، وتوجيه Telda/Etisalat/Orange لـ other_wallets، ورفض fee_paypal، وإصلاح /hitl راجع تاني + مرآة وعليكم السلام، وpytest.ini لتجنب تصادم الجذر., تثبيت خطة DEC-027 للمرحلة القادمة: مصنع القوالب المعزولة لكل Model (مجلد مقفول وقاعدة model_brain.db مستقلة وقالب كاشير/تجارة/موردين/استيراد شامل بدون تداخل بين الموديلات).
   - البنود المعتمدة في `v1`:
@@ -649,5 +649,16 @@
     - إلغاء حد 400 رسالة في profile_dual_store.py لصالح Pagination كامل حتى سقف 5 MB، وتطهير likes/dislikes/preferences/nicknames وsmart/*.md وidentity_index.json مع دعم الأرقام العربية الهندية.
     - إضافة config/dialect_glossary.json (كم/كام، 1M، 1.5M، 3.25M، الكسور، وطمأنة السحب الودودة)، وتفعيل حارس ما بعد الـ LLM الحتمي، وتسعير الاتجاهين لـ price_inquiry، وتوجيه Telda/Etisalat/Orange لـ other_wallets، ورفض fee_paypal، وإصلاح /hitl راجع تاني + مرآة وعليكم السلام، وpytest.ini لتجنب تصادم الجذر.
     - تثبيت خطة DEC-027 للمرحلة القادمة: مصنع القوالب المعزولة لكل Model (مجلد مقفول وقاعدة model_brain.db مستقلة وقالب كاشير/تجارة/موردين/استيراد شامل بدون تداخل بين الموديلات).
+- **الإصدار `v2`** [✅ فعّال حالياً] — `2026-12-05T12:51:17+02:00` (`revised`)
+  - السبب/التوضيح: تنفيذ البوابة التمهيدية T27-00 وإغلاق كافة ثغرات مراجعة 6657230 وتنقيح خطة DEC-027 v2 مع بقاء كود 027 مجمّداً للموافقة
+  - ➕ تمت إضافة: مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#66 شاملاً ذيلي Gist a969c60a و9ab31582)., استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md وتقييد أداتَي AUTO_START/END بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 59 أداة (بإضافة lightrag/salesgpt/dspy كأهداف/مراجع فقط دون تثبيت)., إصلاح backfill_organizer.py بـ Round-Robin + Condition + work-stealing + قفل failed_by تحت state_cond + exponential backoff + jitter + json_extract + مراقب التوقف الطويل لتيليجرام (> 30m) + عدم تخطي أي محادثة ولو قصيرة., إلغاء حد 400 رسالة في profile_dual_store.py لصالح ترقيم الرسائل والمحادثات (start_seq_after/sync_all/merged_lids_json) بسقف 5 MB وتطهير likes/dislikes/preferences من PII ودعم صيغ الرقم القومي 7-7/4-4-6/8-6 والأرقام العربية الهندية وتوليد privacy_salt محلياً., ربط config/dialect_glossary.json فعلياً وقت التشغيل عبر load_dialect_glossary (mtime cache)، وترجيح أحدث رسالة في extract_order_slots (prefer_latest=True) ورفض PayPal صراحةً، وإغلاق ثغرات _llm_reply_respects_pricing الأربعة بمنطق Fail-Closed وall(...) و950 ج وخصم %، وتشديد persona_guard.py وتمرير ملاحظة /hitl راجع تاني., تثبيت وتنقيح خطة DEC-027 المنقّحة v2 في DEC-027_PROPOSED_PLAN.md (مجمّدة التنفيذ لأمر المالك — Gold Set + Lean Python Sales FSM + Guardrail + Per-Model Workspace + Derived Hybrid RAG/Bitemporal SQLite بدون NeMo/Graphiti/LightRAG/LangChain bloat).
+  - ➖ تم استبعاد: مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#64 بما فيها ذيل Gist الكامل)، مع مرونة atomic_write_text على ويندوز ضد أقفال PermissionError., استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md (145+ سطر) وتقييد أداتَي AUTO_START/END في engines/tools_audit.py بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 56 أداة بتحديد موعد وظروف وأضرار ومميزات كل أداة مستقبلية دون تثبيت فوري., حل عطل Race Condition في backfill_organizer.py بالتوزيع التبادلي الحتمي Round-Robin + Condition، واستخدام json_extract وisinstance(meta, dict)، ومراقب التوقف الطويل لتيليجرام (> 30m) مع الإبقاء التام على جميع المحادثات ولو قصيرة («السلام عليكم»)., إلغاء حد 400 رسالة في profile_dual_store.py لصالح Pagination كامل حتى سقف 5 MB، وتطهير likes/dislikes/preferences/nicknames وsmart/*.md وidentity_index.json مع دعم الأرقام العربية الهندية., إضافة config/dialect_glossary.json (كم/كام، 1M، 1.5M، 3.25M، الكسور، وطمأنة السحب الودودة)، وتفعيل حارس ما بعد الـ LLM الحتمي، وتسعير الاتجاهين لـ price_inquiry، وتوجيه Telda/Etisalat/Orange لـ other_wallets، ورفض fee_paypal، وإصلاح /hitl راجع تاني + مرآة وعليكم السلام، وpytest.ini لتجنب تصادم الجذر., تثبيت خطة DEC-027 للمرحلة القادمة: مصنع القوالب المعزولة لكل Model (مجلد مقفول وقاعدة model_brain.db مستقلة وقالب كاشير/تجارة/موردين/استيراد شامل بدون تداخل بين الموديلات).
+  - البنود المعتمدة في `v2`:
+    - مزامنة سجل رايح جاي كاملاً (CONVERSATION_QA.md وzizo/qa_parts/ حتى الجولات #57-#66 شاملاً ذيلي Gist a969c60a و9ab31582).
+    - استرجاع الشرح المفقود في TOOLS_AUDIT_AND_TARGETS.md وتقييد أداتَي AUTO_START/END بسطر مستقل وحارس تقليص، وتوسيع الكتالوج لـ 59 أداة (بإضافة lightrag/salesgpt/dspy كأهداف/مراجع فقط دون تثبيت).
+    - إصلاح backfill_organizer.py بـ Round-Robin + Condition + work-stealing + قفل failed_by تحت state_cond + exponential backoff + jitter + json_extract + مراقب التوقف الطويل لتيليجرام (> 30m) + عدم تخطي أي محادثة ولو قصيرة.
+    - إلغاء حد 400 رسالة في profile_dual_store.py لصالح ترقيم الرسائل والمحادثات (start_seq_after/sync_all/merged_lids_json) بسقف 5 MB وتطهير likes/dislikes/preferences من PII ودعم صيغ الرقم القومي 7-7/4-4-6/8-6 والأرقام العربية الهندية وتوليد privacy_salt محلياً.
+    - ربط config/dialect_glossary.json فعلياً وقت التشغيل عبر load_dialect_glossary (mtime cache)، وترجيح أحدث رسالة في extract_order_slots (prefer_latest=True) ورفض PayPal صراحةً، وإغلاق ثغرات _llm_reply_respects_pricing الأربعة بمنطق Fail-Closed وall(...) و950 ج وخصم %، وتشديد persona_guard.py وتمرير ملاحظة /hitl راجع تاني.
+    - تثبيت وتنقيح خطة DEC-027 المنقّحة v2 في DEC-027_PROPOSED_PLAN.md (مجمّدة التنفيذ لأمر المالك — Gold Set + Lean Python Sales FSM + Guardrail + Per-Model Workspace + Derived Hybrid RAG/Bitemporal SQLite بدون NeMo/Graphiti/LightRAG/LangChain bloat).
 
 ---

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..65 (both implemented in code and open future/pending-data items, with zero omissions).",
+  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..66 (both implemented in code and open future/pending-data items, with zero omissions).",
   "owner_persona": {
     "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
     "handle": "#سنيورة_شهد",
@@ -88,18 +88,28 @@
         "post_llm_deterministic_guardrail": true
       },
       "dec_027_planned_architecture": {
-        "status": "PROPOSED_PLAN_ONLY_EXECUTION_FROZEN_TURN_65",
+        "status": "PROPOSED_V2_WITH_T27_00_PREREQ_DONE",
         "execution_frozen_pending_external_audit": true,
+        "t27_00_prereqs_implemented": [
+          "dialect_glossary_json_runtime_mtime_loader",
+          "prefer_latest_slot_override_and_unsupported_payment_rejection",
+          "fail_closed_post_llm_pricing_guard_all_intents",
+          "egyptian_nid_7_7_4_4_6_8_6_and_likes_pii_scrub",
+          "sync_dual_profiles_cursor_pagination_and_merged_lids",
+          "persona_spaced_letters_and_backfill_work_stealing_backoff"
+        ],
         "proposed_plan_file": "DEC-027_PROPOSED_PLAN.md",
         "audit_prompt_file": "zizo/DEC027_AUDIT_PROMPT.md",
-        "name": "Per-Model Isolated Workspace Factory + End-to-End Agentic Sales Closer + Hybrid/GraphRAG + Self-Play Evolution",
+        "name": "Gold Set + Lean Python Sales Closer FSM + Per-Model Workspace Factory + Derived Hybrid RAG & Bitemporal SQLite",
+        "scope_trim": "Pure Python + SQLite + Pydantic/Hypothesis/Promptfoo + FastEmbed/sqlite-vec (py -3.12 daemon); heavy runtime deps NeMo-Guardrails/graphiti-core/lightrag-hku/LangChain rejected",
         "shared_readonly_inputs": ["immutable_raw_chats", "full_transcribed_organized_chats"],
-        "per_model_isolation": "workspaces/models/<model_id>/ (separate model_brain.db + commerce_template + strict no-cross-model-write lock)",
+        "per_model_isolation": "workspaces/models/<model_id>/ (gitignored separate model_brain.db + isolated domain fc26_coins_saynora.json + write guard)",
         "commerce_template_scope": ["customer_sell_buy", "merchant_supplier_local", "import_export_china_travel", "egp_usd_pricing", "flexible_morning_evening_greetings", "expected_unexpected_qa_and_self_learning", "external_comparator"],
         "sales_closer_and_rag_upgrade": {
-          "end_to_end_flow": "السلام عليكم حتى قفل الصفقة بنفس روح #سنيورة_شهد (SalesGPT + LangGraph stage-aware pattern)",
-          "beyond_flat_rag": "Hybrid (FTS5 + sqlite-vec + FastEmbed) + GraphRAG (LightRAG + Graphiti + Mem0 bitemporal) + Agentic Tools",
-          "self_play_learning": "Self-Play Arena + DSPy-style optimization over gan_trainer.py with Stop-Guard + HITL ARB-Q3",
+          "end_to_end_flow": "السلام عليكم حتى قفل الصفقة بنفس روح #سنيورة_شهد with Anti-Pushiness guard & Shadow Mode",
+          "beyond_flat_rag": "Hybrid (FTS5 + sqlite-vec + FastEmbed via RRF inside state/rag_index.db) + Bitemporal SQLite edges",
+          "self_play_learning": "Budget-capped Offline Self-Play over gan_trainer.py + HITL + ARB-Q3 (DSPy optional only after Gold Set)",
+          "open_pricing_question": "BIZ-BUY-CLIENT: confirm whether client buy_coins uses merchant_sell_per_1m or dedicated retail margin",
           "forbidden_even_in_027": ["Baileys", "whatsapp-web.js", "Whisper", "PyTorch", "live_order_ops_external_login_now"]
         }
       },

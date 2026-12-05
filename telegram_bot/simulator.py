@@ -12,7 +12,8 @@ from typing import Any
 from engines.entity_memory import list_active_skills_index
 from engines.menu_catalog import log_pending_owner_question, lookup_menu_answer
 from engines.pipeline_orchestrator import search_memory_fts
-from engines.profile_dual_store import get_smart_profile, record_customer_chat_profile
+from engines.pricing_calculator import load_dialect_glossary, load_pricing_config, parse_coin_amount_millions
+from engines.profile_dual_store import _strip_private_pref_pii, get_smart_profile, record_customer_chat_profile
 from engines.store import load_settings, now_iso, read_json, resolve_cfg_path
 from guards.persona_guard import (
     evaluate_reply_persona,
@@ -41,49 +42,137 @@ def _normalize_ar(text: str) -> str:
     return t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
 
 
-def extract_order_slots(text: str) -> dict[str, str]:
+_UNSUPPORTED_PM_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("paypal", "PayPal"),
+    ("باي بال", "PayPal"),
+    ("بايبال", "PayPal"),
+    ("skrill", "Skrill"),
+    ("payoneer", "Payoneer"),
+    ("payeer", "Payeer"),
+    ("wise", "Wise"),
+    ("ويسترن", "Western Union"),
+)
+
+
+def _find_keyword_match(norm: str, candidates: tuple[tuple[str, str], ...], *, prefer_latest: bool = False) -> str:
+    hits: list[tuple[int, str]] = []
+    for kw, label in candidates:
+        idx = norm.rfind(kw) if prefer_latest else norm.find(kw)
+        if idx >= 0:
+            hits.append((idx, label))
+    if not hits:
+        return ""
+    hits.sort(key=lambda it: it[0])
+    return hits[-1][1] if prefer_latest else hits[0][1]
+
+
+def extract_order_slots(
+    text: str,
+    *,
+    root: str | pathlib.Path | None = None,
+    prefer_latest: bool = False,
+) -> dict[str, str]:
     """Detect already-provided FC business slots so bot never asks redundant questions."""
     norm = _normalize_ar(text)
     slots: dict[str, str] = {}
 
-    if any(k in norm for k in ("ps5", "ps4", "بلايستيشن", "سوني", "بلاي ستيشن", "الفايف")):
-        slots["platform"] = "PlayStation (PS4/PS5)"
-    elif any(k in norm for k in ("xbox", "اكس بوكس")):
-        slots["platform"] = "Xbox"
-    elif any(k in norm for k in ("pc", "بي سي", "اوريجن", "ستيم", "origin", "steam")):
-        slots["platform"] = "PC"
+    plat = _find_keyword_match(
+        norm,
+        (
+            ("ps5", "PlayStation (PS4/PS5)"),
+            ("ps4", "PlayStation (PS4/PS5)"),
+            ("بلايستيشن", "PlayStation (PS4/PS5)"),
+            ("سوني", "PlayStation (PS4/PS5)"),
+            ("بلاي ستيشن", "PlayStation (PS4/PS5)"),
+            ("الفايف", "PlayStation (PS4/PS5)"),
+            ("xbox", "Xbox"),
+            ("اكس بوكس", "Xbox"),
+            ("اكسبوكس", "Xbox"),
+            ("pc", "PC"),
+            ("بي سي", "PC"),
+            ("اوريجن", "PC"),
+            ("ستيم", "PC"),
+            ("origin", "PC"),
+            ("steam", "PC"),
+        ),
+        prefer_latest=prefer_latest,
+    )
+    if plat:
+        slots["platform"] = plat
 
-    if any(k in norm for k in ("فوري", "سريع", "مستعجل", "ساعه", "ساعة")):
-        slots["transfer_type"] = "فوري (~ساعة واحدة)"
-    elif any(k in norm for k in ("عادي", "24")):
-        slots["transfer_type"] = "عادي (~24 ساعة)"
+    ttype = _find_keyword_match(
+        norm,
+        (
+            ("فوري", "فوري (~ساعة واحدة)"),
+            ("سريع", "فوري (~ساعة واحدة)"),
+            ("مستعجل", "فوري (~ساعة واحدة)"),
+            ("ساعه", "فوري (~ساعة واحدة)"),
+            ("ساعة", "فوري (~ساعة واحدة)"),
+            ("عادي", "عادي (~24 ساعة)"),
+            ("24", "عادي (~24 ساعة)"),
+        ),
+        prefer_latest=prefer_latest,
+    )
+    if ttype:
+        slots["transfer_type"] = ttype
 
-    for pm_kw, pm_name in (
-        ("instapay", "InstaPay"),
-        ("انستاباي", "InstaPay"),
-        ("انستا باي", "InstaPay"),
-        ("فودافون", "Vodafone Cash"),
-        ("اتصالات", "Etisalat Cash"),
-        ("اورنج", "Orange Cash"),
-        ("telda", "Telda"),
-        ("تيلدا", "Telda"),
-        ("usdt", "USDT"),
-        ("بنك", "تحويل بنكي"),
-    ):
-        if pm_kw in norm:
-            slots["payment_method"] = pm_name
-            break
+    pm = _find_keyword_match(
+        norm,
+        (
+            ("instapay", "InstaPay"),
+            ("انستاباي", "InstaPay"),
+            ("انستا باي", "InstaPay"),
+            ("فودافون", "Vodafone Cash"),
+            ("اتصالات", "Etisalat Cash"),
+            ("اورنج", "Orange Cash"),
+            ("أورنج", "Orange Cash"),
+            ("telda", "Telda"),
+            ("تيلدا", "Telda"),
+            ("usdt", "USDT"),
+            ("يو اس دي تي", "USDT"),
+            ("باينانس", "USDT"),
+            ("binance", "USDT"),
+            ("بنك", "تحويل بنكي"),
+        ),
+        prefer_latest=prefer_latest,
+    )
+    unsup_pm = _find_keyword_match(norm, _UNSUPPORTED_PM_PATTERNS, prefer_latest=prefer_latest)
+    if pm and unsup_pm and prefer_latest:
+        # Pick whichever payment mention appeared latest in the sentence
+        last_pm_pos = max((norm.rfind(k) for k, v in (
+            ("instapay", "InstaPay"), ("انستاباي", "InstaPay"), ("انستا باي", "InstaPay"),
+            ("فودافون", "Vodafone Cash"), ("اتصالات", "Etisalat Cash"), ("اورنج", "Orange Cash"),
+            ("telda", "Telda"), ("تيلدا", "Telda"), ("usdt", "USDT"), ("يو اس دي تي", "USDT"),
+            ("باينانس", "USDT"), ("binance", "USDT"), ("بنك", "تحويل بنكي"),
+        ) if v == pm and k in norm), default=-1)
+        last_unsup_pos = max((norm.rfind(k) for k, v in _UNSUPPORTED_PM_PATTERNS if v == unsup_pm and k in norm), default=-1)
+        if last_unsup_pos > last_pm_pos:
+            slots["unsupported_payment_method"] = unsup_pm
+        else:
+            slots["payment_method"] = pm
+    elif pm:
+        slots["payment_method"] = pm
+    elif unsup_pm:
+        slots["unsupported_payment_method"] = unsup_pm
 
-    from engines.pricing_calculator import parse_coin_amount_millions
-
-    parsed_amt = parse_coin_amount_millions(norm)
+    parsed_amt = parse_coin_amount_millions(norm, root=root, prefer_latest=prefer_latest)
     if parsed_amt.get("ok"):
         slots["amount"] = str(parsed_amt["label"])
 
-    for tier_kw, tier_name in (("primary", "Primary Share"), ("برايمري", "Primary Share"), ("secondary", "Secondary Share"), ("سكندري", "Secondary Share"), ("full", "Full Account"), ("فول", "Full Account")):
-        if tier_kw in norm:
-            slots["account_tier"] = tier_name
-            break
+    tier = _find_keyword_match(
+        norm,
+        (
+            ("primary", "Primary Share"),
+            ("برايمري", "Primary Share"),
+            ("secondary", "Secondary Share"),
+            ("سكندري", "Secondary Share"),
+            ("full", "Full Account"),
+            ("فول", "Full Account"),
+        ),
+        prefer_latest=prefer_latest,
+    )
+    if tier:
+        slots["account_tier"] = tier
 
     return slots
 
@@ -229,7 +318,7 @@ _NON_COIN_DOMAIN_CUES: dict[str, tuple[str, ...]] = {
     "fut_boosting_challenges": ("فوت تشامبيونز", "رانك", "rank", "رايفلز", "رافلز", "rivals", "سكواد باتل", "squad battles", "ماتشات", "تلعبلي", "تصفيات", "sbc"),
     "account_security_recovery": ("اتسحب", "سحب الحساب", "مسحوب", "سرق", "ريكفر", "ريكفري", "recovery", "جيميل", "gmail", "اوتلوك", "outlook", "تامين", "تو ستيبس", "sign out"),
     "safety_assurance": ("بان", "تصفير", "حظر", "امان", "ضمان", "مضمون", "ضريبه", "خطر"),
-    "transfer_speed": ("بياخد وقت", "قد ايه", "امتي", "مده", "الفرق بين"),
+    "transfer_speed": ("بياخد وقت", "بياخد قد ايه", "هياخد قد ايه", "وقت قد ايه", "امتي", "مده", "الفرق بين"),
     "accounts_sharing": ("اكونت", "اكونتات", "حسابات", "برايمري", "سكندري", "فول", "primary", "secondary", "full account", "تضمين", "اشتراك", "بلس", "ps plus"),
 }
 _WITHDRAWAL_REASSURANCE_CUES = (
@@ -241,11 +330,83 @@ _WITHDRAWAL_REASSURANCE_CUES = (
     "الحساب اتفتح",
 )
 _CURRENCY_PRICE_MENTION_RE = re.compile(
-    r"(?:\b\d+(?:[.,]\d+)?\s*(?:جنيه|ج\.م|egp|l\.?e\.?|دولار|\$)\b"
-    r"|\bبـ?\s*\d+(?:[.,]\d+)?\s*(?:جنيه|ج)\b"
-    r"|\b(?:المليون|السعر)\s+(?:بـ?\s*)?\d{2,5}\b)",
+    r"(?:"
+    r"(?<![A-Za-z0-9_.\d])\d+(?:[.,]\d+)?\s*(?:جنيه|ج\.م\.?|egp|l\.?e\.?|دولار|ريال|\$|ج(?![\w\u0621-\u064A]))"
+    r"|\$\s*\d+(?:[.,]\d+)?"
+    r"|\b(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ)\s*\d{2,5}\b"
+    r"|\b(?:خصم|discount|عمولة)\s*(?:خاص\s*)?\d{1,3}(?:[.,]\d+)?\s*%"
+    r")",
     re.IGNORECASE,
 )
+
+_DISCOUNT_PCT_RE = re.compile(
+    r"\b(?:خصم|discount|عمولة)\s*(?:خاص\s*)?(\d{1,3}(?:\.\d+)?)\s*%",
+    re.IGNORECASE,
+)
+
+_PRICE_NUM_EXTRACT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م\.?|egp|l\.?e\.?|دولار|ريال|\$|ج(?![\w\u0621-\u064A]))", re.I),
+    re.compile(r"\$\s*(\d+(?:\.\d+)?)", re.I),
+    re.compile(r"(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بـ)\s*(\d{2,5})(?![km])\b", re.I),
+)
+
+
+def _collect_allowed_pricing_values(
+    pricing_quote: dict[str, Any] | None,
+    pricing_cfg: dict[str, Any] | None,
+) -> tuple[set[float], set[float]]:
+    allowed_vals: set[float] = set()
+    allowed_fees: set[float] = {5.0}  # Standard EA 5% market tax mention
+
+    def _add_quote_dict(qd: Any) -> None:
+        if not isinstance(qd, dict):
+            return
+        for fld in ("rate_per_1m", "gross_amount", "net_payout", "fee_amount"):
+            v = qd.get(fld)
+            if v is not None:
+                try:
+                    allowed_vals.add(float(v))
+                except (TypeError, ValueError):
+                    pass
+        if qd.get("fee_pct") is not None:
+            try:
+                allowed_fees.add(float(qd["fee_pct"]))
+            except (TypeError, ValueError):
+                pass
+
+    if isinstance(pricing_quote, dict) and pricing_quote.get("ok"):
+        _add_quote_dict(pricing_quote)
+        _add_quote_dict(pricing_quote.get("buy_from_merchant"))
+        _add_quote_dict(pricing_quote.get("sell_to_merchant"))
+
+    if isinstance(pricing_cfg, dict) and pricing_cfg.get("published"):
+        rates = pricing_cfg.get("rates_per_1m") or {}
+        for rk in (
+            "merchant_sell_per_1m",
+            "foreign_supplier_sell_per_1m",
+            "tier_small_50k_to_under_500k",
+            "tier_mid_500k_to_under_1m",
+            "tier_large_1m_to_50m",
+        ):
+            rv = rates.get(rk)
+            if rv is not None:
+                try:
+                    allowed_vals.add(float(rv))
+                except (TypeError, ValueError):
+                    pass
+        vip = rates.get("vip") or {}
+        if isinstance(vip, dict) and vip.get("enabled") and vip.get("price_per_1m") is not None:
+            try:
+                allowed_vals.add(float(vip["price_per_1m"]))
+            except (TypeError, ValueError):
+                pass
+        for fk, fv in (pricing_cfg.get("transfer_fees_pct") or {}).items():
+            if fk != "extraction_status" and fv is not None:
+                try:
+                    allowed_fees.add(float(fv))
+                except (TypeError, ValueError):
+                    pass
+    return allowed_vals, allowed_fees
 
 
 def _llm_reply_respects_pricing(
@@ -253,39 +414,57 @@ def _llm_reply_respects_pricing(
     *,
     pricing_published: bool,
     pricing_quote: dict[str, Any] | None,
-    intent: str,
+    intent: str = "",
+    pricing_cfg: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
-    """Deterministic post-LLM guardrail rejecting hallucinated currency prices or contradicted grounded numbers."""
-    txt = (reply or "").strip()
-    if not txt:
-        return False, "EMPTY_LLM_REPLY"
-    if not pricing_published and _CURRENCY_PRICE_MENTION_RE.search(txt):
-        return False, "UNPUBLISHED_PRICE_INVENTION"
-    if (
-        pricing_published
-        and isinstance(pricing_quote, dict)
-        and pricing_quote.get("ok")
-        and pricing_quote.get("direction") in {"buy_from_merchant", "sell_to_merchant"}
-        and intent in {"buy_coins", "sell_coins"}
-        and _CURRENCY_PRICE_MENTION_RE.search(txt)
-    ):
-        allowed_vals: list[float] = []
-        for fld in ("rate_per_1m", "gross_amount", "net_payout"):
-            v = pricing_quote.get(fld)
-            if v is not None:
+    """Fail-closed post-LLM guardrail rejecting any hallucinated currency price, mixed bad price, or fake discount."""
+    try:
+        txt = (reply or "").strip()
+        if not txt:
+            return False, "EMPTY_LLM_REPLY"
+        clean_txt = re.sub(
+            r"(?<=\d),(?=\d{3}\b)",
+            "",
+            re.sub(r"[\u200b-\u200f\ufeff]", "", txt).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")),
+        )
+        has_price_mention = bool(_CURRENCY_PRICE_MENTION_RE.search(clean_txt) or _CURRENCY_PRICE_MENTION_RE.search(txt))
+        if not pricing_published:
+            if has_price_mention:
+                return False, "UNPUBLISHED_PRICE_INVENTION"
+            return True, ""
+
+        # Reject unauthorized discount % claims across all intents
+        allowed_vals, allowed_fees = _collect_allowed_pricing_values(pricing_quote, pricing_cfg)
+        for dm in _DISCOUNT_PCT_RE.finditer(clean_txt):
+            pct_val = float(dm.group(1))
+            if not any(abs(pct_val - af) <= 0.1 for af in allowed_fees):
+                return False, "UNAUTHORIZED_DISCOUNT_PCT"
+
+        quoted_nums: list[float] = []
+        for pat in _PRICE_NUM_EXTRACT_PATTERNS:
+            for m in pat.finditer(clean_txt):
                 try:
-                    allowed_vals.append(float(v))
+                    quoted_nums.append(float(m.group(1)))
                 except (TypeError, ValueError):
                     pass
-        if allowed_vals:
-            clean_txt = re.sub(r"(?<=\d),(?=\d{3}\b)", "", txt.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")))
-            quoted = [float(m.group(1)) for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م|egp|دولار)", clean_txt, re.I)]
-            if quoted and not any(any(abs(qv - av) <= 1.0 for av in allowed_vals) for qv in quoted):
+
+        if has_price_mention or quoted_nums:
+            if not allowed_vals or not quoted_nums:
+                return False, "UNVERIFIED_PRICE_MENTION"
+            # ALL extracted monetary prices in the reply must match grounded owner/calculated values
+            if not all(any(abs(qv - av) <= 1.0 for av in allowed_vals) for qv in quoted_nums):
                 return False, "CONTRADICTED_GROUNDED_PRICE"
-    return True, ""
+        return True, ""
+    except Exception:
+        return False, "PRICE_GUARD_ERROR"
 
 
-def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> dict[str, Any] | None:
+def _match_playbook_scenario(
+    norm_u: str,
+    scenarios: list[dict[str, Any]],
+    *,
+    glossary: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     """Disambiguate buy/sell/accounts/price_inquiry/cards/security/boosting/snipe accurately."""
     active_u = _NEGATED_BUY_SELL_RE.sub(" ", norm_u)
     has_coin_amount = bool(re.search(r"(?:\b\d+(?:\.\d+)?\s*[km]\b|\bمليون\b|\b\d+\s*الف\b)", norm_u))
@@ -330,15 +509,25 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
         or domain_hits["transfer_speed"] > 0
         or account_focus
     )
-    has_price_kw = any(_normalize_ar(k) in norm_u for k in _PRICE_INQUIRY_KW)
+    gl = glossary if isinstance(glossary, dict) else {}
+    dyn_price_kw = list(((gl.get("question_aliases") or {}).get("price_inquiry_tokens")) or ())
+    merged_price_kw = list(dict.fromkeys([*_PRICE_INQUIRY_KW, *[str(x) for x in dyn_price_kw if x]]))
+    dyn_reassure_kw = list(((gl.get("reassurance_phrases") or {}).get("withdrawal_status_keywords")) or ())
+    merged_reassure_kw = list(dict.fromkeys([*_WITHDRAWAL_REASSURANCE_CUES, *[str(x) for x in dyn_reassure_kw if x]]))
+    reassure_reply_ar = str(
+        ((gl.get("reassurance_phrases") or {}).get("withdrawal_reassurance_reply_ar"))
+        or "عينيا يا فندم حاضر هراجعلك فوراً وأشوفلك الدنيا وصلت لفين في التنفيذ وأطمنك حالاً — نورتني مكانك #سنيورة_شهد 👑"
+    )
+
+    has_price_kw = any(_normalize_ar(k) in norm_u for k in merged_price_kw)
     dual_price_ask = has_price_kw and ("شراء" in norm_u and "بيع" in norm_u) and not has_coin_amount
 
-    if any(_normalize_ar(w_kw) in norm_u for w_kw in _WITHDRAWAL_REASSURANCE_CUES) and domain_hits["account_security_recovery"] == 0:
+    if any(_normalize_ar(w_kw) in norm_u for w_kw in merged_reassure_kw) and domain_hits["account_security_recovery"] == 0:
         return {
             "intent": "order_reassurance",
             "title": "طمأنة العميل على حالة السحب والتنفيذ",
             "required_slots": [],
-            "smart_reply_ar": "عينيا يا فندم حاضر هراجعلك فوراً وأشوفلك الدنيا وصلت لفين في التنفيذ وأطمنك حالاً — نورتني مكانك #سنيورة_شهد 👑",
+            "smart_reply_ar": reassure_reply_ar,
         }
 
     # Explicit price question without conflicting directional order (includes 'سعر الشراء والبيع مع بعض' or generic 'السعر كام/كم النهارده؟')
@@ -419,18 +608,16 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
 
 
 def _extract_likes_dislikes(text: str) -> tuple[list[str], list[str]]:
-    from engines.profile_dual_store import _strip_hard_secrets
-
     raw = " ".join((text or "").split())
     likes: list[str] = []
     dislikes: list[str] = []
     stop_pat = r"(?=\s*(?:[،.\n!?؟]|و?(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|لا\s*أحب|لا\s*احب|اتضايق|بتضايق|بحب|أحب|احب|يفضل)|$))"
     for m in re.finditer(rf"(?<!مش\s)(?<!ما\s)(?<!لا\s)(?:بحب|احب|أحب|يفضل|بفضل)\s+(.{{2,40}}?){stop_pat}", raw):
-        val = _strip_hard_secrets(m.group(1).strip())
+        val = _strip_private_pref_pii(m.group(1).strip())
         if val and val not in likes:
             likes.append(val)
     for m in re.finditer(rf"(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|لا\s*أحب|لا\s*احب|اتضايق\s*من|بتضايق\s*من)\s+(.{{2,40}}?){stop_pat}", raw):
-        val = _strip_hard_secrets(m.group(1).strip())
+        val = _strip_private_pref_pii(m.group(1).strip())
         if val and val not in dislikes:
             dislikes.append(val)
     return likes[:5], dislikes[:5]
@@ -466,22 +653,47 @@ def generate_smart_reply(
             con.close()
 
     hist = list(reversed(hist_rows))
-    combined_ctx = " ".join(r[1] for r in hist if r[0] == "user")
-    slots = extract_order_slots(combined_ctx)
+    user_msgs = [str(r[1]) for r in hist if r[0] == "user" and str(r[1] or "").strip()]
+    glossary = load_dialect_glossary(root_path)
+
+    # Extract slots from LATEST customer turn first so updated amounts/platforms/payments ALWAYS override old messages
+    slots = extract_order_slots(user_text, root=root_path, prefer_latest=True)
+    for prev_u in reversed(user_msgs[:-1]):
+        prev_slots = extract_order_slots(prev_u, root=root_path, prefer_latest=True)
+        for sk, sv in prev_slots.items():
+            if sk == "unsupported_payment_method":
+                continue
+            if sk == "payment_method" and "unsupported_payment_method" in slots:
+                continue
+            if sk not in slots:
+                slots[sk] = sv
+
     uid_norm = f"tg_{int(user_id)}"
     cust_profile = get_smart_profile(root_path, uid_norm)
     if not slots.get("platform") and (cust_profile.get("platforms") or []):
         slots["platform"] = str(cust_profile["platforms"][0])
-    if not slots.get("payment_method") and (cust_profile.get("payment_methods") or []):
+    if not slots.get("payment_method") and not slots.get("unsupported_payment_method") and (cust_profile.get("payment_methods") or []):
         slots["payment_method"] = str(cust_profile["payment_methods"][0])
 
     # Match best playbook scenario without list-order sell_coins bias (fallback to BASE_SCENARIOS when playbook absent)
+    curr_slots = extract_order_slots(user_text, root=root_path, prefer_latest=True)
     norm_u = _normalize_ar(user_text)
     scenarios = playbook.get("scenarios", [])
     if not scenarios:
         from engines.bot_brain_builder import BASE_SCENARIOS
         scenarios = BASE_SCENARIOS
-    matched_sc = _match_playbook_scenario(norm_u, scenarios)
+    matched_sc = _match_playbook_scenario(norm_u, scenarios, glossary=glossary)
+    is_slot_followup = bool(
+        curr_slots
+        and not any(q in norm_u for q in ("الفرق", "متاح", "ايه هي", "ما هي", "وسايل الدفع", "بتاخد وقت"))
+        and (matched_sc is None or matched_sc.get("intent") in {"payment_methods", "transfer_speed"})
+    )
+    if is_slot_followup:
+        for prev_u in reversed(user_msgs[:-1]):
+            prev_sc = _match_playbook_scenario(_normalize_ar(prev_u), scenarios, glossary=glossary)
+            if prev_sc and prev_sc.get("intent") in {"sell_coins", "buy_coins", "price_inquiry", "accounts_sharing"}:
+                matched_sc = prev_sc
+                break
 
     # Search live FTS5 memories for grounding
     fts_hits: list[dict[str, Any]] = []
@@ -508,14 +720,19 @@ def generate_smart_reply(
             detected_intent=resolved_intent,
         )
 
-    # Pre-compute grounded pricing quote BEFORE LLM call so both live LLM & offline replies use exact owner rates
+    # Pre-compute grounded pricing quote BEFORE LLM call across ALL intents so post-LLM guard always knows published state
+    from engines.pricing_calculator import calculate_payout
+
+    p_live: dict[str, Any] = load_pricing_config(root_path)
     pricing_quote: dict[str, Any] | None = None
     pricing_hint: str = "التسعير اليدوي غير منشور بعد — ممنوع ذكر أو تخمين أي سعر نقدي حالياً."
-    p_live: dict[str, Any] = {"published": False}
-    if resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
-        from engines.pricing_calculator import calculate_payout, load_pricing_config
-
-        p_live = load_pricing_config(root_path)
+    if slots.get("unsupported_payment_method"):
+        unsup_name = slots["unsupported_payment_method"]
+        pricing_hint = (
+            f"العميل ذكر وسيلة غير معتمدة ({unsup_name}) — أخبره بأسلوب لطيف أنها غير متاحة لدينا "
+            "واعرض الوسائل المعتمدة (InstaPay / Vodafone Cash / Telda / Etisalat Cash / Orange Cash / تحويل بنكي / Binance USDT) بدون افتراض وسيلة من عندك."
+        )
+    elif resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
         if p_live.get("published"):
             pm_map = {
                 "Vodafone Cash": "vodafone_cash",
@@ -655,6 +872,7 @@ def generate_smart_reply(
                             pricing_published=bool(p_live.get("published")),
                             pricing_quote=pricing_quote,
                             intent=resolved_intent,
+                            pricing_cfg=p_live,
                         )
                         all_violations = list(cand_eval.get("violations") or [])
                         if not price_ok:
@@ -708,7 +926,15 @@ def generate_smart_reply(
         else:
             reply_text = safe_default_reply
 
-        if pricing_quote and pricing_quote.get("ok"):
+        if slots.get("unsupported_payment_method"):
+            unsup_name = slots["unsupported_payment_method"]
+            amt_part = f" بخصوص طلب `{slots['amount']}`" if slots.get("amount") else ""
+            reply_text = (
+                f"نورتني مكانك #سنيورة_شهد 👑\n"
+                f"وسيلة التحويل `{unsup_name}` غير متاحة لدينا حالياً{amt_part}.\n"
+                "المتاح والمعتمد معانا فوراً: `InstaPay` أو `Vodafone Cash` أو باقي المحافظ (`Telda` / `Etisalat` / `Orange` / تحويل بنكي) أو `Binance USDT` — قُلي تحب نكمّل بأي وسيلة منهم؟"
+            )
+        elif pricing_quote and pricing_quote.get("ok"):
             if pricing_quote.get("direction") == "both":
                 qb = pricing_quote.get("buy_from_merchant") or {}
                 qs = pricing_quote.get("sell_to_merchant") or {}

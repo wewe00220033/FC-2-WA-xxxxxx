@@ -3,18 +3,18 @@
 > أي وكيل أو جلسة جديدة تبدأ بالقراءة من `NEW_CHAT_HANDOFF.md` ثم `AGENTS.md` و`RESUME.md` و`DECISIONS_HISTORY.md`.
 
 ## 📊 نبض المشروع الآن
-- **جولات رايح جاي الحرفية الكاملة:** `65` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
+- **جولات رايح جاي الحرفية الكاملة:** `66` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
 - **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `26` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
 - **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `59` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
 - **تقدم الطوابير الحي:** نصوص `17477/17477` | ميديا `36/3682` | فويسات `887` | صور `1646` | ذاكرة FTS5 `5286`
-- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `2994` ملف تفريغ Markdown
+- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `3541` ملف تفريغ Markdown
 - **بطاقة الشات الجديد الشاملة:** [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md)
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-05T11:37:08+02:00`
+- **آخر مزامنة:** `2026-12-05T12:51:17+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 

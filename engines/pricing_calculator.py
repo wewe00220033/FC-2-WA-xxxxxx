@@ -85,31 +85,70 @@ def load_pricing_config(root: str | pathlib.Path) -> dict[str, Any]:
     return base
 
 
-def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]:
+_GLOSSARY_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+def load_dialect_glossary(root: str | pathlib.Path | None = None) -> dict[str, Any]:
+    """Load config/dialect_glossary.json dynamically (mtime-cached) so glossary edits apply without code changes."""
+    if root is None:
+        return {}
+    root_path = pathlib.Path(root).resolve()
+    try:
+        settings = load_settings(root_path)
+        rel = (settings.get("paths") or {}).get("dialect_glossary_json", "config/dialect_glossary.json")
+        g_path = root_path / rel
+    except Exception:
+        g_path = root_path / "config" / "dialect_glossary.json"
+    if not g_path.is_file():
+        return {}
+    key = str(g_path)
+    try:
+        mtime = float(g_path.stat().st_mtime)
+    except OSError:
+        mtime = 0.0
+    cached = _GLOSSARY_CACHE.get(key)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    data = read_json(g_path, default={})
+    doc = data if isinstance(data, dict) else {}
+    _GLOSSARY_CACHE[key] = (mtime, doc)
+    return doc
+
+
+def parse_coin_amount_millions(
+    text_or_num: str | float | int,
+    *,
+    root: str | pathlib.Path | None = None,
+    prefer_latest: bool = False,
+) -> dict[str, Any]:
     """Parse FC coin quantities strictly in K / M business units (50K..50M) including Egyptian fractions."""
     if isinstance(text_or_num, (int, float)):
         val_m = float(text_or_num)
         return {"ok": True, "millions": val_m, "label": f"{val_m:g}M"}
 
-    raw = str(text_or_num or "").strip().lower()
+    raw = re.sub(r"[\u200b-\u200f\ufeff\u0640]", "", str(text_or_num or "")).strip().lower()
     raw = raw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫،", "01234567890123456789.,"))
     # Convert decimal comma (e.g. '1,5m' or '3,25 مليون') while removing thousands separators ('1,000')
     raw = re.sub(r"(\d+),(\d{1,2})(?=\s*(?:m|k|مليون|الف|ألف|كي|\b))", r"\1.\2", raw, flags=re.I)
     raw = raw.replace(",", "")
 
-    for pat, frac_delta in (
-        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*ربع", 0.25),
-        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*تلت", 1.0 / 3.0),
-        (r"(\d+(?:\.\d+)?)\s*مليون\s+و\s*نص(?:ف)?", 0.5),
-        (r"(\d+(?:\.\d+)?)\s*مليون\s+(?:الا|إلا)\s*ربع", -0.25),
-    ):
-        fm = re.search(pat, raw)
-        if fm:
-            val_m = round(float(fm.group(1)) + frac_delta, 3)
-            lbl = f"{int(val_m)}M" if float(val_m).is_integer() else f"{val_m:g}M"
-            return {"ok": True, "millions": val_m, "label": lbl}
+    glossary = load_dialect_glossary(root) if root is not None else {}
+    cfa = glossary.get("coin_fraction_aliases") or {}
+    dyn_suffixes = cfa.get("fraction_suffixes") if isinstance(cfa.get("fraction_suffixes"), dict) else {}
+    dyn_exact = cfa.get("exact_millions") if isinstance(cfa.get("exact_millions"), dict) else {}
 
-    for phrase, val_m, lbl in (
+    default_suffixes: dict[str, float] = {
+        "وربع": 0.25,
+        "وتلت": 1.0 / 3.0,
+        "ونص": 0.5,
+        "ونصف": 0.5,
+        "الا ربع": -0.25,
+        "إلا ربع": -0.25,
+    }
+    merged_suffixes = {**default_suffixes, **{str(k): float(v) for k, v in dyn_suffixes.items()}}
+
+    default_exact: list[tuple[str, float, str]] = [
+        ("مليونين ونصف", 2.5, "2.5M"),
         ("مليونين ونص", 2.5, "2.5M"),
         ("مليونين وربع", 2.25, "2.25M"),
         ("مليون ونصف", 1.5, "1.5M"),
@@ -123,26 +162,64 @@ def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]
         ("نص مليون", 0.5, "500K"),
         ("مليونين", 2.0, "2M"),
         ("اتنين مليون", 2.0, "2M"),
-    ):
-        if phrase in raw:
-            return {"ok": True, "millions": val_m, "label": lbl}
+    ]
+    exact_map: dict[str, tuple[float, str]] = {p: (vm, lb) for p, vm, lb in default_exact}
+    for phrase, vm_raw in dyn_exact.items():
+        p_norm = str(phrase).strip().lower()
+        if not p_norm:
+            continue
+        vm = float(vm_raw)
+        if vm < 1.0:
+            k_val = round(vm * 1000.0, 3)
+            lb = f"{int(k_val)}K" if float(k_val).is_integer() else f"{k_val:g}K"
+        else:
+            lb = f"{int(vm)}M" if float(vm).is_integer() else f"{vm:g}M"
+        exact_map[p_norm] = (vm, lb)
 
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(m|k|مليون|الف|ألف|كي)\b", raw, re.I)
-    if not m:
-        if re.search(r"\bمليون\b", raw):
-            return {"ok": True, "millions": 1.0, "label": "1M"}
-        return {"ok": False, "millions": 0.0, "reason": "unrecognized_amount_unit"}
-    num = float(m.group(1))
-    if not math.isfinite(num):
-        return {"ok": False, "millions": 0.0, "reason": "non_finite_amount"}
-    unit = m.group(2).lower()
-    if unit in {"k", "الف", "ألف", "كي"}:
-        val_m = num / 1000.0
-        lbl = f"{int(num)}K" if num.is_integer() else f"{num:g}K"
-    else:
-        val_m = num
-        lbl = f"{int(num)}M" if num.is_integer() else f"{num:g}M"
-    return {"ok": True, "millions": round(val_m, 6), "label": lbl}
+    candidates: list[tuple[int, float, str]] = []
+
+    for suf_key, frac_delta in merged_suffixes.items():
+        suf_pat = r"\s+".join(re.escape(part) for part in suf_key.split())
+        pat = rf"(\d+(?:\.\d+)?)\s*مليون\s+{suf_pat}"
+        for fm in re.finditer(pat, raw):
+            val_m = round(float(fm.group(1)) + float(frac_delta), 3)
+            lbl = f"{int(val_m)}M" if float(val_m).is_integer() else f"{val_m:g}M"
+            candidates.append((fm.start(), val_m, lbl))
+
+    for phrase in sorted(exact_map.keys(), key=len, reverse=True):
+        if phrase == "مليون":
+            continue
+        val_m, lbl = exact_map[phrase]
+        for em in re.finditer(re.escape(phrase), raw):
+            # Avoid overlapping sub-match inside "<digit> مليون وربع" already captured with higher specificity
+            if any(c_pos <= em.start() < c_pos + 16 for c_pos, _, _ in candidates):
+                continue
+            candidates.append((em.start(), val_m, lbl))
+
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(m|k|مليون|الف|ألف|كي)\b", raw, re.I):
+        num = float(m.group(1))
+        if not math.isfinite(num):
+            continue
+        unit = m.group(2).lower()
+        if unit in {"k", "الف", "ألف", "كي"}:
+            val_m = round(num / 1000.0, 6)
+            lbl = f"{int(num)}K" if num.is_integer() else f"{num:g}K"
+        else:
+            val_m = round(num, 6)
+            lbl = f"{int(num)}M" if num.is_integer() else f"{num:g}M"
+        # Skip if part of "<digit> مليون <suffix>" already matched starting at same digit
+        if any(c_pos == m.start() for c_pos, _, _ in candidates):
+            continue
+        candidates.append((m.start(), val_m, lbl))
+
+    if candidates:
+        candidates.sort(key=lambda item: item[0])
+        chosen = candidates[-1] if prefer_latest else candidates[0]
+        return {"ok": True, "millions": chosen[1], "label": chosen[2]}
+
+    if re.search(r"\bمليون\b", raw):
+        return {"ok": True, "millions": 1.0, "label": "1M"}
+    return {"ok": False, "millions": 0.0, "reason": "unrecognized_amount_unit"}
 
 
 def _safe_finite_float(val: Any) -> float | None:
