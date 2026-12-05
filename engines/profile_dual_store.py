@@ -331,7 +331,7 @@ def upsert_smart_profile(
         "updated_at": now_iso(),
         "chat_row_id": int(updates.get("chat_row_id", existing.get("chat_row_id", 0))),
         "canonical_jid": _strip_hard_secrets(str(updates.get("canonical_jid", existing.get("canonical_jid", "")))),
-        "whatsapp_nicknames": _clean_list([*(existing.get("whatsapp_nicknames") or []), *(updates.get("whatsapp_nicknames") or [])]),
+        "whatsapp_nicknames": _clean_list([*(existing.get("whatsapp_nicknames") or []), *(updates.get("whatsapp_nicknames") or [])], strict_pii=True),
         "role_classification": str(
             updates.get("role_classification")
             if (overwrite_editable or not existing.get("role_classification") or existing.get("role_classification") == "general")

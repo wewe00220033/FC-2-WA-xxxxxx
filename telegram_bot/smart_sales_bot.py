@@ -345,18 +345,33 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         c_method = "vodafone_cash"
                         c_vip = False
                         bad_tok = ""
+                        other_wallet_alias = {"telda", "تيلدا", "etisalat", "اتصالات", "orange", "اورنج", "أورنج", "محافظ", "بنك"}
+                        vf_alias = {"vodafone", "فودافون", "vf", "كاش"}
+                        saw_other_wallet_prefix = False
                         for tok in c_args:
                             tl = tok.strip().lower()
                             if tl == "vip":
                                 c_vip = True
+                                saw_other_wallet_prefix = False
                             elif tl in VALID_TRANSFER_METHODS:
                                 c_method = tl
+                                saw_other_wallet_prefix = tl == "other_wallets"
                             elif tl in {"instapay", "انستاباي"}:
                                 c_method = "instapay"
-                            elif tl in {"usdt", "binance"}:
+                                saw_other_wallet_prefix = False
+                            elif tl in {"usdt", "binance", "باينانس"}:
                                 c_method = "binance_usdt"
-                            elif parse_coin_amount_millions(tok).get("ok"):
+                                saw_other_wallet_prefix = False
+                            elif tl in other_wallet_alias:
+                                c_method = "other_wallets"
+                                saw_other_wallet_prefix = True
+                            elif tl in vf_alias:
+                                if not (tl == "كاش" and saw_other_wallet_prefix):
+                                    c_method = "vodafone_cash"
+                                saw_other_wallet_prefix = False
+                            elif parse_coin_amount_millions(tok, root=root_path).get("ok"):
                                 c_amt = tok
+                                saw_other_wallet_prefix = False
                             else:
                                 bad_tok = tok
                                 break

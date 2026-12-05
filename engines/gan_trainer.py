@@ -378,6 +378,18 @@ def rerun_hitl_recheck(
 
     orig_q = str(target.get("question") or "").strip()
     owner_note = str(target.get("owner_note") or "").strip()
+    existing_child_id = str(target.get("recheck_child_id") or "").strip()
+    last_checked_note = str(target.get("last_rechecked_note") or "").strip()
+    if existing_child_id and owner_note == last_checked_note:
+        child_obj = next((it for it in (q_data.get("items") or []) if it.get("review_id") == existing_child_id), None)
+        if child_obj is not None:
+            return {
+                "ok": True,
+                "idempotent_reused": True,
+                "parent_review_id": review_id,
+                "hitl_review_id": existing_child_id,
+                "final_reply": str(child_obj.get("proposed_reply") or ""),
+            }
     prompt_q = f"{orig_q}\n[ملاحظة المالك لإعادة المراجعة: {owner_note}]" if owner_note else orig_q
 
     res = verify_four_layers_with_self_review(
@@ -396,8 +408,9 @@ def rerun_hitl_recheck(
     for it in q_fresh.get("items") or []:
         if it.get("review_id") == review_id:
             it["recheck_child_id"] = res.get("hitl_review_id", "")
+            it["last_rechecked_note"] = owner_note
             it["updated_at"] = now_iso()
             break
     q_fresh["updated_at"] = now_iso()
     atomic_write_json(_hitl_path(root_path), q_fresh)
-    return {"ok": True, "parent_review_id": review_id, **res}
+    return {"ok": True, "idempotent_reused": False, "parent_review_id": review_id, **res}

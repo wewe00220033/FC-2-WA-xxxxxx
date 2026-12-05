@@ -872,12 +872,16 @@ class TestEnterpriseSuite(unittest.TestCase):
             unsup_res = generate_smart_reply(sb, user_id=9203, user_text="عايز أبيع 2M PS5 باي بال", use_llm=False)
             self.assertIn("PayPal", unsup_res["reply"])
             self.assertIsNone(unsup_res["pricing_quote"])
+            unsup_space = generate_smart_reply(sb, user_id=9203, user_text="عايز أبيع 2M PS5 pay pal", use_llm=False)
+            self.assertIn("PayPal", unsup_space["reply"])
+            self.assertIsNone(unsup_space["pricing_quote"])
 
             # 3) Post-LLM pricing guardrail closes all 4 audit bypasses (unpublished 950ج, price_inquiry, mixed numbers, discount %)
             self.assertFalse(_llm_reply_respects_pricing("العامل النهارده 950 ج فوري", pricing_published=False, pricing_quote=None, intent="price_inquiry")[0])
             sample_quote = {"ok": True, "direction": "both", "rate_per_1m": 1000.0, "gross_amount": 1000.0}
             self.assertFalse(_llm_reply_respects_pricing("سعر المليون 300 جنيه", pricing_published=True, pricing_quote=sample_quote, intent="price_inquiry")[0])
             self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس ليك عرض 400 جنيه", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
+            self.assertFalse(_llm_reply_respects_pricing("السعر 950 جنيه بس 400", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
             self.assertFalse(_llm_reply_respects_pricing("سعر المليون 1200", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0}, intent="sell_coins")[0])
             self.assertFalse(_llm_reply_respects_pricing("هديك خصم خاص 10%", pricing_published=True, pricing_quote={"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 950.0, "fee_pct": 1.0}, intent="sell_coins")[0])
             self.assertFalse(_llm_reply_respects_pricing("السعر 5000 جنيه!", pricing_published=True, pricing_quote=None, intent="price_inquiry", pricing_cfg={"published": True, "rates_per_1m": {"merchant_sell_per_1m": 1000, "tier_large_1m_to_50m": 950}})[0])
@@ -939,6 +943,49 @@ class TestEnterpriseSuite(unittest.TestCase):
             page_rest = sync_dual_profiles_from_db(sb, limit=1, start_seq_after=page1["next_seq_cursor"], sync_all=True)
             self.assertEqual(page_rest["synced"], 1)
             self.assertFalse(page_rest["has_more"])
+
+            # 7) Telegram /calc Telda/كاش/pay pal + idempotent double HITL recheck + nickname PII scrub
+            from engines.gan_trainer import enqueue_hitl_item, load_hitl_queue, record_hitl_decision, rerun_hitl_recheck
+            from engines.profile_dual_store import upsert_smart_profile
+            from telegram_bot.smart_sales_bot import run_telegram_bot
+
+            nick_p = upsert_smart_profile(sb, profile_key="tg_nick", updates={"whatsapp_nicknames": ["احمد 01012345678"]})
+            self.assertNotIn("01012345678", " ".join(nick_p["whatsapp_nicknames"]))
+
+            (sb / "config" / "local_paths.json").write_text(json.dumps({"telegram_bot": {"token": "000000000:TEST", "allowed_chat_id": 1124247595}}), encoding="utf-8")
+            h_idem = enqueue_hitl_item(sb, question="السلام عليكم", proposed_reply="أهلاً", verification_trace={"resolution": "x"})
+            record_hitl_decision(sb, review_id=h_idem["review_id"], decision="راجع تاني", note="حسن الترحيب")
+            r1 = rerun_hitl_recheck(sb, review_id=h_idem["review_id"])
+            r2 = rerun_hitl_recheck(sb, review_id=h_idem["review_id"])
+            self.assertFalse(r1.get("idempotent_reused"))
+            self.assertTrue(r2.get("idempotent_reused"))
+            self.assertEqual(r1["hitl_review_id"], r2["hitl_review_id"])
+
+            calc_msgs: list[str] = []
+            calc_batches = [{"result": [
+                {"update_id": 100, "message": {"chat": {"id": 1124247595}, "text": "/calc 2M Telda"}},
+                {"update_id": 101, "message": {"chat": {"id": 1124247595}, "text": "/calc 2M كاش"}},
+                {"update_id": 102, "message": {"chat": {"id": 1124247595}, "text": "/calc 2M pay pal"}},
+            ]}]
+
+            class StopTG3(BaseException):
+                pass
+
+            def fake_tg3(token: str, method: str, data: dict, timeout: int = 30):
+                if method == "getUpdates":
+                    if calc_batches:
+                        return calc_batches.pop(0)
+                    raise StopTG3()
+                if method == "sendMessage":
+                    calc_msgs.append(str(data["text"]))
+                return {"ok": True}
+
+            with mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_tg3):
+                with self.assertRaises(StopTG3):
+                    run_telegram_bot(sb)
+            self.assertIn("other_wallets", calc_msgs[0])
+            self.assertIn("vodafone_cash", calc_msgs[1])
+            self.assertIn("غير معروفة", calc_msgs[2])
 
 
 if __name__ == "__main__":

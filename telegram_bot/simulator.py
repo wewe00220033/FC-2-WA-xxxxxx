@@ -44,6 +44,7 @@ def _normalize_ar(text: str) -> str:
 
 _UNSUPPORTED_PM_PATTERNS: tuple[tuple[str, str], ...] = (
     ("paypal", "PayPal"),
+    ("pay pal", "PayPal"),
     ("باي بال", "PayPal"),
     ("بايبال", "PayPal"),
     ("skrill", "Skrill"),
@@ -347,7 +348,7 @@ _DISCOUNT_PCT_RE = re.compile(
 _PRICE_NUM_EXTRACT_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م\.?|egp|l\.?e\.?|دولار|ريال|\$|ج(?![\w\u0621-\u064A]))", re.I),
     re.compile(r"\$\s*(\d+(?:\.\d+)?)", re.I),
-    re.compile(r"(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بـ)\s*(\d{2,5})(?![km])\b", re.I),
+    re.compile(r"(?:سعر(?:\s+المليون)?|المليون|عرض(?:\s+خاص)?|بس|بـ)\s*(\d{2,5})(?!\s*(?:[km]|مليون|الف|ألف|كوين|ساع|دقيق|يوم|رسا|شات|حساب|خطو|اكواد|أكواد|%|٪))\b", re.I),
 )
 
 
