@@ -85,6 +85,7 @@ def register_order_intent(
 ) -> dict[str, Any]:
     """Start order session when customer agrees to sell/send and arm max-5-minute follow-up timer."""
     ts_now = time.time() if now_ts is None else float(now_ts)
+    bounded_delay = min(300, max(1, int(followup_delay_sec)))
     oid = f"ORD-{uuid.uuid4().hex[:8].upper()}"
     con = _open_ops_db(root)
     try:
@@ -94,7 +95,7 @@ def register_order_intent(
                 order_id, customer_id, state, transfer_speed, followup_due_ts, updated_at
             ) VALUES (?, ?, 'awaiting_customer_send', ?, ?, ?)
             """,
-            (oid, str(customer_id), transfer_speed, ts_now + max(1, int(followup_delay_sec)), now_iso()),
+            (oid, str(customer_id), transfer_speed, ts_now + bounded_delay, now_iso()),
         )
         con.commit()
     finally:
@@ -103,7 +104,7 @@ def register_order_intent(
         "ok": True,
         "order_id": oid,
         "state": "awaiting_customer_send",
-        "followup_due_in_sec": int(followup_delay_sec),
+        "followup_due_in_sec": bounded_delay,
         "initial_reply": "﮼تمام ✅ في انتظارك تبعثلي البيانات عشان نبدأ فوراً يا غالي — #سنيورة_شهد 👑",
         "transfer_info_reply": SAVED_TRANSFER_REPLIES.get(transfer_speed, SAVED_TRANSFER_REPLIES["instant"]),
     }
@@ -162,8 +163,12 @@ def advance_account_intake(
     order_id: str,
     email: str = "",
     has_password: bool = False,
+    now_ts: float | None = None,
+    followup_delay_sec: int = 300,
 ) -> dict[str, Any]:
     """Guide progressive account intake: email -> password (+ EA codes guide link) -> 6 fresh backup codes."""
+    ts_now = time.time() if now_ts is None else float(now_ts)
+    next_due = ts_now + min(300, max(1, int(followup_delay_sec)))
     con = _open_ops_db(root)
     try:
         row = con.execute("SELECT * FROM customer_orders WHERE order_id = ?", (order_id,)).fetchone()
@@ -187,8 +192,8 @@ def advance_account_intake(
             reply = "ابعتلي الإيميل الأول يا غالي عشان نبدأ."
 
         con.execute(
-            "UPDATE customer_orders SET email = ?, has_password = ?, state = ?, updated_at = ? WHERE order_id = ?",
-            (cur_email, 1 if pw_ok else 0, new_state, now_iso(), order_id),
+            "UPDATE customer_orders SET email = ?, has_password = ?, state = ?, followup_due_ts = ?, updated_at = ? WHERE order_id = ?",
+            (cur_email, 1 if pw_ok else 0, new_state, next_due, now_iso(), order_id),
         )
         con.commit()
         return {"ok": True, "order_id": order_id, "state": new_state, "reply": reply}
@@ -204,39 +209,53 @@ def evaluate_backup_codes_submission(
     login_opened: bool | None = None,
 ) -> dict[str, Any]:
     """
-    Validate 6 EA backup codes (must be fresh dark/bold unused; gray/used or login_opened=False triggers strict
-    rejection requiring newly generated fresh codes).
-    Each entry in `codes`: {"code": "...", "style": "bold_dark" | "gray_light", "used": bool}.
+    Validate 6 distinct EA backup codes (must be fresh dark/bold unused; gray/used or login_opened=False triggers
+    strict rejection requiring newly generated fresh codes). External login verification happens on trader portal.
     """
-    fresh_count = sum(
-        1 for c in codes if not bool(c.get("used")) and str(c.get("style", "bold_dark")).lower() != "gray_light"
-    )
-    has_gray_or_used = any(
-        bool(c.get("used")) or str(c.get("style", "")).lower() == "gray_light" for c in codes
-    )
-    if login_opened is False or has_gray_or_used or fresh_count == 0 or (login_opened is None and fresh_count < 6) or len(codes) < 1:
+    seen_codes: set[str] = set()
+    distinct_valid: list[dict[str, Any]] = []
+    has_invalid = False
+    for c in codes:
+        code_str = str(c.get("code") or "").strip()
+        style = str(c.get("style", "bold_dark")).lower()
+        used = bool(c.get("used"))
+        if used or style == "gray_light" or not code_str or code_str in seen_codes:
+            has_invalid = True
+            continue
+        seen_codes.add(code_str)
+        distinct_valid.append(c)
+
+    fresh_count = len(distinct_valid)
+    if login_opened is False or has_invalid or fresh_count == 0 or (login_opened is not True and fresh_count < 6):
         return {
             "accepted": False,
             "reason": "STALE_OR_FAILED_BACKUP_CODES",
             "reply": (
-                "للاسف جربت الأكواد كلها ومش شغالة، واضح إن فيها أكواد مستخدمة (رمادي فاتح) "
-                "أو قديمة أو ناقصة — ادخل جدد الـ 6 أكواد السوداء الغامقة الجديدة دلوقتي وابعتلي الستة كاملين فوراً عشان نبدأ."
+                "للاسف الأكواد غير مكتملة أو جربتها ومش شغالة، واضح إن فيها أكواد مستخدمة (رمادي فاتح) "
+                "أو مكررة أو ناقصة — ادخل جدد الـ 6 أكواد السوداء الغامقة الجديدة دلوقتي وابعتلي الستة كاملين فوراً عشان نبدأ."
             ),
         }
 
     con = _open_ops_db(root)
     try:
-        con.execute(
+        cur = con.execute(
             "UPDATE customer_orders SET codes_verified = 1, state = 'codes_verified', followup_due_ts = 0, updated_at = ? WHERE order_id = ?",
             (now_iso(), order_id),
         )
+        if cur.rowcount == 0:
+            return {"accepted": False, "reason": "order_not_found"}
         con.commit()
     finally:
         con.close()
+    reply_msg = (
+        "﮼تمام ✅ الأكواد شغالة وفتحت الحساب، بنراجع الرصيد الآن وهبلغك فوراً #سنيورة_شهد 👑"
+        if login_opened is True
+        else "﮼تمام ✅ تم استلام الـ 6 أكواد بالشكل الصحيح، جاري تمريرها لسيستم التاجر للرد والتأكيد — #سنيورة_شهد 👑"
+    )
     return {
         "accepted": True,
         "fresh_unused_count": fresh_count,
-        "reply": "﮼تمام ✅ الأكواد شغالة وفتحت الحساب، بنراجع الرصيد الآن وهبلغك فوراً #سنيورة_شهد 👑",
+        "reply": reply_msg,
     }
 
 
@@ -287,10 +306,12 @@ def record_internal_withdrawal(
     amt = max(0, int(amount_withdrawn))
     con = _open_ops_db(root)
     try:
-        con.execute(
+        cur = con.execute(
             "UPDATE customer_orders SET internal_withdrawn_coins = internal_withdrawn_coins + ?, updated_at = ? WHERE order_id = ?",
             (amt, now_iso(), order_id),
         )
+        if cur.rowcount == 0:
+            return {"ok": False, "reason": "order_not_found"}
         con.execute(
             "INSERT INTO coin_audit_log (order_id, event_type, coins_value, note, created_at) VALUES (?, 'internal_withdrawal', ?, ?, ?)",
             (order_id, amt, note, now_iso()),

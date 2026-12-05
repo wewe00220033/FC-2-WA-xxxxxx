@@ -551,12 +551,16 @@ def main(argv: list[str] | None = None) -> int:
             l2 = lambda pr: vr.ask_text_with_failover(pr, allowed_providers=["shelby"])
             l3 = lambda pr: vr.ask_text_with_failover(pr, preferred_provider="shelby")
         else:
-            def _sim_layer(_pr: str) -> dict[str, object]:
-                out_s = generate_smart_reply(ROOT, user_id=9901, user_text=args.question, use_llm=False)
+            def _sim_layer_1(pr: str) -> dict[str, object]:
+                out_s = generate_smart_reply(ROOT, user_id=9901, user_text=pr, use_llm=False, persist_profile=False)
                 return {**out_s, "ok": True, "text": out_s["reply"]}
 
-            l1 = _sim_layer
-            l2 = _sim_layer
+            def _sim_layer_2(pr: str) -> dict[str, object]:
+                out_s = generate_smart_reply(ROOT, user_id=9902, user_text=pr, use_llm=False, persist_profile=False)
+                return {**out_s, "ok": True, "text": out_s["reply"]}
+
+            l1 = _sim_layer_1
+            l2 = _sim_layer_2
             l3 = None
         res = verify_four_layers_with_self_review(ROOT, question=args.question, layer1_fn=l1, layer2_fn=l2, layer3_arbiter_fn=l3)
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -566,8 +570,16 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(load_hitl_queue(ROOT), ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "hitl-decide":
-        from engines.gan_trainer import record_hitl_decision
+        from engines.gan_trainer import record_hitl_decision, rerun_hitl_recheck
         res = record_hitl_decision(ROOT, review_id=args.id, decision=args.decision, note=args.note)
+        if res.get("ok") and (res.get("item") or {}).get("status") == "recheck_requested":
+            re_out = rerun_hitl_recheck(
+                ROOT,
+                review_id=args.id,
+                layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9901, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+                layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(ROOT, user_id=9902, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+            )
+            res["recheck_result"] = re_out
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
     if args.cmd == "pack-shards":

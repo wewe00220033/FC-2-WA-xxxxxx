@@ -344,6 +344,22 @@ def _match_playbook_scenario(norm_u: str, scenarios: list[dict[str, Any]]) -> di
     return best_sc
 
 
+def _extract_likes_dislikes(text: str) -> tuple[list[str], list[str]]:
+    raw = " ".join((text or "").split())
+    likes: list[str] = []
+    dislikes: list[str] = []
+    stop_pat = r"(?=\s*(?:[،.\n!?؟]|و?(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|بحب|أحب|احب|يفضل)|$))"
+    for m in re.finditer(rf"(?:بحب|احب|أحب|يفضل|بفضل)\s+(.{{2,40}}?){stop_pat}", raw):
+        val = m.group(1).strip()
+        if val and val not in likes:
+            likes.append(val)
+    for m in re.finditer(rf"(?:بكره|أكره|اكره|ما\s*بحبش|مش\s*بحب|اتضايق\s*من|بتضايق\s*من)\s+(.{{2,40}}?){stop_pat}", raw):
+        val = m.group(1).strip()
+        if val and val not in dislikes:
+            dislikes.append(val)
+    return likes[:5], dislikes[:5]
+
+
 def generate_smart_reply(
     root: str | pathlib.Path,
     *,
@@ -416,6 +432,39 @@ def generate_smart_reply(
             detected_intent=resolved_intent,
         )
 
+    # Pre-compute grounded pricing quote BEFORE LLM call so both live LLM & offline replies use exact owner rates
+    pricing_quote: dict[str, Any] | None = None
+    pricing_hint: str = "التسعير اليدوي غير منشور بعد — ممنوع ذكر أو تخمين أي سعر نقدي حالياً."
+    if resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
+        from engines.pricing_calculator import calculate_payout, load_pricing_config
+
+        p_live = load_pricing_config(root_path)
+        if p_live.get("published") and slots.get("amount"):
+            pm_map = {
+                "Vodafone Cash": "vodafone_cash",
+                "InstaPay": "instapay",
+                "USDT": "binance_usdt",
+            }
+            t_key = pm_map.get(slots.get("payment_method", ""), "vodafone_cash")
+            dir_mode = "buy_from_merchant" if resolved_intent == "buy_coins" else "sell_to_merchant"
+            q_out = calculate_payout(
+                root_path,
+                amount_input=slots["amount"],
+                transfer_method=t_key,
+                customer_id=user_id,
+                direction=dir_mode,
+            )
+            if q_out.get("ok"):
+                pricing_quote = q_out
+                pricing_hint = (
+                    f"الاتجاه={dir_mode} | الكمية={q_out['label']} | الشريحة={q_out['tier_used']} | "
+                    f"سعر المليون={q_out['rate_per_1m']} | الإجمالي={q_out['gross_amount']} | "
+                    f"الوسيلة={q_out['transfer_method']} | نسبة_الخصم={q_out['fee_pct']} | الصافي={q_out['net_payout']}"
+                )
+        elif p_live.get("published"):
+            r_cfg = p_live.get("rates_per_1m") or {}
+            pricing_hint = f"أسعار المالك المعلنة منشورة؛ اسأل العميل أولاً عن الكمية المحددة (`50K..50M`) والاتجاه (بيع/شراء) بدون تأليف."
+
     # Smart LLM generation via ChatGPT_Doko <-> ChatGPT_Shelby with 100% Owner Persona Guard
     reply_text = ""
     mode_used = "menu_faq" if menu_hit else "playbook_fts"
@@ -461,6 +510,7 @@ def generate_smart_reply(
                 prompt = (
                     f"{persona_header}\n"
                     f"- الأسئلة الأساسية للتأهيل عند الحاجة: {' / '.join(p_cfg['onboarding_questions'])}\n"
+                    f"- التسعير الرسمي المعتمد (`pricing_live.json` — التزم بأرقامه حرفياً بدون زيادة أو نقص): {pricing_hint}\n"
                     f"- بروفايل العميل الدائم (File 2 Smart Profile): {cust_prof_hint}\n"
                     f"- التفاصيل اللي العميل حددها لحد دلوقتي: {slots or 'لسه ما حددش'}\n"
                     f"- النواقص اللي محتاج تسألي عليها فقط: {missing_readable or 'كل الأساسيات واضحة — لخّصيله الطلب وأكدي معاه التنفيذ'}\n"
@@ -534,47 +584,37 @@ def generate_smart_reply(
         else:
             reply_text = safe_default_reply
 
-        # Grounded manual pricing calculator enrichment (ONLY when owner published config/pricing_live.json)
-        pricing_quote: dict[str, Any] | None = None
-        if resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
-            from engines.pricing_calculator import calculate_payout, load_pricing_config
-
-            p_live = load_pricing_config(root_path)
-            if p_live.get("published") and slots.get("amount"):
-                pm_map = {
-                    "Vodafone Cash": "vodafone_cash",
-                    "InstaPay": "instapay",
-                    "USDT": "binance_usdt",
-                }
-                t_key = pm_map.get(slots.get("payment_method", ""), "vodafone_cash")
-                q_out = calculate_payout(
-                    root_path,
-                    amount_input=slots["amount"],
-                    transfer_method=t_key,
-                    customer_id=user_id,
-                )
-                if q_out.get("ok"):
-                    pricing_quote = q_out
-                    if q_out.get("net_payout") is not None:
-                        reply_text = (
-                            f"﮼تمام ✅ الحسبة المعتمدة لـ `{q_out['label']}` ({q_out['tier_used']}): "
-                            f"الإجمالي `{q_out['gross_amount']}` قبل خصم `{q_out['fee_pct']}%` "
-                            f"والصافي `{q_out['net_payout']}` عبر `{q_out['transfer_method']}` — نورتني مكانك #سنيورة_شهد 👑"
-                        )
-            elif resolved_intent == "price_inquiry" and not slots.get("platform"):
+        if pricing_quote and pricing_quote.get("ok"):
+            if pricing_quote.get("direction") == "buy_from_merchant":
                 reply_text = (
-                    "نورتني مكانك #سنيورة_شهد 👑\n"
-                    "عشان أقولك السعر المظبوط النهارده، قولي الأول: منصتك إيه (`PS4/PS5` أو `Xbox` أو `PC`) "
-                    "وعايز تبيع ولا تشتري وكم الكمية (`50K..50M`)؟"
+                    f"﮼تمام ✅ حسبة شراء `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
+                    f"سعر المليون `{pricing_quote['rate_per_1m']}` والإجمالي المعتمد `{pricing_quote['gross_amount']}` "
+                    f"عبر `{pricing_quote['transfer_method']}` — نورتني مكانك #سنيورة_شهد 👑"
                 )
+            elif pricing_quote.get("net_payout") is not None:
+                reply_text = (
+                    f"﮼تمام ✅ الحسبة المعتمدة لـ `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
+                    f"الإجمالي `{pricing_quote['gross_amount']}` قبل خصم `{pricing_quote['fee_pct']}%` "
+                    f"والصافي `{pricing_quote['net_payout']}` عبر `{pricing_quote['transfer_method']}` — نورتني مكانك #سنيورة_شهد 👑"
+                )
+            else:
+                reply_text = (
+                    f"﮼تمام ✅ الحسبة المبدئية لـ `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
+                    f"الإجمالي `{pricing_quote['gross_amount']}` (قبل خصم وسيلة `{pricing_quote['transfer_method']}` "
+                    "اللي لسه نسبة خصمها قيد المراجعة النهائية) — نورتني مكانك #سنيورة_شهد 👑"
+                )
+        elif resolved_intent == "price_inquiry" and not slots.get("platform"):
+            reply_text = (
+                "نورتني مكانك #سنيورة_شهد 👑\n"
+                "عشان أقولك السعر المظبوط النهارده، قولي الأول: منصتك إيه (`PS4/PS5` أو `Xbox` أو `PC`) "
+                "وعايز تبيع ولا تشتري وكم الكمية (`50K..50M`)؟"
+            )
 
         persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
         if not persona_eval["compliant"]:
             reply_text = safe_default_reply
             mode_used = "safe_persona_fallback"
             persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
-    else:
-        pricing_quote = None
 
     with _get_user_lock(int(user_id)):
         con = _open_bot_db(bot_db)
@@ -596,12 +636,15 @@ def generate_smart_reply(
         "dislikes": list(cust_profile.get("dislikes") or []),
     }
     if persist_profile:
+        likes_found, dislikes_found = _extract_likes_dislikes(user_text)
         updated_prof = record_customer_chat_profile(
             root_path,
             user_id=user_id,
             user_text=user_text,
             slots=slots,
             intent=resolved_intent,
+            likes=likes_found or None,
+            dislikes=dislikes_found or None,
         )
         profile_summary = {
             "profile_key": updated_prof.get("profile_key", uid_norm),

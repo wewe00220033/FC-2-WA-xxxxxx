@@ -49,6 +49,7 @@ from engines.profile_dual_store import (  # noqa: E402
     get_smart_profile,
     investigate_identity_claim,
     rebuild_identity_index,
+    record_customer_chat_profile,
     upsert_smart_profile,
 )
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
@@ -542,6 +543,129 @@ class TestEnterpriseSuite(unittest.TestCase):
             txt = qa_md.read_text(encoding="utf-8")
             self.assertNotIn("<CONTEXT_SUMMARY>", txt)
             self.assertNotIn("RESUMING MY OWN TASK", txt)
+
+    def test_dec025_privacy_pricing_persona_gan_and_live_bot_fixes(self) -> None:
+        import os
+        from engines.backfill_organizer import _query_pending_organizer_rows, backfill_completed_chats
+        from engines.gan_trainer import _replies_agree
+        from guards.integrity_guard import SECRET_RE
+        from guards.persona_guard import evaluate_reply_persona, format_persona_prompt_block
+        from guards.public_repo_sanitizer import active_live_bot_rules, sanitize_public_archive_files, sanitize_public_text
+
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+
+            # 1) P0: National ID must NEVER leak 11-digit phones and duplicate NIDs must cross-match via hash
+            p1 = record_customer_chat_profile(
+                sb,
+                user_id=9001,
+                user_text="رقمي القومي 29901011234567 ومعايا كمان 29905052345678 عايز ابيع 1M",
+            )
+            p2 = record_customer_chat_profile(
+                sb,
+                user_id=9002,
+                user_text="مساء الخير بطاقتي 29905052345678 ومعايا 500K",
+            )
+            self.assertEqual(p1["phones"], [])
+            self.assertEqual(p2["phones"], [])
+            self.assertEqual(len(p1.get("national_id_hashes") or []), 2)
+            cmp_nid = compare_profiles(sb, "tg_9001", "tg_9002")
+            self.assertTrue(cmp_nid["same_owner_likely"])
+            self.assertEqual(len(cmp_nid["shared_national_id_hashes"]), 1)
+            inv_nid = investigate_identity_claim(sb, text_claim="رقمي القومي 29905052345678")
+            self.assertEqual(inv_nid["searched_phones"], [])
+            self.assertEqual(inv_nid["verdict"], "review_cross_linked_identity")
+            raw_txt = (sb / "archive" / "profiles" / "raw" / "tg_9001.json").read_text(encoding="utf-8")
+            self.assertNotIn("29901011234567", raw_txt)
+            self.assertNotIn("29905052345678", raw_txt)
+            self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
+
+            # 2) P1: Pricing Stop-Guard edge cases + parser idioms + direction separation
+            self.assertFalse(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000})["saved"])
+            self.assertFalse(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000, "flat_mode": True, "tier_large_1m_to_50m": 950, "vip": {"enabled": True, "price_per_1m": 900}})["saved"])
+            self.assertFalse(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000, "tier_small_50k_to_under_500k": 80, "tier_large_1m_to_50m": 950})["saved"])
+            self.assertTrue(save_manual_pricing(sb, {"merchant_sell_per_1m": 1000, "tier_small_50k_to_under_500k": 800, "tier_mid_500k_to_under_1m": 900, "tier_large_1m_to_50m": 950, "transfer_fees_pct": {"vodafone_cash": 1.0}})["saved"])
+            self.assertFalse(calculate_payout(sb, amount_input="1M", transfer_method="paypal")["ok"])
+            self.assertEqual(parse_coin_amount_millions("ربع مليون")["millions"], 0.25)
+            self.assertEqual(parse_coin_amount_millions("مليون ونص")["millions"], 1.5)
+            self.assertEqual(parse_coin_amount_millions("مليونين")["millions"], 2.0)
+
+            # 3) P1: Simulator buy vs sell pricing direction + live LLM prompt grounding + likes/dislikes
+            buy_res = generate_smart_reply(sb, user_id=9003, user_text="عايز اشتري 1M كوينز PS5 وبحب انستاباي وبكره التاخير", use_llm=False)
+            self.assertEqual(buy_res["intent"], "buy_coins")
+            self.assertEqual(buy_res["pricing_quote"]["rate_per_1m"], 1000.0)
+            self.assertIn("انستاباي", buy_res["profile_summary"]["likes"])
+            self.assertIn("التاخير", buy_res["profile_summary"]["dislikes"])
+
+            captured_prompts: list[str] = []
+            with mock.patch("engines.vision_router.VisionRouter.from_project") as m_vr:
+                m_inst = m_vr.return_value
+                m_inst.ask_text_with_failover.side_effect = lambda p, **kw: (captured_prompts.append(p) or {"ok": True, "provider": "doko", "text": "﮼تمام ✅ سعر المليون 1000 جنيه #سنيورة_شهد 👑"})
+                live_res = generate_smart_reply(sb, user_id=9004, user_text="عايز اشتري 1M كوينز PS5", use_llm=True)
+            self.assertTrue(captured_prompts and "1000.0" in captured_prompts[0])
+            self.assertIsNotNone(live_res["pricing_quote"])
+
+            # 4) P1: Persona whitespace + allowed phrase + GAN critic + number agreement + OrderOps guard
+            cfg_s = json.loads((sb / "config" / "settings.json").read_text(encoding="utf-8"))
+            self.assertFalse(evaluate_reply_persona("أنا ذكاء  اصطناعي", settings=cfg_s)["compliant"])
+            self.assertIn("مساعد ذكي", format_persona_prompt_block(cfg_s))
+            self.assertTrue(evaluate_candidate_with_evidence(sb, question="السعر كام النهارده؟", candidate_reply="قولي بس كونسول ولا كمبيوتر الأول #سنيورة_شهد 👑", has_profile=False)["passed"])
+            self.assertFalse(_replies_agree("السعر 950 جنيه", "السعر 850 جنيه", True, True))
+            self.assertFalse(evaluate_backup_codes_submission(sb, order_id="ORD-BOGUS", codes=[{"code": f"C{i}", "style": "bold_dark", "used": False} for i in range(6)])["accepted"])
+            self.assertFalse(record_internal_withdrawal(sb, order_id="ORD-BOGUS", amount_withdrawn=100)["ok"])
+
+            # 5) P1/P2: Live bot rules do NOT redact receipt amounts + github_pat_ + Backfill DRY RUN immutability
+            live_clean, _ = sanitize_public_text("حولت 1500 جنيه رقم قومي 29901011234567", rules=active_live_bot_rules(sb))
+            self.assertIn("1500 جنيه", live_clean)
+            self.assertNotIn("29901011234567", live_clean)
+            self.assertIsNotNone(SECRET_RE.search("github_pat_" + "a" * 22))
+
+            pipe_db = sb / "state" / "pipeline.db"
+            con = _open_pipeline_db(pipe_db)
+            try:
+                init_memory_fts(con)
+                con.execute(
+                    "INSERT INTO queue_chats (seq_num, queue_name, chat_row_id, canonical_jid_row_id, canonical_jid, merged_lids_json, first_ts, last_ts, messages_count, voices_count, images_count, status, updated_at) "
+                    "VALUES (1, 'text_queue', 10, 10, '2010@s.whatsapp.net', '[]', 1000, 1010, 3, 0, 0, 'complete', '2026-12-05')"
+                )
+                con.execute("INSERT INTO chat_memories (seq_num, chat_row_id, canonical_jid, primary_topic, raw_count, compacted_count, noise_dropped, summary_text, ai_organized_json, updated_at) VALUES (1, 10, '2010@s.whatsapp.net', 'coins_fc', 3, 2, 1, 'ملخص', '{\"status\":\"done\"}', '2026-12-05')")
+                con.commit()
+                self.assertEqual(_query_pending_organizer_rows(con, limit=10, queues=("text_queue",)), [])
+            finally:
+                con.close()
+            st_before = (os.stat(pipe_db).st_mtime_ns, os.stat(pipe_db).st_size)
+            dry_res = backfill_completed_chats(sb, apply=False)
+            st_after = (os.stat(pipe_db).st_mtime_ns, os.stat(pipe_db).st_size)
+            self.assertTrue(dry_res["dry_run"])
+            self.assertEqual(st_before, st_after)
+
+            # 6) Telegram /calc invalid arg + /set_pricing fee_instapay + /hitl recheck wiring
+            (sb / "config" / "local_paths.json").write_text(json.dumps({"telegram_bot": {"token": "000000000:TEST", "allowed_chat_id": 1124247595}}), encoding="utf-8")
+            h_item = enqueue_hitl_item(sb, question="السلام عليكم", proposed_reply="أهلاً", verification_trace={"resolution": "x"})
+            sent_tg: list[str] = []
+            tg_batches = [{"result": [
+                {"update_id": 1, "message": {"chat": {"id": 1124247595}, "text": "/set_pricing sell=1000 small=800 mid=900 large=950 fee_instapay=1.5"}},
+                {"update_id": 2, "message": {"chat": {"id": 1124247595}, "text": "/calc 2M paypal"}},
+                {"update_id": 3, "message": {"chat": {"id": 1124247595}, "text": f"/hitl {h_item['review_id']} راجع تاني"}},
+            ]}]
+
+            class StopTG(BaseException):
+                pass
+
+            def fake_tg(token: str, method: str, data: dict, timeout: int = 30):
+                if method == "getUpdates":
+                    if tg_batches:
+                        return tg_batches.pop(0)
+                    raise StopTG()
+                if method == "sendMessage":
+                    sent_tg.append(str(data["text"]))
+                return {"ok": True}
+
+            with mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_tg):
+                with self.assertRaises(StopTG):
+                    run_telegram_bot(sb)
+            self.assertIn("معامل أو وسيلة دفع غير معروفة (paypal)", sent_tg[1])
+            self.assertIn("إعادة المراجعة تلقائياً", sent_tg[2])
 
 
 if __name__ == "__main__":

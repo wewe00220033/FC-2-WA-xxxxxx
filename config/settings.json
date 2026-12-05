@@ -280,8 +280,11 @@
       "zizo",
       "المساعد التجاري لزيزو",
       "بصفتي ذكاء اصطناعي",
+      "الذكاء الاصطناعي",
       "ذكاء اصطناعي",
       "ذكاء إصطناعي",
+      "برنامج ذكي",
+      "بوت المتجر",
       "كنموذج لغوي",
       "نموذج لغوي",
       "مساعد آلي",
@@ -334,7 +337,9 @@
     "deferred_tools": [
       "gemini-decision-1",
       "jev-ai-pro",
-      "trl-actor-critic"
+      "trl-actor-critic",
+      "imagehash-dedup",
+      "gspread"
     ],
     "allowed_status": [
       "adopted",

@@ -73,16 +73,33 @@ def _estimate_request_bytes(method: str, url: str, kwargs: dict[str, Any]) -> in
 def _wrap_response_rx(resp: Any, is_stream: bool) -> Any:
     rx_hdrs = _headers_byte_size(getattr(resp, "headers", None)) + 16
     _add_counts(rx=rx_hdrs)
-    if is_stream and hasattr(resp, "iter_content"):
-        orig_iter = resp.iter_content
+    if is_stream and (hasattr(resp, "iter_content") or hasattr(resp, "iter_lines")):
+        in_iter_content = [False]
+        if hasattr(resp, "iter_content"):
+            orig_iter = resp.iter_content
 
-        def _counted_iter(*ia: Any, **ik: Any) -> Any:
-            for chunk in orig_iter(*ia, **ik):
-                if chunk:
-                    _add_counts(rx=len(chunk))
-                yield chunk
+            def _counted_iter(*ia: Any, **ik: Any) -> Any:
+                in_iter_content[0] = True
+                try:
+                    for chunk in orig_iter(*ia, **ik):
+                        if chunk:
+                            _add_counts(rx=len(chunk))
+                        yield chunk
+                finally:
+                    in_iter_content[0] = False
 
-        resp.iter_content = _counted_iter
+            resp.iter_content = _counted_iter
+        if hasattr(resp, "iter_lines"):
+            orig_lines = resp.iter_lines
+
+            def _counted_lines(*ia: Any, **ik: Any) -> Any:
+                for line in orig_lines(*ia, **ik):
+                    if line and not in_iter_content[0]:
+                        n_bytes = len(line) if isinstance(line, (bytes, bytearray)) else len(str(line).encode("utf-8", errors="ignore"))
+                        _add_counts(rx=n_bytes + 1)
+                    yield line
+
+            resp.iter_lines = _counted_lines
         return resp
 
     try:

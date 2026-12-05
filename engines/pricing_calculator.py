@@ -6,6 +6,7 @@ Strictly refuses inventing unpublished rates or unverified transfer discount per
 
 from __future__ import annotations
 
+import math
 import pathlib
 import re
 from typing import Any
@@ -92,8 +93,14 @@ def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]
 
     raw = str(text_or_num or "").strip().lower()
     raw = raw.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")).replace(",", "")
-    if "نص مليون" in raw:
+    if "مليون ونص" in raw or "مليون ونصف" in raw:
+        return {"ok": True, "millions": 1.5, "label": "1.5M"}
+    if "ربع مليون" in raw:
+        return {"ok": True, "millions": 0.25, "label": "250K"}
+    if "نص مليون" in raw or "نصف مليون" in raw:
         return {"ok": True, "millions": 0.5, "label": "500K"}
+    if "مليونين" in raw:
+        return {"ok": True, "millions": 2.0, "label": "2M"}
     if raw == "مليون":
         return {"ok": True, "millions": 1.0, "label": "1M"}
 
@@ -101,6 +108,8 @@ def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]
     if not m:
         return {"ok": False, "millions": 0.0, "reason": "unrecognized_amount_unit"}
     num = float(m.group(1))
+    if not math.isfinite(num):
+        return {"ok": False, "millions": 0.0, "reason": "non_finite_amount"}
     unit = m.group(2).lower()
     if unit in {"k", "الف", "ألف", "كي"}:
         val_m = num / 1000.0
@@ -111,6 +120,14 @@ def parse_coin_amount_millions(text_or_num: str | float | int) -> dict[str, Any]
     return {"ok": True, "millions": round(val_m, 6), "label": lbl}
 
 
+def _safe_finite_float(val: Any) -> float | None:
+    try:
+        f = float(val)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
 def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
     """
     Hard Stop Guard ('ستوب رقم غلط!'):
@@ -119,7 +136,12 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     rates = cfg.get("rates_per_1m") or {}
     sell_ref = rates.get("merchant_sell_per_1m")
-    min_margin = float(rates.get("min_margin_per_1m", 25.0) or 25.0)
+    min_margin = _safe_finite_float(rates.get("min_margin_per_1m", 25.0))
+    if min_margin is None or min_margin < 0:
+        min_margin = 25.0
+    min_ratio = _safe_finite_float(rates.get("min_buy_to_sell_ratio", 0.5))
+    if min_ratio is None or not (0.0 < min_ratio < 1.0):
+        min_ratio = 0.5
     flat_mode = bool(rates.get("flat_mode", False))
 
     t_small = rates.get("tier_small_50k_to_under_500k")
@@ -133,16 +155,21 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
         errors.append("MISSING_SELL_REF: لازم تحديد سعر البيع المرجعي للتاجر (merchant_sell_per_1m).")
         return {"ok": False, "stop_alert": True, "errors": errors}
 
-    sell_f = float(sell_ref)
-    if sell_f <= 0:
-        errors.append("ستوب رقم غلط! سعر البيع المرجعي لا يمكن أن يكون صفر أو سالب.")
+    sell_f = _safe_finite_float(sell_ref)
+    if sell_f is None or sell_f <= 0:
+        errors.append("ستوب رقم غلط! سعر البيع المرجعي غير صالح أو صفر/سالب.")
+        return {"ok": False, "stop_alert": True, "errors": errors}
 
     foreign_sell = rates.get("foreign_supplier_sell_per_1m")
-    if foreign_sell is not None and float(foreign_sell) <= 0:
-        errors.append("ستوب رقم غلط! سعر المورد الأجنبي لا يمكن أن يكون صفر أو سالب.")
+    if foreign_sell is not None:
+        fs_f = _safe_finite_float(foreign_sell)
+        if fs_f is None or fs_f <= 0:
+            errors.append("ستوب رقم غلط! سعر المورد الأجنبي غير صالح أو صفر/سالب.")
 
     if flat_mode and t_large is None:
         errors.append("ستوب رقم غلط! وضع السعر الموحد (flat_mode) مفعل بدون إدخال سعر الشريحة الموحدة (tier_large_1m_to_50m).")
+    if bool(cfg.get("published", True)) and all(v is None for v in (t_small, t_mid, t_large)):
+        errors.append("ستوب رقم غلط! لا يمكن نشر الجدول بدون إدخال سعر شريحة واحدة على الأقل (50K / 500K / 1M).")
 
     named_buy_tiers: list[tuple[str, Any]] = [("tier_large_1m_to_50m", t_large)]
     if not flat_mode:
@@ -151,46 +178,58 @@ def validate_pricing_config(cfg: dict[str, Any]) -> dict[str, Any]:
     for name, val in named_buy_tiers:
         if val is None:
             continue
-        vf = float(val)
-        if vf <= 0:
-            errors.append(f"ستوب رقم غلط! شريحة {name} قيمتها غير صالحة ({vf}).")
+        vf = _safe_finite_float(val)
+        if vf is None or vf <= 0:
+            errors.append(f"ستوب رقم غلط! شريحة {name} قيمتها غير صالحة ({val}).")
+            continue
         if vf > sell_f * 1.5 or (vf - sell_f) >= 500:
             errors.append(
                 f"ستوب رقم غلط! قفزة سعر غير منطقية في {name} ({vf} مقابل بيع {sell_f}) — راجع الصفر/الرقم!"
+            )
+        elif vf < sell_f * min_ratio:
+            errors.append(
+                f"ستوب رقم غلط! هبوط حاد غير منطقي في {name} ({vf} مقابل بيع {sell_f}) — راجع الصفر الناقص!"
             )
         elif (sell_f - vf) < min_margin:
             errors.append(
                 f"ستوب رقم غلط! المكسب في {name} ({sell_f - vf:.2f}) أقل من الحد الأدنى المعتمد ({min_margin:.0f}) مقابل البيع ({sell_f})."
             )
 
-    if not flat_mode and t_small is not None and t_mid is not None and float(t_mid) <= float(t_small):
+    f_small = _safe_finite_float(t_small) if t_small is not None else None
+    f_mid = _safe_finite_float(t_mid) if t_mid is not None else None
+    f_large = _safe_finite_float(t_large) if t_large is not None else None
+    if not flat_mode and f_small is not None and f_mid is not None and f_mid <= f_small:
         errors.append(f"ستوب رقم غلط! ترتيب الشرائح مقلوب: الوسط ({t_mid}) لازم يكون أكبر من الصغرى ({t_small}).")
-    if not flat_mode and t_mid is not None and t_large is not None and float(t_large) <= float(t_mid):
+    if not flat_mode and f_mid is not None and f_large is not None and f_large <= f_mid:
         errors.append(f"ستوب رقم غلط! ترتيب الشرائح مقلوب: الكبرى ({t_large}) لازم تكون أكبر من الوسط ({t_mid}).")
-    if not flat_mode and t_small is not None and t_large is not None and float(t_large) <= float(t_small):
+    if not flat_mode and f_small is not None and f_large is not None and f_large <= f_small:
         errors.append(f"ستوب رقم غلط! ترتيب الشرائح مقلوب: الكبرى ({t_large}) أقل أو تساوي الصغرى ({t_small}).")
 
     if vip_on:
         if vip_price is None:
             errors.append("ستوب رقم غلط! الـ VIP مفعل (On) بدون إدخال سعر VIP.")
         else:
-            vf = float(vip_price)
-            if vf > sell_f * 1.5 or (vf - sell_f) >= 500:
+            vf = _safe_finite_float(vip_price)
+            if vf is None or vf <= 0:
+                errors.append(f"ستوب رقم غلط! قيمة سعر VIP غير صالحة ({vip_price}).")
+            elif vf > sell_f * 1.5 or (vf - sell_f) >= 500:
                 errors.append(f"ستوب رقم غلط! قفزة رقم غلط في سعر VIP ({vf} مقابل بيع {sell_f})!")
+            elif vf < sell_f * min_ratio:
+                errors.append(f"ستوب رقم غلط! هبوط حاد في سعر VIP ({vf} مقابل بيع {sell_f}) — راجع الصفر الناقص!")
             elif (sell_f - vf) < min_margin:
                 errors.append(
                     f"ستوب رقم غلط! سعر VIP ({vf}) بيكسر حد أدنى مكسب {min_margin:.0f} عن سعر البيع ({sell_f})."
                 )
-            elif (not flat_mode) and t_large is not None and vf <= float(t_large):
+            elif f_large is not None and vf <= f_large:
                 errors.append(f"ستوب رقم غلط! سعر VIP ({vf}) لازم يكون أكبر من السعر العادي للأعلى شريحة ({t_large}).")
 
     tf_cfg = cfg.get("transfer_fees_pct") or {}
     for m_key in VALID_TRANSFER_METHODS:
         m_val = tf_cfg.get(m_key)
         if m_val is not None:
-            mv = float(m_val)
-            if mv < 0.0 or mv >= 50.0:
-                errors.append(f"ستوب رقم غلط! نسبة خصم وسيلة {m_key} غير منطقية ({mv}%) — راجع الرقم!")
+            mv = _safe_finite_float(m_val)
+            if mv is None or mv < 0.0 or mv >= 50.0:
+                errors.append(f"ستوب رقم غلط! نسبة خصم وسيلة {m_key} غير منطقية ({m_val}%) — راجع الرقم!")
 
     return {
         "ok": len(errors) == 0,
@@ -225,12 +264,13 @@ def save_manual_pricing(root: str | pathlib.Path, updates: dict[str, Any], *, pu
         tf.update(updates["transfer_fees_pct"])
         cfg["transfer_fees_pct"] = tf
 
+    cfg["published"] = bool(publish)
+    cfg["updated_at"] = now_iso()
+
     guard = validate_pricing_config(cfg)
     if not guard["ok"]:
         return {"saved": False, **guard}
 
-    cfg["published"] = bool(publish)
-    cfg["updated_at"] = now_iso()
     atomic_write_json(_pricing_path(root), cfg)
     return {"saved": True, "stop_alert": False, "errors": [], "config": cfg}
 
@@ -243,11 +283,15 @@ def calculate_payout(
     is_vip: bool = False,
     customer_id: str | int | None = None,
     override_per_1m: float | None = None,
+    direction: str = "sell_to_merchant",
 ) -> dict[str, Any]:
     """
     Calculate gross & net payout for 50K..50M based on manual owner rates + transfer fee %.
+    `direction='sell_to_merchant'` uses customer buyback tiers; `direction='buy_from_merchant'` uses merchant_sell_per_1m.
     Never guesses unpublished fees or unconfirmed pricing tables.
     """
+    if transfer_method not in VALID_TRANSFER_METHODS:
+        return {"ok": False, "reason": f"UNKNOWN_TRANSFER_METHOD:{transfer_method}"}
     cfg = load_pricing_config(root)
     parsed = parse_coin_amount_millions(amount_input)
     if not parsed["ok"]:
@@ -262,41 +306,51 @@ def calculate_payout(
     rates = cfg.get("rates_per_1m") or {}
     per_1m: float | None = float(override_per_1m) if override_per_1m is not None else None
     tier_used = "manual_override"
+    vip = rates.get("vip") or {}
+    vip_ignored_note = ""
 
     if per_1m is None:
         if not cfg.get("published"):
             return {"ok": False, "reason": "PRICING_NOT_PUBLISHED_BY_OWNER", "label": parsed["label"]}
-        vip = rates.get("vip") or {}
-        vip_members = {str(x) for x in (vip.get("member_ids") or [])}
-        use_vip = bool(vip.get("enabled")) and (is_vip or (customer_id is not None and str(customer_id) in vip_members))
-        if use_vip and vip.get("price_per_1m") is not None:
-            per_1m = float(vip["price_per_1m"])
-            tier_used = "vip"
-        elif rates.get("flat_mode") and rates.get("tier_large_1m_to_50m") is not None:
-            per_1m = float(rates["tier_large_1m_to_50m"])
-            tier_used = "flat_single_rate"
-        elif millions >= 1.0 and rates.get("tier_large_1m_to_50m") is not None:
-            per_1m = float(rates["tier_large_1m_to_50m"])
-            tier_used = "tier_large_1m_to_50m"
-        elif millions >= 0.5 and rates.get("tier_mid_500k_to_under_1m") is not None:
-            per_1m = float(rates["tier_mid_500k_to_under_1m"])
-            tier_used = "tier_mid_500k_to_under_1m"
-        elif rates.get("tier_small_50k_to_under_500k") is not None:
-            per_1m = float(rates["tier_small_50k_to_under_500k"])
-            tier_used = "tier_small_50k_to_under_500k"
+        if direction == "buy_from_merchant":
+            if rates.get("merchant_sell_per_1m") is None:
+                return {"ok": False, "reason": "MERCHANT_SELL_RATE_UNSET", "label": parsed["label"]}
+            per_1m = float(rates["merchant_sell_per_1m"])
+            tier_used = "merchant_sell_per_1m"
+        else:
+            vip_members = {str(x) for x in (vip.get("member_ids") or [])}
+            wants_vip = bool(is_vip) or (customer_id is not None and str(customer_id) in vip_members)
+            if wants_vip and not bool(vip.get("enabled")):
+                vip_ignored_note = "تنبيه: ميزة VIP غير مفعّلة حالياً في الإعدادات — تم الحساب بالسعر العادي."
+            if wants_vip and bool(vip.get("enabled")) and vip.get("price_per_1m") is not None:
+                per_1m = float(vip["price_per_1m"])
+                tier_used = "vip"
+            elif rates.get("flat_mode") and rates.get("tier_large_1m_to_50m") is not None:
+                per_1m = float(rates["tier_large_1m_to_50m"])
+                tier_used = "flat_single_rate"
+            elif millions >= 1.0 and rates.get("tier_large_1m_to_50m") is not None:
+                per_1m = float(rates["tier_large_1m_to_50m"])
+                tier_used = "tier_large_1m_to_50m"
+            elif millions >= 0.5 and rates.get("tier_mid_500k_to_under_1m") is not None:
+                per_1m = float(rates["tier_mid_500k_to_under_1m"])
+                tier_used = "tier_mid_500k_to_under_1m"
+            elif rates.get("tier_small_50k_to_under_500k") is not None:
+                per_1m = float(rates["tier_small_50k_to_under_500k"])
+                tier_used = "tier_small_50k_to_under_500k"
 
     if per_1m is None:
         return {"ok": False, "reason": "TIER_RATE_UNSET", "label": parsed["label"]}
 
     gross = round(millions * per_1m, 2)
     tf = cfg.get("transfer_fees_pct") or {}
-    method_key = transfer_method if transfer_method in VALID_TRANSFER_METHODS else "vodafone_cash"
+    method_key = transfer_method
     rejected_mid = {str(x).upper() for x in (rules.get("reject_mid_small_labels") or [])}
     unit_note = "تذكير: شرائح السوق المعتمدة هي 50K و500K و1M..50M" if parsed["label"].upper() in rejected_mid else ""
-    fee_pct = tf.get(method_key)
+    fee_pct = None if direction == "buy_from_merchant" else tf.get(method_key)
     if fee_pct is None:
         out_pending: dict[str, Any] = {
             "ok": True,
+            "direction": direction,
             "label": parsed["label"],
             "millions": millions,
             "tier_used": tier_used,
@@ -306,11 +360,17 @@ def calculate_payout(
             "fee_pct": None,
             "fee_amount": None,
             "net_payout": None,
-            "pending_provider_extraction": True,
-            "note": f"نسبة خصم وسيلة {method_key} لسه قيد الاستخراج عبر المزودين أو الإدخال اليدوي.",
+            "pending_provider_extraction": direction != "buy_from_merchant",
+            "note": (
+                "حسبة بيع المتجر للعميل بالسعر المرجعي المعتمد."
+                if direction == "buy_from_merchant"
+                else f"نسبة خصم وسيلة {method_key} لسه قيد الاستخراج عبر المزودين أو الإدخال اليدوي."
+            ),
         }
         if unit_note:
             out_pending["unit_label_note"] = unit_note
+        if vip_ignored_note:
+            out_pending["vip_ignored_note"] = vip_ignored_note
         return out_pending
 
     pct_f = float(fee_pct)
@@ -318,6 +378,7 @@ def calculate_payout(
     net_amt = round(gross - fee_amt, 2)
     out_ok: dict[str, Any] = {
         "ok": True,
+        "direction": direction,
         "label": parsed["label"],
         "millions": millions,
         "tier_used": tier_used,
@@ -331,6 +392,8 @@ def calculate_payout(
     }
     if unit_note:
         out_ok["unit_label_note"] = unit_note
+    if vip_ignored_note:
+        out_ok["vip_ignored_note"] = vip_ignored_note
     return out_ok
 
 

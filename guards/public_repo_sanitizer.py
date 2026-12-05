@@ -174,6 +174,13 @@ DEFAULT_CLOSED_LEGACY_ALLOWED_RULES: frozenset[str] = frozenset(
 DEFAULT_PUBLIC_REDACTION_RULES: frozenset[str] = frozenset(
     rule_id for rule_id, _, _ in REDACT_RULES if rule_id not in DEFAULT_CLOSED_LEGACY_ALLOWED_RULES
 )
+DEFAULT_LIVE_BOT_RULES: frozenset[str] = frozenset({"citation_tag", "national_id", "token", "credential"})
+
+
+def active_live_bot_rules(root: str | pathlib.Path | None = None) -> set[str]:
+    """Rules for live customer Telegram messages: strip tokens/NIDs/control tags without redacting receipt numbers."""
+    _ = root
+    return set(DEFAULT_LIVE_BOT_RULES)
 
 
 def active_public_rules(root: str | pathlib.Path | None = None) -> set[str]:
@@ -304,9 +311,12 @@ def _sanitize_json_tree(node: Any, *, rules: set[str], hits_acc: list[SanitizeHi
 
 
 def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = False) -> dict[str, object]:
-    """Scan (and optionally sanitize) all `archive/transcripts/*.md` and `archive/knowledge/*.json` safely."""
+    """Scan (and optionally sanitize) `archive/transcripts/*.md`, `archive/knowledge/*.json`, `archive/profiles/**`, and `archive/shards/*.jsonl.gz`."""
+    import gzip
+
     root_path = pathlib.Path(root).resolve()
     rules = active_public_rules(root_path)
+    hard_secret_rules = frozenset({"citation_tag", "national_id", "token"})
     targets: list[pathlib.Path] = []
     t_dir = root_path / "archive" / "transcripts"
     k_dir = root_path / "archive" / "knowledge"
@@ -347,9 +357,36 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
                 fp.write_text(cleaned, encoding="utf-8")
                 modified_files.append(rel)
 
+    # Extra hard-secret & National ID hygiene check across dual profiles & shards (never strips legacy closed phones)
+    scanned_extra = 0
+    for sub_dir in (root_path / "archive" / "profiles" / "raw", root_path / "archive" / "profiles" / "smart"):
+        if not sub_dir.is_dir():
+            continue
+        for fp in sorted(sub_dir.glob("*.json")):
+            scanned_extra += 1
+            raw = fp.read_text(encoding="utf-8")
+            rel = fp.relative_to(root_path).as_posix()
+            _, p_hits = sanitize_public_text(raw, rules=hard_secret_rules)
+            if p_hits:
+                findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
+
+    shards_dir = root_path / "archive" / "shards"
+    if shards_dir.is_dir():
+        for gz in sorted(shards_dir.glob("*.jsonl.gz")):
+            scanned_extra += 1
+            rel = gz.relative_to(root_path).as_posix()
+            try:
+                raw_s = gzip.decompress(gz.read_bytes()).decode("utf-8", errors="ignore")
+            except Exception:
+                continue
+            _, s_hits = sanitize_public_text(raw_s, rules=hard_secret_rules)
+            if s_hits:
+                findings.append({"file": rel, "hits": len(s_hits), "rules": sorted({h.rule_id for h in s_hits})})
+
     return {
-        "checked_files": len(targets),
+        "checked_files": len(targets) + scanned_extra,
         "files_with_findings": len(findings),
         "modified_files": modified_files,
         "findings": findings[:50],
+        "rules": sorted(rules),
     }

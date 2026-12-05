@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import pathlib
+import re
 import uuid
 from typing import Any, Callable
 
@@ -117,12 +118,15 @@ def evaluate_candidate_with_evidence(
 
     q_low = (question or "").strip()
     r_txt = (candidate_reply or "").strip()
+    r_low = r_txt.lower()
     pricing = load_pricing_config(root_path)
     if (not pricing.get("published")) and any(cur in r_txt for cur in ("جنيه", "ج.م", "EGP", "دولار")):
         # Prevent ungrounded price fabrication before manual owner table publication
         issues.append("UNPUBLISHED_PRICE_INVENTION: المالك لم يعتمد جدول أسعار منشور بعد")
 
-    if any(k in q_low for k in ("السعر كام", "الاسعار", "الأسعار", "بكام")) and not has_profile and not any(w in r_txt for w in ("منص", "PS", "Xbox", "PC", "كمي")):
+    if any(k in q_low for k in ("السعر كام", "الاسعار", "الأسعار", "بكام")) and not has_profile and not any(
+        w in r_low for w in ("منص", "كونسول", "بلايستيشن", "كمبيوتر", "اكس بوكس", "ps", "xbox", "pc", "كمي")
+    ):
         issues.append("BLIND_PRICE_WITHOUT_PROFILE: لازم نسأل العميل عن المنصة/الكمية أو البروفايل الأول")
 
     if "السلام عليكم" in q_low:
@@ -145,6 +149,10 @@ def _replies_agree(a_txt: str, b_txt: str, a_ok: bool, b_ok: bool) -> bool:
     nb = " ".join((b_txt or "").split())[:220]
     if na == nb:
         return True
+    nums_a = re.findall(r"\d+(?:[.,]\d+)?", a_txt or "")
+    nums_b = re.findall(r"\d+(?:[.,]\d+)?", b_txt or "")
+    if nums_a != nums_b:
+        return False
     toks_a = set(na.split())
     toks_b = set(nb.split())
     if not toks_a or not toks_b:
@@ -172,11 +180,18 @@ def verify_four_layers_with_self_review(
       4) If Layer 3 fails -> Escalate to Layer 4 Paid Model (or HITL owner review queue).
     """
     root_path = pathlib.Path(root).resolve()
+    fts_status = "ok"
+    fts_error = ""
     try:
         fts_hits = search_memory_fts(root_path, question, limit=2, include_snippets=True)
-    except Exception:
+    except Exception as exc:
         fts_hits = []
-    evidence_hint = "; ".join(str(h.get("snippet", ""))[:120] for h in fts_hits) or "لا يوجد مقتطف مطابق"
+        fts_status = "error"
+        fts_error = f"{type(exc).__name__}:{str(exc)[:100]}"
+    if fts_status != "ok":
+        evidence_hint = "evidence_unavailable (تعذر الاتصال بسجل الأدلة FTS5)"
+    else:
+        evidence_hint = "; ".join(str(h.get("snippet", ""))[:120] for h in fts_hits) or "لا يوجد مقتطف مطابق"
 
     def _safe_call(fn: Callable[[str], dict[str, Any]] | None, prompt: str, fallback_prov: str) -> dict[str, Any]:
         if fn is None:
@@ -271,6 +286,8 @@ def verify_four_layers_with_self_review(
         "layers_used": layers_used,
         "self_review_triggered": self_review_triggered,
         "needs_paid_model": resolution == "escalated_needs_paid_or_owner",
+        "fts_status": fts_status,
+        "fts_error": fts_error,
         "layer1_issues": c1["issues"],
         "layer2_issues": c2["issues"],
     }

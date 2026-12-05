@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-05T02:29:40+02:00",
+  "updated_at": "2026-12-05T09:19:09+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -1338,6 +1338,241 @@
           "url": "https://facebook.github.io/zstd/",
           "source": "Official Docs",
           "note": "موقع Zstandard الرسمي لمعيار الضغط السريع"
+        }
+      ]
+    },
+    {
+      "tool_id": "rapidocr",
+      "name": "RapidOCR (ONNX Runtime)",
+      "category": "OCR خفيف للإيصالات وأكواد الحسابات بلا PyTorch",
+      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/RapidAI/RapidOCR",
+      "role_in_project": "مرشح محلي لقراءة إيصالات التحويل وشاشة الأكواد الستة via onnxruntime (بدون PyTorch أو Whisper).",
+      "adopt_or_replicate": "تطبيق استخراج نصوص الإيصالات وقياس سطوع صناديق الأكواد لاحقاً.",
+      "risk_note": "يتطلب اختباراً على خط العربي المصري والإيصالات المصورة بالكاميرا.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "ربط المسار التجريبي في vision_router.py لقراءة نصوص الإيصالات والأكواد بدون Torch"
+      ],
+      "similar_tools": [
+        "paddleocr",
+        "vision-router"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/RapidAI/RapidOCR",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لـ RapidOCR المعتمد على ONNX Runtime"
+        },
+        {
+          "url": "https://github.com/RapidAI/RapidOCRDocs",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي لأوضاع التشغيل الخفيف على CPU"
+        }
+      ]
+    },
+    {
+      "tool_id": "sqlite-vec",
+      "name": "sqlite-vec Vector Search",
+      "category": "بحث دلالي هجين داخل SQLite بجانب FTS5",
+      "pricing_model": "مفتوح المصدر (MIT/Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/asg017/sqlite-vec",
+      "role_in_project": "مرشح لإضافة Hybrid Search (FTS5 + Vector Embeddings) داخل SQLite بلا سيرفر Docker خارجي.",
+      "adopt_or_replicate": "تحسين استرجاع العامية المصرية المتقاربة في المعنى عند كبر السجل.",
+      "risk_note": "يحتاج مصفوفة استرجاع ذهبية لقياس الدقة قبل الاعتماد.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "دمج بحث المتجهات بجانب FTS5 داخل engines/pipeline_orchestrator.py وprofiles_fts.db"
+      ],
+      "similar_tools": [
+        "sqlite-fts5",
+        "graphiti"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/asg017/sqlite-vec",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لإضافة sqlite-vec بلغة C الخالصة"
+        },
+        {
+          "url": "https://github.com/asg017/sqlite-vec#readme",
+          "source": "Official Docs",
+          "note": "دليل جداول vec0 والاستعلام الهجين مع SQLite"
+        }
+      ]
+    },
+    {
+      "tool_id": "datasette",
+      "name": "Datasette Read-Only UI",
+      "category": "لوحة ويب فورية للقراءة فقط فوق SQLite",
+      "pricing_model": "مفتوح المصدر (Apache-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/simonw/datasette",
+      "role_in_project": "مرشح لمنح المالك واجهة ويب للقراءة فقط (--immutable) لتصفح pipeline.db وprofiles_fts.db بأمان.",
+      "adopt_or_replicate": "تشغيل تصفح والبحث في آلاف المحادثات وإحصائيات الشبكة بدون كتابة Frontend.",
+      "risk_note": "يجب تشغيله محلياً بربط 127.0.0.1 فقط وبنمط Read-Only.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تجهيز سكربت تشغيل محلي اختياري لتصفح pipeline.db بوضع Read-Only"
+      ],
+      "similar_tools": [
+        "textual",
+        "lazygit"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/simonw/datasette",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لأداة Datasette لتصفح SQLite"
+        },
+        {
+          "url": "https://docs.datasette.io/",
+          "source": "Official Docs",
+          "note": "توثيق التشغيل الآمن وخيارات immutable"
+        }
+      ]
+    },
+    {
+      "tool_id": "promptfoo",
+      "name": "Promptfoo LLM Evals & Red-Teaming",
+      "category": "تقييم ومقارنة برومبتات النماذج وحقنها آلياً",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "role_in_project": "مرشح لاختبار تطابق الشخصية ومنع هلوسة الأسعار وحقن البرومبت قبل أي تحديث.",
+      "adopt_or_replicate": "تعزيز evals/run_evals.py بمصفوفة مقارنة مستمرة بين Layer 1 وLayer 2.",
+      "risk_note": "يتطلب Node CLI محلي عند التفعيل أو تشغيل أوفلاين عند القياس.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "إعداد ملف promptfooconfig.yaml لتقييم مصفوفة السنيورة مقابل عدة مزودين"
+      ],
+      "similar_tools": [
+        "nemo-guardrails",
+        "gan-trainer"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/promptfoo/promptfoo",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لأداة التقييم promptfoo"
+        },
+        {
+          "url": "https://www.promptfoo.dev/docs/",
+          "source": "Official Docs",
+          "note": "توثيق كتابة مصفوفات التقييم وRed-Teaming"
+        }
+      ]
+    },
+    {
+      "tool_id": "hypothesis",
+      "name": "Hypothesis Property-Based Testing",
+      "category": "اختبارات خصائص وحالات حافة تلقائية لبايثون",
+      "pricing_model": "مفتوح المصدر (MPL-2.0)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/HypothesisWorks/hypothesis",
+      "role_in_project": "مرشح لتوليد آلاف القيم والكميات الغريبة لاختبار Stop-Guard والتسعير والمطهر تلقائياً.",
+      "adopt_or_replicate": "كشف حالات الحافة والكسور السعرية وأرقام الموبايل/القومي غير المتوقعة.",
+      "risk_note": "إضافة dev dependency في بيئة التطوير فقط.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "إضافة اختبارات خصائص في tests/ لمدخلات pricing_calculator وpublic_repo_sanitizer"
+      ],
+      "similar_tools": [
+        "pytest"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/HypothesisWorks/hypothesis",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة Hypothesis لاختبار الخصائص"
+        },
+        {
+          "url": "https://hypothesis.readthedocs.io/",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي لتوليد حالات الحافة في Python"
+        }
+      ]
+    },
+    {
+      "tool_id": "imagehash-dedup",
+      "name": "ImageHash Perceptual Dedup",
+      "category": "فرز وإزالة تكرار الصور بالبصمة البصرية (مؤجل)",
+      "pricing_model": "مفتوح المصدر (BSD-2-Clause)",
+      "source_platform": "GitHub / Docs",
+      "url": "https://github.com/JohannesBuchner/imagehash",
+      "role_in_project": "مؤجل بقرار المالك مع تأجيل رفع الصور الـ 22,388 (خفيف على Pillow/NumPy بدون PyTorch لو تفعّل لاحقاً).",
+      "adopt_or_replicate": "حذف الصور المكررة قبل أي رفع أو معالجة سحابية لو قرر المالك تفعيل ملف الصور مستقبلاً.",
+      "risk_note": "مؤجل تماماً لحين قرار المالك حول الصور في المستقبل.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "deferred",
+      "taken": [],
+      "not_taken_yet": [
+        "مؤجل بقرار المالك: حذف تكرار 22,388 صورة فقط إذا تقرر رفعها مستقبلاً"
+      ],
+      "similar_tools": [
+        "rapidocr"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/JohannesBuchner/imagehash",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لحساب pHash/dHash بدون PyTorch"
+        },
+        {
+          "url": "https://github.com/JohannesBuchner/imagehash/blob/master/README.rst",
+          "source": "Official Docs",
+          "note": "دليل الخوارزميات وشرح الاستعمال"
+        }
+      ]
+    },
+    {
+      "tool_id": "gspread",
+      "name": "gspread Google Sheets API",
+      "category": "مزامنة جداول الأسعار عبر Google Sheets (مؤجل)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs",
+      "url": "https://github.com/burnash/gspread",
+      "role_in_project": "مؤجل لحين إضافة قناة استيراد الأسعار من Google Sheets وتمريرها على Stop-Guard.",
+      "adopt_or_replicate": "جلب جدول الأسعار اليدوي من Google Sheet وتمريره إجبارياً على validate_pricing_config.",
+      "risk_note": "يتطلب Service Account وصلاحيات قراءة صريحة لاحقاً.",
+      "updated_at": "2026-12-05T09:19:09+02:00",
+      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
+      "status": "deferred",
+      "taken": [],
+      "not_taken_yet": [
+        "مؤجل مستقبلاً: ربط مزامنة Google Sheet بعد دخول السوق واستقرار الأسعار اليدوية"
+      ],
+      "similar_tools": [
+        "pricing-calculator"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/burnash/gspread",
+          "source": "GitHub",
+          "note": "المستودع الرسمي لمكتبة gspread"
+        },
+        {
+          "url": "https://gspread.readthedocs.io/",
+          "source": "Official Docs",
+          "note": "التوثيق الرسمي لواجهة Google Sheets API ببايثون"
         }
       ]
     }

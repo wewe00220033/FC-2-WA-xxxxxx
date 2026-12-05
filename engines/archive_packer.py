@@ -24,15 +24,6 @@ except Exception:
     _zstd = None
 
 
-def _open_compressed_writer(dst_path: pathlib.Path) -> tuple[Any, str]:
-    if _zstd is not None:
-        cctx = _zstd.ZstdCompressor(level=5)
-        fh = open(dst_path, "wb")
-        return cctx.stream_writer(fh), "zstd", fh  # type: ignore[return-value]
-    fh = gzip.open(dst_path, "wb", compresslevel=6)
-    return fh, "gzip", fh  # type: ignore[return-value]
-
-
 def pack_chats_for_github(
     root: str | pathlib.Path,
     *,

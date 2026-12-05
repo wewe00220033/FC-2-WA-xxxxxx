@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
 from engines.store import load_settings, read_json, resolve_cfg_path  # noqa: E402
 from engines.vision_router import VisionRouter  # noqa: E402
 from guards.persona_guard import evaluate_reply_persona, persona_config  # noqa: E402
-from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text  # noqa: E402
+from guards.public_repo_sanitizer import active_live_bot_rules, sanitize_public_text  # noqa: E402
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 
 
@@ -192,7 +192,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": reply[:4000]})
                         continue
 
-                    cmd_head = (text.split() or [""])[0]
+                    cmd_head = (text.split() or [""])[0].split("@", 1)[0].lower()
                     if cmd_head in {"/status", "/brain", "/loop", "/hitl", "/calc", "/check_claim", "/set_pricing", "/vip_add", "/vip_remove"} and not (owner_id > 0 and chat_id == owner_id):
                         _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": "⛔ الأمر ده مخصص لمالك المتجر فقط."})
                         continue
@@ -250,6 +250,12 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                     else:
                                         vip_upd["enabled"] = True
                                         vip_upd["price_per_1m"] = float(v_p)
+                                elif k_p.startswith("fee_"):
+                                    m_fee = k_p[4:]
+                                    tf_upd = dict(updates_p.get("transfer_fees_pct") or {})
+                                    tf_upd[m_fee] = float(v_p)
+                                    tf_upd["extraction_status"] = "owner_manual_entry"
+                                    updates_p["transfer_fees_pct"] = tf_upd
                             except ValueError:
                                 parse_err = f"قيمة غير صالحة لـ {k_p}: {v_p}"
                                 break
@@ -299,16 +305,27 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                             d_res = record_hitl_decision(root_path, review_id=rid, decision=dec_tok, note=dec_note)
                             if d_res.get("ok"):
                                 d_txt = f"✅ تم تسجيل قرار المالك للمراجعة {rid}: {d_res['item']['status']}"
+                                if d_res["item"]["status"] == "recheck_requested":
+                                    from engines.gan_trainer import rerun_hitl_recheck
+                                    re_out = rerun_hitl_recheck(
+                                        root_path,
+                                        review_id=rid,
+                                        layer1_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9901, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+                                        layer2_fn=lambda pr: {"ok": True, "text": generate_smart_reply(root_path, user_id=9902, user_text=pr, use_llm=False, persist_profile=False)["reply"]},
+                                    )
+                                    if re_out.get("hitl_review_id"):
+                                        d_txt += f"\n🔄 تم تشغيل إعادة المراجعة تلقائياً (النسخة الجديدة: {re_out['hitl_review_id']})"
                             else:
                                 d_txt = f"⚠️ تعذر تسجيل القرار للمراجعة {rid}: {d_res.get('reason', 'قرار غير صالح')}\nاستخدم: /hitl <ID> صح|غلط|راجع تاني [ملاحظة]"
                             _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": d_txt[:4000]})
                         continue
                     if cmd_head == "/calc" and owner_id > 0 and chat_id == owner_id:
-                        from engines.pricing_calculator import VALID_TRANSFER_METHODS, calculate_payout
+                        from engines.pricing_calculator import VALID_TRANSFER_METHODS, calculate_payout, parse_coin_amount_millions
                         c_args = text.split()[1:]
                         c_amt = "1M"
                         c_method = "vodafone_cash"
                         c_vip = False
+                        bad_tok = ""
                         for tok in c_args:
                             tl = tok.strip().lower()
                             if tl == "vip":
@@ -319,8 +336,15 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                                 c_method = "instapay"
                             elif tl in {"usdt", "binance"}:
                                 c_method = "binance_usdt"
-                            else:
+                            elif parse_coin_amount_millions(tok).get("ok"):
                                 c_amt = tok
+                            else:
+                                bad_tok = tok
+                                break
+                        if bad_tok:
+                            calc_txt = f"⚠️ معامل أو وسيلة دفع غير معروفة ({bad_tok}) — المتاح: {', '.join(VALID_TRANSFER_METHODS)} أو vip أو كمية (50K..50M)"
+                            _tg_post(token, "sendMessage", {"chat_id": chat_id, "text": calc_txt[:4000]})
+                            continue
                         cq = calculate_payout(root_path, amount_input=c_amt, transfer_method=c_method, is_vip=c_vip)
                         if not cq.get("ok"):
                             calc_txt = f"⚠️ تعذر الحساب ({c_amt}): {cq.get('reason')}"
@@ -355,7 +379,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                             vres = process_voice_item_guarded(vp, allow_api_calls=True)
                         spoken = (vres.get("polished") or vres.get("raw") or "").strip()
                         if spoken:
-                            safe_spoken, _ = sanitize_public_text(spoken, rules=active_public_rules(root_path))
+                            safe_spoken, _ = sanitize_public_text(spoken, rules=active_live_bot_rules(root_path))
                             ans = generate_smart_reply(root_path, user_id=chat_id, user_text=spoken, use_llm=True)
                             reply = f"🎧 اللي وصلني من الفويس:\n«{safe_spoken}»\n\n💬 الرد:\n{ans['reply']}"
                         else:
@@ -372,7 +396,7 @@ def run_telegram_bot(root: str | pathlib.Path = ROOT) -> None:
                             v_ans = vr.analyze_image(ip, question=q_img)
                         if v_ans.get("status") == "done":
                             raw_v_txt = str(v_ans.get("text") or "").strip()
-                            safe_v_txt, _ = sanitize_public_text(raw_v_txt, rules=active_public_rules(root_path))
+                            safe_v_txt, _ = sanitize_public_text(raw_v_txt, rules=active_live_bot_rules(root_path))
                             cand_photo_reply = f"﮼تمام ✅ استلمت الصورة وده الملخص:\n{safe_v_txt}\n\n#سنيورة_شهد 👑"
                             p_chk = evaluate_reply_persona(cand_photo_reply, settings=settings, intent="photo_analysis")
                             reply = (

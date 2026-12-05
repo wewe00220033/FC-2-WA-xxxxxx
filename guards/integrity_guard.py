@@ -12,6 +12,7 @@ from engines.store import load_settings, read_json, resolve_cfg_path
 SECRET_RE = re.compile(
     r"\bsk-[A-Za-z0-9_-]{8,}\b"
     r"|\bgh[pousr]_[A-Za-z0-9]{16,}\b"
+    r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
     r"|\bAIza[0-9A-Za-z_-]{20,}\b"
     r"|\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b"
     r"|\bAKIA[0-9A-Z]{16}\b"

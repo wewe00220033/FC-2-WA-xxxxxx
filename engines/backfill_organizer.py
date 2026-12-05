@@ -203,7 +203,7 @@ def _query_pending_organizer_rows(
           AND (
               m.ai_organized_json IS NULL
               OR m.ai_organized_json = ''
-              OR m.ai_organized_json NOT LIKE '%"status": "done"%'
+              OR m.ai_organized_json NOT LIKE '%"status"%"done"%'
           )
         ORDER BY CASE WHEN q.queue_name = 'media_queue' THEN 0 ELSE 1 END ASC,
                  q.priority_tier ASC,
@@ -238,7 +238,7 @@ def count_remaining_organizable_chats(
             """
             SELECT q.queue_name, q.status,
                    COUNT(*) AS tot,
-                   SUM(CASE WHEN m.ai_organized_json LIKE '%"status": "done"%' THEN 1 ELSE 0 END) AS done_cnt
+                   SUM(CASE WHEN m.ai_organized_json LIKE '%"status"%"done"%' THEN 1 ELSE 0 END) AS done_cnt
             FROM queue_chats q
             LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
             WHERE (
@@ -385,17 +385,37 @@ def _execute_bundles_parallel(
     in_flight = [0]
     results_by_seq: dict[int, dict[str, Any]] = {}
     requeued: set[int] = set()
+    failed_by: dict[int, set[str]] = {}
     stop_event = threading.Event()
 
-    def _acquire_bundle() -> dict[str, Any] | None:
+    def _acquire_bundle(lane_prov: str) -> dict[str, Any] | None:
         while not stop_event.is_set():
             with state_lock:
-                try:
-                    item = work_q.get_nowait()
+                picked: dict[str, Any] | None = None
+                deferred_same_prov: list[dict[str, Any]] = []
+                while True:
+                    try:
+                        cand = work_q.get_nowait()
+                    except queue.Empty:
+                        break
+                    if lane_prov in failed_by.get(int(cand["seq_num"]), set()):
+                        deferred_same_prov.append(cand)
+                        continue
+                    picked = cand
+                    break
+                for d_item in deferred_same_prov:
+                    work_q.put(d_item)
+                if picked is None and deferred_same_prov and len(providers) <= 1:
+                    picked = work_q.get_nowait()
+                if picked is not None:
                     in_flight[0] += 1
-                    return item
-                except queue.Empty:
-                    if in_flight[0] == 0:
+                    return picked
+                if in_flight[0] == 0:
+                    try:
+                        picked = work_q.get_nowait()
+                        in_flight[0] += 1
+                        return picked
+                    except queue.Empty:
                         return None
             time.sleep(0.15)
         return None
@@ -409,7 +429,7 @@ def _execute_bundles_parallel(
 
     def _lane_worker(lane_prov: str) -> None:
         while not stop_event.is_set():
-            bundle = _acquire_bundle()
+            bundle = _acquire_bundle(lane_prov)
             if bundle is None:
                 return
 
@@ -445,6 +465,7 @@ def _execute_bundles_parallel(
             status = str(org_res.get("status") or "local_fallback")
             if status not in {"done", "empty"}:
                 with db_lock:
+                    failed_by.setdefault(seq_num, set()).add(lane_prov)
                     already_retried = seq_num in requeued
                     if not already_retried:
                         requeued.add(seq_num)
@@ -684,8 +705,9 @@ def _write_organizer_status(
     state: str,
     stats: dict[str, Any],
     last_error: str = "",
+    include_pending_media_text: bool = False,
 ) -> None:
-    rem = count_remaining_organizable_chats(root_path)
+    rem = count_remaining_organizable_chats(root_path, include_pending_media_text=include_pending_media_text)
     net = get_network_usage_summary(root_path)
     elapsed = max(1.0, time.time() - float(stats.get("started_ts", time.time())))
     done_run = int(stats.get("done_this_run", 0))
@@ -760,13 +782,20 @@ def run_organizer_daemon(
     item_lock = threading.Lock()
     fail_counts: dict[int, int] = {}
     excluded_seqs: set[int] = set()
+    last_status_flush = [0.0]
     rem0 = count_remaining_organizable_chats(root_path, include_pending_media_text=include_pending_media_text)
     print(
         f"[ORGANIZER] Started PID={os.getpid()} | Parallel Lanes: ChatGPT_Doko + ChatGPT_Shelby | "
         f"Remaining={rem0['remaining']}/{rem0['total_organizable']} (already_done={rem0['done']})",
         flush=True,
     )
-    _write_organizer_status(root_path, state="running_doko_and_shelby", stats=stats)
+    _write_organizer_status(
+        root_path,
+        state="running_doko_and_shelby",
+        stats=stats,
+        include_pending_media_text=include_pending_media_text,
+    )
+    last_status_flush[0] = time.time()
 
     def _handle_progress(item: dict[str, Any]) -> None:
         with item_lock:
@@ -801,7 +830,15 @@ def run_organizer_daemon(
                     f"[ORG RETRY {cnt}] seq={seq} prov={prov} err={str(item.get('error',''))[:100]}",
                     flush=True,
                 )
-            _write_organizer_status(root_path, state="running_doko_and_shelby", stats=stats)
+            now_t = time.time()
+            if (now_t - last_status_flush[0]) >= 5.0:
+                _write_organizer_status(
+                    root_path,
+                    state="running_doko_and_shelby",
+                    stats=stats,
+                    include_pending_media_text=include_pending_media_text,
+                )
+                last_status_flush[0] = now_t
 
     batches = 0
     try:
@@ -828,10 +865,20 @@ def run_organizer_daemon(
             proc_items = res.get("processed") or []
             if not proc_items:
                 if watch_seconds > 0:
-                    _write_organizer_status(root_path, state="watching_for_new", stats=stats)
+                    _write_organizer_status(
+                        root_path,
+                        state="watching_for_new",
+                        stats=stats,
+                        include_pending_media_text=include_pending_media_text,
+                    )
                     time.sleep(watch_seconds)
                     continue
-                _write_organizer_status(root_path, state="all_organized_done", stats=stats)
+                _write_organizer_status(
+                    root_path,
+                    state="all_organized_done",
+                    stats=stats,
+                    include_pending_media_text=include_pending_media_text,
+                )
                 break
 
             done_in_batch = sum(1 for x in proc_items if x.get("status") in {"done", "empty"})
@@ -841,6 +888,7 @@ def run_organizer_daemon(
                     state="cooldown_backoff",
                     stats=stats,
                     last_error="Both Doko & Shelby failed this batch; sleeping 30s before resume",
+                    include_pending_media_text=include_pending_media_text,
                 )
                 print("[ORGANIZER] Batch yielded 0 successes; backing off 30s (checkpoint safe)...", flush=True)
                 time.sleep(30)
@@ -850,7 +898,12 @@ def run_organizer_daemon(
                 except Exception:
                     pass
     except KeyboardInterrupt:
-        _write_organizer_status(root_path, state="paused_by_user", stats=stats)
+        _write_organizer_status(
+            root_path,
+            state="paused_by_user",
+            stats=stats,
+            include_pending_media_text=include_pending_media_text,
+        )
         print("\n[ORGANIZER] Paused cleanly by Ctrl+C. Checkpoint preserved.", flush=True)
     finally:
         try:

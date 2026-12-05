@@ -15,7 +15,8 @@ from guards.public_repo_sanitizer import sanitize_public_text
 
 _SAFE_IDENTITY_RULES = frozenset({"citation_tag", "national_id", "token"})
 
-_PHONE_RE = re.compile(r"(?:\+?2?01[0125]\d{8}|\b\d{10,13}\b)")
+_NID_RE = re.compile(r"(?<!\d)[23]\d{13}(?!\d)")
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+?2?01[0125]\d{8}|\d{10,13})(?!\d)")
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _BOYCOTT_RE = re.compile(r"(?:مقاطع[ةه]|قاطع|بتوع\s*المقاطع|ضد\s*التجار|تشويه|افترا|حزب)", re.I)
 _MANIPULATION_RE = re.compile(r"(?:صاحبي|صحبي|اخويا|رقمي\s+التاني|رقم\s+تاني|محفظتي\s+التانية|معايا\s+حساب|مسح|اتصفر)", re.I)
@@ -47,6 +48,31 @@ def _strip_hard_secrets(text: str) -> str:
     """Keep business numbers/prices/phones/emails intact while scrubbing live API keys and 14-digit National IDs."""
     cleaned, _ = sanitize_public_text(text or "", rules=_SAFE_IDENTITY_RULES)
     return cleaned
+
+
+def _hash_national_id(nid: str, root: str | pathlib.Path | None = None) -> str:
+    """Return a non-reversible deterministic SHA-256 fingerprint for a 14-digit National ID."""
+    clean_nid = re.sub(r"\D+", "", nid or "")
+    salt = ""
+    if root is not None:
+        try:
+            lp = pathlib.Path(root).resolve() / "config" / "local_paths.json"
+            if lp.is_file():
+                salt = str(read_json(lp, default={}).get("privacy_salt") or "")
+        except Exception:
+            salt = ""
+    digest = hashlib.sha256(f"wb-nid:{salt}:{clean_nid}".encode("utf-8")).hexdigest()[:16]
+    return f"nid_{digest}"
+
+
+def _sanitize_meta_value(val: Any) -> Any:
+    if isinstance(val, str):
+        return _strip_hard_secrets(val)
+    if isinstance(val, list):
+        return [_sanitize_meta_value(v) for v in val]
+    if isinstance(val, dict):
+        return {k: _sanitize_meta_value(v) for k, v in val.items()}
+    return val
 
 
 def _profile_dir(root_path: pathlib.Path, settings: dict[str, Any]) -> pathlib.Path:
@@ -108,7 +134,7 @@ def ensure_immutable_raw_profile(
             "chat_row_id": int(chat_row_id),
             "canonical_jid": str(canonical_jid),
             "created_at": now_iso(),
-            "source_meta": dict(source_meta or {}),
+            "source_meta": _sanitize_meta_value(dict(source_meta or {})),
             "messages": safe_msgs,
         }
         doc = {
@@ -125,11 +151,19 @@ def ensure_immutable_raw_profile(
         return {"action": "created", "path": raw_path.as_posix(), "baseline_sha256": doc["baseline_sha256"]}
 
     existing = read_json(raw_path, default={})
+    expected_sha = str(existing.get("baseline_sha256") or "")
+    actual_sha = _sha256_json(existing.get("immutable_raw") or {})
+    tampered = bool(expected_sha) and actual_sha != expected_sha
     base_ids = {(int(m.get("msg_id", 0)), int(m.get("timestamp", 0))) for m in (existing.get("immutable_raw") or {}).get("messages", [])}
     seen_app = {(int(m.get("msg_id", 0)), int(m.get("timestamp", 0))) for m in existing.get("append_only_events", [])}
     new_items = [m for m in safe_msgs if (m["msg_id"], m["timestamp"]) not in base_ids and (m["msg_id"], m["timestamp"]) not in seen_app]
     if not new_items:
-        return {"action": "immutable_locked_no_change", "path": raw_path.as_posix(), "baseline_sha256": existing.get("baseline_sha256", "")}
+        return {
+            "action": "immutable_locked_no_change",
+            "path": raw_path.as_posix(),
+            "baseline_sha256": expected_sha,
+            "baseline_tampered": tampered,
+        }
 
     appended = list(existing.get("append_only_events") or [])
     for item in new_items:
@@ -137,7 +171,13 @@ def ensure_immutable_raw_profile(
     # Never alter `immutable_raw` or `baseline_sha256`
     existing["append_only_events"] = appended
     atomic_write_json(raw_path, existing)
-    return {"action": "appended_only", "appended_count": len(new_items), "path": raw_path.as_posix(), "baseline_sha256": existing.get("baseline_sha256", "")}
+    return {
+        "action": "appended_only",
+        "appended_count": len(new_items),
+        "path": raw_path.as_posix(),
+        "baseline_sha256": expected_sha,
+        "baseline_tampered": tampered,
+    }
 
 
 def attempt_mutate_raw_profile(root: str | pathlib.Path, *, profile_key: str) -> dict[str, Any]:
@@ -159,8 +199,12 @@ def _extract_profile_features(
     raw_texts: list[str],
     nicknames: list[str],
     ai_organized: dict[str, Any] | None = None,
+    root: str | pathlib.Path | None = None,
 ) -> dict[str, Any]:
-    joined = "\n".join(raw_texts + nicknames)
+    joined_raw = "\n".join(raw_texts + nicknames)
+    nid_hashes = sorted({_hash_national_id(nid, root) for nid in _NID_RE.findall(joined_raw)})
+    # Scrub 14-digit National IDs & live tokens BEFORE phone/email regex matching so NID digits never leak as phones
+    joined = _strip_hard_secrets(joined_raw)
     lower_j = joined.lower()
 
     platforms: list[str] = []
@@ -216,6 +260,7 @@ def _extract_profile_features(
         "governorate": gov,
         "phones": phones[:20],
         "emails": emails[:20],
+        "national_id_hashes": nid_hashes[:10],
         "risk_flags": risk_flags,
         "role_classification": role_guess,
         "summary_ar": _strip_hard_secrets(str((org_inner or {}).get("summary_ar") or "")),
@@ -263,6 +308,7 @@ def upsert_smart_profile(
         "governorate": str(updates.get("governorate") or existing.get("governorate") or ""),
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
         "emails": sorted({*(existing.get("emails") or []), *(updates.get("emails") or [])}),
+        "national_id_hashes": sorted({*(existing.get("national_id_hashes") or []), *(updates.get("national_id_hashes") or [])}),
         "preferences": sorted({*(existing.get("preferences") or []), *(updates.get("preferences") or [])}),
         "likes": sorted({*(existing.get("likes") or []), *(updates.get("likes") or [])}),
         "dislikes": sorted({*(existing.get("dislikes") or []), *(updates.get("dislikes") or [])}),
@@ -286,6 +332,7 @@ def upsert_smart_profile(
         f"- **يحب:** `{', '.join(merged['likes']) or '-'}` | **يكره / يتضايق من:** `{', '.join(merged['dislikes']) or '-'}`",
         f"- **الأرقام المرصودة:** `{', '.join(merged['phones']) or '-'}`",
         f"- **إيميلات مذكورة:** `{', '.join(merged['emails']) or '-'}`",
+        f"- **بصمات هوية مشفرة:** `{len(merged['national_id_hashes'])}`",
         f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(merged['risk_flags']) or 'سليم'}`",
         f"- **ملخص السياق:** {merged['summary_ar'] or '-'}",
         "",
@@ -354,6 +401,7 @@ def record_customer_chat_profile(
         raw_texts=[user_text],
         nicknames=[],
         ai_organized=None,
+        root=root_path,
     )
     platforms = list(feats.get("platforms") or [])
     payments = list(feats.get("payment_methods") or [])
@@ -392,25 +440,27 @@ def record_customer_chat_profile(
             "governorate": feats.get("governorate") or "",
             "phones": feats.get("phones") or [],
             "emails": feats.get("emails") or [],
+            "national_id_hashes": feats.get("national_id_hashes") or [],
             "interactions_count": new_cnt,
             "risk_flags": feats.get("risk_flags") or [],
             "role_classification": feats.get("role_classification") or "general",
             "summary_ar": feats.get("summary_ar") or "",
         },
     )
-    if feats.get("phones") or feats.get("emails") or feats.get("risk_flags"):
+    if feats.get("phones") or feats.get("emails") or feats.get("national_id_hashes") or feats.get("risk_flags"):
         rebuild_identity_index(root_path)
     return merged
 
 
 def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
-    """Build fast cross-profile lookup index for phones, emails, nicknames, and boycott risk flags."""
+    """Build fast cross-profile lookup index for phones, emails, NID hashes, nicknames, and boycott risk flags."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     pdir = _profile_dir(root_path, settings)
     smart_dir = pdir / "smart"
     by_phone: dict[str, list[str]] = {}
     by_email: dict[str, list[str]] = {}
+    by_nid_hash: dict[str, list[str]] = {}
     by_nick: dict[str, list[str]] = {}
     boycott_keys: list[str] = []
     total = 0
@@ -426,6 +476,10 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
                     by_phone.setdefault(np, []).append(pk)
             for em in data.get("emails") or []:
                 by_email.setdefault(str(em).lower(), []).append(pk)
+            for nh in data.get("national_id_hashes") or []:
+                nh_s = str(nh).strip()
+                if nh_s:
+                    by_nid_hash.setdefault(nh_s, []).append(pk)
             for nk in data.get("whatsapp_nicknames") or []:
                 n_low = str(nk).strip().lower()
                 if n_low:
@@ -438,9 +492,11 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
         "profiles_total": total,
         "phones_count": len(by_phone),
         "emails_count": len(by_email),
+        "national_id_hashes_count": len(by_nid_hash),
         "boycott_profiles": boycott_keys,
         "by_phone": by_phone,
         "by_email": by_email,
+        "by_national_id_hash": by_nid_hash,
         "by_nickname": by_nick,
     }
     atomic_write_json(pdir / "identity_index.json", index)
@@ -448,7 +504,7 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
 
 
 def compare_profiles(root: str | pathlib.Path, key_a: str, key_b: str) -> dict[str, Any]:
-    """Compare two File-2 Smart Profiles for shared identities, phones, platforms, and fraud cues."""
+    """Compare two File-2 Smart Profiles for shared identities, phones, NID hashes, platforms, and fraud cues."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     smart_dir = _profile_dir(root_path, settings) / "smart"
@@ -458,8 +514,9 @@ def compare_profiles(root: str | pathlib.Path, key_a: str, key_b: str) -> dict[s
         return {"ok": False, "reason": "profile_not_found", "found_a": bool(pa), "found_b": bool(pb)}
     shared_phones = sorted(set(pa.get("phones") or []) & set(pb.get("phones") or []))
     shared_emails = sorted(set(pa.get("emails") or []) & set(pb.get("emails") or []))
+    shared_nid_hashes = sorted(set(pa.get("national_id_hashes") or []) & set(pb.get("national_id_hashes") or []))
     shared_plats = sorted(set(pa.get("platforms") or []) & set(pb.get("platforms") or []))
-    same_owner_likely = bool(shared_phones or shared_emails)
+    same_owner_likely = bool(shared_phones or shared_emails or shared_nid_hashes)
     return {
         "ok": True,
         "key_a": key_a,
@@ -467,6 +524,7 @@ def compare_profiles(root: str | pathlib.Path, key_a: str, key_b: str) -> dict[s
         "same_owner_likely": same_owner_likely,
         "shared_phones": shared_phones,
         "shared_emails": shared_emails,
+        "shared_national_id_hashes": shared_nid_hashes,
         "shared_platforms": shared_plats,
         "risk_a": pa.get("risk_flags") or [],
         "risk_b": pb.get("risk_flags") or [],
@@ -492,8 +550,10 @@ def investigate_identity_claim(
     idx_path = pdir / "identity_index.json"
     idx = read_json(idx_path, default=None) or rebuild_identity_index(root_path)
 
-    query_text = " ".join(x for x in (phone, email, username, text_claim) if x).strip()
-    candidate_phones = {_normalize_phone(p) for p in ([phone] + _PHONE_RE.findall(query_text)) if _normalize_phone(p)}
+    raw_query_text = " ".join(x for x in (phone, email, username, text_claim) if x).strip()
+    candidate_nid_hashes = {_hash_national_id(nid, root_path) for nid in _NID_RE.findall(raw_query_text)}
+    query_text = _strip_hard_secrets(raw_query_text)
+    candidate_phones = {_normalize_phone(p) for p in ([_strip_hard_secrets(phone)] + _PHONE_RE.findall(query_text)) if _normalize_phone(p)}
     candidate_emails = {e.lower() for e in ([email] + _EMAIL_RE.findall(query_text)) if e and "@" in e}
     _claim_stop = {
         "انا", "أنا", "من", "على", "في", "رقم", "رقمي", "صاحبي", "صحبي",
@@ -517,6 +577,10 @@ def investigate_identity_claim(
         for pk in (idx.get("by_email") or {}).get(em, []):
             matched_keys.add(pk)
             match_reasons.append({"type": "email_match", "value": em, "profile_key": pk})
+    for nh in sorted(candidate_nid_hashes):
+        for pk in (idx.get("by_national_id_hash") or {}).get(nh, []):
+            matched_keys.add(pk)
+            match_reasons.append({"type": "national_id_hash_match", "value": nh, "profile_key": pk})
     for nk, pks in (idx.get("by_nickname") or {}).items():
         if any(len(cn) >= 3 and (cn in nk or nk in cn) for cn in candidate_nicks):
             for pk in pks:
@@ -595,7 +659,7 @@ def investigate_identity_claim(
     verdict = "clear"
     if "boycott_signal" in risk_summary:
         verdict = "high_risk_boycott_affiliation"
-    elif "multi_account_or_referral_claim" in risk_summary or "multi_number_or_referral_claim" in risk_summary or len(matched_profiles) > 1:
+    elif "multi_account_or_referral_claim" in risk_summary or "multi_number_or_referral_claim" in risk_summary or len(matched_profiles) > 1 or any(m["type"] == "national_id_hash_match" for m in match_reasons):
         verdict = "review_cross_linked_identity"
     elif matched_profiles:
         verdict = "known_profile_linked"
@@ -640,7 +704,7 @@ def sync_dual_profiles_from_db(
     synced_keys: list[str] = []
 
     try:
-        where_ai = "WHERE m.ai_organized_json LIKE '%\"status\": \"done\"%'" if only_ai_done else ""
+        where_ai = "WHERE m.ai_organized_json LIKE '%\"status\"%\"done\"%'" if only_ai_done else ""
         rows = p_con.execute(
             f"""
             SELECT m.seq_num, m.chat_row_id, m.canonical_jid, m.raw_count, m.summary_text, m.ai_organized_json
@@ -711,6 +775,7 @@ def sync_dual_profiles_from_db(
                 raw_texts=[m["text_data"] for m in raw_msgs],
                 nicknames=nicknames,
                 ai_organized=ai_obj,
+                root=root_path,
             )
             upsert_smart_profile(
                 root_path,

@@ -27,6 +27,7 @@ state/organizer_status.json
 state/queue_reports/
 *.env
 .env*
+!.env.example
 .secrets/
 voice_transcriber/keys.txt
 voice_transcriber/keys.json
@@ -42,6 +43,7 @@ voice_transcriber/deploy_*.zip
 voice_transcriber/*.local_backup
 voice_transcriber/زيزو/
 voice_transcriber/رابط*
+!voice_transcriber/.env.example
 !voice_transcriber/glossary.json
 !voice_transcriber/roles.json
 !voice_transcriber/settings.json
