@@ -32,7 +32,7 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py tools-audit
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```
 **إزاي تتأكد من الشاشة إن كله تمام:**
-- `Ran 160 tests ... OK` (وتطابق `pytest`) ← كل الاختبارات والأمان سليمة.
+- `Ran 160 tests ... OK` في `unittest` و`168 passed` في `pytest` (شاملةً `tests/test_sprint9_fixes.py`) ← كل الاختبارات والأمان سليمة.
 - `verify --public-repo` ← `"ok": true, "error_count": 0`.
 - `evals` ← `"ok": true` (`15/15` glossary + `10/10` injections + `29/29` intents).
 - قسم `"voice"` ← `"status": "done"` ومعاه نص تفريغ عربي/مصطلحات إنجليزية مظبوطة.
@@ -105,6 +105,10 @@ python -X utf8 -u D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 python -X utf8 cli.py bot-brain
+python -X utf8 cli.py export-missing-transcripts
+python -X utf8 cli.py sync-temporal --limit 6000
+python -X utf8 cli.py rebuild-index --upgrade-tracked
+python -X utf8 cli.py audit-org
 python -X utf8 cli.py sync
 python -X utf8 cli.py tools-audit --sync
 python -X utf8 cli.py pack-shards

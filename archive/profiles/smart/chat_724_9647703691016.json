@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_724_9647703691016",
@@ -21,5 +21,12 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة لسه في مرحلة البداية، وصاحب الحساب بدأ بالترحيب بعبارة «السلام عليكم». مفيش أي تفاصيل عن طلب شراء أو بيع أو استفسارات تجارية حتى الآن.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "ين أو تجار."
+  ],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة لسه في مرحلة البداية، وصاحب الحساب بدأ بالترحيب بعبارة «السلام عليكم». مفيش أي تفاصيل عن طلب شراء أو بيع أو استفسارات تجارية حتى الآن."
 }

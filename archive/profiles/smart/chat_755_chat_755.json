@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_755_chat_755",
@@ -12,7 +12,6 @@
   "role_classification": "customer_target",
   "platforms": [
     "PC",
-    "PS",
     "PlayStation"
   ],
   "payment_methods": [],
@@ -23,5 +22,14 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة بين صاحبة الحساب وطرف بيدور على حسابات EA FC للـ PC بشكل متكرر، والطرف ذكر إنه قدر يخلص حسابين في نفس اليوم وإن الحساب ممكن يتخلص بسرعة. صاحبة الحساب وضحت إن حسابات PC قليلة وإنها هتبلغه أول ما يتوفر حساب، وبعد كده حصل تفاوض على شغل مهام FUT لمدة 25 جيم سواء Squad أو Rivals مع اختلاف في التقييم المالي للعمل. التفاوض ماوصلش لاتفاق، وانتهت المحادثة بطلب الطرف عدم التواصل معاه مرة تانية.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [
+    "multi_account_claim"
+  ],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "خارجية"
+  ],
+  "preferred_tone": "formal_polite",
+  "known_summary_ar": "المحادثة بين صاحبة الحساب وطرف بيدور على حسابات EA FC للـ PC بشكل متكرر، والطرف ذكر إنه قدر يخلص حسابين في نفس اليوم وإن الحساب ممكن يتخلص بسرعة. صاحبة الحساب وضحت إن حسابات PC قليلة وإنها هتبلغه أول ما يتوفر حساب، وبعد كده حصل تفاوض على شغل مهام FUT لمدة 25 جيم سواء Squad أو Rivals مع اختلاف في التقييم المالي للعمل. التفاوض ماوصلش لاتفاق، وانتهت المحادثة بطلب الطرف عدم التواصل معاه مرة تانية."
 }

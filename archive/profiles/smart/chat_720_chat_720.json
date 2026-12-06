@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_720_chat_720",
@@ -11,7 +11,10 @@
   "whatsapp_nicknames": [],
   "role_classification": "customer_seller",
   "platforms": [
-    "PlayStation"
+    "PlayStation",
+    "PS5",
+    "Xbox",
+    "PC"
   ],
   "payment_methods": [
     "Vodafone Cash"
@@ -27,5 +30,13 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة بين بائع خدمة مرتبطة بـFUT والعميل، وفيها تنسيق لمواعيد اللعب والتحويل ومتابعة مستحقات متأخرة. ظهرت تأكيدات تحويل عبر فودافون كاش، ونقاش عن استمرار FUT في إصدار FIFA 24، إلى جانب حديث عن رانك 1 وجروب فيسبوك.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "فيسبوك.",
+    "مقطوعة من اليمين)."
+  ],
+  "preferred_tone": "formal_polite",
+  "known_summary_ar": "المحادثة بين بائع خدمة مرتبطة بـFUT والعميل، وفيها تنسيق لمواعيد اللعب والتحويل ومتابعة مستحقات متأخرة. ظهرت تأكيدات تحويل عبر فودافون كاش، ونقاش عن استمرار FUT في إصدار FIFA 24، إلى جانب حديث عن رانك 1 وجروب فيسبوك."
 }

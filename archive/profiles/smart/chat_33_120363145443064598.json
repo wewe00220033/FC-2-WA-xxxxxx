@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_33_120363145443064598",
@@ -21,5 +21,12 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة فيها رسالة واحدة بس: «Yalla Fc 🎮✨»، وتبدو كتحية أو اسم/عبارة تعريفية. مفيش تفاصيل عن بيع أو شراء أو طلب محدد.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "أو تفاصيل صفقة."
+  ],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة فيها رسالة واحدة بس: «Yalla Fc 🎮✨»، وتبدو كتحية أو اسم/عبارة تعريفية. مفيش تفاصيل عن بيع أو شراء أو طلب محدد."
 }

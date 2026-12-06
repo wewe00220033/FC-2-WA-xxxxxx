@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_718_chat_718",
@@ -11,7 +11,10 @@
   "whatsapp_nicknames": [],
   "role_classification": "general",
   "platforms": [
-    "PlayStation"
+    "PlayStation",
+    "PS5",
+    "Xbox",
+    "PC"
   ],
   "payment_methods": [],
   "governorate": "",
@@ -21,5 +24,14 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة مافيهاش طلب بيع أو شراء واضح، ومعظم محتواها فحص صور اتصنفت ككروت تهنئة وإعلانات، مش إيصالات تحويل أو صور مرتبطة بـ EA FC. ظهر كمان من صاحب الحساب ترويج لمتجر وروابط قنوات ومجموعات، لكن مافيش دليل على اتفاق أو تحويل أو تعامل مع مورد.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "الأولى:** اعاده الله علينا وعليكم بالخير وتقبل الله صيامكم و",
+    "التانية:** كل عام والفرح يطوق قلوبكم كل عام وحياتكم مملوءة س",
+    "أسفل العنوان | أعاده الله عليكم بالخير و اليمن و البركة |"
+  ],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "المحادثة مافيهاش طلب بيع أو شراء واضح، ومعظم محتواها فحص صور اتصنفت ككروت تهنئة وإعلانات، مش إيصالات تحويل أو صور مرتبطة بـ EA FC. ظهر كمان من صاحب الحساب ترويج لمتجر وروابط قنوات ومجموعات، لكن مافيش دليل على اتفاق أو تحويل أو تعامل مع مورد."
 }

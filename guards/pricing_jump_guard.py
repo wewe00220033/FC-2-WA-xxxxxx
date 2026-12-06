@@ -10,6 +10,7 @@ Reuses the audited number/percentage extraction helpers from
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Callable
 from typing import Any
@@ -22,6 +23,8 @@ from telegram_bot.simulator import (
     _STANDALONE_PRICE_NUM_RE,
     _collect_allowed_pricing_values,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 UNPUBLISHED_PRICE_INVENTION = "UNPUBLISHED_PRICE_INVENTION"
 MAGNITUDE_X10_JUMP = "MAGNITUDE_X10_JUMP"
@@ -172,8 +175,8 @@ def inspect_pricing_reply(
         cfg_for_allowed = None if (expected_rate is not None and pricing_quote is None) else pricing_cfg
         allowed_vals, _allowed_fees = _collect_allowed_pricing_values(pricing_quote, cfg_for_allowed)
         allowed |= set(allowed_vals)
-    except Exception:
-        pass
+    except Exception as exc:
+        _LOGGER.warning("allowed pricing extraction degraded: %s", exc)
     if expected_rate is not None:
         allowed.add(expected_rate)
 

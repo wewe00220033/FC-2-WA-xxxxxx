@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_794_201200581992",
@@ -12,9 +12,7 @@
   "role_classification": "customer_seller",
   "platforms": [
     "PC",
-    "PS",
     "PlayStation",
-    "Steam",
     "Xbox"
   ],
   "payment_methods": [],
@@ -27,5 +25,16 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة عبارة عن استفسار من عميلة عن حساب FC 26 نسخة Steam Standard Edition على PC، بنظام Full Account مع First Email. العميلة سألت عن السعر وتكلفة 30 Game بتوع Objectives، وصاحب الحساب رد على الاستفسارات بشكل مباشر، مع وجود رسالة تلقائية بتوضح إن الشغل متوقف مؤقتًا بسبب ظروف شخصية. كمان فيه توجيه لجروب واتساب مخصص للعروض والتعاملات على منصات PlayStation وXbox وPC، مع توضيح إن استقبال الرسائل والردود محدود حاليًا.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "واتساب مخصص للعروض والتعاملات على منصات PlayStation وXbox وP",
+    "واتساب المتاح لمتابعة عروض FC 26 على PS وXbox وPC.",
+    "الواتساب لتوصلك كل جديد:`*",
+    "`http[REDACTED_LOCAL_PATH]`",
+    "متاح لجميع المنصات"
+  ],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "المحادثة عبارة عن استفسار من عميلة عن حساب FC 26 نسخة Steam Standard Edition على PC، بنظام Full Account مع First Email. العميلة سألت عن السعر وتكلفة 30 Game بتوع Objectives، وصاحب الحساب رد على الاستفسارات بشكل مباشر، مع وجود رسالة تلقائية بتوضح إن الشغل متوقف مؤقتًا بسبب ظروف شخصية. كمان فيه توجيه لجروب واتساب مخصص للعروض والتعاملات على منصات PlayStation وXbox وPC، مع توضيح إن استقبال الرسائل والردود محدود حاليًا."
 }

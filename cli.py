@@ -255,6 +255,15 @@ def main(argv: list[str] | None = None) -> int:
     p_rp = sub.add_parser("reset-providers", help="Reset excluded status on persona-guarded LLM providers")
     p_rp.add_argument("--provider", default="", help="Optional provider name (doko|shelby); empty resets all")
 
+    sub.add_parser("audit-org", help="Audit organized memories")
+    p_st = sub.add_parser("sync-temporal", help="Sync temporal facts from organized memories")
+    p_st.add_argument("--limit", type=int, default=6000)
+    p_ri = sub.add_parser("rebuild-index", help="Rebuild public and local identity indexes")
+    p_ri.add_argument("--upgrade-tracked", action="store_true")
+    p_ri.add_argument("--no-memories", action="store_true")
+    p_emt = sub.add_parser("export-missing-transcripts", help="Export transcripts missing from organized memories")
+    p_emt.add_argument("--dry-run", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "verify":
@@ -655,6 +664,34 @@ def main(argv: list[str] | None = None) -> int:
         else:
             from engines.puzzle_pipeline import resolve_owner_context_puzzle
             res = resolve_owner_context_puzzle(ROOT, actor_id=args.actor_id, role=args.role, message=args.message, record=args.record)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "audit-org":
+        from engines.chat_organizer import audit_organized_memories
+        res = audit_organized_memories(ROOT)
+        print(json.dumps({"ok": True, **res}, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "sync-temporal":
+        from engines.profile_dual_store import sync_temporal_facts_from_memories
+        res = sync_temporal_facts_from_memories(ROOT, limit=args.limit)
+        print(json.dumps({"ok": True, **res}, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "rebuild-index":
+        from engines.profile_dual_store import rebuild_identity_index, upgrade_tracked_smart_profiles
+        upgrade = upgrade_tracked_smart_profiles(ROOT) if args.upgrade_tracked else None
+        index = rebuild_identity_index(ROOT, sync_all_from_memories=not args.no_memories)
+        res = {
+            "ok": bool(index) and (upgrade is None or upgrade.get("ok", False)),
+            "index_count": index.get("profiles_total", 0),
+            "db_identities_count": index.get("db_identities_count", 0),
+            "memories_indexed": index.get("memories_indexed", 0),
+            "upgrade": upgrade,
+        }
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    if args.cmd == "export-missing-transcripts":
+        from engines.chat_organizer import export_missing_transcripts_from_memories
+        res = export_missing_transcripts_from_memories(ROOT, dry_run=args.dry_run)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
     if args.cmd == "reset-providers":

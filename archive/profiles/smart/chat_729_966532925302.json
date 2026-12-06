@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_729_966532925302",
@@ -26,5 +26,10 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة عبارة عن تواصل تجاري مع شركة BW للتسويق الرقمي بهدف عرض خدمات لعب EA FC Ultimate Team والتعاون في جلب أوردرات. صاحبة الحساب عرّفت نفسها باسم شهد، ووضحت إن عندها فريق كامل متاح على كل المنصات والرانكات، وإنها ضمن قائمة الموثقين وTrade List. طلبت من الطرف التاني يعمل لها دعاية لخدمات الفوت، وسألت عن تكلفة الإعلان.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة عبارة عن تواصل تجاري مع شركة BW للتسويق الرقمي بهدف عرض خدمات لعب EA FC Ultimate Team والتعاون في جلب أوردرات. صاحبة الحساب عرّفت نفسها باسم شهد، ووضحت إن عندها فريق كامل متاح على كل المنصات والرانكات، وإنها ضمن قائمة الموثقين وTrade List. طلبت من الطرف التاني يعمل لها دعاية لخدمات الفوت، وسألت عن تكلفة الإعلان."
 }

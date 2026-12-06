@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_677_chat_677",
@@ -13,7 +13,8 @@
   "platforms": [
     "PS5",
     "PlayStation",
-    "Xbox"
+    "Xbox",
+    "PC"
   ],
   "payment_methods": [
     "Vodafone Cash"
@@ -32,5 +33,13 @@
     "multi_account_or_referral_claim"
   ],
   "summary_ar": "المحادثة بتدور حول تنسيق إكمال مهام في EA FC ورفع رتب وتصفيات FUT Champions، مع تبادل حساب للعب عليه وتأكيد طلب تسجيل فيديو أو لقطة شاشة عند حدوث مشكلة. كمان ظهر تواصل متقطع، وأسئلة عن الرتبة المطلوبة ونطاق الخدمة، مع ذكر قنوات متجر من غير تفاصيل مؤكدة عن اتفاق نهائي أو طريقة دفع بعينها.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "[أنا] شوفته",
+    "ده لسة موجود؟"
+  ],
+  "preferred_tone": "formal_polite",
+  "known_summary_ar": "المحادثة بتدور حول تنسيق إكمال مهام في EA FC ورفع رتب وتصفيات FUT Champions، مع تبادل حساب للعب عليه وتأكيد طلب تسجيل فيديو أو لقطة شاشة عند حدوث مشكلة. كمان ظهر تواصل متقطع، وأسئلة عن الرتبة المطلوبة ونطاق الخدمة، مع ذكر قنوات متجر من غير تفاصيل مؤكدة عن اتفاق نهائي أو طريقة دفع بعينها."
 }

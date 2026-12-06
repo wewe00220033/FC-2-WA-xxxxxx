@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_770_201115327293",
@@ -11,7 +11,8 @@
   "whatsapp_nicknames": [],
   "role_classification": "customer_target",
   "platforms": [
-    "PlayStation"
+    "PlayStation",
+    "PS5"
   ],
   "payment_methods": [],
   "governorate": "",
@@ -23,5 +24,10 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "الطرف بيسأل عن شراء ٣ مليون كوينز على منصة PlayStation وعايز يعرف السعر. مفيش تفاصيل تانية عن الصفقة أو رد من البائع.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "الطرف بيسأل عن شراء ٣ مليون كوينز على منصة PlayStation وعايز يعرف السعر. مفيش تفاصيل تانية عن الصفقة أو رد من البائع."
 }

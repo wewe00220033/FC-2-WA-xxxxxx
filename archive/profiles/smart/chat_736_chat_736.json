@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_736_chat_736",
@@ -12,7 +12,8 @@
   "role_classification": "customer_seller",
   "platforms": [
     "PS5",
-    "PlayStation"
+    "PlayStation",
+    "Xbox"
   ],
   "payment_methods": [],
   "governorate": "",
@@ -26,5 +27,15 @@
     "multi_account_or_referral_claim"
   ],
   "summary_ar": "المحادثة بين بائعة وعميل مهتم بخدمات داخل EA FC، وفي الجزء الظاهر اتكلموا عن كارت فاران وطلب العميل صورة للتشكيلة للتأكد من توفره. البائعة أكدت التوفر وطمنت العميل إنها نفذت الخدمة قبل كده، لكن تفاصيل طريقة التعامل فضلت مبهمة، وبعدها أرسلت إعلانًا متكررًا لقنوات الطلب والتواصل.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [
+    "صاحبي اللي عنده سناب مش انا"
+  ],
+  "linked_suppliers": [
+    "وكده فيه ولا لا",
+    "اربيان"
+  ],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة بين بائعة وعميل مهتم بخدمات داخل EA FC، وفي الجزء الظاهر اتكلموا عن كارت فاران وطلب العميل صورة للتشكيلة للتأكد من توفره. البائعة أكدت التوفر وطمنت العميل إنها نفذت الخدمة قبل كده، لكن تفاصيل طريقة التعامل فضلت مبهمة، وبعدها أرسلت إعلانًا متكررًا لقنوات الطلب والتواصل."
 }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_734_chat_734",
@@ -12,7 +12,9 @@
   "role_classification": "merchant_wa",
   "platforms": [
     "PC",
-    "PlayStation"
+    "PlayStation",
+    "PS5",
+    "Xbox"
   ],
   "payment_methods": [
     "InstaPay",
@@ -30,5 +32,21 @@
     "multi_account_or_referral_claim"
   ],
   "summary_ar": "المحادثة فيها تنسيق لإضافة ثقة ومنشن في جروب، وبعدها نقاش تجاري عن بيع وشراء كوينز وخدمة السنايب. صاحب الحساب وضّح إن التعامل بالسنايب محتاج الويب آب والسوق يكونوا مفتوحين، والطرف التاني ذكر إن عنده كمية كوينز لكن الويب آب لسه مش مفتوح. اتذكرت وسائل دفع متعددة ومواعيد تسليم بتختلف من ساعات لحد يوم أو أكتر.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [
+    "multi_account_claim"
+  ],
+  "linked_friends": [
+    "صاحبي مات ولسه مرحتش العزا"
+  ],
+  "linked_suppliers": [
+    "واتساب للخدمات.",
+    "**FIFA 23 FUT Heroes**",
+    "| FIFA 23 FUT Heroes |",
+    "مخصص للبيع والتبادل",
+    "تجارة",
+    "\"Fifa 23 Trade Market\""
+  ],
+  "preferred_tone": "formal_polite",
+  "known_summary_ar": "المحادثة فيها تنسيق لإضافة ثقة ومنشن في جروب، وبعدها نقاش تجاري عن بيع وشراء كوينز وخدمة السنايب. صاحب الحساب وضّح إن التعامل بالسنايب محتاج الويب آب والسوق يكونوا مفتوحين، والطرف التاني ذكر إن عنده كمية كوينز لكن الويب آب لسه مش مفتوح. اتذكرت وسائل دفع متعددة ومواعيد تسليم بتختلف من ساعات لحد يوم أو أكتر."
 }

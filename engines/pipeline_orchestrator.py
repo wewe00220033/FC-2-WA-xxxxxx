@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import pathlib
 import re
 import sqlite3
@@ -24,6 +25,8 @@ from guards.completeness_gate import (
     evaluate_chat_completeness,
     write_chat_gate_report,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _open_pipeline_db(db_path: pathlib.Path) -> sqlite3.Connection:
@@ -364,12 +367,12 @@ def _export_chat_transcript_md(
         return None
     t_dir = resolve_cfg_path(root_path, settings, "transcripts_dir") if "transcripts_dir" in settings.get("paths", {}) else (root_path / "archive" / "transcripts")
     t_dir.mkdir(parents=True, exist_ok=True)
-    topic = re.sub(r"[^a-zA-Z0-9_-]", "_", compacted.get("primary_topic", "general"))
+    topic = re.sub(r"[^a-zA-Z0-9_-]", "_", (compacted.get("primary_topic") or "general"))
     out_path = t_dir / f"chat_{seq_num:05d}_id_{chat_row_id}_{topic}.md"
     lines = [
         f"# محادثة رقم `{seq_num:05d}` (`chat_{chat_row_id}`)",
         "",
-        f"- **التصنيف الأساسي:** `{compacted.get('primary_topic', 'general')}`",
+        f"- **التصنيف الأساسي:** `{compacted.get('primary_topic') or 'general'}`",
         f"- **المواضيع المكتشفة:** `{', '.join(compacted.get('detected_topics') or []) or 'general'}`",
         f"- **إجمالي الرسائل النصية:** `{compacted.get('raw_messages_count', 0)}` (المضغوط: `{compacted.get('compacted_messages_count', 0)}`)",
         f"- **ملفات الميديا المستخرجة:** `{len(media_notes)}`",
@@ -674,11 +677,11 @@ def run_queue_batch(
                                 source_quote=sum_q[:380],
                                 confidence="observed",
                             )
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            _LOGGER.warning("record_entity_fact skipped for seq=%s: %s", seq_num, exc)
 
             rep_path = write_chat_gate_report(root_path, report)
-            if export_transcripts and not dry_run and allow_api_calls and (media_notes or compacted.get("primary_topic") in {"coins_fc", "accounts_sharing", "snipe_trade", "bots_subscriptions"}):
+            if export_transcripts and not dry_run and allow_api_calls:
                 _export_chat_transcript_md(
                     root_path,
                     settings,

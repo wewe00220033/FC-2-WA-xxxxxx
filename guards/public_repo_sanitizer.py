@@ -22,6 +22,14 @@ SHIELD_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"(?<![A-Za-z0-9_-])(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}(?![A-Za-z0-9_-])"),
 ]
 
+_LOCAL_PATH_RE = re.compile(r"(?i)(?:[A-Z]:[\\/]|/(?:Users|home)/)[^\s`\"'<>\]\)]+")
+
+
+def scrub_local_paths(text: str) -> str:
+    """Replace absolute local machine paths (C:\\..., D:/..., /home/..., /Users/...) with a public-safe marker."""
+    return _LOCAL_PATH_RE.sub("[REDACTED_LOCAL_PATH]", str(text or ""))
+
+
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 _YEAR_PRICE_BEFORE_RE = re.compile(
     r"(?:"

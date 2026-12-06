@@ -172,6 +172,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     mined_from_me_phrases: list[str] = []
     ai_organized_count = 0
     ai_faq_cues: list[str] = []
+    ai_faq_seen: set[str] = set()
     ai_reply_audits: list[str] = []
     msg_db = resolve_cfg_path(root_path, settings, "extracted_dir") / "w4b" / "decrypted" / "msgstore.db"
 
@@ -182,6 +183,18 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             return ""
         cleaned, _ = sanitize_public_text(str(val), rules=pub_rules)
         return cleaned
+
+    def _canonical_faq_key(text: str) -> str:
+        """Collapse near-duplicate FAQ cues (diacritics, question marks, filler 'كوينز') into one dedup key."""
+        t = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", str(text or "").strip().lower())
+        t = t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
+        t = re.sub(r"[?؟!.,،:؛\"'`]+", " ", t)
+        t = re.sub(r"(?<![\w\u0621-\u064a])(?:ال)?(?:كوينز|كوينس|coins)(?![\w\u0621-\u064a])", " ", t)
+        return re.sub(r"\s+", " ", t).strip()
+
+    def _normalize_coins_term(text: str) -> str:
+        """Unify a bare 'Coins' mention into the approved 'EA FC Coins' wording."""
+        return re.sub(r"(?<!EA FC )(?<!FC )\bCoins\b", "EA FC Coins", str(text or ""))
 
     def _sanitize_nested(obj: Any) -> Any:
         if isinstance(obj, str):
@@ -256,7 +269,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                     "SELECT ai_organized_json FROM chat_memories "
                     "WHERE json_valid(ai_organized_json) AND COALESCE(json_extract(ai_organized_json, '$.status'), '') = 'done' "
                     "AND compacted_count >= 4 "
-                    "ORDER BY CASE WHEN primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') THEN 0 ELSE 1 END ASC, compacted_count DESC, updated_at DESC LIMIT 120"
+                    "ORDER BY CASE WHEN primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') THEN 0 ELSE 1 END ASC, compacted_count DESC, updated_at DESC LIMIT 300"
                 ).fetchall()
                 for (raw_ai,) in ai_rows:
                     try:
@@ -270,8 +283,10 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                     ra_raw = str(org_inner.get("reply_audit") or "").strip()
                     is_away_chat = any(mk in sum_ar or mk in ra_raw for mk in away_noise_markers)
                     for fq in org_inner.get("faq_cues") or []:
-                        fq_s = _clean_pub_str(str(fq).strip()[:180])
-                        if fq_s and fq_s not in ai_faq_cues and len(ai_faq_cues) < 15:
+                        fq_s = _normalize_coins_term(_clean_pub_str(str(fq).strip()[:180]))
+                        fq_key = _canonical_faq_key(fq_s)
+                        if fq_s and fq_key and fq_key not in ai_faq_seen and len(ai_faq_cues) < 50:
+                            ai_faq_seen.add(fq_key)
                             ai_faq_cues.append(fq_s)
                     if is_away_chat:
                         continue

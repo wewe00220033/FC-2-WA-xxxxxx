@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T09:29:39+02:00",
+  "updated_at": "2026-12-06T13:19:52+02:00",
   "profiles_total": 100,
   "phones_count": 73,
   "emails_count": 81,
@@ -544,5 +544,107 @@
     "اسعار": [
       "chat_752_chat_752"
     ]
-  }
+  },
+  "role_tags": {
+    "merchant_wa": [
+      "chat_20_120363163900477592",
+      "chat_466_chat_466",
+      "chat_64_chat_64",
+      "chat_719_chat_719",
+      "chat_734_chat_734",
+      "chat_735_chat_735",
+      "chat_737_447710173736",
+      "chat_738_chat_738",
+      "chat_749_chat_749",
+      "chat_750_chat_750",
+      "chat_758_chat_758",
+      "chat_763_chat_763",
+      "chat_769_chat_769",
+      "chat_774_201551882323"
+    ],
+    "supplier_external": [
+      "chat_217_chat_217",
+      "chat_26_120363160952820690",
+      "chat_363_chat_363",
+      "chat_715_chat_715",
+      "chat_725_966554008416",
+      "chat_727_chat_727",
+      "chat_729_966532925302",
+      "chat_730_966504341931",
+      "chat_731_chat_731",
+      "chat_762_chat_762",
+      "chat_764_chat_764",
+      "chat_767_chat_767",
+      "chat_779_201110199447",
+      "chat_785_201550190304"
+    ],
+    "customer_seller": [
+      "chat_339_chat_339",
+      "chat_401_chat_401",
+      "chat_419_chat_419",
+      "chat_578_chat_578",
+      "chat_58_chat_58",
+      "chat_614_chat_614",
+      "chat_617_chat_617",
+      "chat_660_chat_660",
+      "chat_677_chat_677",
+      "chat_709_chat_709",
+      "chat_720_chat_720",
+      "chat_721_chat_721",
+      "chat_722_chat_722",
+      "chat_723_chat_723",
+      "chat_736_chat_736",
+      "chat_739_chat_739",
+      "chat_740_201114757590",
+      "chat_741_201064307858",
+      "chat_744_201552180815",
+      "chat_745_chat_745",
+      "chat_746_966553922932",
+      "chat_747_966537994116",
+      "chat_748_966536890585",
+      "chat_753_chat_753",
+      "chat_754_chat_754",
+      "chat_756_chat_756",
+      "chat_757_chat_757",
+      "chat_760_chat_760",
+      "chat_765_chat_765",
+      "chat_771_chat_771",
+      "chat_780_201091443706",
+      "chat_789_201009431107",
+      "chat_790_9647808665433",
+      "chat_794_201200581992",
+      "chat_796_201111125163",
+      "chat_797_201154503576",
+      "chat_799_201064102014",
+      "chat_803_201155464799",
+      "chat_804_962781330198",
+      "chat_807_201113648092",
+      "chat_809_201033416232"
+    ],
+    "group_traders": [
+      "chat_417_chat_417",
+      "chat_56_chat_56",
+      "chat_60_chat_60",
+      "chat_751_chat_751",
+      "chat_752_chat_752",
+      "chat_759_chat_759",
+      "chat_761_chat_761"
+    ],
+    "customer_target": [
+      "chat_422_chat_422",
+      "chat_512_chat_512",
+      "chat_732_966557021113",
+      "chat_755_chat_755",
+      "chat_768_201014646131",
+      "chat_770_201115327293",
+      "chat_778_96566454886",
+      "chat_793_21629297719",
+      "chat_819_201066600906"
+    ],
+    "account_security": [
+      "chat_726_966506452085"
+    ]
+  },
+  "db_identities_count": 10575,
+  "memories_indexed": 5286
 }

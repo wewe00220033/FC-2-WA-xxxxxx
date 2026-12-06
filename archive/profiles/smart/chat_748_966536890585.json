@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_748_966536890585",
@@ -29,5 +29,10 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "العميل قال إن معاه ٥ مليون وسأل عن السعر، وبعدها وضّح إن المنصة PC. المتجر ردّ برسالة ترحيب ورابط شراء وذكر وسائل الدفع المتاحة، لكنه ما وضّحش إذا كان بيشتري كوينز من العميل ولا ردّ على استفساره عن السعر.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "العميل قال إن معاه ٥ مليون وسأل عن السعر، وبعدها وضّح إن المنصة PC. المتجر ردّ برسالة ترحيب ورابط شراء وذكر وسائل الدفع المتاحة، لكنه ما وضّحش إذا كان بيشتري كوينز من العميل ولا ردّ على استفساره عن السعر."
 }

@@ -140,6 +140,12 @@
         "mandate": "gate_on_top_of_gate_zero_pinhole_verification",
         "no_assumptions_no_untested_edge_cases": true,
         "status": "implemented_and_verified_sprints_8a_to_8c2b_160_passed"
+      },
+      "turn82_full_archive_templates_and_gap_recheck": {
+        "inspect_all_transcribed_and_organized_depth": true,
+        "identify_best_templates_and_organization": true,
+        "zero_remaining_gaps_before_close": true,
+        "status": "implemented_and_verified_sprint9_fable_5_2_max_23_transcripts_27397_facts_10575_identities_168_pytest"
       }
     }
   }

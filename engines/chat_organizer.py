@@ -9,7 +9,7 @@ import re
 import sqlite3
 from typing import Any, Callable
 
-from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
+from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text, scrub_local_paths
 from guards.untrusted_fence import wrap_untrusted
 
 CHAT_ORGANIZER_PROMPT = (
@@ -333,6 +333,8 @@ def audit_organized_memories(root: str | pathlib.Path) -> dict[str, Any]:
         "queue_pending": 0,
         "providers": {"doko": 0, "shelby": 0, "other": 0},
         "organizer_fallback": 0,
+        "plain_sig_count": 0,
+        "plain_sig_with_fallback": 0,
         "empty_or_broken_json": 0,
         "rich_field_fill_ratio": {field: 0.0 for field in rich_fields},
         "transcripts_md": 0,
@@ -382,8 +384,13 @@ def audit_organized_memories(root: str | pathlib.Path) -> dict[str, Any]:
         else:
             report["providers"]["other"] += 1
         organized = payload.get("organized") if isinstance(payload.get("organized"), dict) else {}
-        if organized.get("organizer_fallback") is True or str(payload.get("status") or "") in {"local_fallback", "local_compacted", "empty"}:
+        is_fallback = organized.get("organizer_fallback") is True or str(payload.get("status") or "") in {"local_fallback", "local_compacted", "empty"}
+        if is_fallback:
             report["organizer_fallback"] += 1
+        if str(organized.get("role_guess") or "general") == "general" and not organized.get("faq_cues") and not organized.get("reply_audit") and not organized.get("suggested_terms"):
+            report["plain_sig_count"] += 1
+            if is_fallback:
+                report["plain_sig_with_fallback"] += 1
         for field in rich_fields:
             value = organized.get(field)
             if isinstance(value, list) and value:
@@ -395,6 +402,85 @@ def audit_organized_memories(root: str | pathlib.Path) -> dict[str, Any]:
     report["rich_field_fill_ratio"] = {field: round(filled[field] / total, 4) for field in rich_fields}
     report["transcripts_gap"] = max(0, report["chat_memories"] - report["transcripts_md"])
     return report
+
+
+def export_missing_transcripts_from_memories(root: str | pathlib.Path, *, dry_run: bool = False) -> dict[str, Any]:
+    """Backfill sanitized transcript Markdown files for completed organized memories."""
+    root_path = pathlib.Path(root)
+    db_path = root_path / "state" / "pipeline.db"
+    out: dict[str, Any] = {"ok": True, "missing_found": 0, "exported": 0, "paths": []}
+    if not db_path.exists():
+        out["ok"] = False
+        return out
+
+    transcripts_dir = root_path / "archive" / "transcripts"
+    con = sqlite3.connect(f"file:{db_path.resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        if "chat_memories" not in tables:
+            return out
+        if "queue_chats" in tables:
+            rows = con.execute(
+                """
+                SELECT m.seq_num, m.chat_row_id, m.primary_topic, m.summary_text, m.ai_organized_json, COALESCE(q.status, '')
+                FROM chat_memories m
+                LEFT JOIN queue_chats q ON q.seq_num = m.seq_num
+                ORDER BY m.seq_num
+                """
+            ).fetchall()
+        else:
+            rows = con.execute(
+                """
+                SELECT seq_num, chat_row_id, primary_topic, summary_text, ai_organized_json, ''
+                FROM chat_memories
+                ORDER BY seq_num
+                """
+            ).fetchall()
+    finally:
+        con.close()
+
+    rules = active_public_rules(root_path)
+    for seq_raw, chat_row_raw, topic_raw, summary_raw, ai_raw, queue_status in rows:
+        seq_num = int(seq_raw)
+        existing = list(transcripts_dir.glob(f"chat_{seq_num:05d}_*.md")) if transcripts_dir.is_dir() else []
+        if existing:
+            continue
+        ai_obj: dict[str, Any] = {}
+        if str(ai_raw or "").strip():
+            try:
+                parsed = json.loads(str(ai_raw))
+                if isinstance(parsed, dict):
+                    ai_obj = parsed
+            except (json.JSONDecodeError, TypeError, ValueError):
+                ai_obj = {}
+        is_done = str(queue_status) == "complete" or str(ai_obj.get("status") or "") == "done"
+        if not is_done:
+            continue
+
+        out["missing_found"] += 1
+        topic = re.sub(r"[^a-zA-Z0-9_-]", "_", str(topic_raw or "general")) or "general"
+        out_path = transcripts_dir / f"chat_{seq_num:05d}_id_{int(chat_row_raw)}_{topic}.md"
+        out["paths"].append(out_path.as_posix())
+        if dry_run:
+            continue
+
+        transcripts_dir.mkdir(parents=True, exist_ok=True)
+        render_obj = ai_obj if ai_obj else {"status": "memory_only", "provider": "memory", "organized": {"role_guess": "general"}}
+        lines = [
+            f"# محادثة رقم `{seq_num:05d}` (`chat_{int(chat_row_raw)}`)",
+            "",
+            f"- **التصنيف الأساسي:** `{topic_raw or 'general'}`",
+            "",
+        ]
+        summary_text = str(summary_raw or "").strip()
+        if summary_text:
+            lines.extend(["## 💬 ملخص الذاكرة", "", summary_text, ""])
+        lines.append(render_organized_section_md(render_obj))
+        final_md, _ = sanitize_public_text("\n".join(lines).strip() + "\n", rules=rules)
+        final_md = scrub_local_paths(final_md)
+        out_path.write_text(final_md, encoding="utf-8")
+        out["exported"] += 1
+    return out
 
 
 def organize_chat_with_providers(

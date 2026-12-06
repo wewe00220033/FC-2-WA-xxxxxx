@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_512_chat_512",
@@ -12,7 +12,6 @@
   "role_classification": "customer_target",
   "platforms": [
     "PC",
-    "PS",
     "PlayStation",
     "Xbox"
   ],
@@ -24,5 +23,19 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة بدأت بطلب خدمة مرتبطة بتشكيلة ورانك، وبعدها ظهر اهتمام بسنايب أو نقل كوينز بين حسابين على منصة PlayStation. الطرف سأل عن السعر وطريقة التنفيذ، لكن ماوصلوش لاتفاق واضح وانتهت المحادثة باعتذار من صاحب الحساب. كمان اتبعت رسائل ترويجية متكررة للجروب بدل توضيح الخدمة المطلوبة.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [
+    "multi_account_claim"
+  ],
+  "linked_friends": [
+    "صاحبي"
+  ],
+  "linked_suppliers": [
+    "بدل توضيح الخدمة المطلوبة.",
+    "الواتساب لتوصلك كل جديد:`*",
+    "`http[REDACTED_LOCAL_PATH]`",
+    "متاح لجميع المنصات"
+  ],
+  "preferred_tone": "formal_polite",
+  "known_summary_ar": "المحادثة بدأت بطلب خدمة مرتبطة بتشكيلة ورانك، وبعدها ظهر اهتمام بسنايب أو نقل كوينز بين حسابين على منصة PlayStation. الطرف سأل عن السعر وطريقة التنفيذ، لكن ماوصلوش لاتفاق واضح وانتهت المحادثة باعتذار من صاحب الحساب. كمان اتبعت رسائل ترويجية متكررة للجروب بدل توضيح الخدمة المطلوبة."
 }

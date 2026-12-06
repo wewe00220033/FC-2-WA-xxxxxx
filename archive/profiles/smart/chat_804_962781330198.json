@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_804_962781330198",
@@ -24,5 +24,13 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "الطرف بيسأل عن الفلوس وبيوضح إن عنده رقم مصري، وبعدها بيعرض حساب Web App وبيسأل عن المقابل. صاحب الحساب بعت رابط جروب شغل وسأل عن الجهاز والرانك؛ الطرف قال PS وذكر «2 و3»، لكن المقصود مش واضح من السياق.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "شغل وسأل عن الجهاز والرانك؛ الطرف قال PS وذكر «2 و3»",
+    "شغل"
+  ],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "الطرف بيسأل عن الفلوس وبيوضح إن عنده رقم مصري، وبعدها بيعرض حساب Web App وبيسأل عن المقابل. صاحب الحساب بعت رابط جروب شغل وسأل عن الجهاز والرانك؛ الطرف قال PS وذكر «2 و3»، لكن المقصود مش واضح من السياق."
 }

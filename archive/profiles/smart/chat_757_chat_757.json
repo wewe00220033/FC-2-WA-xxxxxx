@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_757_chat_757",
@@ -36,5 +36,17 @@
     "multi_account_or_referral_claim"
   ],
   "summary_ar": "المحادثة بين تاجر ومستخدم بيعرض كوينز للبيع، وفيها نقاش عن آلية التعامل والمنصات وسرعة الدفع. الطرف أفاد إن الكوينز اتسحبت من حسابين، وصاحب الحساب أكد الدفع وطلب تغيير كلمة المرور بعد انتهاء العملية.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [
+    "multi_account_claim"
+  ],
+  "linked_friends": [
+    "صاحبي جايبلو رانك ٤"
+  ],
+  "linked_suppliers": [
+    "ومستخدم بيعرض كوينز للبيع",
+    "لي يوصلك كل جديد`*"
+  ],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "المحادثة بين تاجر ومستخدم بيعرض كوينز للبيع، وفيها نقاش عن آلية التعامل والمنصات وسرعة الدفع. الطرف أفاد إن الكوينز اتسحبت من حسابين، وصاحب الحساب أكد الدفع وطلب تغيير كلمة المرور بعد انتهاء العملية."
 }

@@ -194,3 +194,20 @@
   - عدّل Fable `engines/context_intent_brain.py` (`_scrub_customer_forbidden_terms` لمنع DoS عميل مع بقاء `RuntimeError` على تسريب النظام)، و`engines/gan_trainer.py` (`max_rounds <= 0 -> ValueError`, `empty_question`, والتشدد مع `issues` في `critic_fn`)، و`engines/profile_dual_store.py` (إعادة استخدام `normalize_platforms` من `chat_organizer` — `DRY`).
   - أضاف `turn80_hybrid_safety_and_gan_ok` كبوابة سادسة داخل `evals/run_evals.py`، و`4` اختبارات تغطية نهائية في `tests/test_zero_pinhole_gates.py` (المجموع **`14` اختباراً**).
   - أزال Antigravity تسرب `os.environ.setdefault("PUZZLE_FORCE_STDLIB", "1")` العام من `tests/test_rich_profile_brain.py` و`tests/test_gan_iterative_loop.py` بعد رصد skip صامت لـ `test_hook_order_is_deterministic_with_pluggy`، فارتفعت الحزمة إلى **`160 passed, 0 skipped`** في الوضع العادي مع اجتياز وضع `PUZZLE_FORCE_STDLIB=1` مستقلاً!
+
+---
+
+## 🔍 جولة `#82` — دفعة `Sprint 9A -> 9B-3` (التدقيق الشامل الثاني + القوالب المثلى + backfill الأرشيف والهويات — `168 passed pytest`!)
+- **الهدف (جولة `#82` من زيزو):** فحص عمق وجودة الـ `5,286` محادثة منظمة + القوالب والمعرفة (`archive/knowledge/*`) + أي dead code أو صمت استثناءات أو فجوات متبقية مع `Claude Fable 5.2 Max` ثم تنفيذ كل الإصلاحات والـ backfills والتحقق الميداني الصارم.
+- **Sprint 9A (`ses_db54aa81fffeyCDZcP2L2i0Xe7`, `935.81s`):**
+  - أنتج Fable تقرير [`FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md`](FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md): أكد نظافة `5,284/5,286` JSON (`shelby=4,273`, `doko=1,011`, `0` تالف, `2` فقط `seq=1,82` ميديا `pending`), ورصد `23` تفريغ `.md` مفقود لمحادثات `complete`, وأعلى 3 FAQs غير مغطاة (`هل الماركت مفتوح` / `مواعيد العمل` / `الحد الأدنى`) + تكرار أسئلة سعر المليون + دالة ميتة `contracts_json_schema` + `except:pass` صامت في `pipeline_orchestrator.py:677` و`pricing_jump_guard.py:163`.
+- **Sprint 9B-1 (`ses_db53b4eedffeUK9IyDJ9cqy0wm`, `341.9s`):**
+  - أضاف `plain_sig_count`/`plain_sig_with_fallback` و`export_missing_transcripts_from_memories` في `engines/chat_organizer.py`، واستبدل `except:pass` بـ `_LOGGER.warning` في `pipeline_orchestrator.py` و`pricing_jump_guard.py`، وحذف `contracts_json_schema` الميتة من `puzzle_contracts.py`، ورفع حاجز `primary_topic` عن التصدير.
+- **Sprint 9B-2 (`ses_db5359762ffeVNZvNlxw4M4OJu`, `528.27s`):**
+  - أضاف قوالب `faq-market-open` (دون خطف كلمة `"الماركت"` المفردة) و`faq-working-hours` و`faq-minimum-quantity` في `engines/menu_catalog.py`، ووسّع `LIMIT 300` وسقف `ai_faq_cues -> 50` + `_canonical_faq_key` + توحيد `"EA FC Coins"` في `engines/bot_brain_builder.py` مع مزامنة `business_menu_schema.json` و`29/29` في `evals`.
+- **Sprint 9B-3a/b (`ses_db50aac1dffe8Ix8a23wijhAVx`, `168 passed`):**
+  - رقّى Fable `rebuild_identity_index(sync_all_from_memories=True)` و`upgrade_tracked_smart_profiles` في `engines/profile_dual_store.py` (بدون تسريب JIDs في `identity_index.json` العام ومع حفظ كل الحقول)، وأضاف `scrub_local_paths` الموحدة في `guards/public_repo_sanitizer.py`، و`primary_topic or "general"` في `pipeline_orchestrator.py:370`، و`4` أوامر `CLI` في `cli.py` (`audit-org`, `sync-temporal`, `rebuild-index`, `export-missing-transcripts`)، و`tests/test_sprint9_fixes.py` (`8` اختبارات معزولة).
+- **نتائج التشغيل والـ Backfills الحية الموثقة:**
+  - `export-missing-transcripts`: `missing_found=23`, `exported=23` -> إجمالي **`5,285`** تفريغ `.md` (والمتبقي الوحيد `seq=1` ما زال `media/pending` بلا `ai_organized_json`).
+  - `sync-temporal --limit 6000`: **`rows_scanned=5,286`**, **`facts_recorded=27,397`**, `errors=0`.
+  - `rebuild-index --upgrade-tracked`: ترقية **`100/100`** بروفايل متتبع إلى `schema 1.1` (`md_updated=100`, `errors=[]`) + فهرسة **`10,575`** هوية عبر **`5,286`** محادثة في `state/identity_index.db` مع اجتياز `verify --public-repo` بـ **`0` أخطاء**!

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_745_chat_745",
@@ -28,5 +28,13 @@
     "multi_account_or_referral_claim"
   ],
   "summary_ar": "المحادثة بتدور حوالين لعب مهام وتطوير رانك/ديفيجن في EA FC مقابل اتفاق على المقابل، مع كلام عن شغل Rivals وتوزيع العائد من غير نسبة. كمان ظهر دخول لحساب PlayStation وخطوات تحقق، ومعاه محتوى حساس متعلق بالهوية وبيانات الدخول؛ التفاصيل دي مستبعدة هنا.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "مقطوعة من اليمين)",
+    "مقطوعة فيها كلمة \"stars\" و\"rewards\"."
+  ],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة بتدور حوالين لعب مهام وتطوير رانك/ديفيجن في EA FC مقابل اتفاق على المقابل، مع كلام عن شغل Rivals وتوزيع العائد من غير نسبة. كمان ظهر دخول لحساب PlayStation وخطوات تحقق، ومعاه محتوى حساس متعلق بالهوية وبيانات الدخول؛ التفاصيل دي مستبعدة هنا."
 }

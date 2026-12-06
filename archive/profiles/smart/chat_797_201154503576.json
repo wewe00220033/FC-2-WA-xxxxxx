@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_797_201154503576",
@@ -12,7 +12,6 @@
   "role_classification": "customer_seller",
   "platforms": [
     "PC",
-    "PS",
     "PlayStation",
     "Xbox"
   ],
@@ -26,5 +25,13 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة عن شراء كوينز من عميل، مع استفسارات عن المنصة وفتح الماركت والكمية، وشرح خيارَي النقل الفوري والمتأخر. الردود فيها تكرار وتضارب في معلومات التسعير، وانتهت بطلب بيانات دخول وأكواد تحقق، وده يعرّض أمان الحساب للخطر.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "وواتساب.",
+    "لي يوصلك كل جديد`*"
+  ],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "المحادثة عن شراء كوينز من عميل، مع استفسارات عن المنصة وفتح الماركت والكمية، وشرح خيارَي النقل الفوري والمتأخر. الردود فيها تكرار وتضارب في معلومات التسعير، وانتهت بطلب بيانات دخول وأكواد تحقق، وده يعرّض أمان الحساب للخطر."
 }

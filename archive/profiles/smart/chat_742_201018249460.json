@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_742_201018249460",
@@ -21,5 +21,10 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة لسه في بدايتها، وصاحب الحساب بعت رسالة ترحيب مسائية (مساء الخير). مفيش أي رد من الطرف التاني أو تفاصيل تجارية تسمح بتحديد طبيعة الطلب أو الصفقة.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [],
+  "preferred_tone": "casual_egyptian",
+  "known_summary_ar": "المحادثة لسه في بدايتها، وصاحب الحساب بعت رسالة ترحيب مسائية (مساء الخير). مفيش أي رد من الطرف التاني أو تفاصيل تجارية تسمح بتحديد طبيعة الطلب أو الصفقة."
 }

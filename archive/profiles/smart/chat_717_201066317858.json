@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "file_role": "mutable_smart_profile_file_2",
   "immutable": false,
   "profile_key": "chat_717_201066317858",
@@ -23,5 +23,12 @@
   "vip_tier": "standard",
   "risk_flags": [],
   "summary_ar": "المحادثة فيها رابطين ورسالة دينية منقولة بتكرر عبارات الذكر. مفيش أي كلام عن بيع أو شراء كوينز EA FC 26 أو حسابات أو خدمات مرتبطة باللعبة.",
-  "editable_notes": []
+  "editable_notes": [],
+  "game_accounts": [],
+  "linked_friends": [],
+  "linked_suppliers": [
+    "ين أو وسائل دفع."
+  ],
+  "preferred_tone": "warm_playful",
+  "known_summary_ar": "المحادثة فيها رابطين ورسالة دينية منقولة بتكرر عبارات الذكر. مفيش أي كلام عن بيع أو شراء كوينز EA FC 26 أو حسابات أو خدمات مرتبطة باللعبة."
 }

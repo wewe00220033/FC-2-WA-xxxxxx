@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import dataclasses
-import json
 import os
 from typing import Any, ClassVar, get_args, get_origin, get_type_hints
 
@@ -244,6 +243,3 @@ else:
 def export_contract_schemas() -> dict[str, Any]:
     return {cls.__name__: cls.json_schema_dict() for cls in (PieceInput, PuzzleContext, GuardViolation, GuardVerdict, PieceOutput, ProviderAttemptLog, PuzzleResult)}
 
-
-def contracts_json_schema() -> str:
-    return json.dumps(export_contract_schemas(), ensure_ascii=False, sort_keys=True)

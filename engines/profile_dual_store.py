@@ -15,7 +15,7 @@ import threading
 from typing import Any
 
 from engines.store import atomic_write_json, atomic_write_text, load_settings, now_iso, read_json, resolve_cfg_path
-from guards.public_repo_sanitizer import _NID_PATTERN, sanitize_public_text, scrub_national_ids_and_secrets
+from guards.public_repo_sanitizer import _NID_PATTERN, active_public_rules, sanitize_public_text, scrub_local_paths, scrub_national_ids_and_secrets
 
 _PROFILE_IO_LOCK = threading.RLock()
 _LOGGER = logging.getLogger(__name__)
@@ -108,6 +108,11 @@ def _strip_private_pref_pii(text: str) -> str:
     """Scrub phones, emails, social links, credentials, tokens, and NIDs from semantic preference/like lists."""
     cleaned, _ = sanitize_public_text(text or "", rules=_PRIVATE_PREF_RULES)
     return cleaned
+
+
+def _strip_public_profile_leaks(text: str) -> str:
+    """Remove local machine paths from public/profile-facing fields."""
+    return re.sub(r"[ \t]{2,}", " ", scrub_local_paths(text)).strip()
 
 
 def _ensure_privacy_salt(root: pathlib.Path) -> str:
@@ -745,8 +750,10 @@ def sync_temporal_facts_from_memories(root: str | pathlib.Path, *, limit: int = 
     return stats
 
 
-def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
-    """Build fast cross-profile lookup index for phones, emails, NID hashes, nicknames, and boycott risk flags."""
+def rebuild_identity_index(
+    root: str | pathlib.Path, *, sync_all_from_memories: bool = True
+) -> dict[str, Any]:
+    """Build public profile lookups and the private SQLite identity index."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     pdir = _profile_dir(root_path, settings)
@@ -756,6 +763,7 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
     by_nid_hash: dict[str, list[str]] = {}
     by_nick: dict[str, list[str]] = {}
     boycott_keys: list[str] = []
+    role_tags: dict[str, list[str]] = {}
     total = 0
 
     if smart_dir.is_dir():
@@ -778,6 +786,9 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
                 n_low = cleaned_nk.strip().lower()
                 if n_low:
                     by_nick.setdefault(n_low, []).append(pk)
+            role = str(data.get("role_classification") or "").strip().lower()
+            if role and role != "general":
+                role_tags.setdefault(role, []).append(pk)
             if "boycott_signal" in (data.get("risk_flags") or []):
                 boycott_keys.append(pk)
 
@@ -792,58 +803,208 @@ def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:
         "by_email": by_email,
         "by_national_id_hash": by_nid_hash,
         "by_nickname": by_nick,
+        "role_tags": role_tags,
     }
-    atomic_write_json(pdir / "identity_index.json", index)
-    # Sync public + live profile smart stores into fast O(1) SQLite identity_index.db
-    live_smart_dir = _profile_dir(root_path, settings, profile_key="tg_0") / "smart"
     all_rows: list[tuple[str, str, str]] = []
-    for k, pks in by_phone.items():
-        for pk in pks:
-            all_rows.append(("phone", k, pk))
-    for k, pks in by_email.items():
-        for pk in pks:
-            all_rows.append(("email", k, pk))
-    for k, pks in by_nid_hash.items():
-        for pk in pks:
-            all_rows.append(("nid", k, pk))
-    for k, pks in by_nick.items():
-        for pk in pks:
-            all_rows.append(("nick", k, pk))
-    for pk in boycott_keys:
-        all_rows.append(("boycott", pk, pk))
+    for kind, mapping in (("phone", by_phone), ("email", by_email), ("nid", by_nid_hash), ("nick", by_nick), ("role", role_tags)):
+        for value, profile_keys in mapping.items():
+            all_rows.extend((kind, value, pk) for pk in profile_keys)
+    all_rows.extend(("boycott", pk, pk) for pk in boycott_keys)
+
+    live_smart_dir = _profile_dir(root_path, settings, profile_key="tg_0") / "smart"
     if live_smart_dir.is_dir():
         for fp in sorted(live_smart_dir.glob("*.json")):
-            ldata = read_json(fp, default={})
-            lpk = str(ldata.get("profile_key") or fp.stem)
-            for ph in ldata.get("phones") or []:
-                np = _normalize_phone(str(ph))
-                if np:
-                    all_rows.append(("phone", np, lpk))
-            for em in ldata.get("emails") or []:
-                all_rows.append(("email", str(em).lower(), lpk))
-            for nh in ldata.get("national_id_hashes") or []:
-                nh_s = str(nh).strip()
-                if nh_s:
-                    all_rows.append(("nid", nh_s, lpk))
-            for nk in ldata.get("whatsapp_nicknames") or []:
-                nk_s = str(nk).strip().lower()
-                if nk_s:
-                    all_rows.append(("nick", nk_s, lpk))
-            if "boycott_signal" in (ldata.get("risk_flags") or []):
-                all_rows.append(("boycott", lpk, lpk))
+            data = read_json(fp, default={})
+            pk = str(data.get("profile_key") or fp.stem)
+            for ph in data.get("phones") or []:
+                normalized = _normalize_phone(str(ph))
+                if normalized:
+                    all_rows.append(("phone", normalized, pk))
+            for field, kind in (("emails", "email"), ("national_id_hashes", "nid"), ("whatsapp_nicknames", "nick")):
+                for value in data.get(field) or []:
+                    cleaned = str(value).strip().lower()
+                    if cleaned:
+                        all_rows.append((kind, cleaned, pk))
+            if "boycott_signal" in (data.get("risk_flags") or []):
+                all_rows.append(("boycott", pk, pk))
+
+    memories_indexed = 0
+    pipe_db = root_path / "state" / "pipeline.db"
+    if sync_all_from_memories and pipe_db.is_file():
+        try:
+            con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+            try:
+                tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+                rows = con.execute(
+                    "SELECT seq_num, chat_row_id, canonical_jid, primary_topic, summary_text, ai_organized_json FROM chat_memories ORDER BY seq_num"
+                ).fetchall() if "chat_memories" in tables else []
+            finally:
+                con.close()
+        except sqlite3.Error as exc:
+            _LOGGER.warning("chat_memories identity sync unavailable (%s)", exc)
+            rows = []
+        for seq_num, _chat_row_id, jid, topic, summary, ai_raw in rows:
+            try:
+                ai_obj = json.loads(str(ai_raw or "{}"))
+            except (json.JSONDecodeError, TypeError, ValueError):
+                ai_obj = {}
+            if not isinstance(ai_obj, dict):
+                ai_obj = {}
+            safe_summary = _strip_private_pref_pii(str(summary or ""))
+            features = _extract_profile_features(
+                canonical_jid=str(jid or ""), raw_texts=[safe_summary, str(topic or "")],
+                nicknames=[], ai_organized=ai_obj, root=root_path,
+            )
+            jid_phone = _normalize_phone(str(jid or "").split("@", 1)[0])
+            pk = (by_phone.get(jid_phone) or [f"mem:seq:{int(seq_num)}"])[0]
+            memory_rows: list[tuple[str, str, str]] = []
+            for phone in features.get("phones") or ([jid_phone] if jid_phone else []):
+                normalized = _normalize_phone(str(phone))
+                if normalized:
+                    memory_rows.append(("phone", normalized, pk))
+            for nickname in features.get("whatsapp_nicknames") or features.get("nicknames") or []:
+                cleaned = _strip_private_pref_pii(str(nickname)).strip().lower()
+                if cleaned:
+                    memory_rows.append(("nick", cleaned, pk))
+            role = str(features.get("role_classification") or "").strip().lower()
+            if role and role != "general":
+                memory_rows.append(("role", role, pk))
+            all_rows.extend(memory_rows)
+            memories_indexed += 1
+
     idb = _open_identity_db(root_path)
     try:
         idb.execute("BEGIN IMMEDIATE;")
         idb.execute("DELETE FROM profile_identities;")
         if all_rows:
             idb.executemany(
-                "INSERT OR IGNORE INTO profile_identities(kind, norm_value, profile_key) VALUES (?, ?, ?)",
-                all_rows,
+                "INSERT OR IGNORE INTO profile_identities(kind, norm_value, profile_key) VALUES (?, ?, ?)", all_rows
             )
         idb.commit()
+        index["db_identities_count"] = int(idb.execute("SELECT COUNT(*) FROM profile_identities").fetchone()[0])
     finally:
         idb.close()
+    index["memories_indexed"] = memories_indexed
+    atomic_write_json(pdir / "identity_index.json", index)
     return index
+
+
+def upgrade_tracked_smart_profiles(root: str | pathlib.Path) -> dict[str, Any]:
+    """Upgrade only existing tracked smart profiles to schema 1.1."""
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    smart_dir = _profile_dir(root_path, settings) / "smart"
+    stats: dict[str, Any] = {"ok": True, "scanned": 0, "upgraded": 0, "already_v11": 0, "md_updated": 0, "errors": []}
+    if not smart_dir.is_dir():
+        return stats
+
+    memories: list[tuple[Any, ...]] = []
+    pipe_db = root_path / "state" / "pipeline.db"
+    if pipe_db.is_file():
+        try:
+            con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+            try:
+                tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+                if "chat_memories" in tables:
+                    memories = con.execute(
+                        "SELECT chat_row_id, canonical_jid, primary_topic, summary_text, ai_organized_json FROM chat_memories"
+                    ).fetchall()
+            finally:
+                con.close()
+        except sqlite3.Error as exc:
+            _LOGGER.warning("profile upgrade memories unavailable (%s)", exc)
+
+    rules = active_public_rules(root_path)
+    for fp in sorted(smart_dir.glob("*.json")):
+        stats["scanned"] += 1
+        try:
+            current = read_json(fp, default={})
+            if not isinstance(current, dict):
+                stats["errors"].append(f"{fp.name}: profile JSON must be an object")
+                continue
+            was_v11 = str(current.get("schema_version") or "") == "1.1"
+            matching = [row for row in memories if (str(current.get("canonical_jid") or "") and str(row[1] or "") == str(current.get("canonical_jid"))) or (current.get("chat_row_id") and int(row[0] or 0) == int(current.get("chat_row_id") or 0))]
+            texts = [str(current.get("summary_ar") or ""), str(current.get("known_summary_ar") or "")]
+            ai_objects: list[dict[str, Any]] = []
+            for _row_id, _jid, topic, summary, ai_raw in matching:
+                texts.extend((str(topic or ""), str(summary or "")))
+                try:
+                    parsed = json.loads(str(ai_raw or "{}"))
+                except (json.JSONDecodeError, TypeError, ValueError):
+                    parsed = {}
+                if isinstance(parsed, dict):
+                    ai_objects.append(parsed)
+            combined_ai: dict[str, Any] = {"organized": {}}
+            for obj in ai_objects:
+                organized = obj.get("organized") if isinstance(obj.get("organized"), dict) else obj
+                for key in ("platforms", "game_accounts", "linked_friends", "linked_suppliers"):
+                    combined_ai["organized"].setdefault(key, []).extend(organized.get(key) or [])
+                if organized.get("preferred_tone"):
+                    combined_ai["organized"]["preferred_tone"] = organized["preferred_tone"]
+            features = _extract_profile_features(
+                canonical_jid=str(current.get("canonical_jid") or ""), raw_texts=texts,
+                nicknames=list(current.get("whatsapp_nicknames") or []), ai_organized=combined_ai, root=root_path,
+            )
+            updated = dict(current)
+            updated["schema_version"] = "1.1"
+            updated["platforms"] = _normalize_platforms_list([*(current.get("platforms") or []), *(features.get("platforms") or [])])
+            for key in ("game_accounts", "linked_friends", "linked_suppliers"):
+                values: list[str] = []
+                for value in [*(current.get(key) or []), *(features.get(key) or [])]:
+                    cleaned, _ = sanitize_public_text(str(value), rules=rules)
+                    cleaned = _strip_public_profile_leaks(cleaned)
+                    if cleaned and cleaned not in values:
+                        values.append(cleaned)
+                updated[key] = values
+            tone, _ = sanitize_public_text(str(current.get("preferred_tone") or features.get("preferred_tone") or "unknown"), rules=rules)
+            updated["preferred_tone"] = _strip_public_profile_leaks(tone) or "unknown"
+            summary, _ = sanitize_public_text(str(updated.get("summary_ar") or ""), rules=rules)
+            updated["summary_ar"] = _strip_public_profile_leaks(summary)
+            known_source = str(current.get("known_summary_ar") or current.get("summary_ar") or " ".join(texts))[:600]
+            known, _ = sanitize_public_text(known_source, rules=rules)
+            updated["known_summary_ar"] = _strip_public_profile_leaks(known)
+            if updated != current:
+                atomic_write_json(fp, updated)
+                if not was_v11:
+                    stats["upgraded"] += 1
+            elif was_v11:
+                stats["already_v11"] += 1
+
+            md_path = fp.with_suffix(".md")
+            raw_rel = f"archive/profiles/raw/{updated.get('profile_key') or fp.stem}.json"
+            lines = [
+                f"# بروفايل ذكي (ملف 2 قابل للتعديل): `{updated.get('profile_key') or fp.stem}`", "",
+                f"- **schema_version:** `{updated['schema_version']}`",
+                f"- **ملف الخام المحمي (ملف 1):** `{raw_rel}`",
+                f"- **التصنيف:** `{updated.get('role_classification') or 'general'}` | **VIP:** `{updated.get('vip_tier') or 'standard'}`",
+                f"- **الألقاب على واتساب:** `{', '.join(updated.get('whatsapp_nicknames') or []) or '-'}`",
+                f"- **المنصات:** `{', '.join(updated['platforms']) or '-'}` | **المحافظة:** `{updated.get('governorate') or '-'}`",
+                f"- **وسائل الدفع:** `{', '.join(updated.get('payment_methods') or []) or '-'}`",
+                f"- **حسابات اللعبة:** `{', '.join(updated['game_accounts']) or '-'}`",
+                f"- **أصحاب مرتبطون:** `{', '.join(updated['linked_friends']) or '-'}`",
+                f"- **موردون / جروبات:** `{', '.join(updated['linked_suppliers']) or '-'}`",
+                f"- **النبرة المفضلة:** `{updated['preferred_tone'] or '-'}`",
+                f"- **التفضيلات:** `{', '.join(updated.get('preferences') or []) or '-'}`",
+                f"- **يحب:** `{', '.join(updated.get('likes') or []) or '-'}` | **يكره / يتضايق من:** `{', '.join(updated.get('dislikes') or []) or '-'}`",
+                f"- **الأرقام المرصودة:** `{', '.join(updated.get('phones') or []) or '-'}`",
+                f"- **إيميلات مذكورة:** `{', '.join(updated.get('emails') or []) or '-'}`",
+                f"- **بصمات هوية مشفرة:** `{len(updated.get('national_id_hashes') or [])}`",
+                f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(updated.get('risk_flags') or []) or 'سليم'}`",
+                f"- **ملخص السياق:** {updated.get('summary_ar') or '-'}",
+                f"- **بطاقة عارف عنك:** {updated['known_summary_ar'] or '-'}", "",
+            ]
+            rendered, _ = sanitize_public_text("\n".join(lines), rules=rules)
+            rendered = _strip_public_profile_leaks(rendered)
+            if rendered and not rendered.endswith("\n"):
+                rendered += "\n"
+            old_md = md_path.read_text(encoding="utf-8") if md_path.is_file() else ""
+            if rendered != old_md:
+                atomic_write_text(md_path, rendered)
+                stats["md_updated"] += 1
+        except Exception as exc:
+            stats["errors"].append(f"{fp.name}: {exc}")
+            _LOGGER.warning("smart profile upgrade failed for %s (%s)", fp, exc)
+    return stats
 
 
 def compare_profiles(root: str | pathlib.Path, key_a: str, key_b: str) -> dict[str, Any]:
