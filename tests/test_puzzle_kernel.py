@@ -78,6 +78,7 @@ class TestPuzzleKernel(unittest.TestCase):
         self.assertEqual(result.attempts[0].violations[0].violation_code, "INVALID_PIECE_OUTPUT")
         self.assertEqual(result.client_message, "رد آمن بلا أرقام")
 
+    @unittest.skipIf(os.environ.get("PUZZLE_FORCE_STDLIB") == "1", "Requires pluggy active; stdlib fallback covered separately")
     def test_hook_order_is_deterministic_with_pluggy(self) -> None:
         events: list[str] = []
 

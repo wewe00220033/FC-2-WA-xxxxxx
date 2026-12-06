@@ -43,13 +43,20 @@ _PLATFORM_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Xbox", ("xbox", "اكس بوكس", "اكسبوكس")),
     ("PC", ("pc", "بي سي", "origin", "steam", "ويب اب", "web app")),
 )
-_PLATFORM_ALIASES = {
-    "ps": "PlayStation", "playstation": "PlayStation", "بلايستيشن": "PlayStation",
-    "ps4": "PS4", "playstation 4": "PS4", "بلايستيشن 4": "PS4",
-    "ps5": "PS5", "playstation 5": "PS5", "بلايستيشن 5": "PS5",
-    "xbox": "Xbox", "اكس بوكس": "Xbox", "اكسبوكس": "Xbox",
-    "pc": "PC", "بي سي": "PC",
-}
+def _normalize_platforms_list(values: Any) -> list[str]:
+    from engines.chat_organizer import normalize_platforms
+
+    out: list[str] = []
+    for item in values if isinstance(values, list) else [values]:
+        raw = str(item or "").strip()
+        if not raw:
+            continue
+        normalized = normalize_platforms([raw]) or [raw]
+        for platform in normalized:
+            p_s = str(platform or "").strip()
+            if p_s and p_s not in out:
+                out.append(p_s)
+    return out
 _ACCOUNT_RE = re.compile(r"(?i)\b(?:psn|ea\s*id|gamertag|steam(?:\s*id)?)\s*[:=\-]\s*([^\s,;|]{2,64})")
 _FRIEND_RE = re.compile(r"(?:حساب\s+)?(?:صاحبي|صحبي|أخويا|اخويا|قريبي)\s*(?:اسمه|حسابه|بتاعه|:|-)?\s*([^\n،,;]{0,60})", re.I)
 _SUPPLIER_RE = re.compile(r"(?:مورد|تاجر|جروب\s*المقاطعة|جروب|جملة)\s*(?:اسمه|بتاع|:|-)?\s*([^\n،,;]{0,60})", re.I)
@@ -356,8 +363,10 @@ def _extract_profile_features(
 
     platforms: list[str] = []
     for p_name, kws in _PLATFORM_HINTS:
-        if any(kw in lower_j for kw in kws) and p_name not in platforms:
-            platforms.append(p_name)
+        if any(kw in lower_j for kw in kws):
+            for p_norm in _normalize_platforms_list([p_name]):
+                if p_norm not in platforms:
+                    platforms.append(p_norm)
 
     payments: list[str] = []
     for pm_name, kws in _PAYMENT_HINTS:
@@ -391,9 +400,7 @@ def _extract_profile_features(
     org_inner = (ai_organized or {}).get("organized") if isinstance(ai_organized, dict) and "organized" in ai_organized else (ai_organized or {})
     if not isinstance(org_inner, dict):
         org_inner = {}
-    for p in org_inner.get("platforms") or []:
-        p_s = str(p or "").strip()
-        p_norm = _PLATFORM_ALIASES.get(p_s.lower(), p_s)
+    for p_norm in _normalize_platforms_list(org_inner.get("platforms") or []):
         if p_norm and p_norm not in platforms:
             platforms.append(p_norm)
     for pm in org_inner.get("payment_methods") or []:

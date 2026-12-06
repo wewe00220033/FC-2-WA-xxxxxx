@@ -547,6 +547,11 @@ def run_iterative_gan_loop(
             base_reply=base_reply,
         )
 
+    if int(max_rounds) <= 0:
+        raise ValueError("max_rounds must be >= 1")
+    if not str(question or "").strip():
+        return {"ok": False, "final_reply": "", "quality_score": 0, "authentic_real": False, "rounds_used": 0, "rounds_trace": [], "resolution": "empty_question", "issues": ["EMPTY_QUESTION"], "hitl_review_id": ""}
+
     def _eval_with_custom_critic(candidate: str) -> tuple[int, bool, list[str], str]:
         evidence = evaluate_candidate_with_evidence(
             root_path,
@@ -566,13 +571,15 @@ def run_iterative_gan_loop(
                 custom = critic_fn(question, candidate) or {}
             except Exception as exc:
                 custom = {"passed": False, "issues": [f"CUSTOM_CRITIC_ERROR:{exc}"]}
-            if not custom.get("passed", False):
+            extra = custom.get("issues") or custom.get("issue") or []
+            if isinstance(extra, str):
+                extra = [extra]
+            extra_issues = [str(item) for item in extra if str(item)]
+            custom_failed = (not custom.get("passed", True)) or bool(extra_issues)
+            if custom_failed:
                 penalty = min(30, max(1, int(custom.get("penalty", 30))))
-                score = max(0, score - penalty)
-                extra = custom.get("issues") or custom.get("issue") or ["CUSTOM_CRITIC_REJECTED"]
-                if isinstance(extra, str):
-                    extra = [extra]
-                issues.extend(str(item) for item in extra)
+                score = min(99, max(0, score - penalty))
+                issues.extend(extra_issues or ["CUSTOM_CRITIC_REJECTED"])
                 custom_feedback = str(custom.get("repair_feedback") or "صححي ملاحظات الناقد المخصص")
                 feedback = " | ".join(part for part in (feedback, custom_feedback) if part)
                 authentic = False

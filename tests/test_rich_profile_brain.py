@@ -1,12 +1,9 @@
 import json
-import os
 import pathlib
 import shutil
 import sqlite3
 import tempfile
 import unittest
-
-os.environ.setdefault("PUZZLE_FORCE_STDLIB", "1")
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -87,12 +84,15 @@ class RichProfileBrainTests(unittest.TestCase):
             for forbidden in ("har", ".ps1", "tools_catalog"):
                 self.assertNotIn(forbidden, blob)
 
-    def test_customer_card_raises_if_forbidden_term_enters_profile(self):
+    def test_customer_card_scrubs_forbidden_customer_profile_terms(self):
         with tempfile.TemporaryDirectory() as td:
             root = _make_root(td)
-            upsert_smart_profile(root, profile_key="cust2", updates={"known_summary_ar": "tools_catalog"})
-            with self.assertRaises(RuntimeError):
-                build_context_card(root, actor_id="cust2", role="customer", message="hi")
+            upsert_smart_profile(root, profile_key="cust2", updates={"known_summary_ar": "tools_catalog .ps1 har"})
+            card = build_context_card(root, actor_id="cust2", role="customer", message="hi")
+            blob = repr(card).lower()
+            self.assertIn("[REDACTED_CUSTOMER_TERM]", card["profile"]["known_summary_ar"])
+            for forbidden in ("tools_catalog", ".ps1", "har"):
+                self.assertNotIn(forbidden, blob)
 
     def test_rebuild_identity_index_creates_nonempty_sqlite_db(self):
         with tempfile.TemporaryDirectory() as td:

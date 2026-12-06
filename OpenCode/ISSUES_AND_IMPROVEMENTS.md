@@ -91,3 +91,15 @@
   - كذلك في `unittest` ظهرت مخرجات تحذير `logging.warning("FTS memory search degraded...")` على `stderr`، وهو ما يترجمه بعض مغلفات PowerShell كـ `exit code 1` رغم كون `unittest` أعاد `Ran 146 tests - OK` و`RC=0` تحت Python المباشر.
 - **الدروس الوقائية المعتمدة الآن:**
   - رفع سقف `run_fable_sprint.py` إلى `1200s` للدفعات التي تنشئ اختبارات جديدة + تشغيل الفحص النهائي في خطوة مستقلة أو جلسة مكملة (`7D-2 -> 7D-3 -> 7D-4` أنجزت الأخير في `167s` و`262s`).
+
+### 12. [Compaction Tool-Drop Hazard] تضخّم ناتج `shell` يفعّل `compaction_rollover` مع فقدان صلاحية أدوات الملفات في دورة الـ Handoff (`Sprint 8A`)
+- **الدليل المرصود (`ses_db576dbf7ffeYdIOk4J9Uoaqs8`, `08:52`, `61,878 tokens`, `STDOUT_LEN=694,226`):**
+  - أثناء طباعة سكربت استكشافي (`probe_ctx.py` في `%TEMP%`)، تضخّم تدفق JSON لـ `694 KB` دفعة واحدة، وتصادَم اسم وحدة داخله مع حزم المشروع، ثم أظهر الجسر بعد `compaction_rollover` حالة لم يعد فيها في سياق الـ handoff أدوات تعديل (`read/write/shell`).
+- **الإجراء الوقائي الصارم (`Prompt Rule D`):**
+  - ممنوع كتابة أو طباعة سكربتات استكشاف ضخمة في `%TEMP%`؛ استخدام قراءات `read` المرقّمة القصيرة (`<= 4`) أو استعلام `python -X utf8 -c` مختصر لا يتجاوز `40` سطراً في `stdout`.
+
+### 13. [Malformed Escape in Emitted `tool_call` Silenced as Chat Text] تسرب بلوك `tool_call` كنص عادي عند خطأ `json.loads` بدون تنبيه النموذج (`11:18:24`, Sprint 8C-2)
+- **الدليل المرصود (`ses_db560368bffeJmET9U5SEQ8C4O`, `chatcmpl-2adb0d4a27554bf2`, `tool_calls=0`, `reply_chars=1258`):**
+  - بدأ الموديل الرد صراحةً بـ ````tool_call` لأداة `edit` على `tests/test_rich_profile_brain.py`، لكن احتوت سلسلة `newString` على هروب مفرط (`\"` مكررة/غير صالحة داخل JSON)، ففشل محلل `infinall_runtime` في فك الـ JSON وأسقط البلوك بالكامل كنص محادثة عادي مع `reason: "stop"` فأنهى الجلسة بدون تنفيذ الأداة ولا تنبيه!
+- **تطوير مقترح لجسر `Infinall`:**
+  - إذا بدأ نص الموديل بوسم ````tool_call` وفشل `json.loads` داخله، محاولة إصلاح JSON خفيف (`repair`) أو إرجاع خطأ تغذية راجعة للنموذج ليعيد المحاولة تلقائياً بدل إنهاء الجلسة بـ `stop` وكأن التعديل قد تم!

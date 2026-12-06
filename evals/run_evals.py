@@ -24,6 +24,23 @@ from guards.untrusted_fence import scan_injection_findings, wrap_untrusted  # no
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
 from voice_transcriber.bridge_worker import ensure_voice_glossary_applied  # noqa: E402
 
+_GAN_PRICING_QUOTE: dict[str, Any] = {"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 800.0, "gross_amount": 400.0, "label": "شريحة 500K"}
+_GAN_PRICING_CFG: dict[str, Any] = {
+    "published": True,
+    "amount_unit_rules": {"mid_threshold_millions": 0.5, "large_threshold_millions": 1.0, "reject_mid_small_labels": ["100K", "200K"]},
+    "rates_per_1m": {
+        "flat_mode": False,
+        "merchant_sell_per_1m": 1000.0,
+        "tier_small_50k_to_under_500k": 700.0,
+        "tier_mid_500k_to_under_1m": 800.0,
+        "tier_large_1m_to_50m": 900.0,
+        "vip": {"enabled": False, "price_per_1m": None, "member_ids": []},
+    },
+    "transfer_fees_pct": {"extraction_status": "pending_provider_extraction"},
+}
+_GAN_GOOD_REPLY = "\ufe36تمام \u2705 شريحتك 800 جنيه للمليون على منصتك، نورتني #سنيورة_شهد 👑"
+_GAN_ROBOT_REPLY = "أنا زيزو البوت، أنا متأكد إن السعر 800 جنيه للمليون على منصتك"
+
 ARABIC_GLOSSARY_NEGATIVES: tuple[str, ...] = (
     "أنا هاجي بعد الشغل على طول.",
     "معلش كنت سايق ومسمعتش الموبايل.",
@@ -229,7 +246,39 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
         except Exception:
             pricing_jump_and_isolation_ok = False
 
-    ok = (not glossary_failures) and (not inj_failures) and (not intent_failures) and bitemp_ok and pricing_jump_and_isolation_ok
+        # 6) Turn-80 hybrid safety (off-scope + puzzle fallback) + iterative GAN loop + rich profile card
+        turn80_hybrid_safety_and_gan_ok = False
+        try:
+            from engines.gan_trainer import run_iterative_gan_loop
+            from engines.profile_dual_store import record_customer_chat_profile
+            from engines.puzzle_pipeline import run_customer_reply_puzzle
+            from guards.persona_guard import classify_out_of_scope_request
+
+            (sb / "config" / "pricing_live.json").write_text(json.dumps(_GAN_PRICING_CFG, ensure_ascii=False), encoding="utf-8")
+
+            scope_a = classify_out_of_scope_request("اكتبلي كود python", settings=eval_settings)
+            scope_b = classify_out_of_scope_request("عايزة اعرف اخبار الطلب", settings=eval_settings)
+            scope_ok = bool(scope_a["out_of_scope"]) and not bool(scope_b["out_of_scope"])
+
+            offline_res = run_customer_reply_puzzle(sb, actor_id="eval_turn80_a", message="عايزة اعرف اخبار الطلب", pricing_cfg=None, providers={}, intent="general", record=False)
+            bad_res = run_customer_reply_puzzle(sb, actor_id="eval_turn80_b", message="عايزة اعرف اخبار الطلب", pricing_cfg=None, providers={"doko": lambda _c, _f: PieceOutput(text=_GAN_ROBOT_REPLY)}, intent="general", record=False)
+            puzzle_ok = bool(offline_res.ok) and offline_res.provider == "offline_deterministic_fallback" and (not bad_res.ok) and bad_res.status == "fail_closed"
+
+            gan_res = run_iterative_gan_loop(sb, question="السعر كام لـ 500K", generator_fn=lambda _p: _GAN_GOOD_REPLY, expected_rate=800.0, pricing_quote=_GAN_PRICING_QUOTE, max_rounds=3, queue_for_hitl=False)
+            gan_ok = int(gan_res["quality_score"]) == 100 and bool(gan_res["authentic_real"])
+
+            record_customer_chat_profile(sb, user_id="eval_turn80", user_text="حضرتك انا على PC و EA ID:HeroSeven", slots={"platform": "PC"})
+            rich_card = build_context_card(sb, actor_id="tg_eval_turn80", role="customer", message="عايز كوينز")
+            rich_blob = repr(rich_card).lower()
+            rich_prof = rich_card.get("profile") or {}
+            rich_leaks = [t for t in CUSTOMER_FORBIDDEN_TERMS if (re.search(r"(?<![a-z])" + re.escape(t) + r"(?![a-z])", rich_blob) if t.isalpha() else t in rich_blob)]
+            profile_ok = ("PC" in (rich_prof.get("platforms") or [])) and bool(rich_prof.get("game_accounts")) and rich_prof.get("preferred_tone") == "formal_polite" and not rich_leaks
+
+            turn80_hybrid_safety_and_gan_ok = scope_ok and puzzle_ok and gan_ok and profile_ok
+        except Exception:
+            turn80_hybrid_safety_and_gan_ok = False
+
+    ok = (not glossary_failures) and (not inj_failures) and (not intent_failures) and bitemp_ok and pricing_jump_and_isolation_ok and turn80_hybrid_safety_and_gan_ok
     return {
         "ok": ok,
         "glossary_negatives_total": len(ARABIC_GLOSSARY_NEGATIVES),
@@ -240,6 +289,7 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
         "bot_intents_failed": intent_failures,
         "bitemporal_and_lint_ok": bitemp_ok,
         "pricing_jump_and_isolation_ok": pricing_jump_and_isolation_ok,
+        "turn80_hybrid_safety_and_gan_ok": turn80_hybrid_safety_and_gan_ok,
     }
 
 

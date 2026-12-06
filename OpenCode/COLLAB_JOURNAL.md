@@ -180,3 +180,17 @@
 - **Sprint 7D -> 7D-4 (`ses_db5aa8bdfffe...` / `ses_db5977062ffe...` / `ses_db5846386ffer...`, `146 passed`):**
   - رقّى Fable `engines/gan_trainer.py` (`evaluate_candidate_with_evidence` بمؤشر `0..100` و`authentic_real` + `run_iterative_gan_loop` بمشاركة `_eval_with_custom_critic` + سقف `max_paid_escalations`)، وحدّث `engines/puzzle_pipeline.py` (`allow_offline_fallback` بوضع تلقائي عند `providers={}` يحفظ `fail_closed` عند فشل المزودين الصريحين + مسار `off_scope_safety_guard`)، وأغلق مشكلة كلمة `"اخبار الطلب"` في `_BUSINESS_CUES` + `tests/test_gan_iterative_loop.py` (`10 passed`).
 - **التحقق المباشر الشامل (`Antigravity`):** `pytest` (`146 passed`) | `unittest` (`146 tests OK`) | `evals` (`ok: true`, `29/15/10`) | `tools-audit` (`71` أداة، `stale: []`) | `verify --public-repo` (`error_count: 0`).
+
+---
+
+## 🛡️ جولة `#81` — دفعة `Sprint 8A -> 8C-2b` («بوابة فوق بوابة / صفر خرم إبرة» — `160 passed, 0 skipped`!)
+- **الهدف (جولة `#81` من زيزو):** فحص عدائي شامل لمنع أي ثغرة خفية («خرم إبرة») وربط البوابات المتراصة فوق بعضها عبر كل المحركات والحراس والاختبارات.
+- **Sprint 8A (`ses_db576dbf7ffeYdIOk4J9Uoaqs8`):**
+  - كشف Fable 5.2 Max من قراءاته المرقّمة 6 ثغرات حقيقية: غياب حلقة التغذية الراجعة و`pricing_jump_guard` داخل `simulator.py`, صيغة `"وهكمّل معاكي"`, ثغرة DoS في `context_intent_brain` لو عميل ذكر `"har"`/".ps1", تجاهل `critic_fn` لقائمة `issues` عند `passed=True` وقبول `max_rounds=0`, تكرار تطبيع المنصات، وتعارض `PUZZLE_FORCE_STDLIB=1` مع اختبار `pluggy` + غياب بوابة جولة #80 في `evals/run_evals.py`.
+- **Sprint 8B (`ses_db570efa7ffe83IbjnS7P55Nb2`, `156 passed`):**
+  - عدّل Fable `guards/pricing_jump_guard.py` (التقاط `8k جنيه` / `٨ك جنيه` / `8 آلاف جنيه` والأسعار السالبة/الصفرية `<= 0` بدون لمس `500K كوينز`) و`telegram_bot/simulator.py` (`_run_stacked_reply_gates` الثلاثية + إعادة التوليد مع التغذية الراجعة `max_attempts_per_provider` + تمرير المسار الأوفلاين على البوابة المكدسة + تصحيح `"وهكمّل معاك"`).
+  - أنشأ `tests/test_zero_pinhole_gates.py` بـ **`10` اختبارات** معزولة.
+- **Sprint 8C-1 & 8C-2b (`ses_db560368bffe...` / `ses_db55994d1ffer...`, `160 passed`):**
+  - عدّل Fable `engines/context_intent_brain.py` (`_scrub_customer_forbidden_terms` لمنع DoS عميل مع بقاء `RuntimeError` على تسريب النظام)، و`engines/gan_trainer.py` (`max_rounds <= 0 -> ValueError`, `empty_question`, والتشدد مع `issues` في `critic_fn`)، و`engines/profile_dual_store.py` (إعادة استخدام `normalize_platforms` من `chat_organizer` — `DRY`).
+  - أضاف `turn80_hybrid_safety_and_gan_ok` كبوابة سادسة داخل `evals/run_evals.py`، و`4` اختبارات تغطية نهائية في `tests/test_zero_pinhole_gates.py` (المجموع **`14` اختباراً**).
+  - أزال Antigravity تسرب `os.environ.setdefault("PUZZLE_FORCE_STDLIB", "1")` العام من `tests/test_rich_profile_brain.py` و`tests/test_gan_iterative_loop.py` بعد رصد skip صامت لـ `test_hook_order_is_deterministic_with_pluggy`، فارتفعت الحزمة إلى **`160 passed, 0 skipped`** في الوضع العادي مع اجتياز وضع `PUZZLE_FORCE_STDLIB=1` مستقلاً!

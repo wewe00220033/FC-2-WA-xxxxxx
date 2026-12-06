@@ -165,6 +165,22 @@ def _owner_card(root_path: pathlib.Path, settings: dict[str, Any], actor_id: str
     }
 
 
+def _scrub_customer_forbidden_terms(value: Any) -> Any:
+    """Scrub accidental ops terms from customer-owned profile/facts/memory payloads only."""
+    if isinstance(value, str):
+        cleaned = value
+        for term in CUSTOMER_FORBIDDEN_TERMS:
+            cleaned = re.sub(re.escape(str(term)), "[REDACTED_CUSTOMER_TERM]", cleaned, flags=re.I)
+        return cleaned
+    if isinstance(value, dict):
+        return {k: _scrub_customer_forbidden_terms(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_scrub_customer_forbidden_terms(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(_scrub_customer_forbidden_terms(v) for v in value)
+    return value
+
+
 def _customer_card(root_path: pathlib.Path, settings: dict[str, Any], actor_id: str, intent: str, message: str, as_of: str | None) -> dict[str, Any]:
     from engines.bitemporal_memory import get_fact_as_of
     from engines.menu_catalog import lookup_menu_answer
@@ -194,8 +210,8 @@ def _customer_card(root_path: pathlib.Path, settings: dict[str, Any], actor_id: 
     persona = _knowledge(root_path, settings, "persona_style_file", "archive/knowledge/zizo_persona_style.json")
     return {
         "speaker": persona.get("handle") or "#سنيورة_شهد",
-        "profile": profile,
-        "safe_facts": facts[:8],
+        "profile": _scrub_customer_forbidden_terms(profile),
+        "safe_facts": _scrub_customer_forbidden_terms(facts[:8]),
         "fact_as_of": fact,
         "menu_answer": lookup_menu_answer(root_path, message, intent=intent) if message else None,
         "pricing_published": _pricing_published(root_path),
@@ -204,7 +220,7 @@ def _customer_card(root_path: pathlib.Path, settings: dict[str, Any], actor_id: 
             "forbidden_phrases": list(persona.get("forbidden_reply_phrases") or [])[:10],
             "top_faq_patterns": list(playbook.get("faq_top_patterns") or [])[:5],
         },
-        "memory": _actor_memory(root_path, actor_id, limit=3),
+        "memory": _scrub_customer_forbidden_terms(_actor_memory(root_path, actor_id, limit=3)),
     }
 
 

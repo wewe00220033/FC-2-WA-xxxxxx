@@ -4,13 +4,10 @@
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import shutil
 import tempfile
 import unittest
-
-os.environ.setdefault("PUZZLE_FORCE_STDLIB", "1")
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 

@@ -135,6 +135,11 @@
         "tone_matching": true,
         "iterative_generator_critic_gan_loop": true,
         "status": "implemented_and_verified_in_sprints_6_and_7a_to_7d"
+      },
+      "turn81_zero_pinhole_stacked_gates": {
+        "mandate": "gate_on_top_of_gate_zero_pinhole_verification",
+        "no_assumptions_no_untested_edge_cases": true,
+        "status": "implemented_and_verified_sprints_8a_to_8c2b_160_passed"
       }
     }
   }

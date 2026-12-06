@@ -756,7 +756,7 @@ def build_offline_deterministic_reply(
     if base_reply:
         reply = str(base_reply).strip()
     elif facts:
-        reply = f"﮼تمام، فاكرة إن {' و'.join(facts)}. قولي الكمية وبيع ولا شراء وهكمّل معاكي من غير ما أعيد الأسئلة المعروفة."
+        reply = f"﮼تمام، فاكرة إن {' و'.join(facts)}. قولي الكمية وبيع ولا شراء وهكمّل معاك من غير ما أعيد الأسئلة المعروفة."
     else:
         reply = "نورتني مكانك #سنيورة_شهد 👑 قولي منصتك والكمية وبيع ولا شراء، وهظبطلك الطلب من غير ما أخمّن سعر."
     return adapt_reply_to_customer_tone(
@@ -764,6 +764,58 @@ def build_offline_deterministic_reply(
         preferred_tone=preferred_tone,
         message_text=user_text,
     )
+
+
+def _run_stacked_reply_gates(
+    root_path: pathlib.Path,
+    cand_text: str,
+    *,
+    settings: dict[str, Any],
+    p_live: dict[str, Any],
+    pricing_quote: dict[str, Any] | None,
+    resolved_intent: str,
+) -> tuple[bool, dict[str, Any], list[str]]:
+    """Run persona, grounded-pricing, and jump guards in a fixed fail-closed order."""
+    from types import SimpleNamespace
+
+    from guards.pricing_jump_guard import inspect_pricing_reply
+
+    persona_eval = evaluate_reply_persona(cand_text, settings=settings, intent=resolved_intent)
+    reasons = [str(v) for v in persona_eval.get("violations") or []]
+    if not persona_eval.get("compliant"):
+        return False, persona_eval, reasons
+
+    price_ok, price_err = _llm_reply_respects_pricing(
+        cand_text,
+        pricing_published=bool(p_live.get("published")),
+        pricing_quote=pricing_quote,
+        intent=resolved_intent,
+        pricing_cfg=p_live,
+    )
+    if not price_ok:
+        reasons.append(str(price_err or "pricing grounding mismatch"))
+        return False, persona_eval, reasons
+
+    guard_verdict = inspect_pricing_reply(
+        SimpleNamespace(text=cand_text),
+        SimpleNamespace(
+            root=str(root_path),
+            piece_input=SimpleNamespace(
+                payload={
+                    "published": bool(p_live.get("published")),
+                    "pricing_quote": pricing_quote,
+                    "pricing_cfg": p_live,
+                    "intent": resolved_intent,
+                }
+            ),
+        ),
+    )
+    if not guard_verdict.passed:
+        reasons.extend(
+            f"{v.violation_code}: {v.expected_hint}" for v in guard_verdict.violations
+        )
+        return False, persona_eval, reasons
+    return True, persona_eval, reasons
 
 
 def generate_smart_reply(
@@ -1016,10 +1068,13 @@ def generate_smart_reply(
             try:
                 from engines.puzzle_kernel import load_puzzle_settings
 
-                provider_chain = list(load_puzzle_settings(root_path)["provider_chain"])
+                puzzle_settings = load_puzzle_settings(root_path)
+                provider_chain = list(puzzle_settings["provider_chain"])
+                max_attempts = max(1, int(puzzle_settings.get("max_attempts_per_provider", 2)))
             except Exception as exc:
                 logging.getLogger(__name__).debug("Failed to load puzzle provider chain; using defaults: %s", exc)
                 provider_chain = ["doko", "shelby"]
+                max_attempts = 2
             allowed_provs = filter_compliant_providers(root_path, provider_chain, settings=settings)
             if allowed_provs:
                 slot_names_ar = {
@@ -1083,26 +1138,34 @@ def generate_smart_reply(
                 for prov_candidate in allowed_provs:
                     if prov_candidate in tried:
                         continue
-                    llm_res = vr.ask_text_with_failover(
-                        prompt,
-                        preferred_provider=prov_candidate,
-                        allowed_providers=[p for p in allowed_provs if p not in tried],
-                    )
-                    used_prov = str(llm_res.get("provider") or prov_candidate)
-                    tried.append(used_prov)
-                    if llm_res.get("ok") and llm_res.get("text"):
-                        cand_text = str(llm_res["text"]).strip()
-                        cand_eval = evaluate_reply_persona(cand_text, settings=settings, intent=resolved_intent)
-                        price_ok, price_err = _llm_reply_respects_pricing(
-                            cand_text,
-                            pricing_published=bool(p_live.get("published")),
-                            pricing_quote=pricing_quote,
-                            intent=resolved_intent,
-                            pricing_cfg=p_live,
+                    attempt_prompt = prompt
+                    final_persona_eval: dict[str, Any] | None = None
+                    used_prov = prov_candidate
+                    for _attempt in range(max_attempts):
+                        # Attempt 1 keeps the legacy router failover pool; retries stay pinned to the provider that answered
+                        attempt_pool = [used_prov] if _attempt else [p for p in allowed_provs if p not in tried]
+                        llm_res = vr.ask_text_with_failover(
+                            attempt_prompt,
+                            preferred_provider=used_prov,
+                            allowed_providers=attempt_pool,
                         )
-                        combined_ok = bool(cand_eval["compliant"]) and price_ok
-                        # Only genuine persona failures feed permanent provider exclusion; pricing mismatches reject this reply cleanly without DoS ban
-                        if combined_ok:
+                        used_prov = str(llm_res.get("provider") or used_prov)
+                        if used_prov not in tried:
+                            tried.append(used_prov)
+                        if not (llm_res.get("ok") and llm_res.get("text")):
+                            break
+                        cand_text = str(llm_res["text"]).strip()
+                        gates_ok, cand_eval, gate_reasons = _run_stacked_reply_gates(
+                            root_path,
+                            cand_text,
+                            settings=settings,
+                            p_live=p_live,
+                            pricing_quote=pricing_quote,
+                            resolved_intent=resolved_intent,
+                        )
+                        if not cand_eval.get("compliant"):
+                            final_persona_eval = cand_eval
+                        if gates_ok:
                             record_provider_persona_outcome(
                                 root_path,
                                 used_prov,
@@ -1114,14 +1177,21 @@ def generate_smart_reply(
                             persona_eval = cand_eval
                             mode_used = f"llm_{used_prov}"
                             break
-                        if not cand_eval["compliant"]:
-                            record_provider_persona_outcome(
-                                root_path,
-                                used_prov,
-                                passed=False,
-                                violations=list(cand_eval.get("violations") or []),
-                                settings=settings,
-                            )
+                        feedback = " | ".join(gate_reasons) or "reply rejected by safety gates"
+                        attempt_prompt = (
+                            f"{prompt}\nViolation Feedback: {feedback}\n"
+                            "تلميح الإصلاح: صحّحي المخالفة فقط والتزمي بالتسعير والشخصية، ثم اكتبي الرد النهائي وحده."
+                        )
+                    if reply_text:
+                        break
+                    if final_persona_eval is not None and not final_persona_eval.get("compliant"):
+                        record_provider_persona_outcome(
+                            root_path,
+                            used_prov,
+                            passed=False,
+                            violations=list(final_persona_eval.get("violations") or []),
+                            settings=settings,
+                        )
         except Exception:
             reply_text = ""
 
@@ -1215,14 +1285,28 @@ def generate_smart_reply(
             preferred_tone=effective_tone,
             base_reply=reply_text,
         )
-        toned_eval = evaluate_reply_persona(toned_reply, settings=settings, intent=resolved_intent)
-        if toned_eval["compliant"]:
+        toned_ok, toned_eval, _toned_reasons = _run_stacked_reply_gates(
+            root_path,
+            toned_reply,
+            settings=settings,
+            p_live=p_live,
+            pricing_quote=pricing_quote,
+            resolved_intent=resolved_intent,
+        )
+        if toned_ok:
             reply_text = toned_reply
         mode_used = "offline_deterministic_fallback" if use_llm else "offline_deterministic"
 
-        persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
-        if not persona_eval["compliant"]:
-            reply_text = safe_default_reply
+        final_ok, persona_eval, _final_reasons = _run_stacked_reply_gates(
+            root_path,
+            reply_text,
+            settings=settings,
+            p_live=p_live,
+            pricing_quote=pricing_quote,
+            resolved_intent=resolved_intent,
+        )
+        if not final_ok:
+            reply_text = str(p_cfg.get("fail_closed_fallback_ar") or safe_default_reply)
             mode_used = "safe_persona_fallback"
             persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
 

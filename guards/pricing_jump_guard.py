@@ -34,6 +34,13 @@ TOTAL_PAYOUT_NON_MONOTONIC = "TOTAL_PAYOUT_NON_MONOTONIC"
 
 _TOL = 1.0
 
+# '8k جنيه' / '٨ك جنيه' / '8 آلاف جنيه' => 8000 (currency-bound only, never coin amounts like '500K كوينز')
+_CURRENCY_WORDS = r"(?:جنيه|جنية|ج\.?م|EGP|egp|LE|le|\$|دولار|USD|usd|ريال|درهم)"
+_THOUSANDS_CURRENCY_RE = re.compile(
+    rf"(\d+(?:\.\d+)?)\s*(?:k|K|ك|الاف|آلاف|ألف|الف)\s*{_CURRENCY_WORDS}"
+)
+_NONPOS_CURRENCY_RE = re.compile(rf"(-\s*\d+(?:\.\d+)?|\b0+(?:\.0+)?)\s*{_CURRENCY_WORDS}")
+
 PAYOUT_GRID: tuple[tuple[str, float], ...] = (
     ("50K", 0.05),
     ("100K", 0.1),
@@ -63,6 +70,11 @@ def _extract_quoted_numbers(text: str) -> list[float]:
                 nums.append(float(m.group(1)))
             except (TypeError, ValueError):
                 pass
+    for km in _THOUSANDS_CURRENCY_RE.finditer(clean):
+        try:
+            nums.append(float(km.group(1)) * 1000.0)
+        except (TypeError, ValueError):
+            pass
     for sm in _STANDALONE_PRICE_NUM_RE.finditer(clean):
         try:
             val = float(sm.group(1))
@@ -167,6 +179,23 @@ def inspect_pricing_reply(
 
     tier_rates = _tier_rates_from_cfg(pricing_cfg)
     violations: list[GuardViolation] = []
+
+    # Published pricing must never emit a non-positive currency amount (negative or zero with جنيه/EGP/$)
+    for npm in _NONPOS_CURRENCY_RE.finditer(_norm(text)):
+        raw = npm.group(1).replace(" ", "")
+        try:
+            bad_num = float(raw)
+        except (TypeError, ValueError):
+            bad_num = 0.0
+        if bad_num <= 0.0:
+            violations.append(
+                GuardViolation(
+                    violation_code=NOT_IN_ALLOWED_PRICING,
+                    expected_hint="ممنوع سعر نقدي سالب أو صفر مقترن بعملة",
+                    bad_value=bad_num,
+                    message="non-positive currency-bound price is never allowed",
+                )
+            )
 
     for qv in quoted:
         if any(abs(qv - av) <= _TOL for av in allowed):
