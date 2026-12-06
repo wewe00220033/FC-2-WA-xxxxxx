@@ -131,3 +131,7 @@
   - اعتماد البقاء في نفس جلسة `OpenCode` عبر `--session <SESSION_ID>` بعد إغلاق مشاكل الجسر (`#1, #3, #5, #7 failover, #8, #9, #10, #12, #13`) وحصر الموديلات في الـ 3 ماكس (`claude-fable-5-2#max`, `claude-opus-5-5#max`, `gpt-6.2-astra#max`).
   - مراجعة وإصلاح النواقص والتعارضات في القوالب والنواة وترتيب الصفقة وتنظيف استخراج بروفايلات ومحادثات الـ `5,286` شات الطويلة (دون الاكتفاء بـ `0.14%` قص للرسائل).
   - فصل تفريغ الصوت عن الصور مؤقتاً (`--voices-only`) مع الوقف التلقائي عند نفاد الكوتا والاستئناف الساعة `11:00` صباحاً، ومراجعة إمكانية/أفضلية تشغيل Google Drive + Gemini (`raw` + `polished` بالـ ID مع القاموس) قبل الانتقال للصور لاحقاً.
+
+- **قرار الجولة `#87` (`System Rules v1` + الفرض الفيزيائي بالحراس + مصدر حقيقة واحد `domain_registry` + تقفيل نهائي بدون ثغرات `[✅ منفذ ومختبر في Sprint 11 عبر Opus 5.5 Max + Fable 5.2 Max]`):**
+  - تثبيت قاعدة التأسيس العليا `System Rules v1` (المرونة العالية، البساطة، `DRY / Zero Hardcoding`, القابلية للتوسع، الحفاظ على الحوكمة والمعمارية فيزيائياً، استشراف الأعطال `Pre-Mortem`، وتريكات التسريع وتنبيهات الكوتة) في أول `AGENTS.md` و`OpenCode/INDEX.md` و`NEW_CHAT_HANDOFF.md` وفرضها في `guards/integrity_guard.py`.
+  - توحيد الثوابت في `engines/domain_registry.py` + `config/settings.json` (`Binance USDT`), إغلاق تراجع `deal_flow` لـ Stage 3 بعد تأكيد/طلب مفتوح، إزالة حقن `payment_method` في `simulator.py`، قيد SQLite فردي للطلب النشط في `order_ops.py`، إعادة بناء بطاقة `known_summary_ar` وتنظيف `chat_20`، وتوسيع حزمة Drive/Colab للصور والصوت بكتابة ذرية و`run_state.json`.

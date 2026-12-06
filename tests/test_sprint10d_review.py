@@ -136,7 +136,7 @@ def test_second_turn_reuses_open_order(tmp_path):
     first = advance_deal_flow(root, user_id=77, user_text=text, intent="sell_coins", slots=_full_slots())
     second = advance_deal_flow(root, user_id=77, user_text=text, intent="sell_coins", slots=_full_slots())
     assert first["actions"][0]["type"] == "register_order_intent"
-    assert second["actions"][0]["type"] == "reuse_open_order"
+    assert second["actions"][0]["type"] == "reuse_existing_order"
     assert second["actions"][0]["result"]["order_id"] == first["actions"][0]["result"]["order_id"]
     assert second["actions"][0]["result"]["transfer_speed"] == "instant"
     con = sqlite3.connect(str(root / "state" / "order_ops.db"))

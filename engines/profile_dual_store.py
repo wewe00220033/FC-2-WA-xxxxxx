@@ -69,7 +69,11 @@ _SUPPLIER_RE = re.compile(
 
 _KNOWN_CARD_MAX = 280
 _STORE_NAME_FALLBACK = ("شهد", "السنيورة", "سنيورة", "سنيوره", "السنيوره")
-_LINK_REQUEST_CUES = ("عاوز", "عايز", "تفاعل", "بنشتري", "بنبيع", "محتاج", "ابعت", "ياريت")
+_LINK_REQUEST_CUES = (
+    "عاوز", "عايز", "تفاعل", "بنشتري", "بنبيع", "محتاج", "ابعت", "ياريت",
+    "بيعلنوا", "بيعلن", "يعلنوا", "خدمات", "توفير", "شراء الكوينز", "بيع الكوينز",
+    "الصفحه الجديده", "حاله السوق", "منشورات", "اسعارنا",
+)
 _LINK_SYMBOL_RE = re.compile(r"[*`~^|<>\\]|\.{2,}|//")
 _LINK_TRIM_CHARS = " :-،,.()[]{}\"'«»"
 
@@ -154,10 +158,11 @@ _PAYMENT_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Vodafone Cash", ("فودافون", "vf", "vodafone")),
     ("InstaPay", ("انستا", "انستاباي", "instapay")),
     ("Telda", ("تيلدا", "telda")),
-    ("Binance / USDT", ("usdt", "binance", "باينانس", "كريبتو")),
+    ("Binance USDT", ("usdt", "binance", "باينانس", "كريبتو")),
     ("Etisalat Cash", ("اتصالات",)),
     ("Orange Cash", ("اورنج",)),
-    ("Bank Transfer", ("بنك", "حساب بنكي", "بنكي")),
+    ("WE Pay", ("we pay", "وي باي")),
+    ("تحويل بنكي", ("بنك", "حساب بنكي", "بنكي")),
 )
 _GOV_LIST = (
     "القاهرة", "الجيزة", "الاسكندرية", "الإسكندرية", "الدقهلية", "المنصورة", "الشرقية",
@@ -500,8 +505,12 @@ def _extract_profile_features(
     friends_found = [f"صاحبي {m.strip()}".strip() if m.strip() else "صاحبي" for m in _FRIEND_RE.findall(joined)]
     linked_friends = _rich_list(friends_found, org_inner.get("linked_friends"))
     suppliers_found = [m.strip() for m in _SUPPLIER_RE.findall(joined) if m.strip()]
+    role_hint = str(org_inner.get("role_guess") or "")
+    supplier_inputs = [*(org_inner.get("supplier_cues") or []), *(org_inner.get("linked_suppliers") or [])]
+    if role_hint != "merchant_wa":
+        supplier_inputs = [*suppliers_found, *supplier_inputs]
     linked_suppliers = _clean_linked_entities(
-        _rich_list(suppliers_found, [*(org_inner.get("supplier_cues") or []), *(org_inner.get("linked_suppliers") or [])]),
+        _rich_list([], supplier_inputs),
         root=root,
     )
     preferred_tone = str(org_inner.get("preferred_tone") or "") or _infer_preferred_tone(customer_texts)
@@ -1035,15 +1044,30 @@ def upgrade_tracked_smart_profiles(root: str | pathlib.Path) -> dict[str, Any]:
             updated["preferred_tone"] = _strip_public_profile_leaks(tone) or "unknown"
             summary, _ = sanitize_public_text(str(updated.get("summary_ar") or ""), rules=rules)
             updated["summary_ar"] = _strip_public_profile_leaks(summary)
-            known_source = str(current.get("known_summary_ar") or "").strip() or str(features.get("known_summary_ar") or "")
+            raw_card_parts = [
+                f"التصنيف: {updated.get('role_classification') or 'general'}",
+                f"المنصات: {' / '.join(updated['platforms']) if updated['platforms'] else 'غير محدد'}",
+                f"الدفع: {' / '.join(updated.get('payment_methods') or []) if updated.get('payment_methods') else 'غير محدد'}",
+                f"النبرة: {updated['preferred_tone'] or 'unknown'}",
+            ]
+            if updated.get("governorate"):
+                raw_card_parts.append(f"المحافظة: {updated['governorate']}")
+            if updated["game_accounts"]:
+                raw_card_parts.append(f"حسابات: {', '.join(updated['game_accounts'][:2])}")
+            if updated["linked_suppliers"]:
+                raw_card_parts.append(f"موردون: {', '.join(updated['linked_suppliers'][:2])}")
+            if updated["linked_friends"]:
+                raw_card_parts.append(f"أصحاب: {', '.join(updated['linked_friends'][:2])}")
+            rebuilt_card = _build_known_card(raw_card_parts, summary_ar=updated["summary_ar"])
+            cur_known = str(current.get("known_summary_ar") or "").strip()
+            known_source = rebuilt_card if (not cur_known or cur_known.startswith("التصنيف:")) else cur_known
             known, _ = sanitize_public_text(known_source[:_KNOWN_CARD_MAX], rules=rules)
             known = _strip_public_profile_leaks(known)[:_KNOWN_CARD_MAX]
             if updated["summary_ar"] and _norm_link_token(known) == _norm_link_token(updated["summary_ar"]):
-                rebuilt, _ = sanitize_public_text(str(features.get("known_summary_ar") or "")[:_KNOWN_CARD_MAX], rules=rules)
-                rebuilt = _strip_public_profile_leaks(rebuilt)[:_KNOWN_CARD_MAX]
-                known = "" if _norm_link_token(rebuilt) == _norm_link_token(updated["summary_ar"]) else rebuilt
+                known = "" if _norm_link_token(rebuilt_card) == _norm_link_token(updated["summary_ar"]) else rebuilt_card
             updated["known_summary_ar"] = known
             if updated != current:
+                updated["updated_at"] = now_iso()
                 atomic_write_json(fp, updated)
                 if not was_v11:
                     stats["upgraded"] += 1

@@ -31,6 +31,7 @@
     "transcripts_dir": "archive/transcripts",
     "telegram_bot_db": "state/telegram_bot.db",
     "worker_status_json": "state/worker_status.json",
+    "worker_pid_file": "state/infinite_worker.pid",
     "loop_journal_md": "state/loop_journal.md",
     "pricing_live_json": "config/pricing_live.json",
     "pricing_runtime_json": "state/pricing_live.json",
@@ -385,9 +386,70 @@
     "enabled": false,
     "shadow_mode": true,
     "stages": ["discovery", "execution_terms", "pricing_confirmation", "account_intake", "execution_followup"],
+    "required_discovery_slots": ["direction", "platform", "market_open", "amount"],
+    "required_terms_slots": ["transfer_type", "payment_method"],
     "required_slots": ["direction", "platform", "market_open", "amount", "transfer_type", "payment_method"],
     "amount_range": {"min_label": "50K", "max_label": "50M"},
-    "payment_channels": ["InstaPay", "Vodafone Cash", "Etisalat Cash", "Orange Cash", "WE Pay", "Telda", "تحويل بنكي", "USDT"]
+    "payment_channels": ["InstaPay", "Vodafone Cash", "Etisalat Cash", "Orange Cash", "WE Pay", "Telda", "تحويل بنكي", "Binance USDT"],
+    "payment_aliases": {
+      "InstaPay": ["instapay", "انستاباي", "انستا باي"],
+      "Vodafone Cash": ["vodafone cash", "فودافون كاش", "فودافون"],
+      "Etisalat Cash": ["etisalat cash", "اتصالات كاش", "اتصالات"],
+      "Orange Cash": ["orange cash", "اورنج كاش", "اورنج", "أورنج"],
+      "WE Pay": ["we pay", "وي باي"],
+      "Telda": ["telda", "تيلدا"],
+      "تحويل بنكي": ["تحويل بنكي", "بنك", "حساب بنكي"],
+      "Binance USDT": ["binance usdt", "usdt", "binance / usdt", "binance", "باينانس", "كريبتو", "يو اس دي تي", "يوسدتي"]
+    },
+    "payment_calc_map": {
+      "InstaPay": "instapay",
+      "Vodafone Cash": "vodafone_cash",
+      "Etisalat Cash": "other_wallets",
+      "Orange Cash": "other_wallets",
+      "WE Pay": "other_wallets",
+      "Telda": "other_wallets",
+      "تحويل بنكي": "other_wallets",
+      "Binance USDT": "binance_usdt",
+      "USDT": "binance_usdt",
+      "Binance / USDT": "binance_usdt"
+    }
+  },
+  "order_ops": {
+    "ea_backup_codes_url": "https://myaccount.ea.com/cp-ui/security/index",
+    "active_states": ["awaiting_customer_send", "need_password", "need_codes", "codes_verified", "coins_held"],
+    "terminal_states": ["completed", "closed", "cancelled", "expired"],
+    "followup_due_states": ["awaiting_customer_send", "need_password", "need_codes"],
+    "saved_replies": {
+      "instant": "﮼تمام ✅ التحويل الفوري بيتم خلال ~ساعة واحدة بعد تأكيد السحب مباشرة — نورتني #سنيورة_شهد 👑",
+      "normal": "﮼تمام ✅ التحويل العادي بيتم خلال ~24 ساعة بمجرد دور الطلب — أول ما يتحول هبعتلك الإشعار فوراً 👑",
+      "followup_5m": "ها يا صديقنا، إيه الدنيا؟ بعتت حاجة ولا لسه؟ في انتظارك عشان نبدأ طلبك فوراً 👑",
+      "unselected": "﮼تمام ✅ قولي بس تحب التحويل يكون فوري (~ساعة) ولا عادي (~24 ساعة) وأنا أظبطهولك — #سنيورة_شهد 👑"
+    }
+  },
+  "worker": {
+    "models_order": ["gemini-3.5-transcribe", "gemini-3.6-flash"],
+    "text_batch_size": 150,
+    "media_batch_size": 1,
+    "quota_pause_hour_cairo": 11,
+    "quota_pause_minute_cairo": 0
+  },
+  "drive_media": {
+    "adapters": {
+      "audio": {
+        "media_type": "voice",
+        "msg_type": 2,
+        "extensions": [".opus", ".ogg", ".mp3", ".m4a"],
+        "output_fields": ["raw_text", "polished_text"],
+        "processor": "gemini_audio_transcribe"
+      },
+      "image": {
+        "media_type": "image",
+        "msg_type": 1,
+        "extensions": [".jpg", ".jpeg", ".png", ".webp", ".heic"],
+        "output_fields": ["caption", "ocr_text", "semantic_json"],
+        "processor": "gemini_vision_extract"
+      }
+    }
   },
   "pricing": {
     "min_buy_to_sell_ratio": 0.5,

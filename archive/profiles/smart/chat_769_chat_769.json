@@ -5,7 +5,7 @@
   "profile_key": "chat_769_chat_769",
   "linked_raw_file": "../raw/chat_769_chat_769.json",
   "created_at": "2026-12-05T02:32:14+02:00",
-  "updated_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-06T21:52:31+02:00",
   "chat_row_id": 769,
   "canonical_jid": "chat_769",
   "whatsapp_nicknames": [],
@@ -39,5 +39,5 @@
     "كله كان رياكت"
   ],
   "preferred_tone": "warm_playful",
-  "known_summary_ar": "التصنيف: general | المنصات: PlayStation / Xbox / PC | الدفع: Vodafone Cash / InstaPay / Bank Transfer | النبرة: warm_playful | موردون: وبيعرض أسعار وخيارات فوري, لي يوصلك كل"
+  "known_summary_ar": "التصنيف: merchant_wa | المنصات: PC / PlayStation / Xbox | الدفع: غير محدد | النبرة: warm_playful | موردون: ووسم Trusted_List, اربيان"
 }

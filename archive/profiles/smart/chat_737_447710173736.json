@@ -5,7 +5,7 @@
   "profile_key": "chat_737_447710173736",
   "linked_raw_file": "../raw/chat_737_447710173736.json",
   "created_at": "2026-12-05T02:30:07+02:00",
-  "updated_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-06T21:52:30+02:00",
   "chat_row_id": 737,
   "canonical_jid": "447710173736@s.whatsapp.net",
   "whatsapp_nicknames": [],
@@ -34,5 +34,5 @@
     "متاح لجميع"
   ],
   "preferred_tone": "casual_egyptian",
-  "known_summary_ar": "التصنيف: general | المنصات: PlayStation / Xbox / PC | الدفع: غير محدد | النبرة: casual_egyptian | موردون: لي يوصلك كل, متاح لجميع"
+  "known_summary_ar": "التصنيف: merchant_wa | المنصات: PC / PlayStation / Xbox | الدفع: غير محدد | النبرة: casual_egyptian | موردون: متاح لجميع المنصات, لي يوصلك كل"
 }

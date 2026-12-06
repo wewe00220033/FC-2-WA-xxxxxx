@@ -5,7 +5,7 @@
   "profile_key": "chat_761_chat_761",
   "linked_raw_file": "../raw/chat_761_chat_761.json",
   "created_at": "2026-12-05T02:32:14+02:00",
-  "updated_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-06T21:52:31+02:00",
   "chat_row_id": 761,
   "canonical_jid": "chat_761",
   "whatsapp_nicknames": [],
@@ -51,5 +51,5 @@
     "لي يوصلك كل"
   ],
   "preferred_tone": "warm_playful",
-  "known_summary_ar": "التصنيف: general | المنصات: PS5 / PlayStation / Xbox / PC | الدفع: InstaPay | النبرة: warm_playful | موردون: لي يوصلك كل"
+  "known_summary_ar": "التصنيف: group_traders | المنصات: PC / PlayStation / Xbox / PS5 | الدفع: InstaPay | النبرة: warm_playful | المحافظة: قنا | موردون: لي يوصلك كل جديد, لي يوصلك كل"
 }

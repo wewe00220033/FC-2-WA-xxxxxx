@@ -20,8 +20,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engines.bot_brain_builder import rebuild_bot_brain  # noqa: E402
+from engines.domain_registry import get_worker_spec  # noqa: E402
 from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch  # noqa: E402
-from engines.store import _CAIRO_TZ, atomic_write_json, load_settings, now_iso, resolve_cfg_path  # noqa: E402
+from engines.store import _CAIRO_TZ, atomic_write_json, atomic_write_text, load_settings, now_iso, resolve_cfg_path  # noqa: E402
+
+_DEF_WORKER_SPEC = get_worker_spec(ROOT)
+if _DEF_WORKER_SPEC.get("models_order"):
+    os.environ["MODELS_ORDER"] = ",".join(_DEF_WORKER_SPEC["models_order"])
 
 
 def seconds_until_next_cairo_time(
@@ -99,12 +104,18 @@ def run_infinite_worker(
     """
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
+    worker_spec = get_worker_spec(settings)
+    if worker_spec.get("models_order"):
+        os.environ["MODELS_ORDER"] = ",".join(worker_spec["models_order"])
     pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
     if not pipe_db.is_file():
         build_sequential_queues(root_path)
 
-    pid_path = root_path / "state" / "infinite_worker.pid"
-    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    pid_path = (
+        resolve_cfg_path(root_path, settings, "worker_pid_file")
+        if "worker_pid_file" in (settings.get("paths") or {})
+        else (root_path / "state" / "infinite_worker.pid")
+    )
     if pid_path.is_file():
         old_raw = pid_path.read_text(encoding="utf-8", errors="ignore").strip()
         if old_raw.isdigit() and int(old_raw) != os.getpid():
@@ -112,7 +123,7 @@ def run_infinite_worker(
             if _is_pid_running(int(old_raw)):
                 print(f"[WORKER] Already running under PID {old_raw}; exiting duplicate instance.", flush=True)
                 return
-    pid_path.write_text(str(os.getpid()), encoding="utf-8")
+    atomic_write_text(pid_path, str(os.getpid()))
 
     mode_label = "voices-only" if voices_only else "full-media"
     print(
@@ -135,7 +146,7 @@ def run_infinite_worker(
                     res = run_queue_batch(
                         root_path,
                         queue_name="text_queue",
-                        batch_size=150,
+                        batch_size=int(worker_spec["text_batch_size"]),
                         dry_run=False,
                         allow_api_calls=False,
                         export_transcripts=False,
@@ -151,8 +162,10 @@ def run_infinite_worker(
                 if time.time() - last_brain_refresh > 900 or last_brain_refresh == 0.0:
                     try:
                         rebuild_bot_brain(root_path)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        err_msg = f"bot_brain_refresh_failed: {type(exc).__name__}: {str(exc)[:140]}"
+                        write_worker_heartbeat(root_path, state="warning_brain_refresh", last_error=err_msg)
+                        print(f"[BRAIN] Warning: {err_msg}", flush=True)
                     last_brain_refresh = time.time()
 
                 if auto_review_interval_sec > 0 and (time.time() - last_review_ts) >= auto_review_interval_sec:
@@ -170,7 +183,7 @@ def run_infinite_worker(
                     res = run_queue_batch(
                         root_path,
                         queue_name="media_queue",
-                        batch_size=1,
+                        batch_size=int(worker_spec["media_batch_size"]),
                         dry_run=False,
                         allow_api_calls=True,
                         export_transcripts=not voices_only,

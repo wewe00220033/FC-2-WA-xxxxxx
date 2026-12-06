@@ -5,7 +5,7 @@
   "profile_key": "chat_751_chat_751",
   "linked_raw_file": "../raw/chat_751_chat_751.json",
   "created_at": "2026-12-05T02:32:13+02:00",
-  "updated_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-06T21:52:31+02:00",
   "chat_row_id": 751,
   "canonical_jid": "chat_751",
   "whatsapp_nicknames": [],
@@ -29,5 +29,5 @@
     "جهاز"
   ],
   "preferred_tone": "formal_polite",
-  "known_summary_ar": "التصنيف: general | المنصات: PlayStation / Xbox | الدفع: غير محدد | النبرة: formal_polite"
+  "known_summary_ar": "التصنيف: group_traders | المنصات: PlayStation / Xbox | الدفع: غير محدد | النبرة: formal_polite | موردون: جهاز"
 }

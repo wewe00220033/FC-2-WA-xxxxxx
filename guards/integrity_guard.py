@@ -7,6 +7,7 @@ import pathlib
 import re
 from typing import Any
 
+from engines.domain_registry import SYSTEM_RULES_ENTRY_DOCS, SYSTEM_RULES_MARKERS, get_order_flow_spec
 from engines.store import load_settings, read_json, resolve_cfg_path
 
 SECRET_RE = re.compile(
@@ -206,6 +207,64 @@ def _check_voice_business_role(root: pathlib.Path, settings: dict[str, Any], err
             errors.append(f"voice_transcriber/settings.json active role '{sdata.get('role')}' != '{required_role}'")
 
 
+def _check_system_rules_and_domain_registry(root: pathlib.Path, settings: dict[str, Any], errors: list[str]) -> None:
+    """Physically enforce System Rules v1 at top of entry docs and single-source-of-truth config parity."""
+    guards_cfg = settings.get("guards", {})
+    enforce_full_repo = (root / "cli.py").is_file() or bool(guards_cfg.get("require_system_rules_docs", False))
+    if enforce_full_repo:
+        start_tok, end_tok = SYSTEM_RULES_MARKERS
+        for rel in SYSTEM_RULES_ENTRY_DOCS:
+            p = root / rel
+            if not p.is_file():
+                errors.append(f"Missing System Rules v1 entry doc: {rel}")
+                continue
+            raw_txt = p.read_text(encoding="utf-8", errors="ignore")
+            trimmed = raw_txt.lstrip("\ufeff \t\r\n")
+            if start_tok not in raw_txt or end_tok not in raw_txt:
+                errors.append(f"System Rules v1 block missing in {rel}")
+            elif not trimmed.startswith(start_tok):
+                errors.append(f"System Rules v1 block must sit at the very top of {rel}")
+            elif raw_txt.index(start_tok) >= raw_txt.index(end_tok):
+                errors.append(f"System Rules v1 markers invalid in {rel}")
+
+        owner_p = settings.get("owner_persona") if isinstance(settings.get("owner_persona"), dict) else {}
+        for req_k in ("store_name", "handle", "forbidden_reply_phrases"):
+            if not owner_p.get(req_k):
+                errors.append(f"Missing required owner_persona.{req_k} in config/settings.json")
+
+        paths_cfg = settings.get("paths") if isinstance(settings.get("paths"), dict) else {}
+        for req_p in (
+            "qa_log_json",
+            "decisions_json",
+            "pipeline_db",
+            "telegram_bot_db",
+            "worker_status_json",
+            "dual_profiles_dir",
+            "live_profiles_dir",
+            "order_ops_db",
+        ):
+            if not str(paths_cfg.get(req_p) or "").strip():
+                errors.append(f"Missing required paths.{req_p} in config/settings.json")
+
+    if isinstance(settings.get("order_flow"), dict):
+        spec = get_order_flow_spec(settings)
+        if "USDT" in spec["payment_channels"]:
+            errors.append("config/settings.json order_flow.payment_channels uses non-canonical 'USDT'; must be 'Binance USDT'")
+        if len(spec["stages"]) < 5:
+            errors.append("config/settings.json order_flow.stages must define 5 deal stages")
+        if not spec["amount_range"].get("min_label") or not spec["amount_range"].get("max_label"):
+            errors.append("config/settings.json order_flow.amount_range missing min_label/max_label")
+        if enforce_full_repo:
+            menu_rel = str((settings.get("knowledge_mining") or {}).get("business_menu_file") or "archive/knowledge/business_menu_schema.json")
+            menu_p = root / menu_rel
+            if menu_p.is_file():
+                menu_doc = read_json(menu_p, default={})
+                if isinstance(menu_doc, dict) and menu_doc.get("payment_channels") and menu_doc.get("payment_channels") != spec["payment_channels"]:
+                    errors.append("business_menu_schema.json payment_channels drifted from settings.json order_flow")
+                if isinstance(menu_doc, dict) and menu_doc.get("amount_range") and menu_doc.get("amount_range") != spec["amount_range"]:
+                    errors.append("business_menu_schema.json amount_range drifted from settings.json order_flow")
+
+
 def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     """Run all deterministic project integrity checks and return structured status."""
     root_path = pathlib.Path(root).resolve()
@@ -220,6 +279,7 @@ def validate_project(root: str | pathlib.Path) -> dict[str, Any]:
     _check_prohibitions_and_secrets(root_path, settings, errors)
     _check_architecture_boundaries(root_path, settings, errors)
     _check_voice_business_role(root_path, settings, errors)
+    _check_system_rules_and_domain_registry(root_path, settings, errors)
 
     from guards.prompts_pack_guard import validate_prompts_pack
 

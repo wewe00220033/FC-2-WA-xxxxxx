@@ -89,8 +89,8 @@ _LOCAL_PAYMENT_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Etisalat Cash", ("اتصالات كاش", "etisalat cash")),
     ("Orange Cash", ("اورنج كاش", "orange cash")),
     ("Telda", ("تيلدا", "telda")),
-    ("Binance / USDT", ("باينانس", "binance", "usdt")),
-    ("Bank Transfer", ("تحويل بنكي", "حساب بنكي", "bank transfer")),
+    ("Binance USDT", ("باينانس", "binance", "usdt")),
+    ("تحويل بنكي", ("تحويل بنكي", "حساب بنكي", "bank transfer")),
 )
 _LOCAL_QUANTITY_RE = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*([kKmM])\b")
 _LOCAL_SUPPLIER_RE = re.compile(

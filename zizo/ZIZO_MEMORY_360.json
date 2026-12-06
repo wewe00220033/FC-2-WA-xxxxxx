@@ -155,6 +155,14 @@
         "evaluate_google_drive_gemini_vs_colab_and_local": true,
         "images_deferred_until_all_voices_done": true,
         "status": "implemented_and_verified_sprint10a_to_10e_215_pytest"
+      },
+      "turn87_system_rules_physical_governance_and_zero_hardcoding": {
+        "system_rules_v1_pinned_at_top_of_entry_docs": ["AGENTS.md", "OpenCode/INDEX.md", "NEW_CHAT_HANDOFF.md"],
+        "physical_integrity_guard_enforced": true,
+        "single_source_of_truth_module": "engines/domain_registry.py",
+        "canonical_crypto_channel": "Binance USDT",
+        "opencode_joint_review_sessions": ["ses_db3358d1bffemsOkxzYIk5Mxen", "ses_db31b1b8dffetn41Pk24H7ldor"],
+        "status": "implemented_and_verified_sprint11"
       }
     }
   }

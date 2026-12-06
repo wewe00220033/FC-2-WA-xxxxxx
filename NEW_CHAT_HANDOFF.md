@@ -1,6 +1,25 @@
+<!-- SYSTEM_RULES_V1_START -->
+## 🧱 System Rules v1 — القاعدة التأسيسية العليا (يقرأها كل وكيل ومزود أولاً قبل أي كود)
+
+> **إلزام دائم ومشترك:** هذه القواعد تعلو على أي برومبت يومي، وتُفرض **فيزيائياً بالاختبارات والحراس (`guards/integrity_guard.py` + `tests/`)** وليس بالتوثيق فقط.
+
+1. **مرونة عالية وتهيئة ديناميكية (`Config-Driven / Zero Hardcoding`):** كل القواعد التجارية (وسائل الدفع، المراحل، حدود الكميات، الأسئلة، الحالات، المسارات، وإعدادات العامل والميديا) تُقرأ من [`config/settings.json`](config/settings.json) عبر مصدر الحقيقة الواحد [`engines/domain_registry.py`](engines/domain_registry.py). ممنوع تكرار ثوابت صلبة بين الملفات.
+2. **منع التكرار تماماً (`Strict DRY`):** أي تطبيع (مثل توحيد `"USDT"` / `"Binance / USDT"` -> `"Binance USDT"`), حساب تسعير، إخفاء أسرار، أو تنظيف كيانات يمر عبر دالة واحدة مشتركة فقط.
+3. **بساطة معمارية وسهولة صيانة (`KISS + Modular Puzzle`):** وحدات صغيرة ذات مسؤولية واحدة وعقود واضحة؛ أي تغيير في قواعد السوق يتنفذ في الكونفج بدون تعديل الكود أو كسر الباقي.
+4. **قابلية التوسع للمستقبل (`Scalable & Extensible`):** ما يبدأ للصوتيات (مثل حزمة Google Drive/Colab) يُبنى بـ Adapter و`media_type` ليستوعب الصور لاحقاً بدون نسخ أو فوضى، والشاتات الضخمة تُعالج بـ Map-Reduce كامل بدون قص.
+5. **الحفاظ على الحوكمة والمعمارية فيزيائياً (`Physical Guards`):** أي قاعدة هنا أو Bug تاريخي يُقفل بحارس في [`guards/integrity_guard.py`](guards/integrity_guard.py) واختبار `Regression` يمنع عودته تلقائياً (`cli.py verify --public-repo`).
+6. **استشراف الأعطال (`Pre-Mortem Before Commit`):** قبل اعتماد أي كود اسأل: ماذا لو انقطعت الكهرباء/النت أثناء الكتابة (`Atomic Writes + WAL`)؟ تكرر التشغيل؟ انتهت كوتا Gemini (`Rotation + 11:00 AM Cairo`)؟ عاد عميل بباسورد أو أرسل سؤالاً؟ تسرب سر لملف عام؟
+7. **حيل وتسريع وتنبيهات استباقية (`Speed & Safety Tricks`):**
+   - **توفير الكوتة 100%:** التفريغ والميديا والبوت يعملون من PowerShell أو Colab فقط (`0%` كوتة IDE)، وفتح جلسات OpenCode يلتزم بإعادة استخدام `--session`.
+   - **بصمة التغيير والكاش (`Config Fingerprint + SHA-256`):** تخطي السجلات السليمة المكتملة (`status=done` فقط) وتنبيه الحراس عند أي تعارض بين الكونفج والكود أو الكتالوج فوراً.
+   - **إدارة الحالات والأسرار:** لا تخمين في أسعار أو وسائل دفع قديمة (`profile_suggestions` للاقتراح فقط)، وفشل مغلق `Fail-Closed` أمام أي انتهاك.
+
+**مرجع الحسم:** لو تعارضت السرعة مع هذه القواعد، تكسب القواعد دائماً. وأي استثناء مؤقت يُسجّل في `DECISIONS_HISTORY.md` مع سبب وانتهاء صلاحية.
+<!-- SYSTEM_RULES_V1_END -->
+
 # 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
 
-> **تاريخ التحديث:** `2026-12-06` (`Sprint 10A..10E` — توحيد الصفقة + `chat_organizer` v2 + الصوت أولاً `11AM` + حزمة `Drive/Colab`) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **تاريخ التحديث:** `2026-12-06` (`Sprint 11` — `System Rules v1` + فرض فيزيائي بالحراس + `domain_registry` + توحيد `Binance USDT` وحزمة Drive/Colab للصور) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 > **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
 
 ---
@@ -13,8 +32,8 @@
   - `backfill_organizer`: **مكتمل `5,265 / 5,265`** باستهلاك `753.118 MB` + backfill كامل لـ **`23`** تفريغاً ناقصاً ليصبح الأرشيف **`5,285`** ملف تفريغ `.md` في `archive/transcripts/` (والمتبقي الوحيد `seq=1` ما زال `media/pending` بلا `ai_organized_json`) + شارد `archive/shards/chats_part_0001.jsonl.gz` (`5.49 MB` لـ `5,286` شات) + ترقية **`100`** بروفايل متتبع إلى `schema 1.1` وفهرسة **`10,575`** هوية مع **`27,397`** حقيقة زمنية محلياً في `state/*.db`.
   - `media_queue`: مكتمل **`36 / 3,682`** شات (متبقي **`3,646`** شات، بإجمالي **`887` فويس** مفرغ + **`1,646` صورة** محللة).
   - **عزل الأسرار والبيانات الحية:** بروفايلات عملاء تيليجرام الحية `tg_*` معزولة في `state/live_profiles/` والأسعار التشغيلية في `state/pricing_live.json` وكلاهما + `pending_owner_questions.json` + `hitl_review_queue.json` + `workspaces/` محجوبون في `.gitignore`.
-  - **تقفيل Sprint 10A..10E (تعاون `Opus 5.5 Max + Fable 5.2 Max`):** توحيد مراحل الصفقة (`engines/deal_flow.py` `Stage 1..5` بوضع الظل `order_flow.shadow_mode`), توحيد النطاق `50K..50M` و`8` قنوات دفع (بإضافة `WE Pay`) وخانة `market_open`, منع `vodafone_cash`/`instant` الافتراضية قبل اختيار العميل أو `None` في الردود، منع تكرار الطلبات لنفس العميل، ترقية `engines/chat_organizer.py` لنسخة `2` بمسح حتمي كامل `100%` + Chunked Map-Reduce للشاتات الضخمة، تنظيف `linked_suppliers` وفصل `known_summary_ar` عن `summary_ar` وتحديث الـ `100` بروفايل متتبع، فصل تفريغ الصوت `--voices-only` + النوم/جدولة `11:00 AM` (`scripts/register_11am_voice_task.ps1`) + تصدير واستيراد حزمة Google Drive/Colab (`engines/drive_media_bundle.py` + `scripts/colab_transcribe_drive.py`).
-  - **جرد الأدوات والاختبارات:** **`71` أداة** (`cli.py tools-audit` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` | **`215` اختبار `pytest`** (`160` `unittest` + `Sprint 9` + `47` اختبار `Sprint 10A..10E` بلا تخطٍ) + `evals` (`29/29` + قفزات الأسعار وعزل الأدوار + بوابة الهجين و`GAN`) + `verify --public-repo` (`0` أخطاء).
+  - **تقفيل Sprint 10..11 (`Opus 5.5 Max + Fable 5.2 Max`):** تثبيت `System Rules v1` في أول الملفات وربطها فيزيائياً داخل `guards/integrity_guard.py`, بناء مصدر الحقيقة الواحد `engines/domain_registry.py` ودمج ثوابت `config/settings.json` (`Binance USDT`, المراحل, حدود الكميات, حالات `order_ops`, `worker`, `drive_media`), منع تراجع `deal_flow` إلى Stage 3 بعد تأكيد سابق/طلب مفتوح، إزالة حقن `payment_method` من البروفايل في `simulator.py` (اقتراح فقط), قيد الطلب النشط الفردي + `close_order`/`cancel_order` في `order_ops.py`, تنظيف `chat_20` وإعادة بناء `known_summary_ar` وتحديث `updated_at`, وتطوير حزمة Drive/Colab للصور والصوت بكتابة ذرية وإعادة محاولة الأخطاء.
+  - **جرد الأدوات والاختبارات:** **`71` أداة** (`cli.py tools-audit` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` | كامل اختبارات `unittest` + `pytest` (`Sprint 9`, `10`, و`test_sprint11_architecture_and_rules.py` بدون تخطٍ) + `evals` (`29/29` + قفزات الأسعار وعزل الأدوار + بوابة الهجين و`GAN`) + `verify --public-repo` (`0` أخطاء).
 
 ---
 

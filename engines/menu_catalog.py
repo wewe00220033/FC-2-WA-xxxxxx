@@ -15,34 +15,17 @@ from typing import Any
 
 _PENDING_Q_LOCK = threading.RLock()
 
+from engines.domain_registry import get_order_flow_spec
 from engines.store import atomic_write_json, load_settings, now_iso, read_json
 from guards.persona_guard import persona_config
 from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 
 PRICE_POLICY_TOKEN = "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
-DEFAULT_ONBOARDING_QUESTIONS = [
-    "1. كونسول ولا كمبيوتر؟",
-    "2. هل الماركت مفتوح؟",
-    "3. كم الكمية لديك؟",
-]
-DEFAULT_PAYMENT_CHANNELS = [
-    "InstaPay",
-    "Vodafone Cash",
-    "Etisalat Cash",
-    "Orange Cash",
-    "WE Pay",
-    "Telda",
-    "تحويل بنكي",
-    "Binance USDT",
-]
-DEFAULT_AMOUNT_RANGE = {"min_label": "50K", "max_label": "50M"}
-DEFAULT_DEAL_STAGES = {
-    1: "discovery",
-    2: "execution_terms",
-    3: "pricing_confirmation",
-    4: "account_intake",
-    5: "execution_followup",
-}
+_BASE_ORDER_SPEC = get_order_flow_spec(None)
+DEFAULT_ONBOARDING_QUESTIONS = list(_BASE_ORDER_SPEC["onboarding_questions"])
+DEFAULT_PAYMENT_CHANNELS = list(_BASE_ORDER_SPEC["payment_channels"])
+DEFAULT_AMOUNT_RANGE = dict(_BASE_ORDER_SPEC["amount_range"])
+DEFAULT_DEAL_STAGES = dict(_BASE_ORDER_SPEC["stage_map"])
 
 _TRIVIAL_GREETINGS = {
     "السلام عليكم",
@@ -210,7 +193,7 @@ DEFAULT_MENU_FAQS: list[dict[str, Any]] = [
             "🔹 InstaPay\n"
             "🔹 Vodafone Cash / Etisalat Cash / Orange Cash / WE Pay\n"
             "🔹 Telda وتحويل بنكي مباشر\n"
-            "🔹 USDT (Crypto)\n"
+            "🔹 Binance USDT (Crypto)\n"
             "اول ما تأكدلي الكمية والمنصة ابعتلك بيانات التحويل المعتمدة حالاً."
         ),
     },
@@ -303,18 +286,32 @@ def sync_business_menu_catalog(root: str | pathlib.Path) -> dict[str, Any]:
         elif isinstance(rec, dict) and rec.get("record_id") == "MKT-PLATFORMS":
             platforms_telemetry = dict(rec.get("platform_mentions") or {})
 
+    order_spec = get_order_flow_spec(settings)
+    cats = []
+    for cat in DEFAULT_MENU_CATEGORIES:
+        cat_copy = dict(cat)
+        if cat_copy.get("category_id") == "coins_fc":
+            new_items = []
+            for item in cat_copy.get("items", []):
+                item_copy = dict(item)
+                item_copy["required_slots"] = list(order_spec["required_slots"])
+                new_items.append(item_copy)
+            cat_copy["items"] = new_items
+        cats.append(cat_copy)
+
     catalog = {
         "schema_version": "1.0",
         "updated_at": now_iso(),
+        "order_flow_fingerprint": order_spec["config_fingerprint"],
         "store_name": p_cfg["store_name"],
         "owner_name": p_cfg["owner_name"],
         "handle": p_cfg["handle"],
         "pricing_policy": PRICE_POLICY_TOKEN,
-        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
-        "payment_channels": DEFAULT_PAYMENT_CHANNELS,
-        "amount_range": DEFAULT_AMOUNT_RANGE,
-        "deal_stages": DEFAULT_DEAL_STAGES,
-        "categories": _clean(DEFAULT_MENU_CATEGORIES),
+        "onboarding_questions": list(order_spec["onboarding_questions"]),
+        "payment_channels": list(order_spec["payment_channels"]),
+        "amount_range": dict(order_spec["amount_range"]),
+        "deal_stages": dict(order_spec["stage_map"]),
+        "categories": _clean(cats),
         "faq_entries": _clean(DEFAULT_MENU_FAQS),
         "telemetry_summary": {
             "platforms": platforms_telemetry,

@@ -233,3 +233,15 @@
 ### 5) Sprint 10E: مراجعة الأمان والحدود وإغلاق ثغرات `#1..#9` (`ses_db35468ebffeoJOt9QVmtD0mOx` + تدقيق مباشر)
 - إصلاح `#1` تخطي مخرجات `status != "done"` أو الفارغة عند الاستيراد، `#2` تضمين `glossary.py` في البندل، `#3` رفض `sha256` الناقص أو المخالف، `#4` تدوير مفاتيح `GEMINI_API_KEYS` وتثبيت `gemini-2.5-flash` في Colab.
 - إصلاح `#5` إعادة استخدام الطلب المفتوح `find_open_order_for_customer` ومنع التقاط الكلمات الإنجليزية/الكميات كأكواد احتياطية وإزالة التصفير المبكر لـ `record_coin_snapshot`، `#6` حذف `missing_price` الميت، `#7` تجاهل الأسئلة الاستفهامية (`؟`) في التأكيد وStage 4، `#8` التحقق من `published=True` قبل احتساب `pricing_quote`، `#9` تمرير `safe_user_text` المموّه لـ `log_pending_owner_question` و`record_customer_chat_profile`، وتغطيتها بـ `tests/test_sprint10d_review.py` (`215 passed` إجمالي بعد تحديث الـ `100` بروفايل وتنظيف `chat_20` ونجاح البوابات الست).
+
+---
+
+## 📅 سجل Sprint 11 (الجولة #87 — `System Rules v1` + توحيد المصدر + الفرض الفيزيائي عبر `Opus 5.5 Max + Fable 5.2 Max`)
+
+### 1) مراجعة معمارية عميقة شاملة (`ses_db3358d1bffemsOkxzYIk5Mxen` — `Opus 5.5 Max`)
+- فحص النظام بالكامل وإعداد [`SPRINT11_SYSTEM_RULES_AND_AUDIT.md`](SPRINT11_SYSTEM_RULES_AND_AUDIT.md): كشف تضارب `"USDT"` مقابل `"Binance USDT"`، غياب الحارس الفيزيائي لـ `System Rules`، تراجع `deal_flow` إلى Stage 3 بعد تأكيد سابق/طلب مفتوح، حقن `payment_method` التلقائي في `simulator.py`، ضوضاء `chat_20` وعدم تحديث `updated_at`، والكتابة غير الذرية في Colab.
+
+### 2) التنفيذ الموحد + المراجعة الباردة الحرجة (`ses_db31b1b8dffetn41Pk24H7ldor` — `Claude Fable 5.2 Max`)
+- وضع بلوك `System Rules v1` في السطر الأول من `AGENTS.md` و`OpenCode/INDEX.md` و`NEW_CHAT_HANDOFF.md` وتفعيل الحارس الفيزيائي `_check_system_rules_and_domain_registry` داخل `guards/integrity_guard.py`.
+- بناء `engines/domain_registry.py` كمصدر حقيقة واحد مرتبط بـ `config/settings.json` (`order_flow`, `order_ops`, `worker`, `drive_media`) وتوحيد `"Binance USDT"` عبر `deal_flow.py`, `menu_catalog.py`, `bot_brain_builder.py`, `chat_organizer.py`, `profile_dual_store.py`, و`simulator.py`.
+- بعد تنبيه `Claude Fable 5.2 Max`: جعل قيد الطلب النشط الفردي `idx_customer_one_active_order` في `engines/order_ops.py` يقرأ `terminal_states` ديناميكياً ويعالج التكرارات القديمة صريحاً بدون ابتلاع أخطاء SQLite، وإزالة بقايا `"USDT"` و`"Binance / USDT"` المتبقية مع إعادة بناء بطاقة `known_summary_ar` وتنظيف `chat_20` (`36` بروفايلاً محدثاً بـ `errors=[]`) وتغطيتها بـ `tests/test_sprint11_architecture_and_rules.py`.

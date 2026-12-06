@@ -10,7 +10,8 @@ import shutil
 import sqlite3
 from typing import Any
 
-from engines.store import load_settings, now_iso, resolve_cfg_path
+from engines.domain_registry import get_drive_media_spec
+from engines.store import atomic_write_text, load_settings, now_iso, resolve_cfg_path
 from voice_transcriber.bridge_worker import ensure_voice_glossary_applied
 
 _TERMINAL_SKIP = {"done", "untranscribable_empty"}
@@ -46,7 +47,7 @@ def _read_manifest(input_dir: pathlib.Path) -> dict[int, dict[str, Any]]:
     return out
 
 
-def export_voice_drive_bundle(
+def export_media_drive_bundle(
     root: str | pathlib.Path,
     *,
     out_dir: str | pathlib.Path | None = None,
@@ -55,6 +56,7 @@ def export_voice_drive_bundle(
     batch_size: int = 500,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    """Export queued WhatsApp voice OR image media as a secret-free Drive/Colab bundle."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     extracted_dir = resolve_cfg_path(root_path, settings, "extracted_dir")
@@ -66,9 +68,11 @@ def export_voice_drive_bundle(
     if not pipe_db.is_file():
         raise FileNotFoundError(f"pipeline.db not found: {pipe_db}")
 
-    media_kind = "voice" if kind == "voice" else str(kind).strip().lower()
-    msg_type = 2 if media_kind == "voice" else 1
-    out_root = pathlib.Path(out_dir).resolve() if out_dir is not None else (root_path / "workspaces" / "voice_drive_bundle").resolve()
+    adapter_spec = get_drive_media_spec(settings, kind=kind)
+    media_kind = str(adapter_spec["media_type"])
+    msg_type = int(adapter_spec["msg_type"])
+    default_folder = f"{media_kind}_drive_bundle"
+    out_root = pathlib.Path(out_dir).resolve() if out_dir is not None else (root_path / "workspaces" / default_folder).resolve()
 
     p_con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
     s_con = sqlite3.connect(f"file:{src_db.as_posix()}?mode=ro", uri=True)
@@ -134,6 +138,10 @@ def export_voice_drive_bundle(
             "chat_row_id": row["chat_row_id"],
             "msg_id": row["msg_id"],
             "media_type": row["media_type"],
+            "media_adapter": adapter_spec["kind"],
+            "processor": adapter_spec["processor"],
+            "expected_output_schema": list(adapter_spec["output_fields"]),
+            "retry_policy": "skip_done_only",
             "rel_path": row["rel_path"],
             "bundle_rel_path": bundle_rel,
             "sha256": _sha256(row["abs_path"]),
@@ -146,7 +154,10 @@ def export_voice_drive_bundle(
 
     if not dry_run:
         out_root.mkdir(parents=True, exist_ok=True)
-        (out_root / "manifest.jsonl").write_text("\n".join(json.dumps(m, ensure_ascii=False) for m in manifest) + ("\n" if manifest else ""), encoding="utf-8")
+        atomic_write_text(
+            out_root / "manifest.jsonl",
+            "\n".join(json.dumps(m, ensure_ascii=False) for m in manifest) + ("\n" if manifest else ""),
+        )
         vt_dir = root_path / "voice_transcriber"
         for name in ("glossary.json", "roles.json", "glossary.py"):
             src = vt_dir / name
@@ -171,7 +182,8 @@ def export_voice_drive_bundle(
     }
 
 
-def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pathlib.Path) -> dict[str, Any]:
+def import_media_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pathlib.Path) -> dict[str, Any]:
+    """Import Colab Drive outputs for either voice or image adapters idempotently with SHA-256 verification."""
     root_path = pathlib.Path(root).resolve()
     in_path = pathlib.Path(input_dir).resolve()
     settings = load_settings(root_path)
@@ -188,6 +200,8 @@ def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pat
     con.execute("PRAGMA busy_timeout=15000;")
     try:
         for jf in json_files:
+            if jf.name == "run_state.json":
+                continue
             try:
                 data = json.loads(jf.read_text(encoding="utf-8"))
                 msg_id = int(data.get("msg_id") or 0)
@@ -210,16 +224,26 @@ def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pat
                 if exp_sha and got_sha.lower() != exp_sha.lower():
                     errors.append(f"sha256 mismatch msg_id={msg_id}")
                     continue
-                raw_text = str(data.get("raw_text") or data.get("raw") or "").strip()
-                polished_text = str(data.get("polished_text") or data.get("polished") or "").strip()
-                if not raw_text and not polished_text:
-                    skipped += 1
-                    continue
-                raw_fixed, pol_fixed = ensure_voice_glossary_applied(raw_text)
-                if not polished_text:
-                    polished_text = pol_fixed
-                if not raw_text:
-                    raw_text = raw_fixed
+                man_type = str(data.get("media_type") or man.get("media_type") or "voice").strip().lower()
+                if man_type == "image":
+                    raw_text = str(data.get("raw_text") or data.get("ocr_text") or data.get("caption") or "").strip()
+                    sem = data.get("semantic_json")
+                    sem_txt = json.dumps(sem, ensure_ascii=False) if isinstance(sem, dict) else str(sem or "").strip()
+                    polished_text = str(data.get("polished_text") or sem_txt or data.get("caption") or raw_text).strip()
+                    if not raw_text and not polished_text:
+                        skipped += 1
+                        continue
+                else:
+                    raw_text = str(data.get("raw_text") or data.get("raw") or "").strip()
+                    polished_text = str(data.get("polished_text") or data.get("polished") or "").strip()
+                    if not raw_text and not polished_text:
+                        skipped += 1
+                        continue
+                    raw_fixed, pol_fixed = ensure_voice_glossary_applied(raw_text)
+                    if not polished_text:
+                        polished_text = pol_fixed
+                    if not raw_text:
+                        raw_text = raw_fixed
                 con.execute(
                     """
                     INSERT INTO media_items (
@@ -258,3 +282,21 @@ def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pat
     finally:
         con.close()
     return {"ok": not errors, "input_dir": str(in_path), "imported_count": imported, "skipped_count": skipped, "errors": errors}
+
+
+def export_voice_drive_bundle(
+    root: str | pathlib.Path,
+    *,
+    out_dir: str | pathlib.Path | None = None,
+    kind: str = "voice",
+    limit: int = 0,
+    batch_size: int = 500,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Backward-compatible wrapper preserving CLI and test callers for voice bundles."""
+    return export_media_drive_bundle(root, out_dir=out_dir, kind=kind, limit=limit, batch_size=batch_size, dry_run=dry_run)
+
+
+def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pathlib.Path) -> dict[str, Any]:
+    """Backward-compatible wrapper preserving CLI and test callers for voice bundle imports."""
+    return import_media_drive_outputs(root, input_dir=input_dir)

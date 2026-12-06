@@ -10,6 +10,7 @@ import re
 import sqlite3
 from typing import Any
 
+from engines.domain_registry import get_order_flow_spec
 from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
 from engines.menu_catalog import (
     DEFAULT_AMOUNT_RANGE,
@@ -48,7 +49,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
             "حددلي بس:\n"
             "🔹 المنصة بتاعتك إيه؟\n"
             "🔹 محتاج كام كوينز تقريباً؟\n"
-            "🔹 تحب التسليم فوري ولا عادي؟ وبتفضل الدفع إزاي (`InstaPay` / محافظ / `Telda` / `USDT`)؟"
+            f"🔹 تحب التسليم فوري ولا عادي؟ وبتفضل الدفع إزاي (`InstaPay` / محافظ / `Telda` / `Binance USDT`)؟"
         ),
     },
     {
@@ -73,7 +74,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
             "🔹 `InstaPay` (فوري)\n"
             "🔹 `Vodafone Cash` / `Etisalat Cash` / `Orange Cash` / `WE Pay`\n"
             "🔹 `Telda` وتحويل بنكي مباشر\n"
-            "🔹 `USDT` (Crypto)\n"
+            "🔹 `Binance USDT` (Crypto)\n"
             "لو جاهز بالكمية والمنصة ابعتلي ونكمل فوراً، ولو معاك صورة إيصال ابعتها هنا وهفحصها لك."
         ),
     },
@@ -97,7 +98,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "smart_reply_ar": (
             "أهلاً بكل إخواتنا التجار والموردين! 📈\n"
             "بنتعامل يومياً في كميات الجملة والـ `Snipe` وشغل الـ `Web App` على `Xbox` و`PC` و`PS`.\n"
-            "ابعتلي الاستوك المتاح عندك يومياً والمنصة وطريقة الحساب (`InstaPay` / `USDT`) عشان نربط شغل مستمر مع بعض."
+            "ابعتلي الاستوك المتاح عندك يومياً والمنصة وطريقة الحساب (`InstaPay` / `Binance USDT`) عشان نربط شغل مستمر مع بعض."
         ),
     },
     {
@@ -340,17 +341,30 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         finally:
             con_msg.close()
 
+    order_spec = get_order_flow_spec(settings)
     # Merge scenario frequencies dynamically from live FTS summaries & FAQs
     playbook_scenarios: list[dict[str, Any]] = []
     for sc in BASE_SCENARIOS:
         sc_copy = dict(sc)
-        if sc["intent"] == "sell_coins" and sample_voice_insights:
-            sc_copy["live_voice_examples_count"] = len(sample_voice_insights)
+        if sc["intent"] in {"sell_coins", "buy_coins"}:
+            sc_copy["required_slots"] = [s for s in order_spec["required_slots"] if s != "direction"]
+        if sc["intent"] == "sell_coins":
+            sc_copy["smart_reply_ar"] = (
+                "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\n"
+                "عشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n"
+                "🔹 المنصة: (`PS` / `Xbox` / `PC`)\n"
+                f"🔹 الكمية المتاحة عندك: (من `{order_spec['amount_range']['min_label']}` لحد `{order_spec['amount_range']['max_label']}`)\n"
+                "🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n"
+                f"🔹 وسيلة الاستلام: ({' / '.join(order_spec['payment_channels'])})"
+            )
+            if sample_voice_insights:
+                sc_copy["live_voice_examples_count"] = len(sample_voice_insights)
         playbook_scenarios.append(sc_copy)
 
     playbook = {
         "schema_version": "1.0",
         "updated_at": now_iso(),
+        "order_flow_fingerprint": order_spec["config_fingerprint"],
         "coverage": {
             "text_chats_compacted": text_chats_done,
             "media_chats_completed": media_chats_done,
@@ -363,10 +377,10 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "ai_discovered_faq_cues": _sanitize_nested(ai_faq_cues),
         "ai_reply_audits": _sanitize_nested(ai_reply_audits),
         "scenarios": playbook_scenarios,
-        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
-        "payment_channels": DEFAULT_PAYMENT_CHANNELS,
-        "amount_range": DEFAULT_AMOUNT_RANGE,
-        "deal_stages": DEFAULT_DEAL_STAGES,
+        "onboarding_questions": list(order_spec["onboarding_questions"]),
+        "payment_channels": list(order_spec["payment_channels"]),
+        "amount_range": dict(order_spec["amount_range"]),
+        "deal_stages": dict(order_spec["stage_map"]),
         "recent_business_cues": _sanitize_nested(sample_chat_cues),
     }
     atomic_write_json(playbook_path, playbook)
@@ -391,10 +405,10 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "core_principles": [
             f"الرد بصيغة المتحدثة الأنثوية الواثقة بلسان «{p_cfg['owner_name']}» ({p_cfg['store_name']}) وليس أي هوية أخرى أو كلام آلي",
             "الرد بذكاء وسياق من المحادثة السابقة مع استيفاء الأسئلة الأساسية (المنصة/كونسول أم كمبيوتر، حالة الماركت، الكمية، التحويل عادي أم فوري)",
-            "استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل العامية المصرية (PS4/PS5, Xbox, PC, InstaPay, Vodafone Cash, Telda, USDT, Primary, Secondary, Full Account)",
+            f"استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل العامية المصرية (PS4/PS5, Xbox, PC, {', '.join(order_spec['payment_channels'])}, Primary, Secondary, Full Account)",
             "عدم اختراع أسعار نهائية مالية غير موجودة في قاعدة التسعير؛ لو السؤال خارج الكتالوج أو تسعير حي يُحوّل لمراجعة الإدارة",
         ],
-        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
+        "onboarding_questions": list(order_spec["onboarding_questions"]),
         "forbidden_reply_phrases": p_cfg["forbidden_reply_phrases"],
         "owner_reply_stats": {
             "total_owner_messages": owner_audit.get("total_owner_messages", 0),
@@ -455,7 +469,7 @@ def _auto_discover_glossary_terms(
         (["تيلدا", "تيلده"], "Telda"),
         (["برايمري", "برايمرى"], "Primary"),
         (["سكندري", "سكندرى"], "Secondary"),
-        (["يوسدتي", "يو اس دي تي"], "USDT"),
+        (["يوسدتي", "يو اس دي تي"], "Binance USDT"),
     ]
 
     data = read_json(g_path, default={})

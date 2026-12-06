@@ -1,3 +1,22 @@
+<!-- SYSTEM_RULES_V1_START -->
+## 🧱 System Rules v1 — القاعدة التأسيسية العليا (يقرأها كل وكيل ومزود أولاً قبل أي كود)
+
+> **إلزام دائم ومشترك:** هذه القواعد تعلو على أي برومبت يومي، وتُفرض **فيزيائياً بالاختبارات والحراس (`guards/integrity_guard.py` + `tests/`)** وليس بالتوثيق فقط.
+
+1. **مرونة عالية وتهيئة ديناميكية (`Config-Driven / Zero Hardcoding`):** كل القواعد التجارية (وسائل الدفع، المراحل، حدود الكميات، الأسئلة، الحالات، المسارات، وإعدادات العامل والميديا) تُقرأ من [`config/settings.json`](../config/settings.json) عبر مصدر الحقيقة الواحد [`engines/domain_registry.py`](../engines/domain_registry.py). ممنوع تكرار ثوابت صلبة بين الملفات.
+2. **منع التكرار تماماً (`Strict DRY`):** أي تطبيع (مثل توحيد `"USDT"` / `"Binance / USDT"` -> `"Binance USDT"`), حساب تسعير، إخفاء أسرار، أو تنظيف كيانات يمر عبر دالة واحدة مشتركة فقط.
+3. **بساطة معمارية وسهولة صيانة (`KISS + Modular Puzzle`):** وحدات صغيرة ذات مسؤولية واحدة وعقود واضحة؛ أي تغيير في قواعد السوق يتنفذ في الكونفج بدون تعديل الكود أو كسر الباقي.
+4. **قابلية التوسع للمستقبل (`Scalable & Extensible`):** ما يبدأ للصوتيات (مثل حزمة Google Drive/Colab) يُبنى بـ Adapter و`media_type` ليستوعب الصور لاحقاً بدون نسخ أو فوضى، والشاتات الضخمة تُعالج بـ Map-Reduce كامل بدون قص.
+5. **الحفاظ على الحوكمة والمعمارية فيزيائياً (`Physical Guards`):** أي قاعدة هنا أو Bug تاريخي يُقفل بحارس في [`guards/integrity_guard.py`](../guards/integrity_guard.py) واختبار `Regression` يمنع عودته تلقائياً (`cli.py verify --public-repo`).
+6. **استشراف الأعطال (`Pre-Mortem Before Commit`):** قبل اعتماد أي كود اسأل: ماذا لو انقطعت الكهرباء/النت أثناء الكتابة (`Atomic Writes + WAL`)؟ تكرر التشغيل؟ انتهت كوتا Gemini (`Rotation + 11:00 AM Cairo`)؟ عاد عميل بباسورد أو أرسل سؤالاً؟ تسرب سر لملف عام؟
+7. **حيل وتسريع وتنبيهات استباقية (`Speed & Safety Tricks`):**
+   - **توفير الكوتة 100%:** التفريغ والميديا والبوت يعملون من PowerShell أو Colab فقط (`0%` كوتة IDE)، وفتح جلسات OpenCode يلتزم بإعادة استخدام `--session`.
+   - **بصمة التغيير والكاش (`Config Fingerprint + SHA-256`):** تخطي السجلات السليمة المكتملة (`status=done` فقط) وتنبيه الحراس عند أي تعارض بين الكونفج والكود أو الكتالوج فوراً.
+   - **إدارة الحالات والأسرار:** لا تخمين في أسعار أو وسائل دفع قديمة (`profile_suggestions` للاقتراح فقط)، وفشل مغلق `Fail-Closed` أمام أي انتهاك.
+
+**مرجع الحسم:** لو تعارضت السرعة مع هذه القواعد، تكسب القواعد دائماً. وأي استثناء مؤقت يُسجّل في `DECISIONS_HISTORY.md` مع سبب وانتهاء صلاحية.
+<!-- SYSTEM_RULES_V1_END -->
+
 # 🤖 مركز التعاون والرقابة: Antigravity ↔ OpenCode (`Claude Fable 5.2 Max`)
 
 > **الهدف:** تقليل استهلاك كوتة Antigravity عن طريق تفويض الفحص والتعديلات المحكومة لـ **`🔥 Claude Fable 5.2 (Infinall)`** داخل **OpenCode Desktop**، مع تسجيل كل شيء لحظياً هنا ("رايح جاي") لحماية السياق عند انقطاع النت أو توقف الجلسة.
@@ -12,7 +31,7 @@
   - ❌ **ممنوع** التحويل إلى `default` أو استخدام موديلات خارج القائمة الماكس المعتمدة.
 - **الاستمرار في نفس الجلسة (`--session <SESSION_ID>`) بدون `--archived`:**
   - بعد إغلاق مشاكل الجسر (`#1, #3, #5, #7 failover, #8, #9, #10, #12, #13` عبر `<ACTIVE_USER_GOAL_PINNED>` + `Epoch watermark` + حفظ 6 أدوات حديثة/`32K` حرف + إصلاح JSON)، المعتمد الآن هو **الاستمرار في نفس جلسة OpenCode عبر `--session <SESSION_ID>`** (أو نفس نافذة OpenCode)، وفتح جلسة جديدة فقط عند بداية سبرينت مستقل للتنظيم.
-  - **جلسات Sprint 9 / Sprint 10 المتحققة:** Sprint 10 (`10A..10E` — **`215 passed in 37.88s`** عبر `test_sprint10_profile_mapreduce.py`, `test_sprint10_deal_flow.py`, `test_sprint10_voice_drive.py`, `test_sprint10d_review.py` | جلسات الخطة والتنفيذ والمراجعة: `ses_db3db167effeho8warM1DsYKCR`, `ses_db3cae694ffeD2bgDVEseRQVKn`, `ses_db3a21dabffeZrTNZZ9cSpL3yh`, `ses_db38d368bffenwGVUB7Pl9bgWq`, `ses_db3718bb9ffer0BR2M3ccFuGsb`, `ses_db35468ebffeoJOt9QVmtD0mOx`) | وجلسة Sprint 9 المرجعية: `ses_db50aac1dffe8Ix8a23wijhAVx` (`168 pytest`).
+  - **جلسات Sprint 9 / Sprint 10 / Sprint 11 المتحققة:** Sprint 11 (`ses_db3358d1bffemsOkxzYIk5Mxen` عبر `Opus 5.5 Max` + `ses_db31b1b8dffetn41Pk24H7ldor` عبر `Claude Fable 5.2 Max`: `System Rules v1` + `domain_registry.py` + فرض الحراس فيزيائياً + `tests/test_sprint11_architecture_and_rules.py`) | Sprint 10 (`10A..10E`: `test_sprint10_*.py`, `ses_db3db167effeho8warM1DsYKCR`, `ses_db3cae694ffeD2bgDVEseRQVKn`, `ses_db3a21dabffeZrTNZZ9cSpL3yh`, `ses_db38d368bffenwGVUB7Pl9bgWq`, `ses_db3718bb9ffer0BR2M3ccFuGsb`, `ses_db35468ebffeoJOt9QVmtD0mOx`) | Sprint 9: `ses_db50aac1dffe8Ix8a23wijhAVx`.
   - جميع مشاكل الجسر (`#1, #3, #5, #7 failover, #8, #9, #10, #12, #13, #15, #16, #17, #18`) تم إغلاقها الآن بالكود والاختبارات.
   - **المسار (`cwd`):** `D:\WhatsApp_Bridge_Concept`
   - **مزود Bridge:** `http://127.0.0.1:8024/v1` (`D:\SMS\.Open-Code-InfinAll.ai` — قراءة وسجلات فقط!)
@@ -35,3 +54,4 @@
 - [`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](FABLE_5265_ORGANIZED_QUALITY_AUDIT.md) — تقرير التدقيق العميق الذي أجراه `Claude Fable 5.2 Max` لجودة الـ `5,265` محادثة المنظمة من `Doko` و`Shelby` وفجوات الجولة `#80`.
 - [`FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md`](FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md) — تقرير التدقيق الشامل الثاني عبر `Claude Fable 5.2 Max` لكامل الـ `5,286` محادثة والقوالب والملفات المعرفية وخطة إغلاق الفجوات (`Sprint 9A -> 9B-3`).
 - [`SPRINT10_CORE_AND_VOICE_PLAN.md`](SPRINT10_CORE_AND_VOICE_PLAN.md) — مخطط وجولات `Sprint 10A..10E` (`chat_organizer` v2 + `deal_flow` + `--voices-only` `11AM` + `Drive/Colab` Voice Bundle) المعتمد من `Claude Fable 5.2 Max` والمنفذ بالكامل.
+- [`SPRINT11_SYSTEM_RULES_AND_AUDIT.md`](SPRINT11_SYSTEM_RULES_AND_AUDIT.md) — تقرير المراجعة المعمارية العميقة من `Opus 5.5 Max` وتأسيس `System Rules v1` وتوحيد `domain_registry.py` والربط الفيزيائي مع الحراس (`Sprint 11`).

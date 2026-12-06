@@ -3,7 +3,7 @@
 > أي وكيل أو جلسة جديدة تبدأ بالقراءة من `NEW_CHAT_HANDOFF.md` ثم `AGENTS.md` و`RESUME.md` و`DECISIONS_HISTORY.md`.
 
 ## 📊 نبض المشروع الآن
-- **جولات رايح جاي الحرفية الكاملة:** `86` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
+- **جولات رايح جاي الحرفية الكاملة:** `87` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
 - **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `26` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
 - **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `71` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
@@ -14,7 +14,7 @@
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-06T21:10:14+02:00`
+- **آخر مزامنة:** `2026-12-06T21:54:42+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 
@@ -27,7 +27,7 @@
 
 ## ⚙️ المحركات والحراس والاختبارات
 - **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)
-- **المحركات (`engines/` — `35` ملف):** `archive_packer.py`, `backfill_organizer.py`, `bitemporal_memory.py`, `bot_brain_builder.py`, `chat_organizer.py`, `context_intent_brain.py`, `deal_flow.py`, `decision_arbiter.py`, `decision_ledger.py`, `dossier_sync.py`, `drive_media_bundle.py`, `entity_manager.py`, `entity_memory.py`, `gan_trainer.py`, `infinite_worker.py`, `knowledge_miner.py`, `loop_reviewer.py`, `memory_compactor.py`, `menu_catalog.py`, `net_meter.py`, `order_ops.py`, `pipeline_orchestrator.py`, `pricing_calculator.py`, `profile_dual_store.py`, `prompts_pack.py`, `puzzle_contracts.py`, `puzzle_kernel.py`, `puzzle_pipeline.py`, `qa_logger.py`, `store.py`, `tools_audit.py`, `tools_catalog.py`, `vision_router.py`, `w4b_decrypt.py`, `whapa_readonly.py`
+- **المحركات (`engines/` — `36` ملف):** `archive_packer.py`, `backfill_organizer.py`, `bitemporal_memory.py`, `bot_brain_builder.py`, `chat_organizer.py`, `context_intent_brain.py`, `deal_flow.py`, `decision_arbiter.py`, `decision_ledger.py`, `domain_registry.py`, `dossier_sync.py`, `drive_media_bundle.py`, `entity_manager.py`, `entity_memory.py`, `gan_trainer.py`, `infinite_worker.py`, `knowledge_miner.py`, `loop_reviewer.py`, `memory_compactor.py`, `menu_catalog.py`, `net_meter.py`, `order_ops.py`, `pipeline_orchestrator.py`, `pricing_calculator.py`, `profile_dual_store.py`, `prompts_pack.py`, `puzzle_contracts.py`, `puzzle_kernel.py`, `puzzle_pipeline.py`, `qa_logger.py`, `store.py`, `tools_audit.py`, `tools_catalog.py`, `vision_router.py`, `w4b_decrypt.py`, `whapa_readonly.py`
 - **الحراس (`guards/` — `9` ملف):** `checkpoint_arbiter_guard.py`, `completeness_gate.py`, `integrity_guard.py`, `persona_guard.py`, `pricing_jump_guard.py`, `prompts_pack_guard.py`, `public_repo_sanitizer.py`, `tools_audit_guard.py`, `untrusted_fence.py`
 - **ملفات التخطيط والمتابعة:** [OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) | [DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md) | [zizo/DEC027_AUDIT_PROMPT.md](zizo/DEC027_AUDIT_PROMPT.md)
 - **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`

@@ -5,7 +5,7 @@
   "profile_key": "chat_26_120363160952820690",
   "linked_raw_file": "../raw/chat_26_120363160952820690.json",
   "created_at": "2026-12-05T02:32:13+02:00",
-  "updated_at": "2026-12-05T02:32:13+02:00",
+  "updated_at": "2026-12-06T21:46:19+02:00",
   "chat_row_id": 26,
   "canonical_jid": "120363160952820690@g.us",
   "whatsapp_nicknames": [
@@ -37,7 +37,6 @@
   "linked_friends": [],
   "linked_suppliers": [
     "وأسماء أعضاء",
-    "بيعلن عن شراء كميات",
     "وأسماء"
   ],
   "preferred_tone": "warm_playful",

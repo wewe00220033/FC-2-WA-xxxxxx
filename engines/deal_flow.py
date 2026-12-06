@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from engines.domain_registry import get_order_flow_spec, get_payment_calc_method, normalize_payment_channel
 from engines.order_ops import (
     advance_account_intake,
     check_due_followups,
@@ -14,22 +15,16 @@ from engines.order_ops import (
     register_order_intent,
 )
 from engines.pricing_calculator import calculate_payout, load_pricing_config
-from engines.store import load_settings
 
-ORDER_FLOW_STAGES: dict[int, str] = {
-    1: "discovery",
-    2: "execution_terms",
-    3: "pricing_confirmation",
-    4: "account_intake",
-    5: "execution_followup",
-}
-REQUIRED_DISCOVERY_SLOTS = ("direction", "platform", "market_open", "amount")
-REQUIRED_TERMS_SLOTS = ("transfer_type", "payment_method")
+_BASE_SPEC = get_order_flow_spec(None)
+ORDER_FLOW_STAGES: dict[int, str] = dict(_BASE_SPEC["stage_map"])
+REQUIRED_DISCOVERY_SLOTS = tuple(_BASE_SPEC["required_discovery_slots"])
+REQUIRED_TERMS_SLOTS = tuple(_BASE_SPEC["required_terms_slots"])
 EXPLICIT_CONFIRM_RE = re.compile(r"(?:^|\s)(?:تمام|ننفذ|يلا\s*ننفذ|ابد[اأ]|توكل|ماشي)(?:\s|$)", re.I)
 _QUESTION_RE = re.compile(r"[?؟]|(?:^|[\s،,])(?:هل|فين|امتى|إمتى|ازاي|إزاي|ليه|أبعت(?:\s+ال(?:ايميل|إيميل|باسورد|اكواد|أكواد))?)(?:\s|$)", re.I)
 _EMAIL_RE = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
 _PASSWORD_VALUE_RE = re.compile(r"(?:باس(?:ورد|وورد)|password|pass\b)\s*[:=\-]?\s*\S+", re.I)
-_BACKUP_CODE_RE = re.compile(r"(?<![\w.@])(?!(?:\d+[kmKM])\b)(?=[A-Za-z0-9]*\d)(?:[A-Za-z0-9]{4,10}|\d{4}-\d{4})(?![\w.@])")
+_BACKUP_CODE_RE = re.compile(r"(?<![\w.@-])(?!(?:\d+[kmKM])\b)(?=[A-Za-z0-9]*\d)(?:\d{4}-\d{4}|[A-Za-z0-9]{4,10})(?![\w.@-])")
 
 
 def _is_question(text: str) -> bool:
@@ -48,15 +43,8 @@ def _account_payload_seen(text: str) -> bool:
     return bool(_EMAIL_RE.search(text or "")) or bool(_PASSWORD_VALUE_RE.search(text or "")) or len(_extract_backup_codes(text)) >= 6
 
 
-def _order_flow_config(root: str) -> dict[str, Any]:
-    try:
-        cfg = load_settings(root).get("order_flow") or {}
-    except Exception:
-        cfg = {}
-    return {
-        "enabled": bool(cfg.get("enabled", False)),
-        "shadow_mode": bool(cfg.get("shadow_mode", True)),
-    }
+def _order_flow_config(root: str | None) -> dict[str, Any]:
+    return get_order_flow_spec(root)
 
 
 def _direction_from_intent(intent: str, slots: dict[str, Any]) -> str:
@@ -69,23 +57,34 @@ def _direction_from_intent(intent: str, slots: dict[str, Any]) -> str:
     return ""
 
 
-def deal_stage_for_slots(*, intent: str, slots: dict[str, Any], confirmed: bool = False, account_payload_seen: bool = False) -> dict[str, Any]:
+def deal_stage_for_slots(
+    *,
+    intent: str,
+    slots: dict[str, Any],
+    confirmed: bool = False,
+    account_payload_seen: bool = False,
+    root: str | None = None,
+) -> dict[str, Any]:
     """Return the current deterministic stage and missing slots without mutating storage."""
+    spec = get_order_flow_spec(root)
+    stage_map = spec["stage_map"]
     enriched = dict(slots or {})
+    if enriched.get("payment_method"):
+        enriched["payment_method"] = normalize_payment_channel(root, str(enriched["payment_method"]))
     direction = _direction_from_intent(intent, enriched)
     if direction:
         enriched["direction"] = direction
-    missing_discovery = [k for k in REQUIRED_DISCOVERY_SLOTS if not enriched.get(k)]
+    missing_discovery = [k for k in spec["required_discovery_slots"] if not enriched.get(k)]
     if missing_discovery:
-        return {"stage": 1, "stage_name": ORDER_FLOW_STAGES[1], "slots": enriched, "missing_slots": missing_discovery}
-    missing_terms = [k for k in REQUIRED_TERMS_SLOTS if not enriched.get(k)]
+        return {"stage": 1, "stage_name": stage_map.get(1, "discovery"), "slots": enriched, "missing_slots": missing_discovery}
+    missing_terms = [k for k in spec["required_terms_slots"] if not enriched.get(k)]
     if missing_terms:
-        return {"stage": 2, "stage_name": ORDER_FLOW_STAGES[2], "slots": enriched, "missing_slots": missing_terms}
+        return {"stage": 2, "stage_name": stage_map.get(2, "execution_terms"), "slots": enriched, "missing_slots": missing_terms}
     if not confirmed:
-        return {"stage": 3, "stage_name": ORDER_FLOW_STAGES[3], "slots": enriched, "missing_slots": ["confirmation"]}
+        return {"stage": 3, "stage_name": stage_map.get(3, "pricing_confirmation"), "slots": enriched, "missing_slots": ["confirmation"]}
     if account_payload_seen:
-        return {"stage": 4, "stage_name": ORDER_FLOW_STAGES[4], "slots": enriched, "missing_slots": []}
-    return {"stage": 5, "stage_name": ORDER_FLOW_STAGES[5], "slots": enriched, "missing_slots": []}
+        return {"stage": 4, "stage_name": stage_map.get(4, "account_intake"), "slots": enriched, "missing_slots": []}
+    return {"stage": 5, "stage_name": stage_map.get(5, "execution_followup"), "slots": enriched, "missing_slots": []}
 
 
 def summarize_profile_suggestions(profile: dict[str, Any], slots: dict[str, Any]) -> list[str]:
@@ -107,12 +106,27 @@ def advance_deal_flow(
     slots: dict[str, Any],
     profile: dict[str, Any] | None = None,
     now_ts: float | None = None,
+    prior_confirmed: bool = False,
 ) -> dict[str, Any]:
     """Drive Stage 1 -> Stage 5 in shadow mode by default; only writes order_ops when explicitly enabled and not shadow."""
     cfg = _order_flow_config(root)
+    is_q = _is_question(user_text or "")
     account_payload_seen = _account_payload_seen(user_text or "")
-    confirmed = bool(EXPLICIT_CONFIRM_RE.search(user_text or "")) and not _is_question(user_text or "")
-    stage = deal_stage_for_slots(intent=intent, slots=slots, confirmed=confirmed, account_payload_seen=account_payload_seen)
+    open_order = None
+    try:
+        open_order = get_active_customer_order(root, customer_id=user_id)
+    except Exception:
+        open_order = None
+    already_confirmed = (not is_q) and (
+        bool(EXPLICIT_CONFIRM_RE.search(user_text or "")) or bool(prior_confirmed) or bool(open_order)
+    )
+    stage = deal_stage_for_slots(
+        intent=intent,
+        slots=slots,
+        confirmed=already_confirmed,
+        account_payload_seen=account_payload_seen,
+        root=root,
+    )
     suggestions = summarize_profile_suggestions(profile or {}, slots)
     writes_enabled = cfg["enabled"] and not cfg["shadow_mode"]
     actions: list[dict[str, Any]] = []
@@ -124,12 +138,9 @@ def advance_deal_flow(
         pricing_published = False
 
     if pricing_published and stage["stage"] >= 3 and stage["slots"].get("amount"):
-        calc_method = stage["slots"].get("payment_method_calc")
-        if not calc_method:
-            method_label = str(stage["slots"].get("payment_method") or "")
-            from telegram_bot.simulator import _PAYMENT_TO_CALC_METHOD
-
-            calc_method = _PAYMENT_TO_CALC_METHOD.get(method_label)
+        calc_method = stage["slots"].get("payment_method_calc") or get_payment_calc_method(
+            root, str(stage["slots"].get("payment_method") or "")
+        )
         direction = stage["slots"].get("direction") or _direction_from_intent(intent, stage["slots"])
         pricing_quote = calculate_payout(
             root,
@@ -142,7 +153,6 @@ def advance_deal_flow(
     if writes_enabled and stage["stage"] >= 4:
         txt = str(stage["slots"].get("transfer_type") or "").lower()
         speed = "instant" if "فوري" in txt or "instant" in txt or "1h" in txt else "normal"
-        open_order = get_active_customer_order(root, customer_id=user_id)
         if open_order:
             reg = {
                 "ok": True,
@@ -151,7 +161,7 @@ def advance_deal_flow(
                 "transfer_speed": open_order.get("transfer_speed"),
                 "reused": True,
             }
-            actions.append({"type": "reuse_open_order", "result": reg})
+            actions.append({"type": "reuse_existing_order", "result": reg})
         else:
             reg = register_order_intent(root, customer_id=user_id, transfer_speed=speed, now_ts=now_ts)
             actions.append({"type": "register_order_intent", "result": reg})

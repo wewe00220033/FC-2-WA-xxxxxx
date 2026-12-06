@@ -10,6 +10,7 @@ import sqlite3
 import threading
 from typing import Any
 
+from engines.domain_registry import get_order_flow_spec, get_payment_calc_method, normalize_payment_channel
 from engines.entity_memory import list_active_skills_index
 from engines.menu_catalog import DEFAULT_PAYMENT_CHANNELS, log_pending_owner_question, lookup_menu_answer
 from engines.pipeline_orchestrator import search_memory_fts
@@ -104,19 +105,8 @@ _SUPPORTED_PM_CANDIDATES: tuple[tuple[str, str], ...] = (
     ("وي باي", "WE Pay"),
 )
 
-_ORDER_PAYMENT_METHODS: tuple[str, ...] = tuple(DEFAULT_PAYMENT_CHANNELS)
-_PAYMENT_TO_CALC_METHOD: dict[str, str] = {
-    "Vodafone Cash": "vodafone_cash",
-    "Etisalat Cash": "other_wallets",
-    "Orange Cash": "other_wallets",
-    "WE Pay": "other_wallets",
-    "Telda": "other_wallets",
-    "تحويل بنكي": "other_wallets",
-    "InstaPay": "instapay",
-    "USDT": "binance_usdt",
-    "Binance USDT": "binance_usdt",
-    "Binance / USDT": "binance_usdt",
-}
+_ORDER_PAYMENT_METHODS: tuple[str, ...] = tuple(get_order_flow_spec(None)["payment_channels"])
+_PAYMENT_TO_CALC_METHOD: dict[str, str] = dict(get_order_flow_spec(None)["payment_calc_map"])
 
 _UNSUPPORTED_PM_PATTERNS: tuple[tuple[str, str], ...] = (
     ("paypal", "PayPal"),
@@ -939,6 +929,11 @@ def generate_smart_reply(
             if sk not in slots:
                 slots[sk] = sv
 
+    order_spec = get_order_flow_spec(root_path)
+    active_channels = order_spec["payment_channels"]
+    if slots.get("payment_method"):
+        slots["payment_method"] = normalize_payment_channel(root_path, str(slots["payment_method"]))
+
     uid_norm = f"tg_{int(user_id)}"
     cust_profile = get_smart_profile(root_path, uid_norm)
     effective_tone = str(cust_profile.get("preferred_tone") or "").strip()
@@ -955,8 +950,7 @@ def generate_smart_reply(
             pass
     if not slots.get("platform") and (cust_profile.get("platforms") or []):
         slots["platform"] = str(cust_profile["platforms"][0])
-    if not slots.get("payment_method") and not slots.get("unsupported_payment_method") and (cust_profile.get("payment_methods") or []):
-        slots["payment_method"] = str(cust_profile["payment_methods"][0])
+    # Never auto-fill financial payment_method from old profile history; expose it as suggestion only.
 
     # Match best playbook scenario without list-order sell_coins bias (fallback to BASE_SCENARIOS when playbook absent)
     curr_slots = extract_order_slots(user_text, root=root_path, prefer_latest=True)
@@ -1008,8 +1002,9 @@ def generate_smart_reply(
     menu_hit = lookup_menu_answer(root_path, user_text, intent=resolved_intent)
 
     try:
-        from engines.deal_flow import advance_deal_flow
+        from engines.deal_flow import EXPLICIT_CONFIRM_RE, _is_question, advance_deal_flow
 
+        prior_conf = any(EXPLICIT_CONFIRM_RE.search(prev_u or "") and not _is_question(prev_u or "") for prev_u in user_msgs[:-1])
         order_flow_state = advance_deal_flow(
             root_path,
             user_id=user_id,
@@ -1017,6 +1012,7 @@ def generate_smart_reply(
             intent=resolved_intent,
             slots=slots,
             profile=cust_profile,
+            prior_confirmed=prior_conf,
         )
     except Exception as exc:
         order_flow_state = {"ok": False, "error": str(exc), "stage": 0, "stage_name": "unavailable", "profile_suggestions": [], "actions": []}
@@ -1040,11 +1036,11 @@ def generate_smart_reply(
         unsup_name = slots["unsupported_payment_method"]
         pricing_hint = (
             f"العميل ذكر وسيلة غير معتمدة ({unsup_name}) — أخبره بأسلوب لطيف أنها غير متاحة لدينا "
-            f"واعرض الوسائل المعتمدة ({' / '.join(DEFAULT_PAYMENT_CHANNELS)}) بدون افتراض وسيلة من عندك."
+            f"واعرض الوسائل المعتمدة ({' / '.join(active_channels)}) بدون افتراض وسيلة من عندك."
         )
     elif resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
         if p_live.get("published"):
-            t_key = _PAYMENT_TO_CALC_METHOD.get(slots.get("payment_method", ""))
+            t_key = get_payment_calc_method(root_path, slots.get("payment_method", ""))
             if resolved_intent == "price_inquiry" and (slots.get("amount") or slots.get("platform")):
                 amt_q = slots.get("amount") or "1M"
                 q_buy = calculate_payout(
@@ -1136,7 +1132,7 @@ def generate_smart_reply(
                     "platform": "المنصة (PS4/PS5 أو Xbox أو PC)",
                     "amount": "الكمية المطلوبة",
                     "transfer_type": "نوع التحويل (فوري ~ساعة أو عادي ~24 ساعة)",
-                    "payment_method": "وسيلة الدفع/الاستلام (InstaPay / Vodafone Cash / Telda / USDT)",
+                    "payment_method": f"وسيلة الدفع/الاستلام ({' / '.join(active_channels[:4])})",
                     "account_tier": "نوع الحساب (Primary / Secondary / Full Account)",
                 }
                 missing_readable = [slot_names_ar.get(m, m) for m in missing_slots]
@@ -1264,13 +1260,15 @@ def generate_smart_reply(
             reply_text = ""
 
     if not reply_text:
+        onboard_str = " ".join(order_spec["onboarding_questions"])
+        amt_bounds = f"{order_spec['amount_range']['min_label']}..{order_spec['amount_range']['max_label']}"
         safe_default_reply = (
             f"نورتني مكانك {p_cfg['handle']} 👑\n"
             "ممكن توضحلي طلبك أكتر أو لو حابب خدمة معينة من دول:\n"
             "🔹 بيع أو شراء كوينز `EA FC` (`PS4/PS5`, `Xbox`, `PC`)\n"
             "🔹 حسابات وتضمين (`Full / Primary / Secondary / PS Plus`)\n"
             "🔹 ماتشات `FUT Champions` / كروت ستور / شغل `Snipe` والجملة\n"
-            "وللبدء بسرعة ابعتلي: 1. كونسول ولا كمبيوتر؟ 2. هل الماركت مفتوح؟ 3. كم الكمية لديك؟"
+            f"وللبدء بسرعة ابعتلي: {onboard_str}"
         )
         if matched_sc:
             same_intent_faq = menu_hit if (menu_hit and menu_hit.get("intent") == resolved_intent) else None
@@ -1279,15 +1277,17 @@ def generate_smart_reply(
                 slot_summary = " | ".join(f"{k}: `{v}`" for k, v in slots.items())
                 missing_map = {
                     "platform": "المنصة (`PS` / `Xbox` / `PC`)",
-                    "amount": "الكمية (`50K..50M`)",
+                    "amount": f"الكمية (`{amt_bounds}`)",
                     "transfer_type": "عادي `24h` ولا فوري `1h`",
                     "market_open": "هل الماركت مفتوح؟",
-                    "payment_method": "وسيلة الدفع (`InstaPay` / محافظ / `Telda` / `USDT`) نختارها صراحةً",
+                    "payment_method": f"وسيلة الدفع ({' / '.join(f'`{m}`' for m in active_channels[:4])} ...)",
                     "account_tier": "`Primary` / `Secondary` / `Full`",
                 }
                 if missing_slots:
                     need_txt = "، ".join(missing_map.get(s, s) for s in missing_slots)
-                    reply_text = f"﮼تمام ✅ استلمت منك ({slot_summary})\nكمّلي بس: {need_txt} وهظبطلك الدنيا حالاً — #سنيورة_شهد 👑"
+                    sugg_list = [s for s in (order_flow_state.get("profile_suggestions") or []) if s]
+                    sugg_hint = f"\n💡 {' | '.join(sugg_list)}" if sugg_list and "payment_method" in missing_slots else ""
+                    reply_text = f"﮼تمام ✅ استلمت منك ({slot_summary})\nكمّلي بس: {need_txt} وهظبطلك الدنيا حالاً — #سنيورة_شهد 👑{sugg_hint}"
                 else:
                     reply_text = f"﮼تمام ✅ كل بيانات طلبك جاهزة ({slot_summary})\nهتأكدلك من التسعير والتنفيذ المعتمد حالاً ونبدأ فوراً — نورتني مكانك #سنيورة_شهد 👑"
             else:
@@ -1303,14 +1303,14 @@ def generate_smart_reply(
             reply_text = (
                 f"نورتني مكانك #سنيورة_شهد 👑\n"
                 f"وسيلة التحويل `{unsup_name}` غير متاحة لدينا حالياً{amt_part}.\n"
-                f"المتاح والمعتمد معانا: {'، '.join(f'`{m}`' for m in DEFAULT_PAYMENT_CHANNELS)} — قُلي تحب نكمّل بأي وسيلة منهم؟"
+                f"المتاح والمعتمد معانا: {'، '.join(f'`{m}`' for m in active_channels)} — قُلي تحب نكمّل بأي وسيلة منهم؟"
             )
         elif pricing_quote and pricing_quote.get("ok"):
             if pricing_quote.get("transfer_method") is None and pricing_quote.get("direction") != "both":
                 reply_text = (
                     f"﮼تمام ✅ الحسبة المبدئية لـ `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
                     f"الإجمالي `{pricing_quote['gross_amount']}`.\n"
-                    f"اختار وسيلة التحويل من: {'، '.join(f'`{m}`' for m in DEFAULT_PAYMENT_CHANNELS)}.\n"
+                    f"اختار وسيلة التحويل من: {'، '.join(f'`{m}`' for m in active_channels)}.\n"
                     "وحدد نوع التحويل: عادي `24h` / فوري `1h` عشان أحسبلك الصافي المعتمد — #سنيورة_شهد 👑"
                 )
             elif pricing_quote.get("direction") == "both":

@@ -3,6 +3,7 @@
 
 import datetime
 import hashlib
+import importlib.util
 import json
 import pathlib
 import sqlite3
@@ -303,3 +304,164 @@ def test_register_11am_task_script_is_manual_and_uses_voices_only_flags():
     worker = (ROOT / "scripts" / "start_worker.ps1").read_text(encoding="utf-8")
     for flag in ("$VoicesOnly", "$SleepUntil11Am", "$ExitOnQuota"):
         assert flag in worker
+
+
+# ---------- Sprint 10E #1: import skips status != done or empty text ----------
+
+def test_sprint10e_import_skips_failed_status_output(tmp_path):
+    out_dir = _export_for_import(tmp_path)
+    sha = hashlib.sha256(b"OPUSDATA-2").hexdigest()
+    (out_dir / "outputs" / "seq_00001__chat_101__msg_2.json").write_text(
+        json.dumps({"msg_id": 2, "status": "failed", "error": "quota", "sha256": sha}, ensure_ascii=False), encoding="utf-8"
+    )
+    res = import_voice_drive_outputs(tmp_path, input_dir=out_dir)
+    assert res["ok"] is True
+    assert res["imported_count"] == 0 and res["skipped_count"] == 1 and res["errors"] == []
+    rows = _media_rows(tmp_path)
+    assert 2 not in rows or rows[2][3] != "drive_colab"
+
+
+def test_sprint10e_import_skips_done_with_blank_text(tmp_path):
+    out_dir = _export_for_import(tmp_path)
+    sha = hashlib.sha256(b"OPUSDATA-2").hexdigest()
+    (out_dir / "outputs" / "seq_00001__chat_101__msg_2.json").write_text(
+        json.dumps({"msg_id": 2, "status": "done", "raw_text": "   ", "polished_text": "", "sha256": sha}, ensure_ascii=False), encoding="utf-8"
+    )
+    res = import_voice_drive_outputs(tmp_path, input_dir=out_dir)
+    assert res["ok"] is True
+    assert res["imported_count"] == 0 and res["skipped_count"] == 1 and res["errors"] == []
+    rows = _media_rows(tmp_path)
+    assert 2 not in rows or rows[2][3] != "drive_colab"
+
+
+# ---------- Sprint 10E #2: glossary.py travels with the bundle ----------
+
+def test_sprint10e_bundle_includes_glossary_py_from_real_repo(tmp_path):
+    _prepare_workspace(tmp_path)
+    db_path = tmp_path / "extracted" / "w4b" / "decrypted" / "msgstore.db"
+    run_queue_batch(tmp_path, queue_name="media_queue", batch_size=5, dry_run=True, db_path=db_path)
+    import shutil
+
+    (tmp_path / "voice_transcriber").mkdir(parents=True, exist_ok=True)
+    for name in ("glossary.json", "roles.json", "glossary.py"):
+        shutil.copy2(ROOT / "voice_transcriber" / name, tmp_path / "voice_transcriber" / name)
+    (tmp_path / "scripts").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "scripts" / "colab_transcribe_drive.py", tmp_path / "scripts" / "colab_transcribe_drive.py")
+    out_dir = tmp_path / "workspaces" / "bundle_glossary"
+    res = export_voice_drive_bundle(tmp_path, out_dir=out_dir, dry_run=False)
+    assert res["exported_count"] == 1
+    assert (out_dir / "glossary.py").is_file()
+    assert (out_dir / "glossary.py").read_bytes() == (ROOT / "voice_transcriber" / "glossary.py").read_bytes()
+    colab_src = (out_dir / "colab_transcribe_drive.py").read_text(encoding="utf-8")
+    assert 'bundle_dir / "glossary.py"' in colab_src
+    assert "from glossary import Glossary" in colab_src
+
+
+# ---------- Sprint 10E #3: sha256 missing or mismatched is rejected ----------
+
+def test_sprint10e_import_rejects_missing_sha256_when_manifest_has_one(tmp_path):
+    out_dir = _export_for_import(tmp_path)
+    (out_dir / "outputs" / "seq_00001__chat_101__msg_2.json").write_text(
+        json.dumps({"msg_id": 2, "status": "done", "raw_text": "x", "polished_text": "y"}, ensure_ascii=False), encoding="utf-8"
+    )
+    res = import_voice_drive_outputs(tmp_path, input_dir=out_dir)
+    assert res["ok"] is False and res["imported_count"] == 0
+    assert any("sha256 missing" in e for e in res["errors"])
+    rows = _media_rows(tmp_path)
+    assert 2 not in rows or rows[2][3] != "drive_colab"
+
+
+def test_sprint10e_import_rejects_sha256_mismatch_case_insensitive_compare(tmp_path):
+    out_dir = _export_for_import(tmp_path)
+    sha = hashlib.sha256(b"OPUSDATA-2").hexdigest()
+    (out_dir / "outputs" / "seq_00001__chat_101__msg_2.json").write_text(
+        json.dumps({"msg_id": 2, "status": "done", "raw_text": "x", "polished_text": "y", "sha256": sha.upper()}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    res = import_voice_drive_outputs(tmp_path, input_dir=out_dir)
+    assert res["ok"] is True and res["imported_count"] == 1
+    (out_dir / "outputs" / "seq_00001__chat_101__msg_2.json").write_text(
+        json.dumps({"msg_id": 2, "status": "done", "raw_text": "x2", "polished_text": "y2", "sha256": "0" * 64}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    res2 = import_voice_drive_outputs(tmp_path, input_dir=out_dir)
+    assert res2["ok"] is False and res2["imported_count"] == 0
+    assert any("sha256 mismatch" in e for e in res2["errors"])
+    rows = _media_rows(tmp_path)
+    assert rows[2][4] == "x" and rows[2][5] == "y"
+
+
+# ---------- Sprint 10E #4: Colab rotates to the next key on 429 / quota ----------
+
+def _load_colab_module():
+    spec = importlib.util.spec_from_file_location("colab_transcribe_drive_10e", ROOT / "scripts" / "colab_transcribe_drive.py")
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _make_colab_bundle(tmp_path: pathlib.Path) -> pathlib.Path:
+    bundle = tmp_path / "colab_bundle"
+    (bundle / "batch_001").mkdir(parents=True)
+    (bundle / "batch_001" / "seq_00001__chat_101__msg_2.opus").write_bytes(b"OPUSDATA-2")
+    item = {"msg_id": 2, "bundle_rel_path": "batch_001/seq_00001__chat_101__msg_2.opus", "sha256": hashlib.sha256(b"OPUSDATA-2").hexdigest()}
+    (bundle / "manifest.jsonl").write_text(json.dumps(item) + "\n", encoding="utf-8")
+    return bundle
+
+
+def test_sprint10e_colab_rotates_key_on_429_and_succeeds(tmp_path, monkeypatch):
+    mod = _load_colab_module()
+    bundle = _make_colab_bundle(tmp_path)
+    monkeypatch.setenv("GEMINI_API_KEYS", "K1,K2,K3")
+    used: list[str] = []
+
+    def fake(audio_path, api_key):
+        used.append(api_key)
+        if api_key in ("K1", "K2"):
+            return {"status": "failed", "error": "ResourceExhausted: 429 quota exceeded"}
+        return {"status": "done", "raw_text": "نص", "model": "fake"}
+
+    monkeypatch.setattr(mod, "_transcribe_with_gemini", fake)
+    res = mod.run(bundle, sleep_sec=0)
+    assert used == ["K1", "K2", "K3"]
+    assert res["ok"] is True and res["processed"] == 1 and res["quota_stopped"] is False
+    out = json.loads((bundle / "outputs" / "seq_00001__chat_101__msg_2.json").read_text(encoding="utf-8"))
+    assert out["status"] == "done" and out["raw_text"] == "نص"
+    assert out["sha256"] == hashlib.sha256(b"OPUSDATA-2").hexdigest()
+
+
+def test_sprint10e_colab_quota_stop_only_after_all_keys_exhausted(tmp_path, monkeypatch):
+    mod = _load_colab_module()
+    bundle = _make_colab_bundle(tmp_path)
+    monkeypatch.setenv("GEMINI_API_KEYS", "K1;K2")
+    used: list[str] = []
+
+    def fake(audio_path, api_key):
+        used.append(api_key)
+        return {"status": "failed", "error": "429 RESOURCE_EXHAUSTED"}
+
+    monkeypatch.setattr(mod, "_transcribe_with_gemini", fake)
+    res = mod.run(bundle, sleep_sec=0)
+    assert used == ["K1", "K2"]
+    assert res["ok"] is False and res["quota_stopped"] is True and res["processed"] == 0
+    assert not (bundle / "outputs" / "seq_00001__chat_101__msg_2.json").exists()
+
+
+def test_sprint10e_colab_non_quota_error_does_not_rotate_key(tmp_path, monkeypatch):
+    mod = _load_colab_module()
+    bundle = _make_colab_bundle(tmp_path)
+    monkeypatch.setenv("GEMINI_API_KEYS", "K1,K2")
+    used: list[str] = []
+
+    def fake(audio_path, api_key):
+        used.append(api_key)
+        return {"status": "failed", "error": "ValueError: bad audio"}
+
+    monkeypatch.setattr(mod, "_transcribe_with_gemini", fake)
+    res = mod.run(bundle, sleep_sec=0)
+    assert used == ["K1"]
+    assert res["ok"] is True and res["quota_stopped"] is False and res["processed"] == 0
+    assert res["failed_retryable"] == 1
+    out = json.loads((bundle / "outputs" / "seq_00001__chat_101__msg_2.json").read_text(encoding="utf-8"))
+    assert out["status"] == "failed_retryable" and "bad audio" in out["error"]

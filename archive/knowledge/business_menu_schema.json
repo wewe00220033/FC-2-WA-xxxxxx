@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-06T21:10:13+02:00",
+  "updated_at": "2026-12-06T21:54:42+02:00",
+  "order_flow_fingerprint": "c7a4ed2eb620be6c",
   "store_name": "السنيورة",
   "owner_name": "سنيورة شهد",
   "handle": "#سنيورة_شهد",
@@ -253,7 +254,7 @@
         "usdt"
       ],
       "question_ar": "إيه طرق الدفع والاستلام المتاحة؟",
-      "answer_ar": "﮼تمام ✅ متاح معانا كل القنوات المعتمدة:\n🔹 InstaPay\n🔹 Vodafone Cash / Etisalat Cash / Orange Cash / WE Pay\n🔹 Telda وتحويل بنكي مباشر\n🔹 USDT (Crypto)\nاول ما تأكدلي الكمية والمنصة ابعتلك بيانات التحويل المعتمدة حالاً."
+      "answer_ar": "﮼تمام ✅ متاح معانا كل القنوات المعتمدة:\n🔹 InstaPay\n🔹 Vodafone Cash / Etisalat Cash / Orange Cash / WE Pay\n🔹 Telda وتحويل بنكي مباشر\n🔹 Binance USDT (Crypto)\nاول ما تأكدلي الكمية والمنصة ابعتلك بيانات التحويل المعتمدة حالاً."
     },
     {
       "faq_id": "faq-onboarding-checklist",

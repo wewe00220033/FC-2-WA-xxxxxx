@@ -5,7 +5,7 @@
   "profile_key": "chat_796_201111125163",
   "linked_raw_file": "../raw/chat_796_201111125163.json",
   "created_at": "2026-12-05T02:32:14+02:00",
-  "updated_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-06T21:52:31+02:00",
   "chat_row_id": 796,
   "canonical_jid": "201111125163@s.whatsapp.net",
   "whatsapp_nicknames": [],
@@ -30,5 +30,5 @@
     "شغل"
   ],
   "preferred_tone": "casual_egyptian",
-  "known_summary_ar": "التصنيف: general | المنصات: PlayStation | الدفع: غير محدد | النبرة: casual_egyptian"
+  "known_summary_ar": "التصنيف: customer_seller | المنصات: PlayStation | الدفع: غير محدد | النبرة: casual_egyptian | موردون: شغل"
 }

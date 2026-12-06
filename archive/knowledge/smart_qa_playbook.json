@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-06T21:06:01+02:00",
+  "updated_at": "2026-12-06T21:52:29+02:00",
+  "order_flow_fingerprint": "c7a4ed2eb620be6c",
   "coverage": {
     "text_chats_compacted": 16837,
     "media_chats_completed": 36,
@@ -200,7 +201,7 @@
         "transfer_type",
         "payment_method"
       ],
-      "smart_reply_ar": "أهلاً بيك يا فندم! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\nحددلي بس:\n🔹 المنصة بتاعتك إيه؟\n🔹 محتاج كام كوينز تقريباً؟\n🔹 تحب التسليم فوري ولا عادي؟ وبتفضل الدفع إزاي (`InstaPay` / محافظ / `Telda` / `USDT`)؟"
+      "smart_reply_ar": "أهلاً بيك يا فندم! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\nحددلي بس:\n🔹 المنصة بتاعتك إيه؟\n🔹 محتاج كام كوينز تقريباً؟\n🔹 تحب التسليم فوري ولا عادي؟ وبتفضل الدفع إزاي (`InstaPay` / محافظ / `Telda` / `Binance USDT`)؟"
     },
     {
       "intent": "transfer_speed",
@@ -242,7 +243,7 @@
         "تحويل"
       ],
       "required_slots": [],
-      "smart_reply_ar": "متاح معانا كل طرق الدفع والاستلام السريعة داخل وخارج مصر:\n🔹 `InstaPay` (فوري)\n🔹 `Vodafone Cash` / `Etisalat Cash` / `Orange Cash` / `WE Pay`\n🔹 `Telda` وتحويل بنكي مباشر\n🔹 `USDT` (Crypto)\nلو جاهز بالكمية والمنصة ابعتلي ونكمل فوراً، ولو معاك صورة إيصال ابعتها هنا وهفحصها لك."
+      "smart_reply_ar": "متاح معانا كل طرق الدفع والاستلام السريعة داخل وخارج مصر:\n🔹 `InstaPay` (فوري)\n🔹 `Vodafone Cash` / `Etisalat Cash` / `Orange Cash` / `WE Pay`\n🔹 `Telda` وتحويل بنكي مباشر\n🔹 `Binance USDT` (Crypto)\nلو جاهز بالكمية والمنصة ابعتلي ونكمل فوراً، ولو معاك صورة إيصال ابعتها هنا وهفحصها لك."
     },
     {
       "intent": "accounts_sharing",
@@ -304,7 +305,7 @@
       "required_slots": [
         "platform"
       ],
-      "smart_reply_ar": "أهلاً بكل إخواتنا التجار والموردين! 📈\nبنتعامل يومياً في كميات الجملة والـ `Snipe` وشغل الـ `Web App` على `Xbox` و`PC` و`PS`.\nابعتلي الاستوك المتاح عندك يومياً والمنصة وطريقة الحساب (`InstaPay` / `USDT`) عشان نربط شغل مستمر مع بعض."
+      "smart_reply_ar": "أهلاً بكل إخواتنا التجار والموردين! 📈\nبنتعامل يومياً في كميات الجملة والـ `Snipe` وشغل الـ `Web App` على `Xbox` و`PC` و`PS`.\nابعتلي الاستوك المتاح عندك يومياً والمنصة وطريقة الحساب (`InstaPay` / `Binance USDT`) عشان نربط شغل مستمر مع بعض."
     },
     {
       "intent": "safety_assurance",

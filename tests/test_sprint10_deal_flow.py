@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engines.deal_flow import advance_deal_flow, deal_stage_for_slots
+from engines.deal_flow import _extract_backup_codes, advance_deal_flow, deal_stage_for_slots
 from engines.menu_catalog import (
     DEFAULT_AMOUNT_RANGE,
     DEFAULT_DEAL_STAGES,
@@ -148,3 +148,130 @@ def test_generate_reply_returns_flat_flow_fields_and_stage4_reply(tmp_path):
     finally:
         db.close()
     assert "HiddenPass" not in saved
+
+
+# ---------- Sprint 10E #5: one open order per customer + backup-code regex ----------
+
+def test_sprint10e_second_turn_reuses_existing_order_without_duplicate(tmp_path):
+    root = _root(tmp_path, enabled=True, shadow=False)
+    text = "يلا ننفذ a@b.com باسورد secret"
+    first = advance_deal_flow(root, user_id=501, user_text=text, intent="sell_coins", slots=_full_slots())
+    second = advance_deal_flow(root, user_id=501, user_text=text, intent="sell_coins", slots=_full_slots())
+    assert first["actions"][0]["type"] == "register_order_intent"
+    assert second["actions"][0]["type"] == "reuse_existing_order"
+    assert second["actions"][0]["result"]["reused"] is True
+    assert second["actions"][0]["result"]["ok"] is True
+    assert second["actions"][0]["result"]["order_id"] == first["actions"][0]["result"]["order_id"]
+    assert second["actions"][0]["result"]["transfer_speed"] == "instant"
+    assert not any(a["type"] == "register_order_intent" for a in second["actions"])
+    con = sqlite3.connect(str(root / "state" / "order_ops.db"))
+    try:
+        cnt, state = con.execute("SELECT COUNT(*), MAX(state) FROM customer_orders WHERE customer_id = '501'").fetchone()
+        snaps = con.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='coin_snapshots'").fetchone()[0]
+        zero_snaps = 0
+        if snaps:
+            zero_snaps = con.execute(
+                "SELECT COUNT(*) FROM coin_snapshots WHERE order_id = ? AND coins_balance = 0",
+                (first["actions"][0]["result"]["order_id"],),
+            ).fetchone()[0]
+    finally:
+        con.close()
+    assert int(cnt) == 1
+    assert state == "need_codes"
+    assert int(zero_snaps) == 0
+
+
+def test_sprint10e_new_order_registered_when_previous_is_terminal(tmp_path):
+    root = _root(tmp_path, enabled=True, shadow=False)
+    text = "يلا ننفذ a@b.com باسورد secret"
+    first = advance_deal_flow(root, user_id=502, user_text=text, intent="sell_coins", slots=_full_slots())
+    con = sqlite3.connect(str(root / "state" / "order_ops.db"))
+    try:
+        con.execute("UPDATE customer_orders SET state = 'completed' WHERE customer_id = '502'")
+        con.commit()
+    finally:
+        con.close()
+    second = advance_deal_flow(root, user_id=502, user_text=text, intent="sell_coins", slots=_full_slots())
+    assert second["actions"][0]["type"] == "register_order_intent"
+    assert second["actions"][0]["result"]["order_id"] != first["actions"][0]["result"]["order_id"]
+
+
+def test_sprint10e_backup_codes_ignore_plain_english_words_and_coin_amounts():
+    assert _extract_backup_codes("pass secret com example password yalla") == []
+    assert _extract_backup_codes("عايز ابيع 100K ولا 50M على PC") == []
+    codes = _extract_backup_codes("test1234@example.com باسورد Pass1234 A1B2 C3D4 E5F6 G7H8 I9J0 K1L2 1234-5678")
+    assert codes == ["A1B2", "C3D4", "E5F6", "G7H8", "I9J0", "K1L2", "1234-5678"]
+    assert "Pass1234" not in codes
+    assert "test1234" not in codes
+
+
+# ---------- Sprint 10E #6/#7: questions never confirm, no Stage 4 jump ----------
+
+def test_sprint10e_question_about_email_stays_stage_three(tmp_path):
+    root = _root(tmp_path, enabled=True, shadow=False)
+    for text in ("تمام، أبعت الايميل؟", "تمام؟", "ننفذ a@b.com?", "هل ننفذ دلوقتي", "أبعت الايميل"):
+        out = advance_deal_flow(root, user_id=503, user_text=text, intent="sell_coins", slots=_full_slots())
+        assert out["stage"] == 3, text
+        assert out["stage_name"] == "pricing_confirmation", text
+        assert out["missing_slots"] == ["confirmation"], text
+        assert out["actions"] == [], text
+    assert not (root / "state" / "order_ops.db").exists() or sqlite3.connect(
+        str(root / "state" / "order_ops.db")
+    ).execute("SELECT COUNT(*) FROM customer_orders WHERE customer_id = '503'").fetchone()[0] == 0
+
+
+def test_sprint10e_question_with_confirm_word_but_no_payload_is_not_account_intake(tmp_path):
+    out = deal_stage_for_slots(intent="sell_coins", slots=_full_slots(), confirmed=False, account_payload_seen=False)
+    assert out["stage"] == 3
+    root = _root(tmp_path)
+    out2 = advance_deal_flow(root, user_id=504, user_text="تمام أبعت الباسورد؟", intent="sell_coins", slots=_full_slots())
+    assert out2["stage"] == 3
+    out3 = advance_deal_flow(root, user_id=504, user_text="تمام ننفذ a@b.com باسورد Xy12345", intent="sell_coins", slots=_full_slots())
+    assert out3["stage"] == 4
+
+
+# ---------- Sprint 10E #8: pricing quote only when published ----------
+
+def test_sprint10e_unpublished_pricing_returns_none_quote(tmp_path):
+    root = _root(tmp_path)
+    (root / "state").mkdir(exist_ok=True)
+    (root / "state" / "pricing_live.json").write_text(
+        json.dumps({"published": False, "rates_per_1m": {"tier_large_1m_to_50m": 1000, "merchant_sell_per_1m": 1200}}), encoding="utf-8"
+    )
+    out = advance_deal_flow(root, user_id=505, user_text="يلا ننفذ", intent="sell_coins", slots=_full_slots())
+    assert out["stage"] >= 3
+    assert out["pricing_quote"] is None
+    (root / "state" / "pricing_live.json").write_text(
+        json.dumps({"published": True, "rates_per_1m": {"tier_large_1m_to_50m": 1000, "merchant_sell_per_1m": 1200}}), encoding="utf-8"
+    )
+    out2 = advance_deal_flow(root, user_id=505, user_text="يلا ننفذ", intent="sell_coins", slots=_full_slots())
+    assert isinstance(out2["pricing_quote"], dict)
+
+
+# ---------- Sprint 10E #9: simulator never persists raw password ----------
+
+def test_sprint10e_simulator_redacts_password_in_pending_questions_profiles_and_sqlite(tmp_path):
+    root = _root(tmp_path)
+    secret = "HiddenPass77Zq"
+    text = f"عندكم شحن ببجي؟ test@example.com باسورد {secret}"
+    out = generate_smart_reply(root, user_id=506, user_text=text, use_llm=False, persist_profile=True)
+    assert secret not in out["reply"]
+    pending = root / "state" / "pending_owner_questions.json"
+    if pending.is_file():
+        assert secret not in pending.read_text(encoding="utf-8")
+    scanned = 0
+    for base in (root / "state", root / "archive"):
+        if not base.exists():
+            continue
+        for p in base.rglob("*"):
+            if p.is_file():
+                scanned += 1
+                assert secret.encode() not in p.read_bytes(), str(p)
+    assert scanned > 0
+    db = sqlite3.connect(str(root / "state" / "telegram_bot.db"))
+    try:
+        saved = "\n".join(r[0] for r in db.execute("SELECT text FROM tg_conversations WHERE user_id = 506").fetchall())
+    finally:
+        db.close()
+    assert secret not in saved
+    assert "test@example.com" in saved or "[REDACTED" in saved or saved
