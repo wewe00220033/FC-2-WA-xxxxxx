@@ -57,3 +57,13 @@
   1. **فخ وحدة `timeout` في أداة `shell`:** استدعى النموذج `{"command": "...pytest...", "timeout": 900}` ظناً منه أنها ثوانٍ، فأخذها OpenCode بـ `900ms = 0.9 seconds` ورحّل الاختبار للخلفية مع رسالة انتظار! *(الحل في البرومبت: إلزام النموذج بكتابة `timeout: 180000` بالميلي ثانية دائماً)*.
   2. **`empty_response` عند `compaction_rollover` (`07:40:23`):** `chatcmpl-9cd4a92de95540c8` على حساب `[acc_32]` في الخطوة الأخيرة بعد `compaction_rollover` أرجع `No response came back from the model. Try again.` وسُجل في `infinall_incidents.jsonl`، مع أن الملفات الـ 4 كانت قد كُتبت سليمةً بالكامل على القرص!
 - **تطوير مقترح لجسر `Infinall`:** عند رجوع `empty_response` أثناء `handoff_reason == "compaction_rollover"`, إعادة تجربة حساب آخر نظيف مرة واحدة تلقائياً قبل إرجاع `terminal_block` بشرط عدم بدء أي `emitted_delta` (لأنه `partial_chars == 0`).
+
+### 8. [CRITICAL — Bridge Tool Parser Bug] إسقاط بلوك ```tool_call عندما يسبقه نص بدون سطر جديد! (`07:51:08`, Sprint 3)
+- **الدليل المرصود (`ses_db61fdb71ffeHU6FZnRNsgPYLI`, `chatcmpl-c100942c025b4512`, `reply_chars=13905`):**
+  - استدعى **Fable 5.2 Max** أداتي `write` معاً؛ الأولى كانت مكتوبة هكذا حرفياً في تدفق الموديل:
+    `All context gathered. Writing the guard and tests, then running.```tool_call`
+    `{"name": "write", "arguments": {"path": "...\\guards\\pricing_jump_guard.py", ...}}`
+  - **النتيجة:** فشل محلل `tool_call` في جسر `Infinall` في استخراج الأداة الأولى لأن ````tool_call` التُصقت بنهاية الجملة بدون `\n` قبلها، فمرّر الـ `13,905` حرفاً كنص عادي للشات ولم يكتب `guards/pricing_jump_guard.py` على القرص، بينما نفّذ الأداة الثانية (`write tests/test_pricing_jump_guard.py`)! ثم انهار `pytest` بـ `ModuleNotFoundError: No module named 'guards.pricing_jump_guard'`!
+- **تطوير مهم جداً للوكيل المطوِّر (`D:\SMS\.Open-Code-InfinAll.ai`):**
+  - في محلل استخراج ````tool_call` (بداخل `infinall_runtime` / `tool_parser`): السماح بوجود نص قبل ````tool_call` على نفس السطر (أو البحث بـ regex لا يشترط `^\s*` في بداية السطر للفتح `(?<!\\)```tool_call`), حتى لا يضيع استدعاء أداة كتابة ملف كامل بسبب غياب سطر جديد قبل الثلاث علامات!
+- **الإجراء الوقائي الفوري عندنا:** تنبيه Fable بأن يضع دائماً `write` / استدعاء الأداة مستقلًا بعد سطر فارغ، ومتابعة `run_fable_sprint.py` بمهلة `900s` (15 دقيقة) مع إبقاء مراقبة Antigravity كل `300s` (5 دقائق).

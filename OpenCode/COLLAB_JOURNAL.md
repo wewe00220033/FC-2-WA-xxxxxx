@@ -103,3 +103,12 @@
   - `cli.py evals`: **`ok: true` (`29/29`)**.
 
 - **الخطوة التالية (`Sprint 3`):** بناء حارس القفزات والتسعير المتدرج (`guards/pricing_jump_guard.py` + ربط `pricing_calculator.py` واختبارات الفوزينج `800 vs 8000` وحلقة التجديد بتغذية الخطأ) في جلسة جديدة نظيفة مع تنبيه صريح بأن `timeout` بالميلي ثانية (`180000`).
+
+---
+
+## ✅ Sprint 3 (`07:42 -> 07:55` القاهرة | جلسة `ses_db61fdb71ffeHU6FZnRNsgPYLI` | النتيجة: `90 passed`!)
+- **ملحوظة تقنية موثقة (`بج OpenCode #8`):** في التشغيل الأول (`07:51:08`) أخرج جسر OpenCode أداة `write` لـ `guards/pricing_jump_guard.py` كنص عادي لأن السطر قبل ````tool_call` لم ينتهِ بـ `\n`؛ سُجل البج في `ISSUES_AND_IMPROVEMENTS.md` وتم استكمال نفس الجلسة مباشرةً في `2m17s` (`135.92s`, `RC=0`).
+- **ما أنجزه Fable 5.2 Max على القرص:**
+  1. `guards/pricing_jump_guard.py`: يعيد استخدام أدوات استخراج الأرقام والتحقق من `telegram_bot/simulator.py` و`engines/pricing_calculator.py` بدون تكرار (DRY)، ويصنف `UNPUBLISHED_PRICE_INVENTION`, `MAGNITUDE_X10_JUMP`, `MAGNITUDE_X01_DROP`, `WRONG_TIER_RATE`, `TIER_DIRECTION_REVERSED`, `TIER_STEP_OVERFLOW`, `TOTAL_PAYOUT_NON_MONOTONIC`, `NOT_IN_ALLOWED_PRICING` بإرجاع `GuardVerdict`/`GuardViolation` متوافق مباشرة مع `execute_with_guard_loop`.
+  2. `tests/test_pricing_jump_guard.py` (`8` اختبارات تغطي سيناريو زيزو `500K @ 800 vs 1M @ 900` وقفزة `8000` وهبوط `80` ورتابة `50K..50M` وتصحيح المحاولة 2 و`PUZZLE_FORCE_STDLIB=1`).
+- **الخطوة التالية (`Sprint 4`):** بناء نواة السياق والنية الموحدة (`engines/context_intent_brain.py` + `tests/test_context_intent_brain.py`) لدمج ذاكرة المالك/العميل والـ `Bitemporal` و`entity_memories` و`session_context_schema` و`smart_qa_playbook` و`learned_skills` و`menu_catalog` بعزل تام لبيانات المالك عن ردود العميل.
