@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-06T06:35:09+02:00",
+  "updated_at": "2026-12-06T07:17:57+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -2095,6 +2095,109 @@
           "url": "https://github.com/MinishLab/semhash",
           "source": "GitHub",
           "note": "المستودع الرسمي (MIT, NumPy + model2vec dedup)"
+        }
+      ]
+    },
+    {
+      "tool_id": "pluggy",
+      "name": "pytest-dev/pluggy (Modular Puzzle Hook Engine)",
+      "category": "أدوات النواة المرنة والعقود (Puzzle Core — DEC-027)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / PyPI (Web Research 2026-12-06)",
+      "url": "https://github.com/pytest-dev/pluggy",
+      "role_in_project": "بناء نواة قطع البازل المرنة (`@hookspec` / `@hookimpl`) لفصل العقود والحراس وقواعد النوايا ومزودي الردود كوحدات قابلة للتركيب والاختبار والتبديل بدون تشابك.",
+      "adopt_or_replicate": "مكتبة Python نقية خفيفة جداً (تبعية أساسية لـ pytest نفسه، مثبّتة ومتوافقة مع Python 3.15) أو نمط HookRegistry موازي عليها.",
+      "risk_note": "يُلزم كل قطعة بازل بعقد توقيع موحّد مع Pydantic/jsonschema حتى لا تكسر بقية السلسلة.",
+      "updated_at": "2026-12-06T07:17:57+02:00",
+      "last_reviewed_at": "2026-12-06T07:17:57+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "ربط Modular Puzzle Registry لعقود الحراس والسياق والمزودين"
+      ],
+      "similar_tools": [
+        "pydantic-v2",
+        "tenacity",
+        "n8n-nod"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/pytest-dev/pluggy",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT, Pure Python)"
+        },
+        {
+          "url": "https://pluggy.readthedocs.io/",
+          "source": "ReadTheDocs",
+          "note": "توثيق hookspec/hookimpl الرسمي"
+        }
+      ]
+    },
+    {
+      "tool_id": "jsonschema",
+      "name": "python-jsonschema/jsonschema (Declarative Contract Validator)",
+      "category": "أدوات النواة المرنة والعقود (Puzzle Core — DEC-027)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / PyPI (Web Research 2026-12-06)",
+      "url": "https://github.com/python-jsonschema/jsonschema",
+      "role_in_project": "التحقق الحتمي من عقود JSON (`Quote Contract`، قوالب التجارة، مخرجات المزودين الضِعاف، ومسارات السكريبتات) قبل تمريرها للخطوة التالية أو للعميل.",
+      "adopt_or_replicate": "مستهدف خفيف مكمّل لـ Pydantic v2 للتحقق من مخططات JSON الديناميكية بدون تعديل الكود.",
+      "risk_note": "التزم بأوضاع مسار واحد ورسائل رفض مهيكلة لإعادة التغذية (`Violation Feedback`) عند الفشل.",
+      "updated_at": "2026-12-06T07:17:57+02:00",
+      "last_reviewed_at": "2026-12-06T07:17:57+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "اعتماد عقود JSON Schema لمدخلات ومخرجات قطع البازل"
+      ],
+      "similar_tools": [
+        "pydantic-v2",
+        "instructor-guardrails"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/python-jsonschema/jsonschema",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT)"
+        },
+        {
+          "url": "https://python-jsonschema.readthedocs.io/",
+          "source": "ReadTheDocs",
+          "note": "التوثيق الرسمي"
+        }
+      ]
+    },
+    {
+      "tool_id": "pydantic-settings",
+      "name": "pydantic/pydantic-settings (Strict Config Contract Loader)",
+      "category": "أدوات النواة المرنة والعقود (Puzzle Core — DEC-027)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / Official Docs (Web Research 2026-12-06)",
+      "url": "https://github.com/pydantic/pydantic-settings",
+      "role_in_project": "تحميل وتدقيق إعدادات التشغيل والبيئة (`pricing_live.json`, `.env`, ميزات التجميد `feature flags`) بعقد صارم يمنع القيم الناقصة أو المقلوبة عند الإقلاع.",
+      "adopt_or_replicate": "تطبيق نمط Typed Settings Validation في نواة الإعدادات مع احترام وضع stdlib-fallback عند التشغيل في بيئة محدودة.",
+      "risk_note": "يجب أن يظل متوافقاً مع اختبارات الاستنساخ النظيف (clean-clone fallback عند غياب الحزمة).",
+      "updated_at": "2026-12-06T07:17:57+02:00",
+      "last_reviewed_at": "2026-12-06T07:17:57+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تطبيق تحقق عقد الإعدادات عند الإقلاع بدون كسر clean-clone"
+      ],
+      "similar_tools": [
+        "pydantic-v2",
+        "pluggy"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/pydantic/pydantic-settings",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT)"
+        },
+        {
+          "url": "https://docs.pydantic.dev/latest/concepts/pydantic_settings/",
+          "source": "Pydantic Docs",
+          "note": "التوثيق الرسمي"
         }
       ]
     }

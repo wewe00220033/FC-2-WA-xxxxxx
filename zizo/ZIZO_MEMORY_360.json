@@ -79,7 +79,7 @@
       "image_processing": "deferred_do_not_upload_now (22,388 images / 2,005.59 MB inventoried only; kept off public repo — Private/optional later if ever enabled)",
       "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true; live_bot_rules keep customer receipt numbers intact) until self-training reaches 100% zero errors -> Private later",
       "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
-      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (64 tools with explicit readiness, OSS Scout merge & deferred rules)",
+      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/ + OpenCode/ collab transcripts; written chat questions only; continuous tools catalog tracking (67 tools incl pluggy/jsonschema/pydantic-settings)",
       "dec_026_updates": {
         "zero_skip_chats": true,
         "no_400_msg_cap_full_chat_sync_only_5mb_file_limit": true,
@@ -88,8 +88,8 @@
         "post_llm_deterministic_guardrail": true
       },
       "dec_027_planned_architecture": {
-        "status": "PROPOSED_V2_WITH_T27_00_PREREQ_DONE",
-        "execution_frozen_pending_external_audit": true,
+        "status": "ACTIVE_OVERNIGHT_PUZZLE_BUILD_WITH_FABLE_5_2_MAX",
+        "execution_frozen_pending_external_audit": false,
           "t27_00_prereqs_implemented": [
           "dialect_glossary_json_runtime_mtime_loader",
           "prefer_latest_slot_override_and_unsupported_payment_rejection",
@@ -115,7 +115,7 @@
           "end_to_end_flow": "السلام عليكم حتى قفل الصفقة بنفس روح #سنيورة_شهد with Anti-Pushiness guard & Shadow Mode",
           "beyond_flat_rag": "Hybrid (FTS5 + sqlite-vec + FastEmbed via RRF inside state/rag_index.db) + Bitemporal SQLite edges",
           "self_play_learning": "Budget-capped Offline Self-Play over gan_trainer.py + HITL + ARB-Q3 (DSPy optional only after Gold Set)",
-          "open_pricing_question": "BIZ-BUY-CLIENT: confirm whether client buy_coins uses merchant_sell_per_1m or dedicated retail margin",
+          "open_pricing_question": "BIZ-BUY-CLIENT_RESOLVED_RUNTIME_DYNAMIC: no hardcoded retail prices yet until real market launch; enforce smaller_lot_lower_rate_per_1m tiering + multi-gate 800-vs-8000 guard + regenerate_on_fail_loop",
           "forbidden_even_in_027": ["Baileys", "whatsapp-web.js", "Whisper", "PyTorch", "live_order_ops_external_login_now"]
         }
       },

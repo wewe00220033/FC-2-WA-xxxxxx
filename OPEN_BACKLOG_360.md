@@ -87,8 +87,9 @@
 
 ---
 
-## 7️⃣ بنود `DEC-027 v3` وتوصيات `OSS Scout` (`Gist f54e588c` — `[⏳ مقترح مجمّد غير منفّذ]`)
-- **الحالة:** `FROZEN BY OWNER (0 implementation lines until BIZ-BUY-CLIENT + GO)` — البنود التالية مسجلة هنا كمرجع خطة مستقبلي وليست منجزة في الكود بعد:
-  - **آلة حالات البيع و`6` شخصيات `Self-Play`:** `sales_state_machine.py` (`pytransitions/transitions` أو `Pure Python FSM`) + `self_play.py` (نمط `tau2-bench`).
-  - **الاسترجاع الهجين وطبقة الفرانكو:** `hybrid_rag.py` (`FTS5 + sqlite-vec` مع قياس `FastEmbed` vs `MinishLab/model2vec` + `xhluca/bm25s` وقواعد `Arabizi Normalizer` داخل `config/dialect_glossary.json`).
-  - **التنقية والأمان الاختباري:** `Canary Token` داخل `persona_guard.py` + `semhash` (نصوص فقط) لـ `evals/golden_dialogues.json` + هجمات `probes` بنمط `garak`؛ بينما `ImageHash` (`imagehash-dedup`) و`RapidOCR` (`rapidocr`) مؤجلة/مستهدفة أصلاً ضمن كتالوج الـ `64` أداة.
+## 7️⃣ بنود `DEC-027 v3` + نواة «قطع البازل» وتوصيات `OSS Scout` (`Gist f54e588c` — `[🚀 مفتوحة للتنفيذ عبر Fable 5.2 Max]`)
+- **الحالة (`جولة #79` — `2026-12-06 07:15+02:00`):** تم حسم `BIZ-BUY-CLIENT` بتركه مرناً/تشغيلياً (بانتظار دخول السوق الفعلي بدون أسعار ثابتة)، وفتح المالك الإشارة للتعاون الليلي بين **Antigravity ↔ Claude Fable 5.2 Max (OpenCode)** لبناء واختبار النواة المرنة (`Puzzle Kernel`):
+  - **نواة «قطع البازل» + العقود (`pluggy` + `Pydantic / jsonschema` + `pydantic-settings` + `tenacity` — `67` أداة بالكتالوج):** فصل الإدخال والسياق والتسعير والحراس وإعادة التوليد إلى وحدات مستقلة قابلة للتركيب والاختبار.
+  - **تسعير الشرائح الأصغر + حارس القفزات (`800 vs 8000`):** كلما قلت الكمية المتاحة انخفض سعر المليون المقيَّم له، مع عقد + حارس + تغذية راجعة (`Violation Feedback -> Regenerate -> Escalate -> Fail-Closed`) لحماية الردود حتى لو كان المزود مجانياً ضعيفاً.
+  - **قاعدة السياق والنية الموحدة (`Mem0 + Letta + Graphiti/Bitemporal + n8n-io/nod` فوق `SQLite + FTS5`):** فهم طلب المالك أو العميل ("1-2-3" أو إرسال `HAR`/سكريبت) تلقائياً بدون إعادة شرح من الصفر، مع جرد كامل لملفات `archive/knowledge/` والقوالب والسكريبتات والأدوات الناقصة.
+  - **آلة حالات البيع و`6` شخصيات `Self-Play` + الاسترجاع الهجين + التنقية:** `sales_state_machine.py` (`pytransitions/transitions` أو `Pure Python FSM`) + `self_play.py` (`tau2-bench`) + `hybrid_rag.py` (`FTS5 + sqlite-vec` مع قياس `FastEmbed` vs `MinishLab/model2vec` + `xhluca/bm25s` و`Arabizi Normalizer`) + `Canary Token` + `semhash` (`Golden Set`) + `garak` probes (`ImageHash` مؤجلة و`RapidOCR` مستهدفة ضمن الـ `67` أداة).

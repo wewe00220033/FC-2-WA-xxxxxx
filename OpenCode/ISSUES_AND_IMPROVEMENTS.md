@@ -1,0 +1,47 @@
+# 🛠️ سجل المشاكل والتطويرات المقترحة لـ OpenCode & Infinall Bridge
+
+> **تنبيه صارم:** هذا الملف للرصد والتوثيق فقط — ممنوع على وكيل `WhatsApp_Bridge_Concept` تعديل ملفات `D:\SMS\.Open-Code-InfinAll.ai` أو `C:\Users\USER\.config\opencode` حتى لا يتعارض مع الجلسة الجارية حالياً على تطويره (`Infinall AI Verification and Project Files`).
+> **سجل اللوجات والردود الحرفية الكاملة لهذه الحوادث:** [`RAW_OPENCODE_TRANSCRIPTS.md`](RAW_OPENCODE_TRANSCRIPTS.md) — اقرأه أولاً لو كنت أنت الجلسة المطوِّرة لجسر `Infinall` لرؤية كل رقم واستدعاء أداة وتفصيلة خطأ حرفياً.
+
+---
+
+## 📋 المشاكل والظواهر المرصودة بالدليل
+
+### 1. [Bridge Live Process Lag] نقطة `/v1/progress` غير فعالة في البروسيس الحي (`06:47`)
+- **الدليل المرصود:**
+  - الاختبارات في `infinall_bridge.log` عند `06:45:35` اختبرت `GET /v1/progress` على `testserver` وأرجعت `200 OK`.
+  - الفحص الحي على البروسيس الشغال `http://127.0.0.1:8024/v1/progress` عند `06:48` أرجع **`HTTP 404 Not Found`** لأن PID `13136` شغّال منذ `06:40:11` ولم يُعاد تشغيله بعد تعديل الكود.
+- **تطوير مقترح للوكيل المطوِّر:**
+  - إضافة تذكير/تحقق اختياري في سكريبت الاختبار أو `/health` يقارن `code_mtime` بـ `process_start_time` (مثل حقل `"bridge_restart_needed": true/false`) حتى يعرف أي وكيل أو مراقب أن البورت `8024` يعمل بنسخة أقدم من الكود على القرص.
+
+### 2. [Infinall Upstream] تكرار `stream_incomplete` بعد ~5,100 حرف على `claude-fable-5-2`
+- **الدليل المرصود:**
+  - في `D:\SMS\.Open-Code-InfinAll.ai\infinall_incidents.jsonl` ظهر سقوط `stream_incomplete (no_done_marker)` مرتين على حسابين مختلفين (`06:19:08` بعد `5,081` حرف، و`06:21:05` بعد `5,160` حرف)، وأوقفت إضافة `infinall-guard` التكرار التلقائي برسالة التراجع `msg_infinall_fb_...`.
+- **تطوير مقترح للوكيل المطوِّر:**
+  - عند حدوث `stream_incomplete` مع وجود `partial_chars > 2000` (أي أن الرد كان طويلاً جداً وانقطع قرب النهاية):
+    1. توفير إرشاد داخل رسالة الـ fallback يوصي بتقسيم الرد المطلوب ("رد مختصر <= 25 سطراً") بدلاً من إعادة نفس الطلب الضخم حرفياً (الذي قد يسقط عند ~5,000 حرف مجدداً).
+    2. فحص إمكانية الحفاظ على النص الجزئي المكتوب قبل الانقطاع في واجهة OpenCode كمرجع، مع تسجيل `partial_chars` وطول `last_prompt` في `infinall_incidents.jsonl` لتحليل عتبة الانقطاع الحقيقية على `claude-fable-5-2`.
+
+### 3. [Session Cross-Account 404] خطأ `404 Conversation not found` عند `06:38:44`
+- **الدليل المرصود:**
+  - ظهر في `/health` (`last_error`) وفي `infinall_incidents.jsonl` خطأ `POST /chat failed (404): Conversation not found.` مع `account: ""` لـ `claude-sonnet-5-5` قبل التعافي بـ `recovery_new_chat` في `06:40:14`.
+- **تطوير مقترح:**
+  - متابعة عدّاد `conv_reset_once` داخل `infinall_runtime/chat_engine.py:534` عند تدوير الحسابات بين `3` حسابات، وتأكيد أن التبديل لحساب ثانٍ لا يورّث `conversation_id` مملوكاً للحساب الأول.
+
+### 4. [Variant Consistency] ثبات اختيار `variant: "max"` عبر إعادة المحاولة/التكملة
+- **الدليل المرصود:**
+  - في قاعدة بيانات OpenCode (`session_message`) للجلسة `ses_db687e9a7ffes4BsjxZaLTgQcM`: بدأت الجلسة بـ `variant="high"` (قبل تحديث الإعداد) ثم تحوّل لـ `"default"` عند إعادة المحاولة في `seq=240` رغم أن المالك أراده `Max`.
+- **ملاحظة تشغيلية مهمة:**
+  - لأن `infinall_bridge_config.json` يفرض `thinking: true` و`effort: "xhigh"` داخل الجسر، يظل السيرفر يرسل `xhigh`، **لكن** تمرير `--model infinall/claude-fable-5-2#max` صراحةً في كل نداء `opencode-cli.exe` يضمن بقاء شريط OpenCode Desktop مضبوطاً على **`Max`** ظاهرياً وفعلياً بدون انحراف لـ `default`.
+
+### 5. [CRITICAL — Task Amnesia Under `compaction_rollover`] نسيان المهمة الأصلية في الجلسات الطويلة أثناء تعدد خطوات الأدوات!
+- **الدليل المرصود (`06:52:58 -> 06:55:22` في `ses_db687e9a7ffes4BsjxZaLTgQcM`):**
+  - في الجولة 2 داخل نفس الجلسة القديمة (`compacted_turns` تصاعد من `32` إلى `38` مع `kept_turns=8` وتبديل تلقائي بين `s2***` ← `32***` ← `l2***` في كل خطوة):
+    - قرأ `Fable` الملفات المطلوبة وشغّل `cli.py verify --public-repo` وصرّح: *"هضيف قسم الجولة 2 في آخر FABLE_EDIT_SANDBOX.md"*.
+    - لكن في الخطوة 3–4 (بعد امتلاء `kept_turns=8` برسائل القراءة المساعدة)، خرج **طلب المستخدم الأصلي** خارج نافذة الـ `8` رسائل ودخل في الملخص المضغوط (`compacted_turns: 36 -> 38`).
+    - النتيجة: استدعى `Fable` أداة `edit` **صفر مرة** وأعاد قراءة الملفات وردّ بسؤال عام (*"أيوه، شايف كل حاجة... إيه اللي تحب نعمله دلوقتي؟"*) وترك `FABLE_EDIT_SANDBOX.md` بلا تعديل!
+- **التطوير المقترح للوكيل المطوِّر (`D:\SMS\.Open-Code-InfinAll.ai`):**
+  1. في `prepare_infinall_turns_with_meta` (`infinall_runtime/compaction.py`): **تثبيت آخر رسالة مستخدم حقيقية (`active_user_goal`)** وعدم إدخالها في الضغط طوال دورة الأدوات الجارية، حتى لو وصل عدد خطوات الأدوات المتتالية داخل نفس الـ turn إلى 6+ خطوات.
+  2. عدم تدوير الحساب عبر `compaction_rollover` داخل خطوات الـ tool-calls لنفس الرد إلا لو فاض الحد الفعلي أو سقط الحساب، لأن التدوير المتكرر في كل tool-step يضاعف إعادة القراءة ويزيد احتمال نسيان التعليمات.
+- **الإجراء الوقائي الفوري عندنا هنا (بدون تعديل كود الجسر):**
+  - متى بدأ `infinall_turn_logs.jsonl` يطبع `compaction_rollover` متكرر في جلسة طويلة ← نبدأ **جلسة OpenCode جديدة نظيفة وظاهرة (بدون `--archived`)** بـ `infinall/claude-fable-5-2#max` ونحيلها لملف الحالة في `OpenCode/` بدل الحشو في نفس الجلسة القديمة.

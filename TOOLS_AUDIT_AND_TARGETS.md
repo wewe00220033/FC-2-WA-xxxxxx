@@ -5,7 +5,7 @@
 
 ---
 
-## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`64` أداة ومرجع حالياً — كانت `59` في `DEC-026` و`35` في `DEC-014`)
+## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`67` أداة ومرجع حالياً — كانت `64` في `T27-00d` و`59` في `DEC-026`)
 
 - **✅ مطبّقة فعلياً بالكود أو مثبّتة على الجهاز (`15`):** `n8n-io/nod` (الأنماط الستة), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `Silero VAD (ONNX)`, `WHAPA (Read-Only SQL)`, `Graphiti (Bitemporal pattern)`, `LiteQueue` (SQLite), `LangMem` (ضغط الذاكرة), `DBOS Transact` (Gate 3), `Prefect` (Checkpointing), `Happycapy`, `git-lfs-sharding`.
 - **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة (`6`):** `Mem0`, `NeMo Guardrails (patterns)`, `Instructor (patterns)`, `Letta`, `Hatchet`, `Windmill`.
@@ -214,12 +214,16 @@
     - **`protectai/llm-guard`:** مستبعدة رسمياً — المستودع أُرشِف (`Archived` في يوليو 2026) وتغنينا عنها حراسنا المحلية (`persona_guard.py`, `public_repo_sanitizer.py`, `untrusted_fence.py`) + نمط `Canary Token` المستلهم في 5 أسطر من `deadbits/vigil-llm` (`Apache-2.0`).
     - **`ImageHash` & `RapidOCR`:** موجودتان مسبقاً في القسم `8️⃣` (`imagehash-dedup` مؤجلة مع الـ `22,388` صورة، و`rapidocr` مستهدفة في `py -3.12`) وليستا مفقودتين.
     - **منع التكرار النظري:** مراجع الطوابير (`Prefect` / `DBOS` / `Hatchet`) ومراجع الذاكرة (`Mem0` / `LangMem` / `Letta` / `Graphiti`) تُحفظ في جدول واحد على `SQLite` بدون تداخل، مع الإبقاء على `smart_sales_bot.py` المستقر بدون نقل مكلف لـ `aiogram` الآن.
+  - **أدوات النواة المرنة والعقود (`Modular Puzzle Kernel — بحث حي 2026-12-06`):**
+    - **`pluggy` (`pytest-dev/pluggy`, MIT):** 🎯 مدير الخطافات القياسي لبناء قطع البازل (`@hookspec` / `@hookimpl`) بعزل كامل لكل وحدة (موجود بالفعل في بيئة بايثون ومختبر عبر `pytest`).
+    - **`jsonschema` (`python-jsonschema/jsonschema`, MIT):** 🎯 التحقق الحتمي من عقود JSON وقوالب التجارة ومخرجات المزودين الضِعاف مع تغذية أسباب الرفض لإعادة التوليد.
+    - **`pydantic-settings` (`pydantic/pydantic-settings`, MIT):** 🎯 عقد تحميل وتدقيق إعدادات البيئة والتسعير وحدود التشغيل مع الحفاظ على التوافق مع الاستنساخ النظيف (`stdlib fallback`).
 
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `64` | **آخر تحديث للكتالوج:** `2026-12-06T06:35:09+02:00`
-- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=33` | `deferred=5` | `benchmark=5`
+- **إجمالي الأدوات المسجلة:** `67` | **آخر تحديث للكتالوج:** `2026-12-06T07:17:57+02:00`
+- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=36` | `deferred=5` | `benchmark=5`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki

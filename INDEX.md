@@ -3,9 +3,9 @@
 > أي وكيل أو جلسة جديدة تبدأ بالقراءة من `NEW_CHAT_HANDOFF.md` ثم `AGENTS.md` و`RESUME.md` و`DECISIONS_HISTORY.md`.
 
 ## 📊 نبض المشروع الآن
-- **جولات رايح جاي الحرفية الكاملة:** `72` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
+- **جولات رايح جاي الحرفية الكاملة:** `79` ([CONVERSATION_QA.md](CONVERSATION_QA.md))
 - **القرارات المسجلة (الأقدم فوق ← الأحدث تحت):** `26` ([DECISIONS_HISTORY.md](DECISIONS_HISTORY.md))
-- **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `64` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
+- **كتالوج الأدوات والمشاريع المرجعية (`GitHub/Reddit/HN`):** `67` أداة ([TOOLS_AND_REFERENCES.md](TOOLS_AND_REFERENCES.md) | [جرد الأدوات المستهدفة](TOOLS_AUDIT_AND_TARGETS.md))
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
 - **تقدم الطوابير الحي:** نصوص `17477/17477` | ميديا `36/3682` | فويسات `887` | صور `1646` | ذاكرة FTS5 `5286`
@@ -14,7 +14,7 @@
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-06T06:37:16+02:00`
+- **آخر مزامنة:** `2026-12-06T07:19:06+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 

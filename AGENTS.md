@@ -69,7 +69,7 @@ python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 - **`engines/entity_memory.py` + `archive/knowledge/LEARNED_SKILLS.md`:** تطبيق حزمة أنماط `n8n-io/nod` الستة كاملة.
 - **أوامر CLI المعتمدة:** `build-queues`, `search-memory --query "..."`, `bot-brain`, `bot-sim`, `ask-brain`, `set-pricing`, `calc-payout`, `vip-members`, `smoke-live`, `consolidate-memory`, `skills-list`, `skill-report`, `prompts-pack`, `tools-audit --sync`, `whapa-groups`, `memory-lint`, `run-organizer`, `net-usage`, `sync-dual-profiles --sync-all`, `pack-shards`, `evals`, `reset-providers`, `sync`, `verify --public-repo`.
 - **وضع الحماية والتزامن:** منظم المحادثات `PID 13788` أكمل `5,265 / 5,265` (`all_organized_done`)؛ والملفات الحساسة ومسارات التشغيل الحية معزولة في `.gitignore` (`extracted/`, `config/local_paths.json`, `voice_transcriber/keys.json`, `state/live_profiles/`, `state/pricing_live.json`, `state/pending_owner_questions.json`, `state/hitl_review_queue.json`, `workspaces/`).
-- **مرجع الاختبارات المحدّث:** مجموعات `unittest` و`pytest` الحالية تغطي **`74`** اختباراً (`tools-audit`: **`64`** أداة، `glossary.json`: **`135`** قاعدة، `evals`: **`29`** نية + `15` سلبيات + `10` حقن). راجع [RUN_GUIDE.md](RUN_GUIDE.md) و[OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) و[DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md).
+- **مرجع الاختبارات المحدّث:** مجموعات `unittest` و`pytest` الحالية تغطي **`74`** اختباراً (`tools-audit`: **`67`** أداة، `glossary.json`: **`135`** قاعدة، `evals`: **`29`** نية + `15` سلبيات + `10` حقن) + سجل تعاون `OpenCode` في [`OpenCode/INDEX.md`](OpenCode/INDEX.md). راجع [RUN_GUIDE.md](RUN_GUIDE.md) و[OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) و[DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md).
 
 ---
 
