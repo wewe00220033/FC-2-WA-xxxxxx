@@ -2,21 +2,29 @@
 
 > **الهدف:** تقليل استهلاك كوتة Antigravity عن طريق تفويض الفحص والتعديلات المحكومة لـ **`🔥 Claude Fable 5.2 (Infinall)`** داخل **OpenCode Desktop**، مع تسجيل كل شيء لحظياً هنا ("رايح جاي") لحماية السياق عند انقطاع النت أو توقف الجلسة.
 
-## 📌 ثوابت التشغيل الإلزامية (ممنوع كسرها)
-- **الموديل والوضع الوحيد المسموح:** `infinall/claude-fable-5-2#max` (`variant: "max"`, `reasoningEffort: "xhigh"`).
-  - ❌ **ممنوع تماماً** تغيير الموديل أو التحويل إلى `default` أو أي مزود/موديل آخر.
-- **الظهور في OpenCode UI:** بدون `--archived` أبداً:
-  - **الجلسة النشطة الحالية (النظيفة):** `ses_db64a859affeYmKb9LLvQoqJ0c` (`Antigravity x Fable 5.2 Max — Clean Audit & Sandbox`)
-  - **الجلسة المرجعية السابقة:** `ses_db687e9a7ffes4BsjxZaLTgQcM` (`إمكانية رؤية الملفات` — تجاوزت حد 80k وبقيت مرجعية فقط لتفادي `compaction_rollover`)
-  - **بروتوكول التدوير النظيف:** بمجرد ما يبدأ `infinall_turn_logs.jsonl` في `compaction_rollover` متكرر داخل جلسة قديمة، نفتح فوراً جلسة جديدة ظاهرة (بدون `--archived`) بنفس الموديل الوحيد `infinall/claude-fable-5-2#max` مع تسليم السياق عبر ملفات `OpenCode/`.
+## 📌 ثوابت التشغيل الإلزامية (ممنوع كسرها — محدّثة بعد إغلاق `#17` و`#18` وتفعيل `5` خيارات Max)
+- **الموديلات المعتمدة (الـ 5 خيارات الماكس فقط الظاهرة في OpenCode UI — حرية الاختيار الكاملة):**
+  - `infinall/claude-fable-5-2#max` (`variant: "max"`): للمراجعة الدقيقة والتعديل السريع (`57,600` توكن من `128K`، الجسر يضغط أوتوماتيك بعد `108,000` حرف ويستمر في نفس الجلسة).
+  - `infinall/claude-opus-5-5#max`: للمهام الكبيرة وقراءة الملفات الكتير (`lean_budget = 120,000` توكن / الجسر موسّع لـ `240,000` حرف = `~95K` توكن بلا تلخيص سيرفري).
+  - `infinall/gpt-6.2-astra#max`: للمهام الكبيرة وقراءة الملفات الكتير (`lean_budget = 120,000` توكن / `240,000` حرف).
+  - `infinall/council-deep#max` (`💎 Local Deep Council`): يشغّل **3 أعضاء Max بالتوازي محلياً** (`Opus 5.5` + **`GPT-6.2 Astra`** + `Fable 5.2`) مع بحث قراءة-فقط اختياري + خيار كونفج لمراجعة الأقران (`peer_review: off|on|auto`) ثم حكم رابع (`Claude Fable 5.2 Max`) أسفل الردود لنَسخها بضغطة واحدة، وعند التحول لأي موديل منفرد في نفس المحادثة يضغط المسودات القديمة لـ `2000` حرف مع إبقاء الحكم النهائي كاملاً.
+  - `infinall/council#max` (`🏛️ Site Model Council`): خيار **المجلس الرسمي على سيرفر المنصة** بتركيبته العاملة (`claude-sonnet-5-5` + `FW-GLM-5.3` + `Kimi-K3.1-Pro` + رئيس `claude-fable-5-2`) مع تنسيق الجسر لجميع مراحل الموقع (`Stage 1` الأجوبة + `Stage 2` مراجعة الأقران والترتيب + `Stage 3` الحكم النهائي بوسم `<!-- infinall-council:v1 -->`)، مع بقاء الحرية الكاملة للمالك لاختيار أيٍّ منهما.
+  - ❌ **ممنوع** التحويل إلى `default` أو استخدام موديلات خارج القائمة الماكس المعتمدة.
+- **الاستمرار في نفس الجلسة (`--session <SESSION_ID>`) بدون `--archived`:**
+  - بعد إغلاق مشاكل الجسر (`#1, #3, #5, #7 failover, #8, #9, #10, #12, #13` عبر `<ACTIVE_USER_GOAL_PINNED>` + `Epoch watermark` + حفظ 6 أدوات حديثة/`32K` حرف + إصلاح JSON)، المعتمد الآن هو **الاستمرار في نفس جلسة OpenCode عبر `--session <SESSION_ID>`** (أو نفس نافذة OpenCode)، وفتح جلسة جديدة فقط عند بداية سبرينت مستقل للتنظيم.
+  - **جلسات Sprint 9 / Sprint 10 المتحققة:** Sprint 10 (`10A..10E` — **`215 passed in 37.88s`** عبر `test_sprint10_profile_mapreduce.py`, `test_sprint10_deal_flow.py`, `test_sprint10_voice_drive.py`, `test_sprint10d_review.py` | جلسات الخطة والتنفيذ والمراجعة: `ses_db3db167effeho8warM1DsYKCR`, `ses_db3cae694ffeD2bgDVEseRQVKn`, `ses_db3a21dabffeZrTNZZ9cSpL3yh`, `ses_db38d368bffenwGVUB7Pl9bgWq`, `ses_db3718bb9ffer0BR2M3ccFuGsb`, `ses_db35468ebffeoJOt9QVmtD0mOx`) | وجلسة Sprint 9 المرجعية: `ses_db50aac1dffe8Ix8a23wijhAVx` (`168 pytest`).
+  - جميع مشاكل الجسر (`#1, #3, #5, #7 failover, #8, #9, #10, #12, #13, #15, #16, #17, #18`) تم إغلاقها الآن بالكود والاختبارات.
   - **المسار (`cwd`):** `D:\WhatsApp_Bridge_Concept`
-  - **مزود Bridge:** `http://127.0.0.1:8024/v1` (المشروع المطور لـ Bridge في `D:\SMS\.Open-Code-InfinAll.ai` — قراءة وسجلات فقط!)
+  - **مزود Bridge:** `http://127.0.0.1:8024/v1` (`D:\SMS\.Open-Code-InfinAll.ai` — قراءة وسجلات فقط!)
+- **الأدوات الفعّالة في ويندوز (`14 / 15`):**
+  - العاملة `100%`: `read`, `write`, `edit`, `glob`, `grep`, `shell` (`PowerShell 5.1`: استعمل `;` بدل `&&` واكتب `"timeout": 180000` + `workdir`), `webfetch`, `websearch`, `subagent`, `skill`, `execute`, `useai-compound_useai_read`, `useai-compound_useai_apply`, `useai-compound_useai_undo`.
+  - `patch` و`bash` غير معلنتين (البديل `edit` و`shell`)، و`question` تتوقف في وضع `--auto`.
 - **قاعدة عدم التعارض (`Zero-Edit on OpenCode Infra`):**
-  - ❌ **ممنوع تماماً** تعديل أي ملف داخل `D:\SMS\.Open-Code-InfinAll.ai` أو `C:\Users\USER\.config\opencode` أو باتش واجهة OpenCode، لأن جلسة أخرى (`Infinall AI Verification and Project Files`) شغالة على تطويره ومراحله.
+  - ❌ **ممنوع تماماً** تعديل أي ملف داخل `D:\SMS\.Open-Code-InfinAll.ai` أو `C:\Users\USER\.config\opencode` أو باتش واجهة OpenCode، لأن جلسة أخرى (`Infinall AI Verification and Project Files`) شغالة على تطويره.
   - ✅ أي عطل أو اقتراح تحسين يظهر في OpenCode أو جسر Infinall يُسجَّل فقط في [`ISSUES_AND_IMPROVEMENTS.md`](ISSUES_AND_IMPROVEMENTS.md).
-- **بروتوكول التجميد داخل هذا المشروع:**
-  - `DEC-027` (`engines/sales_state_machine.py`, `engines/hybrid_rag.py`, `engines/self_play.py`, `workspaces/`) يظل **مجمّد التنفيذ (`0` سطر)** حتى حسم `BIZ-BUY-CLIENT` + `GO` من المالك.
-  - أي اختبار تعديل لـ `Fable 5.2` يبدأ أولاً على ملفات معزولة/ساندبوكس أو تحسينات آمنة محكومة بالاختبارات (`unittest` + `pytest` + `evals` + `verify --public-repo`)، **وبدون لمس** ملفات الأسرار أو الذاكرة الممنوعة (`CHANGELOG_DECISIONS.md`).
+- **بروتوكول النطاق والاختبارات داخل هذا المشروع:**
+  - تم تنفيذ نواة قطع البازل (`Sprints 1..9B-3`, `168 pytest`, `71` أداة)، بينما موديولات `DEC-027` الكاملة (`sales_state_machine.py`, `hybrid_rag.py`, `self_play.py`) وتمديد `order_ops.py` ما زالت قيد المراجعة والاعتماد مع المالك و`Fable 5.2 Max`.
+  - أي تعديل يُختبر بـ (`pytest` + `unittest` + `evals` + `tools-audit` + `verify --public-repo`) **بدون لمس** ملفات الأسرار أو `CHANGELOG_DECISIONS.md`.
 
 ## 📂 خريطة ملفات المجلد
 - [`COLLAB_JOURNAL.md`](COLLAB_JOURNAL.md) — السجل الزمني المتسلسل ("رايح جاي"): ماذا أرسلنا، ماذا ردّ `Fable 5.2 Max`، أي أدوات نجحت أو فشلت، التعديلات والنتائج.
@@ -26,3 +34,4 @@
 - [`FABLE_EDIT_SANDBOX.md`](FABLE_EDIT_SANDBOX.md) — ساحة اختبار محكومة للتحقق من دقة `Fable 5.2 Max` في `edit/write` قبل إسناد أي تعديل برمجي حقيقي له.
 - [`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](FABLE_5265_ORGANIZED_QUALITY_AUDIT.md) — تقرير التدقيق العميق الذي أجراه `Claude Fable 5.2 Max` لجودة الـ `5,265` محادثة المنظمة من `Doko` و`Shelby` وفجوات الجولة `#80`.
 - [`FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md`](FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md) — تقرير التدقيق الشامل الثاني عبر `Claude Fable 5.2 Max` لكامل الـ `5,286` محادثة والقوالب والملفات المعرفية وخطة إغلاق الفجوات (`Sprint 9A -> 9B-3`).
+- [`SPRINT10_CORE_AND_VOICE_PLAN.md`](SPRINT10_CORE_AND_VOICE_PLAN.md) — مخطط وجولات `Sprint 10A..10E` (`chat_organizer` v2 + `deal_flow` + `--voices-only` `11AM` + `Drive/Colab` Voice Bundle) المعتمد من `Claude Fable 5.2 Max` والمنفذ بالكامل.

@@ -211,3 +211,25 @@
   - `export-missing-transcripts`: `missing_found=23`, `exported=23` -> إجمالي **`5,285`** تفريغ `.md` (والمتبقي الوحيد `seq=1` ما زال `media/pending` بلا `ai_organized_json`).
   - `sync-temporal --limit 6000`: **`rows_scanned=5,286`**, **`facts_recorded=27,397`**, `errors=0`.
   - `rebuild-index --upgrade-tracked`: ترقية **`100/100`** بروفايل متتبع إلى `schema 1.1` (`md_updated=100`, `errors=[]`) + فهرسة **`10,575`** هوية عبر **`5,286`** محادثة في `state/identity_index.db` مع اجتياز `verify --public-repo` بـ **`0` أخطاء**!
+
+---
+
+## 📅 سجل Sprint 10A..10E (الجولات #83 -> #86 — `Opus 5.5 Max + Fable 5.2 Max`)
+
+### 1) الخطة والمراجعة الأولية (`ses_db3db167effeho8warM1DsYKCR`)
+- مراجعة معمارية لـ `SPRINT10_CORE_AND_VOICE_PLAN.md` واعتماد تقسيم العمل بين **`infinall/claude-opus-5-5#max`** (التنفيذ متعدد الملفات) و**`infinall/claude-fable-5-2#max`** (المراجعة الدقيقة وسد الثغرات)، مع توثيق إصلاحات الجسر (`#14..#18`) في `ISSUES_AND_IMPROVEMENTS.md` والـ 5 خيارات الماكس في `INDEX.md`.
+
+### 2) Sprint 10A: إصلاح البروفايلات ومسح `100%` من المحادثات الطويلة (`ses_db3cae694ffeD2bgDVEseRQVKn`)
+- إصلاح `_SUPPLIER_RE` و`_clean_linked_entities` وفصل بطاقة `known_summary_ar` (`<=280` حرف) عن `summary_ar` في `engines/profile_dual_store.py`.
+- ترقية `engines/chat_organizer.py` لـ `organizer_version=2` (`extract_local_full_scan_facts` على `100%` من الرسائل + Chunked Map-Reduce + Two-Tier Reduce بلا قص `0.14%` في الشاتات الضخمة مثل `seq=38` / `41,726` رسالة)، وربط `force_reorganize_below_version` في `engines/pipeline_orchestrator.py` + `12` اختباراً في `tests/test_sprint10_profile_mapreduce.py`.
+
+### 3) Sprint 10B: توحيد القوالب ومراحل الصفقة بوضع الظل (`ses_db3cae694...` + `ses_db3a21dabffeZrTNZZ9cSpL3yh`)
+- إنشاء `engines/deal_flow.py` (`Stage 1 -> Stage 5`, `order_flow.enabled=false` / `shadow_mode=true` افتراضياً)، إزالة `vodafone_cash`/`instant` المسبقة من `pricing_calculator.py` و`order_ops.py`، وتوحيد `50K..50M` و8 قنوات دفع (بإضافة `WE Pay`) وخانة `market_open` في `menu_catalog.py` و`bot_brain_builder.py` و`simulator.py` + `12` اختباراً في `tests/test_sprint10_deal_flow.py`.
+
+### 4) Sprint 10C + 10D: الصوت أولاً `11:00 AM` وحزمة Google Drive / Colab (`ses_db38d368bffenwGVUB7Pl9bgWq` + `ses_db3718bb9ffer0BR2M3ccFuGsb`)
+- إضافة `voices_only=True` و`'voices_done_images_pending'` في `engines/pipeline_orchestrator.py`، ودالة `seconds_until_next_cairo_time(11, 0)` + أعلام `-VoicesOnly / -SleepUntil11Am / -ExitOnQuota` في `engines/infinite_worker.py` و`scripts/start_worker.ps1` + مهمة يدوية `scripts/register_11am_voice_task.ps1`.
+- إنشاء `engines/drive_media_bundle.py` (`export-voice-drive` / `import-voice-drive`) و`scripts/colab_transcribe_drive.py` بعد إثبات محدودية تطبيق Gemini App الاستهلاكي (`10` ملفات/`10` دقائق بدون مراقب مجلد أو قاموس `135` قاعدة) وإغلاق 11 اختباراً في `tests/test_sprint10_voice_drive.py`.
+
+### 5) Sprint 10E: مراجعة الأمان والحدود وإغلاق ثغرات `#1..#9` (`ses_db35468ebffeoJOt9QVmtD0mOx` + تدقيق مباشر)
+- إصلاح `#1` تخطي مخرجات `status != "done"` أو الفارغة عند الاستيراد، `#2` تضمين `glossary.py` في البندل، `#3` رفض `sha256` الناقص أو المخالف، `#4` تدوير مفاتيح `GEMINI_API_KEYS` وتثبيت `gemini-2.5-flash` في Colab.
+- إصلاح `#5` إعادة استخدام الطلب المفتوح `find_open_order_for_customer` ومنع التقاط الكلمات الإنجليزية/الكميات كأكواد احتياطية وإزالة التصفير المبكر لـ `record_coin_snapshot`، `#6` حذف `missing_price` الميت، `#7` تجاهل الأسئلة الاستفهامية (`؟`) في التأكيد وStage 4، `#8` التحقق من `published=True` قبل احتساب `pricing_quote`، `#9` تمرير `safe_user_text` المموّه لـ `log_pending_owner_question` و`record_customer_chat_profile`، وتغطيتها بـ `tests/test_sprint10d_review.py` (`215 passed` إجمالي بعد تحديث الـ `100` بروفايل وتنظيف `chat_20` ونجاح البوابات الست).

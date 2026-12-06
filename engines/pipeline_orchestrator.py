@@ -410,10 +410,14 @@ def run_queue_batch(
     chat_organize_fn: Callable[[str], dict[str, Any]] | None = None,
     export_transcripts: bool = False,
     db_path: pathlib.Path | None = None,
+    force_reorganize_below_version: int = 0,
+    voices_only: bool = False,
 ) -> dict[str, Any]:
     """
     Execute a strict sequential batch (priority_tier ASC, seq_num ASC) through Architect Workers + 3 Gates.
     With dry_run=True or allow_api_calls=False, ZERO external voice/vision API calls are ever triggered.
+    With voices_only=True, images are left untouched (zero vision calls) and the chat is parked as
+    'voices_done_images_pending' so a later full pass finishes the images.
     """
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
@@ -438,15 +442,20 @@ def run_queue_batch(
 
         # Pick pending items strictly by priority_tier ASC, seq_num ASC
         cursor = load_cursor(p_con, queue_name)
+        pickable_statuses = ['pending', 'dry_run_audited', 'paused_quota', 'blocked_pending_media', 'paused_with_failures']
+        if not voices_only:
+            # Resume chats whose voices finished in a voices-only pass so their images get completed now
+            pickable_statuses.append('voices_done_images_pending')
+        status_placeholders = ",".join("?" for _ in pickable_statuses)
         rows = p_con.execute(
-            """
+            f"""
             SELECT seq_num, chat_row_id, canonical_jid, merged_lids_json, messages_count
             FROM queue_chats
-            WHERE queue_name = ? AND status IN ('pending', 'dry_run_audited', 'paused_quota', 'blocked_pending_media', 'paused_with_failures')
+            WHERE queue_name = ? AND status IN ({status_placeholders})
             ORDER BY priority_tier ASC, seq_num ASC
             LIMIT ?
             """,
-            (queue_name, int(batch_size)),
+            (queue_name, *pickable_statuses, int(batch_size)),
         ).fetchall()
 
         prev_report: dict[str, Any] | None = None
@@ -480,6 +489,7 @@ def run_queue_batch(
 
             voices_status: list[dict[str, Any]] = []
             images_status: list[dict[str, Any]] = []
+            images_deferred = 0
             media_notes: list[dict[str, Any]] = []
             extra_media_msgs: list[dict[str, Any]] = []
 
@@ -508,6 +518,12 @@ def run_queue_batch(
                     rel_norm = str(fpath or "").replace("\\", "/")
                     abs_path = (w4b_dir / rel_norm) if rel_norm else pathlib.Path("")
                     exists = bool(rel_norm and abs_path.is_file())
+
+                    if voices_only and m_kind == "image":
+                        pre_cached = existing_mi.get(mid_i)
+                        if not (pre_cached and pre_cached[0] in {"done", "missing_on_disk", "untranscribable_empty"}):
+                            images_deferred += 1
+                            continue
 
                     cached = existing_mi.get(mid_i)
                     if cached and cached[0] in {"done", "missing_on_disk", "untranscribable_empty"}:
@@ -630,7 +646,8 @@ def run_queue_batch(
             }
 
             organized_res: dict[str, Any] | None = None
-            if (not dry_run) and allow_api_calls and report["gate_1_passed"] and (media_notes or compacted.get("raw_messages_count", 0) > 0):
+            # In voices-only passes with deferred images, postpone the organizer to the full pass.
+            if (not dry_run) and allow_api_calls and report["gate_1_passed"] and images_deferred == 0 and (media_notes or compacted.get("raw_messages_count", 0) > 0):
                 if chat_organize_fn is None:
                     try:
                         mem_row = p_con.execute(
@@ -640,7 +657,15 @@ def run_queue_batch(
                         if mem_row and mem_row[0]:
                             cached_org = json.loads(str(mem_row[0]))
                             if isinstance(cached_org, dict) and cached_org.get("status") == "done" and isinstance(cached_org.get("organized"), dict):
-                                organized_res = cached_org
+                                cached_ver = int(cached_org.get("organizer_version") or 1)
+                                raw_msg_cnt = int(compacted.get("raw_messages_count", 0))
+                                force_reorg = (
+                                    force_reorganize_below_version > 0
+                                    and raw_msg_cnt > 60
+                                    and cached_ver < force_reorganize_below_version
+                                )
+                                if not force_reorg:
+                                    organized_res = cached_org
                     except Exception:
                         organized_res = None
 
@@ -694,7 +719,12 @@ def run_queue_batch(
 
             p_con.execute("BEGIN IMMEDIATE;")
             try:
-                new_status = "paused_quota" if quota_paused else (report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited")
+                if quota_paused:
+                    new_status = "paused_quota"
+                elif images_deferred > 0 and report["gate_1_passed"]:
+                    new_status = "voices_done_images_pending"
+                else:
+                    new_status = report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited"
                 p_con.execute(
                     """
                     UPDATE queue_chats
@@ -748,7 +778,8 @@ def run_queue_batch(
             processed.append({
                 "seq_num": int(seq_num),
                 "chat_row_id": int(cid),
-                "status": new_status if quota_paused else report["status"],
+                "status": new_status if (quota_paused or images_deferred > 0) else report["status"],
+                "images_deferred": images_deferred,
                 "primary_topic": compacted["primary_topic"],
                 "raw_msgs": compacted["raw_messages_count"],
                 "compacted_msgs": compacted["compacted_messages_count"],

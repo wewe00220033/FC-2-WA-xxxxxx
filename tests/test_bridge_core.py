@@ -500,7 +500,7 @@ class TestBridgeCore(unittest.TestCase):
             # 3. Test bot brain builder & smart sales reply simulator offline
             insights = rebuild_bot_brain(sb)
             self.assertGreaterEqual(insights["images_analyzed"], 1)
-            reply = generate_smart_reply(sb, user_id=77, user_text="عايز ابيع مليون كوينز ps5 انستاباي فوري", use_llm=False)
+            reply = generate_smart_reply(sb, user_id=77, user_text="عايز ابيع مليون كوينز ps5 الماركت مفتوح انستاباي فوري", use_llm=False)
             self.assertEqual(reply["intent"], "sell_coins")
             self.assertEqual(reply["slots"]["payment_method"], "InstaPay")
             self.assertEqual(reply["missing_slots"], [])

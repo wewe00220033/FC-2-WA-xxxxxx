@@ -217,6 +217,13 @@
       "workspaces/"
     ]
   },
+  "chat_organizer": {
+    "organizer_version": 2,
+    "chunk_chars": 12000,
+    "chunk_msg_limit": 120,
+    "max_chunks_per_run": 40,
+    "reduce_group_size": 10
+  },
   "pipeline": {
     "strict_sequential_mode": true,
     "merge_lid_via_jid_map": true,
@@ -373,6 +380,14 @@
       "deferred",
       "benchmark"
     ]
+  },
+  "order_flow": {
+    "enabled": false,
+    "shadow_mode": true,
+    "stages": ["discovery", "execution_terms", "pricing_confirmation", "account_intake", "execution_followup"],
+    "required_slots": ["direction", "platform", "market_open", "amount", "transfer_type", "payment_method"],
+    "amount_range": {"min_label": "50K", "max_label": "50M"},
+    "payment_channels": ["InstaPay", "Vodafone Cash", "Etisalat Cash", "Orange Cash", "WE Pay", "Telda", "تحويل بنكي", "USDT"]
   },
   "pricing": {
     "min_buy_to_sell_ratio": 0.5,

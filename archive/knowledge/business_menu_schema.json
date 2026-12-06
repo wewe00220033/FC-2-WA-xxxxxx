@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-06T13:19:09+02:00",
+  "updated_at": "2026-12-06T21:10:13+02:00",
   "store_name": "السنيورة",
   "owner_name": "سنيورة شهد",
   "handle": "#سنيورة_شهد",
@@ -17,9 +17,20 @@
     "Orange Cash",
     "WE Pay",
     "Telda",
-    "Bank Transfer",
-    "USDT"
+    "تحويل بنكي",
+    "Binance USDT"
   ],
+  "amount_range": {
+    "min_label": "50K",
+    "max_label": "50M"
+  },
+  "deal_stages": {
+    "1": "discovery",
+    "2": "execution_terms",
+    "3": "pricing_confirmation",
+    "4": "account_intake",
+    "5": "execution_followup"
+  },
   "categories": [
     {
       "category_id": "coins_fc",
@@ -39,9 +50,12 @@
             "عادي (~24 ساعة)"
           ],
           "required_slots": [
+            "direction",
             "platform",
+            "market_open",
             "amount",
-            "transfer_type"
+            "transfer_type",
+            "payment_method"
           ],
           "price_policy": "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
         },
@@ -59,7 +73,9 @@
             "عادي (~24 ساعة - أسبوع حسب الاتفاق)"
           ],
           "required_slots": [
+            "direction",
             "platform",
+            "market_open",
             "amount",
             "transfer_type",
             "payment_method"

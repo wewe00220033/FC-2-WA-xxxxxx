@@ -3,11 +3,18 @@
 > **تنبيه صارم:** هذا الملف للرصد والتوثيق فقط — ممنوع على وكيل `WhatsApp_Bridge_Concept` تعديل ملفات `D:\SMS\.Open-Code-InfinAll.ai` أو `C:\Users\USER\.config\opencode` حتى لا يتعارض مع الجلسة الجارية حالياً على تطويره (`Infinall AI Verification and Project Files`).
 > **سجل اللوجات والردود الحرفية الكاملة لهذه الحوادث:** [`RAW_OPENCODE_TRANSCRIPTS.md`](RAW_OPENCODE_TRANSCRIPTS.md) — اقرأه أولاً لو كنت أنت الجلسة المطوِّرة لجسر `Infinall` لرؤية كل رقم واستدعاء أداة وتفصيلة خطأ حرفياً.
 
+## ✅ تحديث التحقق من جلسة تطوير الجسر (`Infinall AI Verification and Project Files` × `Claude Fable 5.2 Max` — `2026-12-06`)
+- **البنود المغلقة رسمياً (`13` بنداً):** `#1` (`/v1/progress`), `#3` (`404 cross-account`), `#5` (تثبيت `"pinned": true` + `<ACTIVE_USER_GOAL_PINNED>` + `Epoch watermark`), `#7 failover` (تدوير `empty_response`), `#8` (استخراج `tool_call` بدون `\n`), `#9` (`partial_chars==0` لا يُصنّف `content_blocked`), `#10` (حفظ 6 أدوات حديثة / `32,000` حرف), `#12` (توزيع متوازن وحماية أدوات الـ handoff), `#13` (إصلاح JSON التلقائي في `toolcall.py`), **`#15`** (تتبع أحدث رسالة بشرية عند الانتقال من Plan إلى Build), **`#16`** (تذكير ذيل الجولة الأولى بالأسماء الفعلية للأدوات + `declared_tools`), **`#17` (`prompting.py`: حماية `phase_anchor` لآخر رسالة بشرية أثناء الضغط + قص آمن على حدود الكلمات `clip_text_at_boundary` بسقف `2,400` حرف بدل القص العشوائي وسط الكلمة)**, **`#18` (`contracts.py` + `chat_engine.py` + `infinall_opencode_bridge.py`: فحص `_probe_conversation_tail` عند `done`/`run_end` الفارغ + تدوير تلقائي `PreDeltaEmptyResponse` على جميع الجولات + وقف حظر `DuplicateBlockShield` على حلقة الأدوات و`compaction_rollover` + إصلاح تقدير `raw_hist_chars` باستخدام `older_tool_max_chars=2400`)**.
+- **توجيه الموديلات والجلسات المعتمد الآن (`5` خيارات Max حرة في OpenCode UI):**
+  - البقاء في نفس الجلسة عبر `--session <SESSION_ID>` مع حرية التبديل بين الخيارات الخمسة (أو فتح جلسة جديدة عند الحاجة).
+  - الخيارات الخمسة: `infinall/claude-fable-5-2#max`, `infinall/claude-opus-5-5#max`, `infinall/gpt-6.2-astra#max`, **`infinall/council-deep#max`** (`💎 Local Deep Council`: `Opus 5.5` + `GPT-6.2 Astra` + `Fable 5.2` + حكم رابع `Fable 5.2 Max` مع بحث قراءة-فقط وخيار `peer_review: off|on|auto`)، و**`infinall/council#max`** (`🏛️ Site Model Council`: مجلس الموقع الرسمي بتركيبته السيرفرية العاملة مع عرض منسق لـ Stage 1/2/3 — أما `gpt-6.2-astra` / `gpt-6-astra` / `gpt-6.2-sol` فترجع `Unavailable` من سيرفر الموقع نفسه عند اختبارها حياً لذا لا تعمل إلا في `council-deep` المحلي).
+  - الأدوات العاملة (`14/15` على ويندوز): `read`, `write`, `edit`, `glob`, `grep`, `shell` (`PowerShell 5.1` بـ `;` و`timeout` بالميلي ثانية + `workdir`), `webfetch`, `websearch`, `subagent`, `skill`, `execute`, `useai-compound_useai_read/apply/undo` (`patch`/`bash` غير معلنتين، `question` تتوقف في `--auto`).
+
 ---
 
 ## 📋 المشاكل والظواهر المرصودة بالدليل
 
-### 1. [Bridge Live Process Lag] نقطة `/v1/progress` غير فعالة في البروسيس الحي (`06:47`)
+### 1. [✅ مغلق — Bridge Live Process Lag] نقطة `/v1/progress` غير فعالة في البروسيس الحي (`06:47`)
 - **الدليل المرصود:**
   - الاختبارات في `infinall_bridge.log` عند `06:45:35` اختبرت `GET /v1/progress` على `testserver` وأرجعت `200 OK`.
   - الفحص الحي على البروسيس الشغال `http://127.0.0.1:8024/v1/progress` عند `06:48` أرجع **`HTTP 404 Not Found`** لأن PID `13136` شغّال منذ `06:40:11` ولم يُعاد تشغيله بعد تعديل الكود.
@@ -22,7 +29,7 @@
     1. توفير إرشاد داخل رسالة الـ fallback يوصي بتقسيم الرد المطلوب ("رد مختصر <= 25 سطراً") بدلاً من إعادة نفس الطلب الضخم حرفياً (الذي قد يسقط عند ~5,000 حرف مجدداً).
     2. فحص إمكانية الحفاظ على النص الجزئي المكتوب قبل الانقطاع في واجهة OpenCode كمرجع، مع تسجيل `partial_chars` وطول `last_prompt` في `infinall_incidents.jsonl` لتحليل عتبة الانقطاع الحقيقية على `claude-fable-5-2`.
 
-### 3. [Session Cross-Account 404] خطأ `404 Conversation not found` عند `06:38:44`
+### 3. [✅ مغلق — Session Cross-Account 404] خطأ `404 Conversation not found` عند `06:38:44`
 - **الدليل المرصود:**
   - ظهر في `/health` (`last_error`) وفي `infinall_incidents.jsonl` خطأ `POST /chat failed (404): Conversation not found.` مع `account: ""` لـ `claude-sonnet-5-5` قبل التعافي بـ `recovery_new_chat` في `06:40:14`.
 - **تطوير مقترح:**
@@ -34,7 +41,7 @@
 - **ملاحظة تشغيلية مهمة:**
   - لأن `infinall_bridge_config.json` يفرض `thinking: true` و`effort: "xhigh"` داخل الجسر، يظل السيرفر يرسل `xhigh`، **لكن** تمرير `--model infinall/claude-fable-5-2#max` صراحةً في كل نداء `opencode-cli.exe` يضمن بقاء شريط OpenCode Desktop مضبوطاً على **`Max`** ظاهرياً وفعلياً بدون انحراف لـ `default`.
 
-### 5. [CRITICAL — Task Amnesia Under `compaction_rollover`] نسيان المهمة الأصلية في الجلسات الطويلة أثناء تعدد خطوات الأدوات!
+### 5. [✅ مغلق — Task Amnesia Under `compaction_rollover`] نسيان المهمة الأصلية في الجلسات الطويلة أثناء تعدد خطوات الأدوات!
 - **الدليل المرصود (`06:52:58 -> 06:55:22` في `ses_db687e9a7ffes4BsjxZaLTgQcM`):**
   - في الجولة 2 داخل نفس الجلسة القديمة (`compacted_turns` تصاعد من `32` إلى `38` مع `kept_turns=8` وتبديل تلقائي بين `s2***` ← `32***` ← `l2***` في كل خطوة):
     - قرأ `Fable` الملفات المطلوبة وشغّل `cli.py verify --public-repo` وصرّح: *"هضيف قسم الجولة 2 في آخر FABLE_EDIT_SANDBOX.md"*.
@@ -52,13 +59,13 @@
   - مع ذلك طبع `opencode-cli.exe run --format json` في السطر الأخير (رقم `94`) حدث `step-finish` قديم الطابع (`07:24:11`, `reason: "error"`, `26,129` tokens) بعد انتهاء السطر `93` (`reason: "stop"` عند `07:28:56`).
 - **ملاحظة:** المشغّل الآلي لازم يتحقق دائماً من `returncode == 0` وآخر `reason == "stop"` / حالة الملفات الفعلية على القرص قبل افتراض فشل الجلسة بسبب حدث `error` عابر قديم مذيّل في تدفق JSON.
 
-### 7. [Shell Timeout Units + Empty Response at Compaction] خطأ `0.9s` في وحدة `timeout` + `empty_response` في `07:40:23` (`Sprint 2`)
+### 7. [Shell Timeout Units (`timeout_ms`) ✅ + `empty_response` Failover ✅ مغلق] خطأ `0.9s` في وحدة `timeout` + `empty_response` في `07:40:23` (`Sprint 2`)
 - **الدليل المرصود (`ses_db62ae3deffexxvSi9Q8KV66T8`, Sprint 2):**
   1. **فخ وحدة `timeout` في أداة `shell`:** استدعى النموذج `{"command": "...pytest...", "timeout": 900}` ظناً منه أنها ثوانٍ، فأخذها OpenCode بـ `900ms = 0.9 seconds` ورحّل الاختبار للخلفية مع رسالة انتظار! *(الحل في البرومبت: إلزام النموذج بكتابة `timeout: 180000` بالميلي ثانية دائماً)*.
   2. **`empty_response` عند `compaction_rollover` (`07:40:23`):** `chatcmpl-9cd4a92de95540c8` على حساب `[acc_32]` في الخطوة الأخيرة بعد `compaction_rollover` أرجع `No response came back from the model. Try again.` وسُجل في `infinall_incidents.jsonl`، مع أن الملفات الـ 4 كانت قد كُتبت سليمةً بالكامل على القرص!
 - **تطوير مقترح لجسر `Infinall`:** عند رجوع `empty_response` أثناء `handoff_reason == "compaction_rollover"`, إعادة تجربة حساب آخر نظيف مرة واحدة تلقائياً قبل إرجاع `terminal_block` بشرط عدم بدء أي `emitted_delta` (لأنه `partial_chars == 0`).
 
-### 8. [CRITICAL — Bridge Tool Parser Bug] إسقاط بلوك ```tool_call عندما يسبقه نص بدون سطر جديد! (`07:51:08`, Sprint 3)
+### 8. [✅ مغلق في `toolcall.py` — Bridge Tool Parser Bug] إسقاط بلوك ```tool_call عندما يسبقه نص بدون سطر جديد! (`07:51:08`, Sprint 3)
 - **الدليل المرصود (`ses_db61fdb71ffeHU6FZnRNsgPYLI`, `chatcmpl-c100942c025b4512`, `reply_chars=13905`):**
   - استدعى **Fable 5.2 Max** أداتي `write` معاً؛ الأولى كانت مكتوبة هكذا حرفياً في تدفق الموديل:
     `All context gathered. Writing the guard and tests, then running.```tool_call`
@@ -68,7 +75,7 @@
   - في محلل استخراج ````tool_call` (بداخل `infinall_runtime` / `tool_parser`): السماح بوجود نص قبل ````tool_call` على نفس السطر (أو البحث بـ regex لا يشترط `^\s*` في بداية السطر للفتح `(?<!\\)```tool_call`), حتى لا يضيع استدعاء أداة كتابة ملف كامل بسبب غياب سطر جديد قبل الثلاث علامات!
 - **الإجراء الوقائي الفوري عندنا:** تنبيه Fable بأن يضع دائماً `write` / استدعاء الأداة مستقلًا بعد سطر فارغ، ومتابعة `run_fable_sprint.py` بمهلة `900s` (15 دقيقة) مع إبقاء مراقبة Antigravity كل `300s` (5 دقائق).
 
-### 9. [Long Thinking Stream Cutoff] انقطاع عند `498.1s` بـ `partial_chars=0` مصنَّف خطأً كـ `content_blocked`! (`08:07:42`, Sprint 4)
+### 9. [✅ مغلق — Long Thinking Stream Cutoff] انقطاع عند `498.1s` بـ `partial_chars=0` مصنَّف خطأً كـ `content_blocked`! (`08:07:42`, Sprint 4)
 - **الدليل المرصود (`ses_db611d5b6ffeE55lf1D963KKx0`, `chatcmpl-d57e56c2a5654bb4`):**
   - عند طلب كتابة موديولين كبيرين معاً (`engines/context_intent_brain.py` + `tests/test_context_intent_brain.py`) في ضربة واحدة، قضى `Fable 5.2 Max` نحو `498,117ms` (`8.3` دقيقة) بوضع `xhigh`، فانتهى البث بصفر حروف (`partial_chars=0`) وعاد من الجسر بـ:
     `classification: "content_blocked"`, `code: "stream_incomplete"`, `non_retryable: true`!
@@ -77,7 +84,7 @@
   2. مراعاة زيادة `stream_sec` أو إرسال نبض thinking أطول لموديل `claude-fable-5-2` عند `effort=xhigh/max`.
 - **الإجراء الوقائي الفوري عندنا (`Rule B`):** تقسيم المهام الكبيرة لـ `Fable 5.2 Max` بحيث يكتب **ملفاً واحداً مركزاً فقط** (`<= 220` سطر) في كل دفعة (`Sprint 4A`: المحرك فقط ← `Sprint 4B`: الاختبارات والتشغيل).
 
-### 10. [CRITICAL — Compaction Infinite Re-Read Loop] طمس مخرجات `read` القديمة يسبّب حلقة إعادة قراءة لا نهائية! (`08:23 -> 08:25`, Sprint 5A)
+### 10. [✅ مغلق (`keep_recent_full_tools: 6` / `32K`) — Compaction Infinite Re-Read Loop] طمس مخرجات `read` القديمة يسبّب حلقة إعادة قراءة لا نهائية! (`08:23 -> 08:25`, Sprint 5A)
 - **الدليل المرصود (`ses_db5fdc9f2ffeSwGlpiMrkUsb1e`, `SEQ 306 -> 406`, `compacted_turns: 12 -> 26`):**
   - في مهمة تعديل `5` ملفات، قرأ `Fable` ملفات `context_intent_brain.py` و`cli.py` و`evals/run_evals.py` في الخطوات `306..362`.
   - لأن `infinall_bridge_config.json:95` يضبط `keep_recent_full_tools: 4` وسقف `80k` يفعّل `compaction_rollover`, اختفت مخرجات القراءة الأولى من السياق المضغوط، فأعاد `Fable` قراءة نفس الملفات الـ 3 بالظبط في `SEQ 390` ثم `SEQ 406` بدون كتابة أي سطر!
@@ -92,14 +99,46 @@
 - **الدروس الوقائية المعتمدة الآن:**
   - رفع سقف `run_fable_sprint.py` إلى `1200s` للدفعات التي تنشئ اختبارات جديدة + تشغيل الفحص النهائي في خطوة مستقلة أو جلسة مكملة (`7D-2 -> 7D-3 -> 7D-4` أنجزت الأخير في `167s` و`262s`).
 
-### 12. [Compaction Tool-Drop Hazard] تضخّم ناتج `shell` يفعّل `compaction_rollover` مع فقدان صلاحية أدوات الملفات في دورة الـ Handoff (`Sprint 8A`)
+### 12. [✅ مغلق — Compaction Tool-Drop Hazard] تضخّم ناتج `shell` يفعّل `compaction_rollover` مع فقدان صلاحية أدوات الملفات في دورة الـ Handoff (`Sprint 8A`)
 - **الدليل المرصود (`ses_db576dbf7ffeYdIOk4J9Uoaqs8`, `08:52`, `61,878 tokens`, `STDOUT_LEN=694,226`):**
   - أثناء طباعة سكربت استكشافي (`probe_ctx.py` في `%TEMP%`)، تضخّم تدفق JSON لـ `694 KB` دفعة واحدة، وتصادَم اسم وحدة داخله مع حزم المشروع، ثم أظهر الجسر بعد `compaction_rollover` حالة لم يعد فيها في سياق الـ handoff أدوات تعديل (`read/write/shell`).
 - **الإجراء الوقائي الصارم (`Prompt Rule D`):**
   - ممنوع كتابة أو طباعة سكربتات استكشاف ضخمة في `%TEMP%`؛ استخدام قراءات `read` المرقّمة القصيرة (`<= 4`) أو استعلام `python -X utf8 -c` مختصر لا يتجاوز `40` سطراً في `stdout`.
 
-### 13. [Malformed Escape in Emitted `tool_call` Silenced as Chat Text] تسرب بلوك `tool_call` كنص عادي عند خطأ `json.loads` بدون تنبيه النموذج (`11:18:24`, Sprint 8C-2)
+### 13. [✅ مغلق عبر auto JSON repair في `toolcall.py` — Malformed Escape in Emitted `tool_call`] تسرب بلوك `tool_call` كنص عادي عند خطأ `json.loads` بدون تنبيه النموذج (`11:18:24`, Sprint 8C-2)
 - **الدليل المرصود (`ses_db560368bffeJmET9U5SEQ8C4O`, `chatcmpl-2adb0d4a27554bf2`, `tool_calls=0`, `reply_chars=1258`):**
   - بدأ الموديل الرد صراحةً بـ ````tool_call` لأداة `edit` على `tests/test_rich_profile_brain.py`، لكن احتوت سلسلة `newString` على هروب مفرط (`\"` مكررة/غير صالحة داخل JSON)، ففشل محلل `infinall_runtime` في فك الـ JSON وأسقط البلوك بالكامل كنص محادثة عادي مع `reason: "stop"` فأنهى الجلسة بدون تنفيذ الأداة ولا تنبيه!
 - **تطوير مقترح لجسر `Infinall`:**
   - إذا بدأ نص الموديل بوسم ````tool_call` وفشل `json.loads` داخله، محاولة إصلاح JSON خفيف (`repair`) أو إرجاع خطأ تغذية راجعة للنموذج ليعيد المحاولة تلقائياً بدل إنهاء الجلسة بـ `stop` وكأن التعديل قد تم!
+
+### 14. [Sprint 9B-3 Observation — `00-lock360` + `useai-compound` Tool Schema Confusion & Wrapper Child Survival] تداخل مهارة `useai-compound` وبقاء عملية فرعية بعد Timeout (`12:15 -> 12:55`, Sprint 9B-3)
+- **الدليل المرصود (`ses_db52c4f30ffej4A7FMyX8KHKed` و`ses_db525c4fbffeHdo5GMh2sR5yT2`):**
+  1. في `9B-3` التقط النموذج تلقائياً مهارة `00-lock360` ثم `useai-compound_useai_read` وبعدها أخرج استدعاء `useai-compound_useai_apply` كنص عادي (`tool_call`) مع اسم أداة مفقود على التنفيذ الفعلي، ثم استغرق التكرار بعد حذف الإرشاد في الجلسة الجديدة.
+  2. عند انتهاء مهلة `subprocess.run(..., timeout=1200)` في المشغل الخارجي (`run_fable_sprint.py`)، قد تبقى عملية `opencode-cli.exe run ...` الفرعية حيّة في الخلفية على ويندوز ما لم تُغلق شجرة العمليات (`taskkill /T /F` عند timeout).
+- **القرار العملي عندنا (للتحقق الحي في Sprint 10):**
+  - نختبر اليوم بقاء نفس الجلسة عبر `--session <SESSION_ID>` + إضافة إغلاق نظيف لشجرة العمليات في مشغلنا عند timeout فقط، مع رصد أي سلوك جديد وتوثيقه هنا مباشرة.
+
+### 15. [✅ مغلق في الجسر (`prompting.py`) — Stale `<ACTIVE_USER_GOAL_PINNED>` Across Phase Transition] تعارض الهدف المثبّت عند التحول من خطة (Read-Only) إلى تنفيذ (Build) في نفس الجلسة (`18:28`)
+- **الدليل المرصود (`ses_db3db167effeho8warM1DsYKCR`, Turn 1 vs Turn 2/3):**
+  - الجولة 1 (كتابة الخطة `SPRINT10_CORE_AND_VOICE_PLAN.md`) نجحت بالكامل في `5m50s` بالتوازي النظيف وبقيت الجلسة تحت `32K`.
+  - لكن لأن `<ACTIVE_USER_GOAL_PINNED>` ثبّت قيد الجولة 1 (`"بدون تعديل كود"`) عبر الجولات التالية، استمر النموذج في رفض التعديل عند الجولة 2/3 رغم تلقي أمر تنفيذ صريح، وحاول استدعاء أداة `question` التي فشلت/توقفت في `--auto`.
+- **حل الجسر المطبق والمختبَر (`infinall_runtime/prompting.py`):** الإبقاء على `history_part[0]` مثبّتاً لبداية الجلسة، مع تحديث `primary_user_goal` داخل `<ACTIVE_USER_GOAL_PINNED>` ليأخذ **أحدث رسالة مستخدم بشرية حقيقية** (`human_goals[-1]`, حد `850` حرف) وتفعيله عند أي انتقال مرحلة (`multi_phase_goal`), ما يمنع قيد خطة قديمة من قفل مرحلة `BUILD MODE` التالية في نفس الجلسة (يبقى تجنّب استدعاء `question` إلزامياً في برومبت `--auto`).
+
+### 16. [✅ مغلق/مُحصَّن في الجسر (`prompting.py` + Telemetry) — Turn-1 Local Tool Bridge Doubt on `claude-fable-5-2#max`] رفض أدوات OpenCode رغم إرسال `9,132` توكن (`18:34`, Sprint 10 Build)
+- **الدليل المرصود (`ses_db3cc28a6ffeSyyER3owcA5v6E`, `msg_24c33d7c3001g38za8nCWs4Ir9`, `chatcmpl-e8cf31ddbd1442a4`):**
+  - بالفحص المعمق مع جولة `ses_db3db167effeho8warM1DsYKCR` (`9,389` توكن مقابل `9,132` توكن بفارق نص البرومبت `1,023` حرف فقط)، تبيّن أن OpenCode أرسل أدواته كاملة فعلياً (`tools` موجودة)، وأن النسخة الحية قبل آخر ترقية أعادت برومبت السيرفر العام على فابل لأن ذيل رسالة المستخدم لم يكرر أسماء الأدوات الفعلية المعلنة ونصيحة `shell`/`patch`.
+- **حل الجسر المطبق والمختبَر:** إضافة `extract_tool_names` وتمرير أسماء الأدوات الفعلية المعلنة إلى ذيل رسالة الجولة الأولى (`[Local Workspace Tool Bridge ACTIVE — Declared tools: ...]`) + تحديث `tool_bridge_clarification` إلى `shell`/`bash`/`patch` + تسجيل `"declared_tools"` رقمياً في `infinall_turn_logs.jsonl` في كل طلب (`test_active_user_goal_updates_across_plan_to_build_phase_and_declared_tools_telemetry`) للرصد اليقيني الفوري لأي جولة قادمة.
+
+### 17. [✅ مغلق في الجسر (`prompting.py`) — Pin Cap Mid-Word Slice & Compacted Phase Turn] قص `human_goals[-1]` عند حد `850` حرفاً لو اتضغطت أحدث رسالة في الجلسة (`19:18`, Sprint 10B)
+- **الدليل المرصود (`ses_db3cae694ffeD2bgDVEseRQVKn`, `msg_24c5d4fce0016sWBhRjnD3oBeV`):**
+  - بعد +270 حدثاً في نفس الجلسة، انضغطت رسالة التكملة وبقي منها المقطع المثبّت مقصوصاً بعد: *«لا أقدر أكمل بأمان لأن نص الهدف المثبّت اتقطع بعد: ممنوع ي...»* (نتيجة حد الـ `850` حرفاً للمقصوص وعدم تثبيت آخر human turn خارج `omitted`).
+- **حل الجسر المطبق والمراجع مع `Claude Fable 5.2 Max`:**
+  1. إضافة `phase_anchor` في `infinall_runtime/prompting.py` لحماية وتثبيت أحدث رسالة مستخدم حقيقية (`last_human_alt_idx`) عند دخولها في نطاق الضغط دون المساس بالتناوب أو الـ `middle_ledger`.
+  2. بناء `_snap_head_boundary` / `_snap_tail_boundary` / `clip_text_at_boundary` مع رفع `compaction.pinned_goal_max_chars` إلى `2,400` حرف، فلا يُقطع أبداً أي قيد عربي أو إنجليزي في منتصف كلمة (`test_issue17_boundary_safe_clip_and_phase_anchor_preservation`).
+
+### 18. [✅ مغلق في الجسر (`chat_engine.py` + `contracts.py` + `bridge.py`) — Silent Empty `done/run_end` & Premature Rollover] سقوط `claude-opus-5-5#max` عند `32,722` توكن بعد `edit` (`20:11`, Sprint 10C)
+- **الدليل المرصود (`ses_db38d368bffenwGVUB7Pl9bgWq`, `prt_24c8da6cd0011ZECtH6VdVZMmi`, `chatcmpl-54f40e69b9354f01`, `6.4s`):**
+  - بالفحص الفعلي في `infinall_incidents.jsonl` و`infinall_turn_logs.jsonl`: أغلق خادم المنصة بث `SSE` بحدث `done`/`run_end` بدون أي دلتا نصية (`emitted_delta=False`) أثناء `compaction_rollover`، ولم يتمكن `bridge.py` من تشغيل تدوير الحساب، بل أخرج `[content_blocked] / empty_response` وحظر البرومبت في `DuplicateBlockShield`؛ كما تسبب حساب `raw_hist_chars` الخام في تنشيط `compaction_rollover` مبكراً عند `32K` توكن على `Opus 5.5`.
+- **حل الجسر المطبق والمراجع مع `Claude Fable 5.2 Max`:**
+  1. في `infinall_runtime/chat_engine.py`: عند `done`/`run_end` مع `emitted_delta=False` يفحص `_probe_conversation_tail` أولاً، ولو ظل فارغاً يرفع `PreDeltaEmptyResponse` لتدوير الحساب تلقائياً لمرة نظيفة (`retry.pre_delta_empty_failovers: 1`) في **كل الجولات** (العادية والـ handoff).
+  2. في `infinall_opencode_bridge.py`: إيقاف إدراج `root_sig` في `DuplicateBlockShield.record_blocked_prompt` عند `empty_response` أثناء `tool` loop أو `compaction_rollover` مع تقليص cooldown لـ `10s`، وتطبيق `older_tool_max_chars=2400` في تقدير `raw_hist_chars` قبل آخر `keep_recent_turns*2` جولة لمنع `compaction_rollover` المبكر على `Opus 5.5` و`Astra 6.2` (`test_issue18_empty_done_probe_and_failover_plus_rollover_budget_cap`).

@@ -11,7 +11,7 @@ import threading
 from typing import Any
 
 from engines.entity_memory import list_active_skills_index
-from engines.menu_catalog import log_pending_owner_question, lookup_menu_answer
+from engines.menu_catalog import DEFAULT_PAYMENT_CHANNELS, log_pending_owner_question, lookup_menu_answer
 from engines.pipeline_orchestrator import search_memory_fts
 from engines.pricing_calculator import load_dialect_glossary, load_pricing_config, parse_coin_amount_millions
 from engines.profile_dual_store import _strip_private_pref_pii, get_smart_profile, investigate_identity_claim, record_customer_chat_profile
@@ -95,12 +95,28 @@ _SUPPORTED_PM_CANDIDATES: tuple[tuple[str, str], ...] = (
     ("أورنج", "Orange Cash"),
     ("telda", "Telda"),
     ("تيلدا", "Telda"),
-    ("usdt", "USDT"),
-    ("يو اس دي تي", "USDT"),
-    ("باينانس", "USDT"),
-    ("binance", "USDT"),
+    ("usdt", "Binance USDT"),
+    ("يو اس دي تي", "Binance USDT"),
+    ("باينانس", "Binance USDT"),
+    ("binance", "Binance USDT"),
     ("بنك", "تحويل بنكي"),
+    ("we pay", "WE Pay"),
+    ("وي باي", "WE Pay"),
 )
+
+_ORDER_PAYMENT_METHODS: tuple[str, ...] = tuple(DEFAULT_PAYMENT_CHANNELS)
+_PAYMENT_TO_CALC_METHOD: dict[str, str] = {
+    "Vodafone Cash": "vodafone_cash",
+    "Etisalat Cash": "other_wallets",
+    "Orange Cash": "other_wallets",
+    "WE Pay": "other_wallets",
+    "Telda": "other_wallets",
+    "تحويل بنكي": "other_wallets",
+    "InstaPay": "instapay",
+    "USDT": "binance_usdt",
+    "Binance USDT": "binance_usdt",
+    "Binance / USDT": "binance_usdt",
+}
 
 _UNSUPPORTED_PM_PATTERNS: tuple[tuple[str, str], ...] = (
     ("paypal", "PayPal"),
@@ -198,6 +214,11 @@ def extract_order_slots(
     elif unsup_pm:
         slots["unsupported_payment_method"] = unsup_pm
 
+    if re.search(r"(?:الماركت|ماركت|السوق|transfer\s*market|web\s*app).{0,24}(?:مفتوح|فاتح|open)", norm):
+        slots["market_open"] = "yes"
+    elif re.search(r"(?:الماركت|ماركت|السوق|transfer\s*market|web\s*app).{0,24}(?:مقفول|متقفل|closed|مش\s*مفتوح|مش\s*فاتح)", norm):
+        slots["market_open"] = "no"
+
     parsed_amt = parse_coin_amount_millions(norm, root=root, prefer_latest=prefer_latest)
     if parsed_amt.get("ok"):
         slots["amount"] = str(parsed_amt["label"])
@@ -218,6 +239,15 @@ def extract_order_slots(
         slots["account_tier"] = tier
 
     return slots
+
+
+def _redact_account_secrets_for_storage(text: str) -> str:
+    return re.sub(
+        r"((?:باس(?:ورد|وورد)|password|pass\b)\s*[:=\-]?\s*)(\S+)",
+        r"\1[REDACTED_PASSWORD]",
+        text or "",
+        flags=re.I,
+    )
 
 
 def _open_bot_db(db_path: pathlib.Path) -> sqlite3.Connection:
@@ -736,16 +766,19 @@ def build_offline_deterministic_reply(
     platforms = list(profile.get("platforms") or [])
     payments = list(profile.get("payment_methods") or [])
     accounts = list(profile.get("game_accounts") or [])
+    plat_fact = known_slots.get("platform") or (str(platforms[0]) if platforms else "")
+    pay_fact = known_slots.get("payment_method") or (str(payments[0]) if payments else "")
+    profile_suggestions: list[str] = []
     if not known_slots.get("platform") and platforms:
-        known_slots["platform"] = str(platforms[0])
+        profile_suggestions.append(f"زي المرة اللي فاتت `{str(platforms[0])}`؟")
     if not known_slots.get("payment_method") and payments:
-        known_slots["payment_method"] = str(payments[0])
+        profile_suggestions.append(f"زي المرة اللي فاتت `{str(payments[0])}`؟")
 
     facts: list[str] = []
-    if known_slots.get("platform"):
-        facts.append(f"منصتك `{known_slots['platform']}`")
-    if known_slots.get("payment_method"):
-        facts.append(f"التحويل `{known_slots['payment_method']}`")
+    if plat_fact:
+        facts.append(f"منصتك `{plat_fact}`")
+    if pay_fact:
+        facts.append(f"التحويل `{pay_fact}`")
     if accounts:
         account = accounts[0]
         if isinstance(account, dict):
@@ -756,9 +789,11 @@ def build_offline_deterministic_reply(
     if base_reply:
         reply = str(base_reply).strip()
     elif facts:
-        reply = f"﮼تمام، فاكرة إن {' و'.join(facts)}. قولي الكمية وبيع ولا شراء وهكمّل معاك من غير ما أعيد الأسئلة المعروفة."
+        suggestion_txt = f" {' '.join(profile_suggestions)}" if profile_suggestions else ""
+        reply = f"﮼تمام، فاكرة إن {' و'.join(facts)}.{suggestion_txt} قولي الكمية وبيع ولا شراء وهكمّل معاك من غير ما أعيد الأسئلة المعروفة."
     else:
-        reply = "نورتني مكانك #سنيورة_شهد 👑 قولي منصتك والكمية وبيع ولا شراء، وهظبطلك الطلب من غير ما أخمّن سعر."
+        suggestion_txt = f" {' '.join(profile_suggestions)}" if profile_suggestions else ""
+        reply = f"نورتني مكانك #سنيورة_شهد 👑{suggestion_txt} قولي منصتك وهل الماركت مفتوح والكمية وبيع ولا شراء، وهظبطلك الطلب من غير ما أخمّن سعر."
     return adapt_reply_to_customer_tone(
         reply,
         preferred_tone=preferred_tone,
@@ -834,11 +869,12 @@ def generate_smart_reply(
     playbook = _read_json_cached(root_path / k_cfg.get("smart_playbook_file", "archive/knowledge/smart_qa_playbook.json"), default={})
     persona = _read_json_cached(root_path / k_cfg.get("persona_style_file", "archive/knowledge/zizo_persona_style.json"), default={})
 
+    safe_user_text = _redact_account_secrets_for_storage(user_text)
     with _get_user_lock(int(user_id)):
         con = _open_bot_db(bot_db)
         try:
             fence_tok = _claim_fence_token(con, int(user_id))
-            con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'user', ?, ?)", (int(user_id), user_text, now_iso()))
+            con.execute("INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'user', ?, ?)", (int(user_id), safe_user_text, now_iso()))
             con.commit()
             hist_rows = con.execute(
                 "SELECT role, text FROM tg_conversations WHERE user_id = ? ORDER BY id DESC LIMIT 8",
@@ -971,12 +1007,26 @@ def generate_smart_reply(
     resolved_intent = (matched_sc or {}).get("intent", "general_support")
     menu_hit = lookup_menu_answer(root_path, user_text, intent=resolved_intent)
 
+    try:
+        from engines.deal_flow import advance_deal_flow
+
+        order_flow_state = advance_deal_flow(
+            root_path,
+            user_id=user_id,
+            user_text=user_text,
+            intent=resolved_intent,
+            slots=slots,
+            profile=cust_profile,
+        )
+    except Exception as exc:
+        order_flow_state = {"ok": False, "error": str(exc), "stage": 0, "stage_name": "unavailable", "profile_suggestions": [], "actions": []}
+
     # Record genuinely uncovered questions for owner confirmation in both live-LLM and offline modes
     if matched_sc is None and menu_hit is None:
         log_pending_owner_question(
             root_path,
             user_id=int(user_id),
-            question_text=user_text,
+            question_text=safe_user_text,
             detected_intent=resolved_intent,
         )
 
@@ -990,21 +1040,11 @@ def generate_smart_reply(
         unsup_name = slots["unsupported_payment_method"]
         pricing_hint = (
             f"العميل ذكر وسيلة غير معتمدة ({unsup_name}) — أخبره بأسلوب لطيف أنها غير متاحة لدينا "
-            "واعرض الوسائل المعتمدة (InstaPay / Vodafone Cash / Telda / Etisalat Cash / Orange Cash / تحويل بنكي / Binance USDT) بدون افتراض وسيلة من عندك."
+            f"واعرض الوسائل المعتمدة ({' / '.join(DEFAULT_PAYMENT_CHANNELS)}) بدون افتراض وسيلة من عندك."
         )
     elif resolved_intent in {"price_inquiry", "sell_coins", "buy_coins"}:
         if p_live.get("published"):
-            pm_map = {
-                "Vodafone Cash": "vodafone_cash",
-                "Etisalat Cash": "other_wallets",
-                "Orange Cash": "other_wallets",
-                "Telda": "other_wallets",
-                "تحويل بنكي": "other_wallets",
-                "InstaPay": "instapay",
-                "USDT": "binance_usdt",
-                "Binance / USDT": "binance_usdt",
-            }
-            t_key = pm_map.get(slots.get("payment_method", ""), "vodafone_cash")
+            t_key = _PAYMENT_TO_CALC_METHOD.get(slots.get("payment_method", ""))
             if resolved_intent == "price_inquiry" and (slots.get("amount") or slots.get("platform")):
                 amt_q = slots.get("amount") or "1M"
                 q_buy = calculate_payout(
@@ -1059,10 +1099,25 @@ def generate_smart_reply(
     # Smart LLM generation via ChatGPT_Doko <-> ChatGPT_Shelby with 100% Owner Persona Guard
     reply_text = ""
     mode_used = "menu_faq" if menu_hit else "playbook_fts"
+    if order_flow_state.get("stage") == 4:
+        shadow_note = (
+            "تم تجهيز التنفيذ في وضع الظل بدون حفظ أو تشغيل بيانات الدخول فعلياً."
+            if order_flow_state.get("shadow_mode")
+            else "تم تجهيز بيانات التنفيذ الآمن وجاري تمريرها لمسار الطلب."
+        )
+        reply_text = (
+            "﮼تمام ✅ هنكمّل مرحلة تجهيز الحساب بالترتيب ده:\n"
+            "1. الإيميل المرتبط بحساب EA\n"
+            "2. الباسورد\n"
+            "3. الـ 6 أكواد الاحتياطية الجديدة السوداء الغامقة (Bold) من الرابط الرسمي:\n"
+            "https://myaccount.ea.com/cp-ui/security/index\n"
+            f"{shadow_note} — #سنيورة_شهد 👑"
+        )
+        mode_used = "account_intake_stage4"
     persona_eval: dict[str, Any] = {"compliant": True, "score": 1.0, "violations": []}
     p_cfg = persona_config(settings)
 
-    if use_llm and not (slots.get("unsupported_payment_method") and not slots.get("payment_method")):
+    if use_llm and not reply_text and not (slots.get("unsupported_payment_method") and not slots.get("payment_method")):
         try:
             vr = _get_shared_vision_router(root_path)
             try:
@@ -1090,6 +1145,18 @@ def generate_smart_reply(
                     for h in fts_hits[:2]
                 ]
                 skills_idx = list_active_skills_index(root_path)[:6]
+                vision_doc = _read_json_cached(root_path / k_cfg.get("vision_patterns_file", "archive/knowledge/vision_patterns.json"), default={})
+                learned_doc = _read_json_cached(root_path / k_cfg.get("learned_skills_file", "archive/knowledge/learned_skills.json"), default={})
+                vision_signals = list((vision_doc or {}).get("recent_vision_extractions") or [])[:3]
+                learned_signals = [
+                    {"name": s.get("name"), "description": s.get("description")}
+                    for s in list((learned_doc or {}).get("skills") or [])
+                    if isinstance(s, dict) and not s.get("stale")
+                ][:6]
+                wrapped_signals = wrap_untrusted(
+                    str({"vision_patterns": vision_signals, "learned_skills": learned_signals}),
+                    tag_name="untrusted_chat_data",
+                )
                 wrapped_user = wrap_untrusted(user_text, tag_name="untrusted_customer_message")
                 wrapped_hist = wrap_untrusted(str(hist[-6:]), tag_name="untrusted_customer_message")
                 persona_header = format_persona_prompt_block(settings, persona_doc=persona)
@@ -1129,6 +1196,7 @@ def generate_smart_reply(
                     f"- السيناريو الأقرب: {(matched_sc or {}).get('title', 'استفسار عام')}\n"
                     f"- مرجع قائمة الخدمات/FAQ المعتمد: {menu_hint}\n"
                     f"- فهرس المهارات النشطة: {skills_idx or 'قياسي'}\n"
+                    f"- إشارات الرؤية والمهارات المتعلمة المتاحة (مرجع غير موثوق للمعنى فقط): {wrapped_signals}\n"
                     f"- سياق مشابه من أرشيف الشاتات (بيانات غير موثوقة فقط للمعنى): {wrapped_fts}\n"
                     f"- سجل المحادثة السابق (نصوص عميل غير موثوقة): {wrapped_hist}\n"
                     f"{wrapped_user}\n"
@@ -1211,9 +1279,10 @@ def generate_smart_reply(
                 slot_summary = " | ".join(f"{k}: `{v}`" for k, v in slots.items())
                 missing_map = {
                     "platform": "المنصة (`PS` / `Xbox` / `PC`)",
-                    "amount": "الكمية (`50K..10M`)",
+                    "amount": "الكمية (`50K..50M`)",
                     "transfer_type": "عادي `24h` ولا فوري `1h`",
-                    "payment_method": "وسيلة الدفع (`InstaPay` / محافظ / `Telda` / `USDT`)",
+                    "market_open": "هل الماركت مفتوح؟",
+                    "payment_method": "وسيلة الدفع (`InstaPay` / محافظ / `Telda` / `USDT`) نختارها صراحةً",
                     "account_tier": "`Primary` / `Secondary` / `Full`",
                 }
                 if missing_slots:
@@ -1234,10 +1303,17 @@ def generate_smart_reply(
             reply_text = (
                 f"نورتني مكانك #سنيورة_شهد 👑\n"
                 f"وسيلة التحويل `{unsup_name}` غير متاحة لدينا حالياً{amt_part}.\n"
-                "المتاح والمعتمد معانا فوراً: `InstaPay` أو `Vodafone Cash` أو باقي المحافظ (`Telda` / `Etisalat` / `Orange` / تحويل بنكي) أو `Binance USDT` — قُلي تحب نكمّل بأي وسيلة منهم؟"
+                f"المتاح والمعتمد معانا: {'، '.join(f'`{m}`' for m in DEFAULT_PAYMENT_CHANNELS)} — قُلي تحب نكمّل بأي وسيلة منهم؟"
             )
         elif pricing_quote and pricing_quote.get("ok"):
-            if pricing_quote.get("direction") == "both":
+            if pricing_quote.get("transfer_method") is None and pricing_quote.get("direction") != "both":
+                reply_text = (
+                    f"﮼تمام ✅ الحسبة المبدئية لـ `{pricing_quote['label']}` ({pricing_quote['tier_used']}): "
+                    f"الإجمالي `{pricing_quote['gross_amount']}`.\n"
+                    f"اختار وسيلة التحويل من: {'، '.join(f'`{m}`' for m in DEFAULT_PAYMENT_CHANNELS)}.\n"
+                    "وحدد نوع التحويل: عادي `24h` / فوري `1h` عشان أحسبلك الصافي المعتمد — #سنيورة_شهد 👑"
+                )
+            elif pricing_quote.get("direction") == "both":
                 qb = pricing_quote.get("buy_from_merchant") or {}
                 qs = pricing_quote.get("sell_to_merchant") or {}
                 buy_part = f"• لو عايز **تشتري مننا** `{pricing_quote['label']}`: سعر المليون `{qb.get('rate_per_1m')}` (الإجمالي `{qb.get('gross_amount')}`)" if qb else ""
@@ -1337,11 +1413,11 @@ def generate_smart_reply(
         "known_summary_ar": str(cust_profile.get("known_summary_ar") or ""),
     }
     if persist_profile and not stale_turn:
-        likes_found, dislikes_found = _extract_likes_dislikes(user_text)
+        likes_found, dislikes_found = _extract_likes_dislikes(safe_user_text)
         updated_prof = record_customer_chat_profile(
             root_path,
             user_id=user_id,
-            user_text=user_text,
+            user_text=safe_user_text,
             slots=slots,
             intent=resolved_intent,
             likes=likes_found or None,
@@ -1378,6 +1454,11 @@ def generate_smart_reply(
         "out_of_scope": False,
         "mode": mode_used,
         "pricing_quote": pricing_quote,
+        "order_flow": order_flow_state,
+        "deal_stage": order_flow_state.get("stage", 0),
+        "stage_name": order_flow_state.get("stage_name", "unavailable"),
+        "profile_suggestions": list(order_flow_state.get("profile_suggestions") or []),
+        "order_flow_actions": list(order_flow_state.get("actions") or []),
         "profile_summary": profile_summary,
         "persona_score": persona_eval.get("score", 1.0),
         "persona_compliant": persona_eval.get("compliant", True),

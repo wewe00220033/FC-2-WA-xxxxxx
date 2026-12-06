@@ -1,6 +1,6 @@
 # 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
 
-> **تاريخ التحديث:** `2026-12-06` (`DEC-026 + T27-00..T27-00c`) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **تاريخ التحديث:** `2026-12-06` (`Sprint 10A..10E` — توحيد الصفقة + `chat_organizer` v2 + الصوت أولاً `11AM` + حزمة `Drive/Colab`) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 > **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
 
 ---
@@ -13,7 +13,8 @@
   - `backfill_organizer`: **مكتمل `5,265 / 5,265`** باستهلاك `753.118 MB` + backfill كامل لـ **`23`** تفريغاً ناقصاً ليصبح الأرشيف **`5,285`** ملف تفريغ `.md` في `archive/transcripts/` (والمتبقي الوحيد `seq=1` ما زال `media/pending` بلا `ai_organized_json`) + شارد `archive/shards/chats_part_0001.jsonl.gz` (`5.49 MB` لـ `5,286` شات) + ترقية **`100`** بروفايل متتبع إلى `schema 1.1` وفهرسة **`10,575`** هوية مع **`27,397`** حقيقة زمنية محلياً في `state/*.db`.
   - `media_queue`: مكتمل **`36 / 3,682`** شات (متبقي **`3,646`** شات، بإجمالي **`887` فويس** مفرغ + **`1,646` صورة** محللة).
   - **عزل الأسرار والبيانات الحية:** بروفايلات عملاء تيليجرام الحية `tg_*` معزولة في `state/live_profiles/` والأسعار التشغيلية في `state/pricing_live.json` وكلاهما + `pending_owner_questions.json` + `hitl_review_queue.json` + `workspaces/` محجوبون في `.gitignore`.
-  - **جرد الأدوات والاختبارات:** **`71` أداة** (`cli.py tools-audit` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` | **`168` اختبار `pytest`** (`160` `unittest` + `8` Sprint 9 في `tests/test_sprint9_fixes.py` بلا تخطٍ) + `evals` (`29/29` + قفزات الأسعار وعزل الأدوار + بوابة الهجين و`GAN`) + `verify --public-repo` (`0` أخطاء).
+  - **تقفيل Sprint 10A..10E (تعاون `Opus 5.5 Max + Fable 5.2 Max`):** توحيد مراحل الصفقة (`engines/deal_flow.py` `Stage 1..5` بوضع الظل `order_flow.shadow_mode`), توحيد النطاق `50K..50M` و`8` قنوات دفع (بإضافة `WE Pay`) وخانة `market_open`, منع `vodafone_cash`/`instant` الافتراضية قبل اختيار العميل أو `None` في الردود، منع تكرار الطلبات لنفس العميل، ترقية `engines/chat_organizer.py` لنسخة `2` بمسح حتمي كامل `100%` + Chunked Map-Reduce للشاتات الضخمة، تنظيف `linked_suppliers` وفصل `known_summary_ar` عن `summary_ar` وتحديث الـ `100` بروفايل متتبع، فصل تفريغ الصوت `--voices-only` + النوم/جدولة `11:00 AM` (`scripts/register_11am_voice_task.ps1`) + تصدير واستيراد حزمة Google Drive/Colab (`engines/drive_media_bundle.py` + `scripts/colab_transcribe_drive.py`).
+  - **جرد الأدوات والاختبارات:** **`71` أداة** (`cli.py tools-audit` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` | **`215` اختبار `pytest`** (`160` `unittest` + `Sprint 9` + `47` اختبار `Sprint 10A..10E` بلا تخطٍ) + `evals` (`29/29` + قفزات الأسعار وعزل الأدوار + بوابة الهجين و`GAN`) + `verify --public-repo` (`0` أخطاء).
 
 ---
 
@@ -77,7 +78,12 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 
 # 2) تشغيل عامل تفريغ الفويسات والصور وتنظيم المحادثات في تيرمينالك (0% كوتة Antigravity)
 .\scripts\start_worker.ps1
-# (أو مع تحديث تلقائي كل 30 دقيقة من بايثون: .\scripts\start_worker.ps1 -AutoReviewMin 30 -AutoPush)
+# وضع الصوت فقط مع انتظار أوتوماتيك للساعة 11:00 صباحاً عند نفاد الكوتا (أو -AutoReviewMin 30 -AutoPush):
+.\scripts\start_worker.ps1 -VoicesOnly -SleepUntil11Am
+
+# 2ب) تصدير فويسات للتفريغ عبر Google Drive + Colab (raw + polished بالـ msg_id و glossary.json) أو استيرادها:
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py export-voice-drive --dry-run
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py import-voice-drive --input-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
 
 # 3) تشغيل بوت تليجرام @Quotefromyour_bot في نافذة PowerShell مستقلة
 .\scripts\start_bot.ps1

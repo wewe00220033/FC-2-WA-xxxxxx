@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_cp = sub.add_parser("calc-payout", help="Calculate payout with manual rates & transfer fees for 50K..50M")
     p_cp.add_argument("--amount", required=True)
-    p_cp.add_argument("--method", default="vodafone_cash")
+    p_cp.add_argument("--method", default="", help="Transfer method; omit it to get gross-only pricing without assuming any wallet")
     p_cp.add_argument("--vip", action="store_true")
 
     p_vm = sub.add_parser("vip-members", help="Add or remove specific customer IDs in VIP pricing list")
@@ -263,6 +263,16 @@ def main(argv: list[str] | None = None) -> int:
     p_ri.add_argument("--no-memories", action="store_true")
     p_emt = sub.add_parser("export-missing-transcripts", help="Export transcripts missing from organized memories")
     p_emt.add_argument("--dry-run", action="store_true")
+
+    p_evd = sub.add_parser("export-voice-drive", help="Export remaining voice media into a Google Drive/Colab bundle (no secrets)")
+    p_evd.add_argument("--out-dir", default="")
+    p_evd.add_argument("--kind", default="voice")
+    p_evd.add_argument("--limit", type=int, default=0)
+    p_evd.add_argument("--batch-size", type=int, default=500)
+    p_evd.add_argument("--dry-run", action="store_true")
+
+    p_ivd = sub.add_parser("import-voice-drive", help="Import Colab transcription outputs back into media_items (idempotent)")
+    p_ivd.add_argument("--input-dir", required=True)
 
     args = parser.parse_args(argv)
 
@@ -574,7 +584,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res.get("saved") else 1
     if args.cmd == "calc-payout":
         from engines.pricing_calculator import calculate_payout
-        res = calculate_payout(ROOT, amount_input=args.amount, transfer_method=args.method, is_vip=args.vip)
+        method_arg = str(args.method or "").strip() or None
+        res = calculate_payout(ROOT, amount_input=args.amount, transfer_method=method_arg, is_vip=args.vip)
+        if res.get("transfer_method_missing"):
+            res["cli_note"] = (
+                "لم يتم تمرير --method، فده الإجمالي (gross_amount) فقط؛ "
+                "الصافي (net_payout) بيتحسب بعد اختيار وسيلة التحويل صراحةً."
+            )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
     if args.cmd == "vip-members":
@@ -694,6 +710,23 @@ def main(argv: list[str] | None = None) -> int:
         res = export_missing_transcripts_from_memories(ROOT, dry_run=args.dry_run)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "export-voice-drive":
+        from engines.drive_media_bundle import export_voice_drive_bundle
+        res = export_voice_drive_bundle(
+            ROOT,
+            out_dir=(args.out_dir.strip() or None),
+            kind=args.kind,
+            limit=args.limit,
+            batch_size=args.batch_size,
+            dry_run=args.dry_run,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
+    if args.cmd == "import-voice-drive":
+        from engines.drive_media_bundle import import_voice_drive_outputs
+        res = import_voice_drive_outputs(ROOT, input_dir=args.input_dir)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["ok"] else 1
     if args.cmd == "reset-providers":
         from guards.persona_guard import reset_provider_persona_status
         res = reset_provider_persona_status(ROOT, args.provider.strip() or None)

@@ -1,0 +1,260 @@
+# -*- coding: utf-8 -*-
+"""Google Drive / Colab voice media bundle export-import helpers."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import shutil
+import sqlite3
+from typing import Any
+
+from engines.store import load_settings, now_iso, resolve_cfg_path
+from voice_transcriber.bridge_worker import ensure_voice_glossary_applied
+
+_TERMINAL_SKIP = {"done", "untranscribable_empty"}
+
+
+def _sha256(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _safe_slug(value: Any) -> str:
+    return str(value).replace("/", "_").replace("\\", "_").replace(":", "_")
+
+
+def _read_manifest(input_dir: pathlib.Path) -> dict[int, dict[str, Any]]:
+    candidates = [input_dir / "manifest.jsonl", input_dir.parent / "manifest.jsonl"]
+    manifest_path = next((p for p in candidates if p.is_file()), None)
+    if manifest_path is None:
+        for p in sorted(input_dir.rglob("manifest.jsonl")):
+            manifest_path = p
+            break
+    if manifest_path is None:
+        raise FileNotFoundError(f"manifest.jsonl not found under {input_dir}")
+    out: dict[int, dict[str, Any]] = {}
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        out[int(item["msg_id"])] = item
+    return out
+
+
+def export_voice_drive_bundle(
+    root: str | pathlib.Path,
+    *,
+    out_dir: str | pathlib.Path | None = None,
+    kind: str = "voice",
+    limit: int = 0,
+    batch_size: int = 500,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    extracted_dir = resolve_cfg_path(root_path, settings, "extracted_dir")
+    w4b_dir = extracted_dir / "w4b"
+    src_db = w4b_dir / "decrypted" / "msgstore.db"
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if not src_db.is_file():
+        raise FileNotFoundError(f"msgstore.db not found: {src_db}")
+    if not pipe_db.is_file():
+        raise FileNotFoundError(f"pipeline.db not found: {pipe_db}")
+
+    media_kind = "voice" if kind == "voice" else str(kind).strip().lower()
+    msg_type = 2 if media_kind == "voice" else 1
+    out_root = pathlib.Path(out_dir).resolve() if out_dir is not None else (root_path / "workspaces" / "voice_drive_bundle").resolve()
+
+    p_con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+    s_con = sqlite3.connect(f"file:{src_db.as_posix()}?mode=ro", uri=True)
+    p_con.execute("PRAGMA busy_timeout=15000;")
+    s_con.execute("PRAGMA busy_timeout=15000;")
+    rows: list[dict[str, Any]] = []
+    try:
+        q_rows = p_con.execute(
+            """
+            SELECT seq_num, chat_row_id, merged_lids_json
+            FROM queue_chats
+            WHERE queue_name = 'media_queue'
+            ORDER BY priority_tier ASC, seq_num ASC
+            """
+        ).fetchall()
+        for seq_num, cid, meta_raw in q_rows:
+            meta = json.loads(meta_raw or "{}")
+            all_cids = meta.get("chat_row_ids") or [cid]
+            placeholders = ",".join("?" for _ in all_cids)
+            media_rows = s_con.execute(
+                f"""
+                SELECT m._id, m.chat_row_id, mm.file_path
+                FROM message m
+                JOIN message_media mm ON mm.message_row_id = m._id
+                WHERE m.chat_row_id IN ({placeholders}) AND m.message_type = ?
+                ORDER BY m.timestamp ASC, m._id ASC
+                """,
+                (*all_cids, msg_type),
+            ).fetchall()
+            for mid, chat_row_id, rel_path in media_rows:
+                mi = p_con.execute("SELECT status FROM media_items WHERE msg_id = ?", (int(mid),)).fetchone()
+                if mi and str(mi[0]) in _TERMINAL_SKIP:
+                    continue
+                rel_norm = str(rel_path or "").replace("\\", "/")
+                abs_path = (w4b_dir / rel_norm) if rel_norm else pathlib.Path("")
+                if not rel_norm or not abs_path.is_file():
+                    continue
+                rows.append({
+                    "seq_num": int(seq_num),
+                    "chat_row_id": int(chat_row_id),
+                    "msg_id": int(mid),
+                    "media_type": media_kind,
+                    "rel_path": rel_norm,
+                    "abs_path": abs_path,
+                })
+                if limit and len(rows) >= int(limit):
+                    break
+            if limit and len(rows) >= int(limit):
+                break
+    finally:
+        p_con.close()
+        s_con.close()
+
+    manifest: list[dict[str, Any]] = []
+    for idx, row in enumerate(rows, 1):
+        batch_no = ((idx - 1) // max(1, int(batch_size))) + 1
+        batch_name = f"batch_{batch_no:03d}"
+        ext = row["abs_path"].suffix or ".opus"
+        dst_name = f"seq_{row['seq_num']:05d}__chat_{row['chat_row_id']}__msg_{row['msg_id']}{ext}"
+        bundle_rel = f"{batch_name}/{dst_name}"
+        item = {
+            "seq_num": row["seq_num"],
+            "chat_row_id": row["chat_row_id"],
+            "msg_id": row["msg_id"],
+            "media_type": row["media_type"],
+            "rel_path": row["rel_path"],
+            "bundle_rel_path": bundle_rel,
+            "sha256": _sha256(row["abs_path"]),
+        }
+        manifest.append(item)
+        if not dry_run:
+            dst = out_root / bundle_rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(row["abs_path"], dst)
+
+    if not dry_run:
+        out_root.mkdir(parents=True, exist_ok=True)
+        (out_root / "manifest.jsonl").write_text("\n".join(json.dumps(m, ensure_ascii=False) for m in manifest) + ("\n" if manifest else ""), encoding="utf-8")
+        vt_dir = root_path / "voice_transcriber"
+        for name in ("glossary.json", "roles.json", "glossary.py"):
+            src = vt_dir / name
+            if src.is_file():
+                shutil.copy2(src, out_root / name)
+        colab_src = root_path / "scripts" / "colab_transcribe_drive.py"
+        if colab_src.is_file():
+            shutil.copy2(colab_src, out_root / "colab_transcribe_drive.py")
+        readme = """# Voice Drive / Colab Bundle\n\n1. Upload this folder to Google Drive.\n2. In Colab, set `GEMINI_API_KEYS` from Colab Secrets or environment variables only.\n3. Run `colab_transcribe_drive.py` with the bundle folder as input.\n4. Download or sync the generated `outputs/` folder.\n5. Import it locally with `python -X utf8 cli.py import-voice-drive --input-dir <bundle-or-outputs>`.\n\nThis bundle intentionally excludes `keys.json`, `.env`, and all local runtime secrets.\n"""
+        (out_root / "README_COLAB_UPLOAD.md").write_text(readme, encoding="utf-8")
+
+    return {
+        "ok": True,
+        "dry_run": bool(dry_run),
+        "out_dir": str(out_root),
+        "kind": media_kind,
+        "selected_count": len(rows),
+        "exported_count": 0 if dry_run else len(rows),
+        "batch_size": int(batch_size),
+        "batches": ((len(rows) - 1) // max(1, int(batch_size)) + 1) if rows else 0,
+        "items": [{k: v for k, v in m.items() if k != "sha256"} for m in manifest[:25]],
+    }
+
+
+def import_voice_drive_outputs(root: str | pathlib.Path, *, input_dir: str | pathlib.Path) -> dict[str, Any]:
+    root_path = pathlib.Path(root).resolve()
+    in_path = pathlib.Path(input_dir).resolve()
+    settings = load_settings(root_path)
+    pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db")
+    if not pipe_db.is_file():
+        raise FileNotFoundError(f"pipeline.db not found: {pipe_db}")
+    manifest = _read_manifest(in_path)
+    outputs_dir = in_path / "outputs" if (in_path / "outputs").is_dir() else in_path
+    json_files = sorted(outputs_dir.rglob("*.json"))
+    imported = 0
+    skipped = 0
+    errors: list[str] = []
+    con = sqlite3.connect(str(pipe_db))
+    con.execute("PRAGMA busy_timeout=15000;")
+    try:
+        for jf in json_files:
+            try:
+                data = json.loads(jf.read_text(encoding="utf-8"))
+                msg_id = int(data.get("msg_id") or 0)
+                if msg_id <= 0:
+                    stem = jf.stem
+                    if "__msg_" in stem:
+                        msg_id = int(stem.rsplit("__msg_", 1)[1].split(".", 1)[0])
+                if msg_id not in manifest:
+                    skipped += 1
+                    continue
+                man = manifest[msg_id]
+                if str(data.get("status") or "").strip().lower() != "done":
+                    skipped += 1
+                    continue
+                got_sha = str(data.get("sha256") or "").strip()
+                exp_sha = str(man.get("sha256") or "").strip()
+                if exp_sha and not got_sha:
+                    errors.append(f"sha256 missing msg_id={msg_id}")
+                    continue
+                if exp_sha and got_sha.lower() != exp_sha.lower():
+                    errors.append(f"sha256 mismatch msg_id={msg_id}")
+                    continue
+                raw_text = str(data.get("raw_text") or data.get("raw") or "").strip()
+                polished_text = str(data.get("polished_text") or data.get("polished") or "").strip()
+                if not raw_text and not polished_text:
+                    skipped += 1
+                    continue
+                raw_fixed, pol_fixed = ensure_voice_glossary_applied(raw_text)
+                if not polished_text:
+                    polished_text = pol_fixed
+                if not raw_text:
+                    raw_text = raw_fixed
+                con.execute(
+                    """
+                    INSERT INTO media_items (
+                        msg_id, queue_seq_num, chat_row_id, media_type, rel_path, status,
+                        raw_text, polished_text, provider, model, error_note, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, 'done', ?, ?, 'drive_colab', ?, '', ?)
+                    ON CONFLICT(msg_id) DO UPDATE SET
+                        queue_seq_num = excluded.queue_seq_num,
+                        chat_row_id = excluded.chat_row_id,
+                        media_type = excluded.media_type,
+                        rel_path = excluded.rel_path,
+                        status = 'done',
+                        raw_text = excluded.raw_text,
+                        polished_text = excluded.polished_text,
+                        provider = 'drive_colab',
+                        model = excluded.model,
+                        error_note = '',
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        msg_id,
+                        int(man["seq_num"]),
+                        int(man["chat_row_id"]),
+                        str(man.get("media_type") or "voice"),
+                        str(man.get("rel_path") or ""),
+                        raw_text,
+                        polished_text,
+                        str(data.get("model") or "gemini_colab"),
+                        now_iso(),
+                    ),
+                )
+                imported += 1
+            except Exception as exc:
+                errors.append(f"{jf.name}: {type(exc).__name__}: {str(exc)[:160]}")
+        con.commit()
+    finally:
+        con.close()
+    return {"ok": not errors, "input_dir": str(in_path), "imported_count": imported, "skipped_count": skipped, "errors": errors}

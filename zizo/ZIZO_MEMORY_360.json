@@ -146,6 +146,15 @@
         "identify_best_templates_and_organization": true,
         "zero_remaining_gaps_before_close": true,
         "status": "implemented_and_verified_sprint9_fable_5_2_max_23_transcripts_27397_facts_10575_identities_168_pytest"
+      },
+      "turn86_core_deal_order_voices_11am_and_drive": {
+        "opencode_bridge_max_models": ["infinall/claude-fable-5-2#max", "infinall/claude-opus-5-5#max", "infinall/gpt-6.2-astra#max"],
+        "reuse_same_session_by_default": true,
+        "fix_template_and_deal_order_conflicts": true,
+        "voices_only_first_pause_on_quota_resume_11am": true,
+        "evaluate_google_drive_gemini_vs_colab_and_local": true,
+        "images_deferred_until_all_voices_done": true,
+        "status": "implemented_and_verified_sprint10a_to_10e_215_pytest"
       }
     }
   }

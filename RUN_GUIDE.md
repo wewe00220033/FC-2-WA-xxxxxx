@@ -32,7 +32,7 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py tools-audit
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```
 **إزاي تتأكد من الشاشة إن كله تمام:**
-- `Ran 160 tests ... OK` في `unittest` و`168 passed` في `pytest` (شاملةً `tests/test_sprint9_fixes.py`) ← كل الاختبارات والأمان سليمة.
+- `Ran 160 tests ... OK` في `unittest` و`215 passed` في `pytest` (شاملةً `tests/test_sprint9_fixes.py` واختبارات `Sprint 10A..10E`) ← كل الاختبارات والأمان سليمة.
 - `verify --public-repo` ← `"ok": true, "error_count": 0`.
 - `evals` ← `"ok": true` (`15/15` glossary + `10/10` injections + `29/29` intents).
 - قسم `"voice"` ← `"status": "done"` ومعاه نص تفريغ عربي/مصطلحات إنجليزية مظبوطة.
@@ -57,6 +57,19 @@ cd D:\WhatsApp_Bridge_Concept
 **أو مباشرة ببايثون:**
 ```powershell
 python -X utf8 -u D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py
+```
+
+**لتشغيل تفريغ الصوتيات فقط (`--voices-only`) والتوقف عند نفاد الكوتا أو انتظار `11:00 AM` بتوقيت القاهرة (أو تسجيل مهمة ويندوز اختيارياً):**
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+.\scripts\start_worker.ps1 -VoicesOnly -SleepUntil11Am
+# أو لتفريغ المتاح ثم الخروج فوراً عند نفاد مفاتيح Gemini:
+.\scripts\start_worker.ps1 -VoicesOnly -ExitOnQuota
+# أو لتسجيل مهمة يومية يدوية 11:05 AM على Task Scheduler:
+powershell -ExecutionPolicy Bypass -File .\scripts\register_11am_voice_task.ps1
+# حزمة التفريغ المتوازي على Google Colab + Google Drive (بـ msg_id و glossary.json):
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py export-voice-drive --out-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py import-voice-drive --input-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
 ```
 
 **هتشوف إيه في التيرمينال (دليل التشغيل الحي قدام عينك):**

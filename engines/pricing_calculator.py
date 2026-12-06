@@ -428,7 +428,7 @@ def calculate_payout(
     root: str | pathlib.Path,
     *,
     amount_input: str | float,
-    transfer_method: str = "vodafone_cash",
+    transfer_method: str | None = "vodafone_cash",
     is_vip: bool = False,
     customer_id: str | int | None = None,
     override_per_1m: float | None = None,
@@ -439,7 +439,8 @@ def calculate_payout(
     `direction='sell_to_merchant'` uses customer buyback tiers; `direction='buy_from_merchant'` uses merchant_sell_per_1m.
     Never guesses unpublished fees or unconfirmed pricing tables.
     """
-    if transfer_method not in VALID_TRANSFER_METHODS:
+    method_unselected = transfer_method is None or str(transfer_method).strip() == ""
+    if not method_unselected and transfer_method not in VALID_TRANSFER_METHODS:
         return {"ok": False, "reason": f"UNKNOWN_TRANSFER_METHOD:{transfer_method}"}
     cfg = load_pricing_config(root)
     parsed = parse_coin_amount_millions(amount_input, root=root)
@@ -492,9 +493,33 @@ def calculate_payout(
 
     gross = round(millions * per_1m, 2)
     tf = cfg.get("transfer_fees_pct") or {}
-    method_key = transfer_method
+    method_key = None if method_unselected else transfer_method
     rejected_mid = {str(x).upper() for x in (rules.get("reject_mid_small_labels") or [])}
     unit_note = "تذكير: شرائح السوق المعتمدة هي 50K و500K و1M..50M" if parsed["label"].upper() in rejected_mid else ""
+
+    if method_unselected:
+        out_unselected: dict[str, Any] = {
+            "ok": True,
+            "direction": direction,
+            "label": parsed["label"],
+            "millions": millions,
+            "tier_used": tier_used,
+            "rate_per_1m": per_1m,
+            "gross_amount": gross,
+            "transfer_method": None,
+            "fee_pct": None,
+            "fee_amount": None,
+            "net_payout": None,
+            "transfer_method_missing": True,
+            "pending_provider_extraction": False,
+            "note": "التسعير المبدئي بالإجمالي فقط — الصافي يتحدد بعد ما العميل يختار وسيلة التحويل بنفسه.",
+        }
+        if unit_note:
+            out_unselected["unit_label_note"] = unit_note
+        if vip_ignored_note:
+            out_unselected["vip_ignored_note"] = vip_ignored_note
+        return out_unselected
+
     fee_pct = None if direction == "buy_from_merchant" else tf.get(method_key)
     if fee_pct is None:
         out_pending: dict[str, Any] = {

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import pathlib
 import sqlite3
@@ -20,7 +21,21 @@ if str(ROOT) not in sys.path:
 
 from engines.bot_brain_builder import rebuild_bot_brain  # noqa: E402
 from engines.pipeline_orchestrator import build_sequential_queues, run_queue_batch  # noqa: E402
-from engines.store import atomic_write_json, load_settings, now_iso, resolve_cfg_path  # noqa: E402
+from engines.store import _CAIRO_TZ, atomic_write_json, load_settings, now_iso, resolve_cfg_path  # noqa: E402
+
+
+def seconds_until_next_cairo_time(
+    hour: int = 11,
+    minute: int = 0,
+    *,
+    now_dt: datetime.datetime | None = None,
+) -> float:
+    """Seconds remaining until the next Cairo-local HH:MM (today when still ahead, otherwise tomorrow)."""
+    current = now_dt.astimezone(_CAIRO_TZ) if now_dt is not None else datetime.datetime.now(_CAIRO_TZ)
+    target = current.replace(hour=int(hour), minute=int(minute), second=0, microsecond=0)
+    if target <= current:
+        target = target + datetime.timedelta(days=1)
+    return max(0.0, (target - current).total_seconds())
 
 
 def _read_queue_progress(pipe_db: pathlib.Path) -> dict[str, Any]:
@@ -32,7 +47,7 @@ def _read_queue_progress(pipe_db: pathlib.Path) -> dict[str, Any]:
         tq_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
         tq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures')").fetchone()[0])
         mq_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
-        mq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures')").fetchone()[0])
+        mq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='media_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures','voices_done_images_pending')").fetchone()[0])
         v_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
         i_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
         return {
@@ -69,6 +84,11 @@ def run_infinite_worker(
     max_cycles: int = 0,
     auto_review_interval_sec: int = 0,
     auto_push: bool = False,
+    voices_only: bool = False,
+    sleep_until_11am: bool = False,
+    exit_on_quota: bool = False,
+    wake_hour: int = 11,
+    wake_minute: int = 0,
 ) -> None:
     """
     Continuous unattended worker loop for external terminal execution (0% Antigravity quota):
@@ -94,8 +114,9 @@ def run_infinite_worker(
                 return
     pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
+    mode_label = "voices-only" if voices_only else "full-media"
     print(
-        f"[WORKER] Started (PID={os.getpid()}) | Voice=Gemini | Vision+ChatOrganizer=ChatGPT_Doko<->ChatGPT_Shelby | Ctrl+C to pause safely.",
+        f"[WORKER] Started (PID={os.getpid()}) | mode={mode_label} | Voice=Gemini | Vision+ChatOrganizer=ChatGPT_Doko<->ChatGPT_Shelby | Ctrl+C to pause safely.",
         flush=True,
     )
 
@@ -152,19 +173,29 @@ def run_infinite_worker(
                         batch_size=1,
                         dry_run=False,
                         allow_api_calls=True,
-                        export_transcripts=True,
+                        export_transcripts=not voices_only,
+                        voices_only=voices_only,
                     )
                     item = res["items"][-1] if res["items"] else {}
                     last_seq = item.get("seq_num", 0)
                     if res.get("quota_paused"):
+                        wait_s = seconds_until_next_cairo_time(wake_hour, wake_minute) if sleep_until_11am else 45.0
+                        state = "paused_until_11am_cairo" if (sleep_until_11am or exit_on_quota) else "paused_quota_cooldown"
                         write_worker_heartbeat(
                             root_path,
-                            state="paused_quota_cooldown",
+                            state=state,
                             current_seq=last_seq,
-                            last_error="All Gemini keys in cooldown; auto-resuming shortly",
+                            last_error="All Gemini keys in cooldown; checkpoint saved",
                         )
-                        print(f"[QUOTA] Cooldown at seq={last_seq}; sleeping 45s (checkpoint saved)...", flush=True)
-                        time.sleep(45)
+                        if exit_on_quota:
+                            print(f"[QUOTA] Cooldown at seq={last_seq}; exiting with state={state}.", flush=True)
+                            return
+                        print(f"[QUOTA] Cooldown at seq={last_seq}; sleeping {int(wait_s)}s until next Cairo wake checkpoint...", flush=True)
+                        remaining = wait_s
+                        while remaining > 0:
+                            chunk = min(remaining, 30.0)
+                            time.sleep(chunk)
+                            remaining -= chunk
                     else:
                         write_worker_heartbeat(root_path, state="processing_media_queue", current_seq=last_seq)
                         after = _read_queue_progress(pipe_db)
@@ -200,12 +231,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-cycles", type=int, default=0, help="Stop after N batches (0 = run continuously)")
     parser.add_argument("--auto-review-min", type=int, default=0, help="Run loop review in Python every N minutes (0 = off)")
     parser.add_argument("--auto-push", action="store_true", help="Allow GitHub push during --auto-review-min cycles")
+    parser.add_argument("--voices-only", action="store_true", help="Process voice media only and park chats with pending images")
+    parser.add_argument("--sleep-until-11am", action="store_true", help="On quota pause, sleep until the next Cairo wake time instead of short retries")
+    parser.add_argument("--exit-on-quota", action="store_true", help="On quota pause, write paused_until_11am_cairo and exit")
+    parser.add_argument("--wake-hour", type=int, default=11, help="Cairo wake hour for --sleep-until-11am")
+    parser.add_argument("--wake-minute", type=int, default=0, help="Cairo wake minute for --sleep-until-11am")
     args = parser.parse_args(argv)
     run_infinite_worker(
         ROOT,
         max_cycles=args.max_cycles,
         auto_review_interval_sec=max(0, args.auto_review_min) * 60,
         auto_push=args.auto_push,
+        voices_only=args.voices_only,
+        sleep_until_11am=args.sleep_until_11am,
+        exit_on_quota=args.exit_on_quota,
+        wake_hour=args.wake_hour,
+        wake_minute=args.wake_minute,
     )
     return 0
 

@@ -22,6 +22,7 @@ SAVED_TRANSFER_REPLIES: dict[str, str] = {
     "instant": "﮼تمام ✅ التحويل الفوري بيتم خلال ~ساعة واحدة بعد تأكيد السحب مباشرة — نورتني #سنيورة_شهد 👑",
     "normal": "﮼تمام ✅ التحويل العادي بيتم خلال ~24 ساعة بمجرد دور الطلب — أول ما يتحول هبعتلك الإشعار فوراً 👑",
     "followup_5m": "ها يا صديقنا، إيه الدنيا؟ بعتت حاجة ولا لسه؟ في انتظارك عشان نبدأ طلبك فوراً 👑",
+    "unselected": "﮼تمام ✅ قولي بس تحب التحويل يكون فوري (~ساعة) ولا عادي (~24 ساعة) وأنا أظبطهولك — #سنيورة_شهد 👑",
 }
 
 
@@ -79,13 +80,16 @@ def register_order_intent(
     root: str | pathlib.Path,
     *,
     customer_id: str | int,
-    transfer_speed: str = "instant",
+    transfer_speed: str = "unselected",
     followup_delay_sec: int = 300,
     now_ts: float | None = None,
 ) -> dict[str, Any]:
     """Start order session when customer agrees to sell/send and arm max-5-minute follow-up timer."""
     ts_now = time.time() if now_ts is None else float(now_ts)
     bounded_delay = min(300, max(1, int(followup_delay_sec)))
+    speed_key = str(transfer_speed or "").strip().lower() or "unselected"
+    if speed_key not in SAVED_TRANSFER_REPLIES or speed_key == "followup_5m":
+        speed_key = "unselected"
     oid = f"ORD-{uuid.uuid4().hex[:8].upper()}"
     con = _open_ops_db(root)
     try:
@@ -95,7 +99,7 @@ def register_order_intent(
                 order_id, customer_id, state, transfer_speed, followup_due_ts, updated_at
             ) VALUES (?, ?, 'awaiting_customer_send', ?, ?, ?)
             """,
-            (oid, str(customer_id), transfer_speed, ts_now + bounded_delay, now_iso()),
+            (oid, str(customer_id), speed_key, ts_now + bounded_delay, now_iso()),
         )
         con.commit()
     finally:
@@ -106,8 +110,34 @@ def register_order_intent(
         "state": "awaiting_customer_send",
         "followup_due_in_sec": bounded_delay,
         "initial_reply": "﮼تمام ✅ في انتظارك تبعثلي البيانات عشان نبدأ فوراً يا غالي — #سنيورة_شهد 👑",
-        "transfer_info_reply": SAVED_TRANSFER_REPLIES.get(transfer_speed, SAVED_TRANSFER_REPLIES["instant"]),
+        "transfer_speed": speed_key,
+        "transfer_speed_missing": speed_key == "unselected",
+        "transfer_info_reply": SAVED_TRANSFER_REPLIES.get(speed_key, SAVED_TRANSFER_REPLIES["unselected"]),
     }
+
+
+def get_active_customer_order(root: str | pathlib.Path, *, customer_id: str | int) -> dict[str, Any] | None:
+    """Return the newest non-terminal order for a customer, if one exists."""
+    con = _open_ops_db(root)
+    try:
+        row = con.execute(
+            """
+            SELECT * FROM customer_orders
+            WHERE customer_id = ?
+              AND lower(state) NOT IN ('completed', 'closed', 'cancelled')
+            ORDER BY updated_at DESC, rowid DESC
+            LIMIT 1
+            """,
+            (str(customer_id),),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        con.close()
+
+
+def find_open_order_for_customer(root: str | pathlib.Path, *, customer_id: str | int) -> dict[str, Any] | None:
+    """Backward-compatible alias for callers using the previous helper name."""
+    return get_active_customer_order(root, customer_id=customer_id)
 
 
 def check_due_followups(

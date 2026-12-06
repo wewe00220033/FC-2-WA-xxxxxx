@@ -15,6 +15,7 @@ import threading
 from typing import Any
 
 from engines.store import atomic_write_json, atomic_write_text, load_settings, now_iso, read_json, resolve_cfg_path
+from guards.persona_guard import persona_config
 from guards.public_repo_sanitizer import _NID_PATTERN, active_public_rules, sanitize_public_text, scrub_local_paths, scrub_national_ids_and_secrets
 
 _PROFILE_IO_LOCK = threading.RLock()
@@ -59,7 +60,74 @@ def _normalize_platforms_list(values: Any) -> list[str]:
     return out
 _ACCOUNT_RE = re.compile(r"(?i)\b(?:psn|ea\s*id|gamertag|steam(?:\s*id)?)\s*[:=\-]\s*([^\s,;|]{2,64})")
 _FRIEND_RE = re.compile(r"(?:حساب\s+)?(?:صاحبي|صحبي|أخويا|اخويا|قريبي)\s*(?:اسمه|حسابه|بتاعه|:|-)?\s*([^\n،,;]{0,60})", re.I)
-_SUPPLIER_RE = re.compile(r"(?:مورد|تاجر|جروب\s*المقاطعة|جروب|جملة)\s*(?:اسمه|بتاع|:|-)?\s*([^\n،,;]{0,60})", re.I)
+_SUPPLIER_RE = re.compile(
+    r"(?<!\S)[وف]?(?:ال)?(?:مورد|تاجر|جروب\s*المقاطعة|جروب|جملة)(?![\u0621-\u064A])"
+    r"\s*(?:اسمه|اسمها|بتاع|بتاعت|:|-)?\s*"
+    r"((?:[^\s\n،,;:.!؟*`|\\/()\[\]]+(?:[ \t]+|$)){1,4})",
+    re.I,
+)
+
+_KNOWN_CARD_MAX = 280
+_STORE_NAME_FALLBACK = ("شهد", "السنيورة", "سنيورة", "سنيوره", "السنيوره")
+_LINK_REQUEST_CUES = ("عاوز", "عايز", "تفاعل", "بنشتري", "بنبيع", "محتاج", "ابعت", "ياريت")
+_LINK_SYMBOL_RE = re.compile(r"[*`~^|<>\\]|\.{2,}|//")
+_LINK_TRIM_CHARS = " :-،,.()[]{}\"'«»"
+
+
+def _norm_link_token(text: str) -> str:
+    cleaned = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", str(text or ""))
+    cleaned = cleaned.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
+    return " ".join(cleaned.strip().lower().split())
+
+
+def _clean_linked_entities(values: Any, *, root: str | pathlib.Path | None = None) -> list[str]:
+    """Reject regex fragments, symbol-wrapped noise, store persona names, and generic request phrases."""
+    settings: dict[str, Any] = {}
+    if root is not None:
+        try:
+            settings = load_settings(pathlib.Path(root).resolve())
+        except Exception as exc:
+            _LOGGER.warning("persona settings unavailable for linked-entity cleaning (%s)", exc)
+            settings = {}
+    cfg = persona_config(settings)
+    banned = {_norm_link_token(name) for name in _STORE_NAME_FALLBACK}
+    for key in ("owner_name", "store_name", "handle"):
+        for token in re.split(r"[\s_#]+", str(cfg.get(key) or "")):
+            norm_token = _norm_link_token(token)
+            if len(norm_token) >= 3:
+                banned.add(norm_token)
+
+    out: list[str] = []
+    for item in values if isinstance(values, list) else [values]:
+        raw = re.sub(r"\s+", " ", str(item or "")).strip()
+        if not raw or _LINK_SYMBOL_RE.search(raw):
+            continue
+        raw = raw.strip(_LINK_TRIM_CHARS)
+        raw = re.sub(r"^(?:يا\s+)", "", raw).strip()
+        if not raw:
+            continue
+        norm = _norm_link_token(raw)
+        tokens = [t for t in norm.split(" ") if t]
+        if not tokens or len(tokens) > 4:
+            continue
+        if any(t in banned for t in tokens):
+            continue
+        if any(cue in norm for cue in _LINK_REQUEST_CUES):
+            continue
+        if len(re.findall(r"[A-Za-z\u0621-\u064A]", raw)) < 3:
+            continue
+        if raw not in out:
+            out.append(raw)
+    return out
+
+
+def _build_known_card(parts: list[str], *, summary_ar: str = "") -> str:
+    """Render the compact facts card (<= 280 chars) and never let it duplicate the narrative summary."""
+    card = _strip_private_pref_pii(" | ".join(p for p in parts if str(p).strip()))
+    card = _strip_public_profile_leaks(card)[:_KNOWN_CARD_MAX]
+    if summary_ar and _norm_link_token(card) == _norm_link_token(summary_ar):
+        return ""
+    return card
 
 
 def _infer_preferred_tone(texts: list[str]) -> str:
@@ -432,25 +500,27 @@ def _extract_profile_features(
     friends_found = [f"صاحبي {m.strip()}".strip() if m.strip() else "صاحبي" for m in _FRIEND_RE.findall(joined)]
     linked_friends = _rich_list(friends_found, org_inner.get("linked_friends"))
     suppliers_found = [m.strip() for m in _SUPPLIER_RE.findall(joined) if m.strip()]
-    linked_suppliers = _rich_list(suppliers_found, [*(org_inner.get("supplier_cues") or []), *(org_inner.get("linked_suppliers") or [])])
+    linked_suppliers = _clean_linked_entities(
+        _rich_list(suppliers_found, [*(org_inner.get("supplier_cues") or []), *(org_inner.get("linked_suppliers") or [])]),
+        root=root,
+    )
     preferred_tone = str(org_inner.get("preferred_tone") or "") or _infer_preferred_tone(customer_texts)
     summary_ar = _strip_hard_secrets(str(org_inner.get("summary_ar") or ""))
-    known_parts: list[str] = []
-    if platforms:
-        known_parts.append(f"بيلعب على {' / '.join(platforms)}")
-    if payments:
-        known_parts.append(f"بيدفع عادة بـ {' / '.join(payments)}")
+    known_parts: list[str] = [
+        f"التصنيف: {role_guess or 'general'}",
+        f"المنصات: {' / '.join(platforms) if platforms else 'غير محدد'}",
+        f"الدفع: {' / '.join(payments) if payments else 'غير محدد'}",
+        f"النبرة: {preferred_tone or 'unknown'}",
+    ]
     if gov:
-        known_parts.append(f"من {gov}")
+        known_parts.append(f"المحافظة: {gov}")
     if game_accounts:
-        known_parts.append(f"حسابات معروفة: {', '.join(game_accounts[:3])}")
-    if linked_friends:
-        known_parts.append(f"مرتبط بأصحاب: {', '.join(linked_friends[:3])}")
+        known_parts.append(f"حسابات: {', '.join(game_accounts[:2])}")
     if linked_suppliers:
-        known_parts.append(f"مرتبط بموردين/جروبات: {', '.join(linked_suppliers[:3])}")
-    if preferred_tone not in ("", "unknown"):
-        known_parts.append(f"نبرته المفضلة: {preferred_tone}")
-    known_summary_ar = _strip_private_pref_pii(" | ".join(known_parts))[:600]
+        known_parts.append(f"موردون: {', '.join(linked_suppliers[:2])}")
+    if linked_friends:
+        known_parts.append(f"أصحاب: {', '.join(linked_friends[:2])}")
+    known_summary_ar = _build_known_card(known_parts, summary_ar=summary_ar)
 
     return {
         "platforms": platforms,
@@ -499,6 +569,11 @@ def upsert_smart_profile(
                 out_l.append(sx)
         return sorted(out_l)
 
+    summary_in = _strip_hard_secrets(str(updates.get("summary_ar") or existing.get("summary_ar") or ""))
+    known_in = _strip_private_pref_pii(str(updates.get("known_summary_ar") or existing.get("known_summary_ar") or ""))[:_KNOWN_CARD_MAX]
+    if summary_in and _norm_link_token(known_in) == _norm_link_token(summary_in):
+        known_in = ""
+
     merged: dict[str, Any] = {
         "schema_version": "1.1",
         "file_role": "mutable_smart_profile_file_2",
@@ -520,7 +595,7 @@ def upsert_smart_profile(
         "linked_friends": _clean_list([*(existing.get("linked_friends") or []), *(updates.get("linked_friends") or [])], strict_pii=True),
         "linked_suppliers": _clean_list([*(existing.get("linked_suppliers") or []), *(updates.get("linked_suppliers") or [])], strict_pii=True),
         "preferred_tone": _strip_private_pref_pii(str(updates.get("preferred_tone") or existing.get("preferred_tone") or "unknown")),
-        "known_summary_ar": _strip_private_pref_pii(str(updates.get("known_summary_ar") or existing.get("known_summary_ar") or ""))[:600],
+        "known_summary_ar": known_in,
         "payment_methods": sorted({*(existing.get("payment_methods") or []), *(updates.get("payment_methods") or [])}),
         "governorate": _strip_hard_secrets(str(updates.get("governorate") or existing.get("governorate") or "")),
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
@@ -532,7 +607,7 @@ def upsert_smart_profile(
         "interactions_count": int(updates.get("interactions_count", existing.get("interactions_count", 0))),
         "vip_tier": str(updates.get("vip_tier") or existing.get("vip_tier") or "standard"),
         "risk_flags": sorted({*(existing.get("risk_flags") or []), *(updates.get("risk_flags") or [])}),
-        "summary_ar": _strip_hard_secrets(str(updates.get("summary_ar") or existing.get("summary_ar") or "")),
+        "summary_ar": summary_in,
         "editable_notes": notes,
     }
     atomic_write_json(j_path, merged)
@@ -955,14 +1030,19 @@ def upgrade_tracked_smart_profiles(root: str | pathlib.Path) -> dict[str, Any]:
                     cleaned = _strip_public_profile_leaks(cleaned)
                     if cleaned and cleaned not in values:
                         values.append(cleaned)
-                updated[key] = values
+                updated[key] = _clean_linked_entities(values, root=root_path) if key == "linked_suppliers" else values
             tone, _ = sanitize_public_text(str(current.get("preferred_tone") or features.get("preferred_tone") or "unknown"), rules=rules)
             updated["preferred_tone"] = _strip_public_profile_leaks(tone) or "unknown"
             summary, _ = sanitize_public_text(str(updated.get("summary_ar") or ""), rules=rules)
             updated["summary_ar"] = _strip_public_profile_leaks(summary)
-            known_source = str(current.get("known_summary_ar") or current.get("summary_ar") or " ".join(texts))[:600]
-            known, _ = sanitize_public_text(known_source, rules=rules)
-            updated["known_summary_ar"] = _strip_public_profile_leaks(known)
+            known_source = str(current.get("known_summary_ar") or "").strip() or str(features.get("known_summary_ar") or "")
+            known, _ = sanitize_public_text(known_source[:_KNOWN_CARD_MAX], rules=rules)
+            known = _strip_public_profile_leaks(known)[:_KNOWN_CARD_MAX]
+            if updated["summary_ar"] and _norm_link_token(known) == _norm_link_token(updated["summary_ar"]):
+                rebuilt, _ = sanitize_public_text(str(features.get("known_summary_ar") or "")[:_KNOWN_CARD_MAX], rules=rules)
+                rebuilt = _strip_public_profile_leaks(rebuilt)[:_KNOWN_CARD_MAX]
+                known = "" if _norm_link_token(rebuilt) == _norm_link_token(updated["summary_ar"]) else rebuilt
+            updated["known_summary_ar"] = known
             if updated != current:
                 atomic_write_json(fp, updated)
                 if not was_v11:

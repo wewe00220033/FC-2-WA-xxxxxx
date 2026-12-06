@@ -20,6 +20,29 @@ from guards.persona_guard import persona_config
 from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
 
 PRICE_POLICY_TOKEN = "[يتحدد من تسعير الإدارة المعتمد وقت الطلب]"
+DEFAULT_ONBOARDING_QUESTIONS = [
+    "1. كونسول ولا كمبيوتر؟",
+    "2. هل الماركت مفتوح؟",
+    "3. كم الكمية لديك؟",
+]
+DEFAULT_PAYMENT_CHANNELS = [
+    "InstaPay",
+    "Vodafone Cash",
+    "Etisalat Cash",
+    "Orange Cash",
+    "WE Pay",
+    "Telda",
+    "تحويل بنكي",
+    "Binance USDT",
+]
+DEFAULT_AMOUNT_RANGE = {"min_label": "50K", "max_label": "50M"}
+DEFAULT_DEAL_STAGES = {
+    1: "discovery",
+    2: "execution_terms",
+    3: "pricing_confirmation",
+    4: "account_intake",
+    5: "execution_followup",
+}
 
 _TRIVIAL_GREETINGS = {
     "السلام عليكم",
@@ -56,7 +79,7 @@ DEFAULT_MENU_CATEGORIES: list[dict[str, Any]] = [
                 "intent": "buy_coins",
                 "platforms": ["PS4/PS5", "Xbox", "PC"],
                 "transfer_modes": ["فوري (~ساعة واحدة)", "عادي (~24 ساعة)"],
-                "required_slots": ["platform", "amount", "transfer_type"],
+                "required_slots": ["direction", "platform", "market_open", "amount", "transfer_type", "payment_method"],
                 "price_policy": PRICE_POLICY_TOKEN,
             },
             {
@@ -65,7 +88,7 @@ DEFAULT_MENU_CATEGORIES: list[dict[str, Any]] = [
                 "intent": "sell_coins",
                 "platforms": ["PS4/PS5", "Xbox", "PC"],
                 "transfer_modes": ["فوري (~ساعة بعد النقل)", "عادي (~24 ساعة - أسبوع حسب الاتفاق)"],
-                "required_slots": ["platform", "amount", "transfer_type", "payment_method"],
+                "required_slots": ["direction", "platform", "market_open", "amount", "transfer_type", "payment_method"],
                 "price_policy": PRICE_POLICY_TOKEN,
             },
         ],
@@ -287,17 +310,10 @@ def sync_business_menu_catalog(root: str | pathlib.Path) -> dict[str, Any]:
         "owner_name": p_cfg["owner_name"],
         "handle": p_cfg["handle"],
         "pricing_policy": PRICE_POLICY_TOKEN,
-        "onboarding_questions": p_cfg["onboarding_questions"],
-        "payment_channels": [
-            "InstaPay",
-            "Vodafone Cash",
-            "Etisalat Cash",
-            "Orange Cash",
-            "WE Pay",
-            "Telda",
-            "Bank Transfer",
-            "USDT",
-        ],
+        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
+        "payment_channels": DEFAULT_PAYMENT_CHANNELS,
+        "amount_range": DEFAULT_AMOUNT_RANGE,
+        "deal_stages": DEFAULT_DEAL_STAGES,
         "categories": _clean(DEFAULT_MENU_CATEGORIES),
         "faq_entries": _clean(DEFAULT_MENU_FAQS),
         "telemetry_summary": {

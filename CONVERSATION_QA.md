@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **82** | آخر تحديث: `2026-12-06T07:50:01+02:00`
+> إجمالي الجولات المسجلة: **86** | آخر تحديث: `2026-12-06T18:12:29+02:00`
 
 ---
 
@@ -28539,5 +28539,220 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx (`main` — أحدث كومِت: 
 - تقرير التدقيق الكامل (`Sprint 9A`): OpenCode/FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md — فحص 5,286 محادثة (5,284 JSON نظيف: 4,273 shelby + 1,011 doko و0 تالف، و2 فقط seq=1,82 ميديا pending)، حصر 23 تفريغ .md مفقود لمحادثات complete، وأعلى 3 FAQs غير مغطاة، وتكرار صيغ سعر المليون، ودالة ميتة contracts_json_schema، و2 except:pass صامتة.
 - تقفيل الكود والقوالب (`Sprint 9B-1..9B-3b`): إضافة export_missing_transcripts_from_memories وplain_sig_count في chat_organizer.py؛ استبدال except:pass بـ _LOGGER.warning وprimary_topic or 'general' في pipeline_orchestrator.py وpricing_jump_guard.py؛ حذف contracts_json_schema الميتة من puzzle_contracts.py؛ إضافة faq-market-open وfaq-working-hours وfaq-minimum-quantity في menu_catalog.py؛ رفع حد bot_brain_builder.py لـ 300 صف وسقف 50 سؤال مع _canonical_faq_key وتوحيد 'EA FC Coins'؛ إضافة scrub_local_paths الموحدة في guards/public_repo_sanitizer.py؛ ترقية profile_dual_store.py (rebuild_identity_index مع فهرسة الذاكرة محلياً بدون تسريب لـ identity_index.json العام + upgrade_tracked_smart_profiles لـ schema 1.1)؛ وإضافة 4 أوامر CLI (audit-org, sync-temporal, rebuild-index, export-missing-transcripts) و8 اختبارات معزولة في tests/test_sprint9_fixes.py.
 - نتائج الـ Backfills الحية على القرص: تصدير 23/23 تفريغ ناقص (الإجمالي 5,285 .md، والمتبقي الوحيد seq=1 بحالة pending وبلا ai_organized_json)، تسجيل 27,397 حقيقة زمنية عبر 5,286 محادثة (errors=0)، فهرسة 10,575 هوية محلياً في state/identity_index.db عبر 5,286 محادثة، وترقية 100/100 بروفايل متتبع إلى schema 1.1 (md_updated=100, errors=[]) مع توثيق التنفيذ والقرارات في AGENTS.md وNEW_CHAT_HANDOFF.md وRUN_GUIDE.md وOPEN_BACKLOG_360.md وOpenCode/ وzizo/.
+
+---
+
+## جولة #83 — `2026-12-06T16:19:58+02:00` (chat) | طول السؤال: `50` حرف | طول الرد: `5622` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+طيب خلاصه من الفجر لحد الان حصل اي انت وفابل؟؟ 5.2
+
+### 🤖 رد الوكيل (كامل حرفياً):
+من الفجر (`~6:41` صباحاً) لحد آخر رفع على GitHub (`13:22` الضهر)، اشتغلنا إحنا الاتنين مع **`Claude Fable 5.2 Max`** عبر **9 سبرينتات** متتالية نقلت المشروع من الكومِت الأساسي `67cbfe5` (`74` اختبار و`64` أداة) إلى **`c7edf67`** (`168` اختبار `pytest` / `160` `unittest` و`71` أداة، وصفر أخطاء في `verify --public-repo`):
+
+### 1️⃣ الصبح بدري (`06:47 ← 06:59` القاهرة) — التثبيت وكشف النسيان
+- بعد ما ظبّطت الجلسة على وضع `Max`، اختبرنا Fable 5.2 Max على الملفات المحلية في [`FABLE_EDIT_SANDBOX.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/FABLE_EDIT_SANDBOX.md) وأثبتت أدواته (`read / grep / shell / edit`) كفاءتها 100%.
+- كشفنا ثغرة خطيرة في الجلسات الطويلة: عند تجاوز `80k` حرف في الجلسة القديمة، `compaction_rollover` طلّع تعليماتك من السياق فحصل **نسيان للمهمة** — فاعتمدنا قاعدة **جلسة نظيفة لكل سبرينت** في [`COLLAB_JOURNAL.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/COLLAB_JOURNAL.md).
+
+### 2️⃣ الدفعة الليلية الأولى (`Sprint 1 ← 5C` | `07:21 ← 08:56` | `74 ← 108` اختبار)
+- **التدقيق الأول (`Sprint 1`):** كتب Fable [`PUZZLE_SPRINT1_AUDIT.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/PUZZLE_SPRINT1_AUDIT.md) وجرد ملفات `archive/knowledge/` وغياب حلقة إعادة التوليد.
+- **بناء نواة «قطع البازل» (`Sprint 2 ← 5C` — كومات `f911188`..`cd13b2e`):**
+  - عقود الإدخال والحراس [`puzzle_contracts.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_contracts.py) والنواة [`puzzle_kernel.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_kernel.py) بوضع `pluggy` + `PUZZLE_FORCE_STDLIB=1`.
+  - حارس القفزات [`pricing_jump_guard.py`](file:///D:/WhatsApp_Bridge_Concept/guards/pricing_jump_guard.py) لكشف كوارث `800 vs 8000` ورتابة `50K..50M`.
+  - نواة السياق والنية وعزل بيانات المالك عن العميل في [`context_intent_brain.py`](file:///D:/WhatsApp_Bridge_Concept/engines/context_intent_brain.py) وربطها في [`puzzle_pipeline.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_pipeline.py) و`cli.py context-card`.
+
+### 3️⃣ جولة `#80` (`Sprint 6 ← 7D-4` | `09:00 ← 10:45` | `7bfd2f0` | `146` اختبار)
+- بحثنا على `GitHub + Reddit + GitLab` وضفنا 4 مشاريع جاهزة للكتالوج ليصل إلى **`71` أداة**.
+- عمل Fable تدقيق جودة `5,265` محادثة منظمة في [`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/FABLE_5265_ORGANIZED_QUALITY_AUDIT.md).
+- طوّرنا [`chat_organizer.py`](file:///D:/WhatsApp_Bridge_Concept/engines/chat_organizer.py) (تعدد النوافذ فوق 60 رسالة ووسم fallback)، وترقية البروفايل الغني `1.1` و`identity_index.db` و`temporal_facts` في [`profile_dual_store.py`](file:///D:/WhatsApp_Bridge_Concept/engines/profile_dual_store.py)، والرفض المهذب خارج النطاق والأوفلاين التلقائي وتوحيد النبرة في [`persona_guard.py`](file:///D:/WhatsApp_Bridge_Concept/guards/persona_guard.py) و[`simulator.py`](file:///D:/WhatsApp_Bridge_Concept/telegram_bot/simulator.py)، وحلقة `GAN` التكرارية في [`gan_trainer.py`](file:///D:/WhatsApp_Bridge_Concept/engines/gan_trainer.py).
+
+### 4️⃣ جولة `#81` (`Sprint 8A ← 8C-2b` | حتى `11:34` | `4ac2cb7` | `160` اختبار بلا تخطٍ)
+- **مراجعة «خرم إبرة / بوابة فوق بوابة»:** كشفنا وقفّلنا 6 ثغرات حدية:
+  - التقاط `8k جنيه` والأسعار `<= 0`، ودمج البوابات الثلاثية المكدسة والتغذية الراجعة داخل `simulator.py` + تصحيح `"وهكمّل معاك"`.
+  - منع DoS لو عميل كتب مصطلحات النظام في `context_intent_brain.py`، وتشديد `gan_trainer.py`، وإضافة البوابة السادسة في [`run_evals.py`](file:///D:/WhatsApp_Bridge_Concept/evals/run_evals.py)، وإزالة تسرب `PUZZLE_FORCE_STDLIB` العام من ملفين اختبار.
+
+### 5️⃣ جولة `#82` (`Sprint 9A ← 9B-3` | حتى `13:22` | `c7edf67` | `168 pytest` / `160 unittest`)
+- **التدقيق الشامل الثاني ([`FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md)):**
+  - فحص الـ `5,286` محادثة (`5,284` JSON نظيف + `2` فقط `pending`)، حذف `contracts_json_schema` الميتة، استبدال `except:pass` الصامتة بتسجيل تحذيرات، إضافة `3` قوالب FAQ عليا في [`menu_catalog.py`](file:///D:/WhatsApp_Bridge_Concept/engines/menu_catalog.py)، وتجميع الأسئلة المكررة في [`bot_brain_builder.py`](file:///D:/WhatsApp_Bridge_Concept/engines/bot_brain_builder.py)، وإضافة `scrub_local_paths` الموحدة في [`public_repo_sanitizer.py`](file:///D:/WhatsApp_Bridge_Concept/guards/public_repo_sanitizer.py) و`4` أوامر في [`cli.py`](file:///D:/WhatsApp_Bridge_Concept/cli.py).
+  - **تشغيل الـ Backfills الحية:** تصدير **`23 / 23`** تفريغ ناقص (أصبحوا **`5,285` `.md`** والمتبقي الوحيد `seq=1` لسه `pending`)، تسجيل **`27,397`** حقيقة زمنية، فهرسة **`10,575`** هوية محلياً عبر `5,286` محادثة، وترقية **`100 / 100`** بروفايل متتبع لـ `schema 1.1` بتكرار صامت نظيف (`md_updated=0`).
+
+### 🐛 أبرز مشاكل `OpenCode / Infinall` اللي واجهتنا واتوثقت للتحسين ([`ISSUES_AND_IMPROVEMENTS.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/ISSUES_AND_IMPROVEMENTS.md))
+- **في أول الشغل (بجسر Infinall):** موثقة `13` حالة بالدليل (أهمها: نسيان المهمة وإعادة القراءة تحت `compaction_rollover`، وسقوط `tool_call` كنص لما يجي من غير سطر جديد قبلها أو بهروب JSON زيادة، وفخ وحدة `timeout` بالميلي ثانية، وتصنيف انقطاع الـ `498s` كـ `content_blocked`).
+- **وفي آخر سبرينت (`9B-3`):** فابل دخل في تداخل من أداة `useai-compound` / `00-lock360` وبعدها في دوامة `compaction` (20 دقيقة)، فقسمناه لـ `9B-3a` و`9B-3b` وراجعنا الكود ورا منه سطراً بسطر (وصلّحنا كمان 3 تفاصيل قبل الحفظ: منع تسريب JIDs في `identity_index.json` العام، مسار `scrub_local_paths`، وسطر نهاية `.md` للتكرار النظيف).
+
+الخلاصة: كل التعديلات، والـ `23` تفريغ، والـ `100` بروفايل، والوثائق وسجل [`CONVERSATION_QA.md`](file:///D:/WhatsApp_Bridge_Concept/CONVERSATION_QA.md) (`82` جولة) مرفوعين ونضاف دلوقتي على `origin/main` في **`c7edf67`**.
+
+---
+
+## جولة #84 — `2026-12-06T16:27:11+02:00` (chat) | طول السؤال: `78` حرف | طول الرد: `7958` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+طيب عدلت اي ؟؟ بقي؟؟؟ انتو الاتنين؟
+ وكمان عمل اي بقي؟؟ مع شاتات بتوع 5 الف ؟؟
+
+### 🤖 رد الوكيل (كامل حرفياً):
+اللي اتعدل بالأرقام الفعلية بين الكومِت `67cbfe5` و`c7edf67` على `origin/main` إجماليه **`283` ملفاً** (`58` ملف كود/اختبارات/وثائق + `225` ملفاً في `archive/`):
+
+### 1️⃣ أولاً: إحنا الاتنين عدّلنا إيه في المشروع؟
+- **محركات وحراس جداد بنيناهم من الصفر (`5` ملفات):**
+  - [`engines/puzzle_contracts.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_contracts.py): عقود البيانات والردود بـ `Pydantic v2` + `stdlib fallback` (`PUZZLE_FORCE_STDLIB=1`).
+  - [`engines/puzzle_kernel.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_kernel.py): نواة الخطافات (`pluggy`) وحلقة إعادة التوليد بالتغذية الراجعة ثم تصعيد المزود ثم `fail_closed`.
+  - [`engines/context_intent_brain.py`](file:///D:/WhatsApp_Bridge_Concept/engines/context_intent_brain.py): فهم نية المالك/العميل (بما فيها `"1 2 3"` / `"HAR"` / `"سكريبت"`) وذاكرة `state/context_brain.db` وعزل أسرار المالك عن العميل ومنع DoS.
+  - [`engines/puzzle_pipeline.py`](file:///D:/WhatsApp_Bridge_Concept/engines/puzzle_pipeline.py): واجهة الربط الموحدة بين السياق والحراس وإعادة التوليد والسقوط الأوفلاين التلقائي.
+  - [`guards/pricing_jump_guard.py`](file:///D:/WhatsApp_Bridge_Concept/guards/pricing_jump_guard.py): حارس قفزات الأسعار (`800 vs 8000` و`8k جنيه` والأسعار `<= 0`) ومنع قلب الشرائح (`50K..50M`).
+- **ملفات الكود القائمة اللي اتعدّلت واتطورت (`11` ملف):**
+  - [`engines/chat_organizer.py`](file:///D:/WhatsApp_Bridge_Concept/engines/chat_organizer.py): قراءة نوافذ متعددة للشاتات الطويلة فوق `60` رسالة، وسم `organizer_fallback` بدل النجاح الصامت، تطبيع المنصات، وفحص `audit_organized_memories` + `export_missing_transcripts_from_memories`.
+  - [`engines/profile_dual_store.py`](file:///D:/WhatsApp_Bridge_Concept/engines/profile_dual_store.py): ترقية البروفايل الذكي لـ `schema 1.1` (`game_accounts`, `linked_friends`, `linked_suppliers`, `preferred_tone`, `known_summary_ar`)، مزامنة `temporal_facts` (`sync_temporal_facts_from_memories`)، ترقية `rebuild_identity_index` (لفهرسة الذاكرة محلياً بدون تلويث [`identity_index.json`](file:///D:/WhatsApp_Bridge_Concept/archive/profiles/identity_index.json) العام)، وإضافة `upgrade_tracked_smart_profiles`.
+  - [`guards/persona_guard.py`](file:///D:/WhatsApp_Bridge_Concept/guards/persona_guard.py) + [`telegram_bot/simulator.py`](file:///D:/WhatsApp_Bridge_Concept/telegram_bot/simulator.py): رفض مهذب لطلبات خارج العمل بدون تلويث طابور المالك، مطابقة نبرة العميل تحت هوية `#سنيورة_شهد`، الرد الأوفلاين التلقائي، البوابات الثلاثية المكدسة `_run_stacked_reply_gates` مع حلقة إعادة التوليد، وإظهار سقوط `FTS5` بـ `fts_degraded`.
+  - [`engines/gan_trainer.py`](file:///D:/WhatsApp_Bridge_Concept/engines/gan_trainer.py): حلقة `GAN` التكرارية (`Generator <-> Critic` بدرجة `0..100`) وسقف تصعيد للطبقة المدفوعة.
+  - [`engines/menu_catalog.py`](file:///D:/WhatsApp_Bridge_Concept/engines/menu_catalog.py) + [`engines/bot_brain_builder.py`](file:///D:/WhatsApp_Bridge_Concept/engines/bot_brain_builder.py): إضافة `3` قوالب FAQ الأعلى تكراراً (`هل الماركت مفتوح؟` دون خطف كلمة `"الماركت"` المفردة، و`مواعيد العمل`، و`الحد الأدنى`)، وتوسيع التعدين لـ `LIMIT 300` وسقف `50` سؤالاً مع دمج التكرار `_canonical_faq_key` وتوحيد `"EA FC Coins"`.
+  - [`engines/pipeline_orchestrator.py`](file:///D:/WhatsApp_Bridge_Concept/engines/pipeline_orchestrator.py) + [`guards/public_repo_sanitizer.py`](file:///D:/WhatsApp_Bridge_Concept/guards/public_repo_sanitizer.py): استبدال `except:pass` الصامت في مسارات التصدير والتسعير بتسجيل تحذيرات، إزالة قيد `primary_topic` عن التصدير، وإضافة `scrub_local_paths` الموحدة لإخفاء مسارات الجهاز الشخصية.
+  - [`evals/run_evals.py`](file:///D:/WhatsApp_Bridge_Concept/evals/run_evals.py) + [`cli.py`](file:///D:/WhatsApp_Bridge_Concept/cli.py): إضافة بوابتين في `evals` + `5` أوامر CLI (`context-card`, `audit-org`, `sync-temporal`, `rebuild-index`, `export-missing-transcripts`).
+  - [`config/settings.json`](file:///D:/WhatsApp_Bridge_Concept/config/settings.json) + [`state/tools_catalog.json`](file:///D:/WhatsApp_Bridge_Concept/state/tools_catalog.json) + [`.gitignore`](file:///D:/WhatsApp_Bridge_Concept/.gitignore): ضبط `puzzle_kernel` ورفع الكتالوج من `64` إلى **`71`** أداة وحجب `.useai/`.
+- **الاختبارات والتوثيق:**
+  - أنشأنا **`10` ملفات اختبار جديدة** في `tests/` (أضافت **`94` اختباراً جديداً**: `74 ← 168` `pytest` / `160` `unittest` بلا كسر لأي قديم).
+  - أنشأنا مجلد [`OpenCode/`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/INDEX.md) (التدقيقات + اليوميات + `13` مشكلة مسجلة لجسر Infinall) وحدّثنا وثائق المشروع وسجل [`CONVERSATION_QA.md`](file:///D:/WhatsApp_Bridge_Concept/CONVERSATION_QA.md) و[`zizo/`](file:///D:/WhatsApp_Bridge_Concept/zizo/CONVERSATION_QA.md) حتى الجولة `#82`.
+
+---
+
+### 2️⃣ ثانياً: فابل عمل إيه تحديداً مع شاتات الـ 5 آلاف (`5,286` شات)؟
+- **ملحوظة أمانة مهمة:** فابل **مبعتش الـ 5,286 شات من تاني على `Doko/Shelby`** عشان ماحرقش كوتة مزودين بدون أمرك؛ اللي اتعمل هو **(1) تشريح كامل بالـ DB للـ 5,286 شات المنظمة + (2) Backfills محلية وتشغيلية منها على الملفات وقواعد البيانات**:
+
+1. **اللي كشفه فابل في فحص الـ `5,286` شات ([`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/FABLE_5265_ORGANIZED_QUALITY_AUDIT.md) + [`FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md`](file:///D:/WhatsApp_Bridge_Concept/OpenCode/FABLE_SPRINT9_FULL_SYSTEM_AND_TEMPLATES_AUDIT.md)):**
+   - **جودة الـ JSON المنظم:** `5,284 / 5,286` سليمين (`shelby = 4,273` أي `80.9%`، و`doko = 1,011` أي `19.1%`، و`0` ملف تالف، والـ `2` الفاضيين هما `seq=1` و`seq=82` لأنهم لسه `media/pending`).
+   - **امتلاء التعدين:** `organized_sections = 100%`، `reply_audit = 99.21%`، `suggested_terms = 98.62%`، `faq_cues = 97.45%` (`28,982` سؤالاً، الفريد `18,977`)، `supplier_cues = 72.73%`، و`0` سجلات فاضية بالكامل (`HOLLOW=0`)، مع `42` شات بلا محتوى تجاري (`PLAIN_SIG`).
+   - **توزيع الأدوار جوه الـ 5 آلاف:** بائعين `69.1%` (`3,652`)، مشترين `18.4%` (`971`)، تجار `251`، عام `251`، موردين خارجيين `113`، جروبات تجار `39`، أمان حسابات `7`.
+   - **عيوب المعالجة القديمة اللي كشفها:** الكود القديم كان بياخد أول `25` وآخر `35` رسالة فقط فوق `60` رسالة (يعني شات ضخم زي `seq=38` أبو `41,726` رسالة اتقرأ منه `0.14%` فقط!)، وكان بيسيب `23` شات مكتمل بدون ملف `.md`، وساب الأسئلة الأكثر تكراراً (`هل الماركت مفتوح؟` `846` مرة، و`مواعيد العمل` `296` مرة) برا كتالوج الردود.
+
+2. **اللي اتنفّذ فعلاً على شاتات الـ 5 آلاف والملفات الناتجة (`225` ملفاً في `archive/` + `state/*.db`):**
+   - **سد فجوة التفريغات (`archive/transcripts/`):** صدّرنا الـ **`23`** تفريغ `.md` الناقصين، فوصلت التفريغات لـ **`5,285`** ملف `.md` منقّى (والمتبقي الوحيد في الـ `5,286` هو `seq=1` لأنه `pending` وملوش JSON منظم بعد).
+   - **الحقائق الزمنية (`state/pipeline.db`):** غذّينا طبقة `temporal_facts` من الـ `5,286` شات (من غير أي مكالمات API خارجية) فوصلت إلى **`27,397` حقيقة زمنية** (`errors=0`).
+   - **فهرس الهويات (`state/identity_index.db`):** فهرسنا كل الـ **`5,286`** شات محلياً (من `210` صفاً زمان) إلى **`10,575` هوية مفهرسة** (أرقام وألقاب وأدوار) داخل SQLite المحلي المحجوب في `.gitignore` بدون ما نغرق GitHub العام بـ 5 آلاف ملف عميل.
+   - **البروفايلات الذكية (`archive/profiles/smart/`):** رقّينا الـ **`100`** بروفايل المتتبعين على GitHub (`200` ملف `.json` + `.md`) لـ `schema 1.1` بتوحيد المنصات وإضافة الحقول الجديدة وتنقية المسارات.
+   - **استخراج أعلى الأسئلة:** سحبنا أعلى FAQs من الـ 5 آلاف (`هل الماركت مفتوح؟` / `مواعيد العمل` / `الحد الأدنى`) في [`business_menu_schema.json`](file:///D:/WhatsApp_Bridge_Concept/archive/knowledge/business_menu_schema.json) ووحدنا صيغ `"سعر المليون كام"`.
+
+3. **إيه اللي لسه متركّز لقدّام (ما اتعملش من غير إذنك):**
+   - **إعادة تلخيص أكبر 50 شات طويل (زي `seq=38`) أو إقفال `3,646` شات ميديا `pending`:** الكود متعدد النوافذ بقى جاهز، لكن مستني تشغيلك للـ Worker / الـ Organizer على المزودين وقت ما تحب.
+   - **تقفيل بنود `P2` الثانوية من تقرير 9A:** ربط `vision_patterns.json` في `simulator.py` مباشرة، ربط `loop_insights.json` بـ `glossary.json`، وتحويل `16` `except:pass` ثانوية في `backfill_organizer / net_meter / archive_packer` لـ `logging`.
+
+---
+
+## جولة #85 — `2026-12-06T17:45:30+02:00` (chat) | طول السؤال: `334` حرف | طول الرد: `6747` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+هات لي قالب كده وتوقع القالب الظاهر، وهات لي كمان محادثة المفروض العميل يسأل السنيورا شهد، المحادثة هتكون شكلها عامل ازاي كمعاينة أو كتجريبي، المفروض رايح جاي ازاي كصفقة كاملة من أولها لحد آخرها. هل ده كلامي صح كده ولا المفروض أعمل إيه؟ أنا مش عارف هل ده صح ولا لأ، المفروض إني أختبر إيه أو أعمل إيه أو أشوف إيه أو أراجع وراك على إيه؟
+
+### 🤖 رد الوكيل (كامل حرفياً):
+كلامك وسؤالك ده **صح 100%** وأهم خطوة في الشغل كله — مينفعش أبداً تكتفي بأرقام `168 passed` على الورق من غير ما تشوف **شكل القوالب الحقيقية ورد #سنيورة_شهد في صفقة كاملة بعينك**.
+
+---
+
+### 1️⃣ أولاً: شكل القوالب الظاهرة فعلاً على القرص دلوقتي
+
+- **قالب القائمة وخدمات البيزنس ([`business_menu_schema.json`](file:///D:/WhatsApp_Bridge_Concept/archive/knowledge/business_menu_schema.json)):**
+  - **الهوية:** `السنيورة / سنيورة شهد (#سنيورة_شهد)`، ومعاه `8` طرق دفع (`InstaPay`, `Vodafone Cash`, `Etisalat`, `Orange`, `WE Pay`, `Telda`, `Bank Transfer`, `USDT`) و`5` أقسام (`بيع/شراء كوينز`، `حسابات Full/Primary/Secondary/Plus`، `FUT Champions`، `كروت شحن`، `سنايب وجملة`).
+  - **الأسئلة الثلاثة الافتتاحية:** `1. كونسول ولا كمبيوتر؟` / `2. هل الماركت مفتوح؟` / `3. كم الكمية لديك؟`.
+  - **قوالب الـ FAQ الجاهزة (`7` ردود):** الضمان والوساطة، الفرق بين الفوري (`~ساعة`) والعادي (`~24 ساعة`)، طرق الدفع، خطوات أول مرة، **وبالـ 3 الجداد:** `"هل الماركت مفتوح؟"`، `"مواعيد العمل"`، `"الحد الأدنى 50K..50M"`.
+  - **سياسة السعر:** `[يتحدد من تسعير الإدارة المعتمد وقت الطلب]` — البوت ممنوع يألف سعر من دماغه.
+
+- **قالب البروفايل الذكي المرقّى `schema 1.1` (مثال حقيقي من القرص: [`chat_20_120363163900477592.md`](file:///D:/WhatsApp_Bridge_Concept/archive/profiles/smart/chat_20_120363163900477592.md)):**
+  ```text
+  # بروفايل ذكي (ملف 2 قابل للتعديل): chat_20_120363163900477592
+  - schema_version: 1.1 | التصنيف: merchant_wa | VIP: standard
+  - المنصات: PC, PlayStation, Xbox | وسائل الدفع: InstaPay, Vodafone Cash
+  - حسابات اللعبة: - | أصحاب مرتبطون: -
+  - النبرة المفضلة: casual_egyptian
+  - ملخص السياق / بطاقة عارف عنك: (ملخص التاجر وسرعة التحويل حتى 48 ساعة)
+  ```
+  - **ملاحظة أمانة كشفتها وأنا بفتحه قدامك:** (1) خانة `موردون / جروبات` جوه البروفايل ده لقطت لسه لقطات نصية غير دقيقة زي `"ات عاوزه تفاعل"` حوالين كلمة "جروب"، (2) [`smart_qa_playbook.json`](file:///D:/WhatsApp_Bridge_Concept/archive/knowledge/smart_qa_playbook.json) لسه محتاج أمر `cli.py bot-brain` يتشغّل عشان الـ 50 سؤال الجداد ينزلوا فيه بدل الـ 15 القدام.
+
+---
+
+### 2️⃣ ثانياً: معاينة حقيقية لمحادثة كاملة مع `#سنيورة_شهد` (اللي شغّال فعلاً اليوم vs اللي واقف!)
+
+جرّبت دلوقتي محاكاة حية مباشرة على كود [`simulator.py`](file:///D:/WhatsApp_Bridge_Concept/telegram_bot/simulator.py) (بوضع عدم النشر الفعلي + فرضية أسعار تجريبية عشان تشوف الحسبة). شوف **الصفقة بتمشي إزاي حرفياً** وإيه اللي بيحصل في آخرها:
+
+- **الجزء الأول (شغّال فعلاً دلوقتي بالدليل في الكود والاختبار):**
+  - **1) العميل:** `السلام عليكم`
+    - **#سنيورة_شهد:** `"وعليكم السلام ورحمة الله وبركاته! نورتني مكانك #سنيورة_شهد 👑 ممكن توضحلي طلبك أكتر... بيع/شراء كوينز، حسابات وتضمين، FUT Champions، كروت ستور، Snipe... وللبدء بسرعة ابعتلي: 1. كونسول ولا كمبيوتر؟ 2. هل الماركت مفتوح؟ 3. كم الكمية لديك؟"`
+  - **2) العميل:** `هل الماركت مفتوح؟`
+    - **#سنيورة_شهد:** `"نورتني في #سنيورة_شهد 👑 فتح الـ Transfer Market على الـ Web App أو التطبيق مطلوب عشان نقل الكوينز يتم بأمان وبالطريقة المناسبة. قولي منصتك إيه والكمية كام، وأنا أوضحلك الخطوة الأنسب."`
+  - **3) العميل:** `معايا كوينز عايز ابيع 2 مليون PC`
+    - **في الوضع الحالي (لأنك لسه ماحددتش أسعار السوق في `state/pricing_live.json`):** بتجمّع بياناته بدون تأليف سعر: `"تمام ✅ استلمت منك (platform: PC | amount: 2M) كمّلي بس: عادي 24h ولا فوري 1h، وسيلة الدفع..."`.
+    - **لو أنت نشرت أسعارك مثلاً `980` للمليون وخصم فودافون `1%`:** بتحسب وترد فوراً: `"تمام ✅ الحسبة المعتمدة لـ 2M (tier_large_1m_to_50m): الإجمالي 1960.0 قبل خصم 1.0% والصافي 1940.4 عبر vodafone_cash"`.
+  - **4) العميل:** `فوري على انستا باي`
+    - **#سنيورة_شهد (تفتكر `2M + PC` من الرسالة اللي قبلها وتحدّث الوسيلة):** `"تمام ✅ الحسبة المعتمدة لـ 2M: الإجمالي 1960.0 قبل خصم 0.0% والصافي 1960.0 عبر instapay — نورتني مكانك #سنيورة_شهد 👑"`.
+  - **5) عميل شاطح:** `طب عايز احجز فندق`
+    - **#سنيورة_شهد (فلتر الأمان):** `"معلش، الطلب ده خارج نطاق شغل السنيورة وغير متاح عندنا حالياً..."` (ولا بيتسجل كسؤال مالك).
+
+- **⚠️ الجزء التاني من الصفقة الكاملة («من أول هات الإيميل والباسورد والأكواد الـ 6 لحد إتمام التحويل» — صراحة 100% إنه لسه مش مربوط!):**
+  - لما جرّبت أبعت دلوقتي في المحاكاة: `تمام يلا ننفذ، ده ايميلي test@example.com وهبعتلك الباسورد والـ 6 اكواد` ← البوت رد رد عام: `"تمام ✅ كل بيانات طلبك جاهزة... هتأكدلك من التسعير والتنفيذ المعتمد حالاً"`.
+  - **ليه وقف هنا؟ لأن:**
+    1. محرك [`engines/order_ops.py`](file:///D:/WhatsApp_Bridge_Concept/engines/order_ops.py) (اللي فيه خطوات: الإيميل ← الباسورد ← الـ 6 Backup Codes الغامقة Bold ← منبه الـ 5 دقايق `SAVED_TRANSFER_REPLIES["followup_5m"]` ← مراقبة سحب الرصيد) **موجود كمكتبة معزولة ومفصول عن البوت الحي بقرارك في جولة `#57`** لحد ما تدخل السوق وتفحص سيستم التاجر الخارجي.
+    2. وآلة البيع الكاملة (`DEC-027` «من طقطق لسلام عليكم») لسه خطة مكتوبة ومجمّدة في [`DEC-027_PROPOSED_PLAN.md`](file:///D:/WhatsApp_Bridge_Concept/DEC-027_PROPOSED_PLAN.md).
+
+---
+
+### 3️⃣ ثالثاً: المفروض تختبر إيه وتراجع ورايا على إيه في 5 دقايق؟
+
+أنت دلوقتي دورك **حكم البيزنس والمالك** — مفيش أي داعي تقرأ كود. اعمل الـ 4 حاجات دول بس:
+
+- **1) جرّب الردود بإيدك في PowerShell (سطر واحد — من غير تشغيل بوت تليجرام ولا لمس أسعارك):**
+  ```powershell
+  python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py bot-sim --user-id 777 --text "السلام عليكم"
+  python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py bot-sim --user-id 777 --text "هل الماركت مفتوح؟"
+  python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py bot-sim --user-id 777 --text "عايز ابيع 2 مليون PC فوري انستا باي بكام؟"
+  ```
+  *(ولو شغّلت [`.\scripts\start_bot.ps1`](file:///D:/WhatsApp_Bridge_Concept/RUN_GUIDE.md) هتجرب نفس الكلام لايف على تليجرام مع `@Quotefromyour_bot` فويس وصورة وكتابة — ومع استخدام `--live-llm` هيجرب المزود `Doko/Shelby` بنفسه).*
+
+- **2) راجع النغمة والكلام بعينك:**
+  - افتح [`business_menu_schema.json`](file:///D:/WhatsApp_Bridge_Concept/archive/knowledge/business_menu_schema.json) أو اقرأ الردود اللي طلعت فوق:
+  - اسأل نفسك: *"هل ده فعلاً أسلوبي وأسلوب السنيورة مع العميل؟ هل كلمة `نورتني مكانك` / `﮼تمام` مظبوطة ولا عاوز تغيّر جملة معينة؟"*
+
+- **3) شوف استخلاص البروفايل الجديد عاجبك ولا لأ:**
+  - افتح نموذج مثل [`chat_20_120363163900477592.md`](file:///D:/WhatsApp_Bridge_Concept/archive/profiles/smart/chat_20_120363163900477592.md) وشوف هل التفاصيل المستخلصة عن العميل/التاجر (`منصات / دفع / نبرة / ملخص`) مفيدة ليك وقت ما تتعامل معاه؟ *(ولو تحب ننضف لقطة `موردون/جروبات` ونشغل `cli.py bot-brain` للـ 50 سؤال قولي فوراً).*
+
+- **4) احسم قرارك في حاجتين عشان نكمل لما تنزل السوق:**
+  - **هل نربط دلوقتي المرحلة التانية من الصفقة** (طلب الإيميل + الباسورد + الـ 6 أكواد Bold + منبه الـ 5 دقايق + فك تجميد `DEC-027`) ولا تسيبها مؤجلة فعلاً لحد ما تقعد وتشوف سيستم التاجر وتحدد أسعار السوق؟
+  - **وطمئن على الأمان:** قبل أي رفع أو تجربة، جرب دايماً `python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo` وتشوف بعينك `"error_count": 0`.
+
+---
+
+## جولة #86 — `2026-12-06T18:12:29+02:00` (voice+chat) | طول السؤال: `6366` حرف | طول الرد: `2316` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+@[conversation:"Infinall AI Verification and Project Files"] 
+تحديث مهم من جلسة تطوير جسر Infinall & OpenCode — خلاص قفّلنا المشاكل وتقدر تكمل في نفس جلسة OpenCode بدون ما تفتح جلسة جديدة كل شوية:
+
+1) حصر الموديلات في OpenCode على الـ 3 موديلات الماكس فقط:
+   - `infinall/claude-fable-5-2#max` (حد السيرفر budget = 57,600 توكن من 128K — الجسر يضغط أوتوماتيك بعد 108,000 حرف ويستمر في نفس الجلسة).
+   - `infinall/claude-opus-5-5#max` (السيرفر يتيح lean_budget = 120,000 توكن — الجسر موسّع لـ 240,000 حرف = ~95K توكن بدون تلخيص سيرفري).
+   - `infinall/gpt-6.2-astra#max` (نفس الشيء: lean_budget = 120,000 توكن — الجسر موسّع لـ 240,000 حرف = ~95K توكن).
+   - التوجيه العملي: للمهام الكبيرة وقراءة الملفات الكتير استخدم `claude-opus-5-5#max` أو `gpt-6.2-astra#max`، وللمراجعة الدقيقة والتعديل السريع استخدم `claude-fable-5-2#max`.
+
+2) ليه ما بقاش محتاجين نفتح محادثة OpenCode جديدة كل مرة؟
+   - تم التحقق من إغلاق المشاكل (#1, #3, #5, #7 failover, #8, #9, #10, #12, #13): القواعد مثبّتة بـ `"pinned": true` + الهدف الأصلي مثبت + `<ACTIVE_USER_GOAL_PINNED>` + Epoch watermark + إبقاء 6 أدوات حديثة (32,000 حرف) + التوزيع العادل للدفعات المتوازية + إصلاح JSON التلقائي في `toolcall.py`.
+   - فخليك شغال في نفس الجلسة عبر `--session <SESSION_ID>` (أو نفس نافذة OpenCode) بدل فتح جلسات جديدة كل شوية، وافتح جلسة جديدة فقط عند بداية سبرينت جديد للتنظيم لو حبيت.
+
+3) حالة الأدوات في ويندوز (14/15 أداة شغالة 100%):
+   - العاملة: `read`, `write`, `edit`, `glob`, `grep`, `shell` (PowerShell 5.1: استخدم `;` بدل `&&` واكتب `timeout` بالميلي ثانية `180000` + `workdir`), `webfetch`, `websearch`, `subagent`, `skill`, `execute`, `useai-compound_useai_read`, `useai-compound_useai_apply`, `useai-compound_useai_undo`.
+   - `patch` و `bash` غير معلنتين هنا (البديل `edit` و `shell`)، و `question` تفاعلية في الواجهة فقط وتتوقف في `--auto`.
+
+المطلوب منك الآن في `D:\WhatsApp_Bridge_Concept\OpenCode`:
+حدّث `INDEX.md` و `ISSUES_AND_IMPROVEMENTS.md` فقط لتعكس إغلاق البنود (#1, #3, #5, #7, #8, #9, #10, #12, #13) واعتماد البقاء في نفس الجلسة، وتأكد أن `git status --short` نظيف بعد التحديث.
+
+بص يا صديقي، عاوزك تخش في المحادثة ديت وتشوف إيه الدنيا علشان تكمل باقي الحاجات، علشان القوالب ديت لسه ناقصة مش كاملة، والنواه دي برضه مش كاملة. فالمهم تبدأ محادثة جديدة أنت وهو، تشوف الأدوات المحتاجة فعلاً تستخدمها ونعملها ونفعلها حالياً، تمام؟ ثاني حاجة، أو النقطة اللي بعد كده يعني، للأسف القالب أو الصفقة ترتيبها مش صحيح، في حاجات متضاربة متعارضة. فانا زي ما قلت لك أن أنا مش هقول لك فين الصح وفين الغلط، أنا قلت لك أن هي غلط فتراجع، بس أنت مش هتراجع بقى. احنا عايزين مثلاً يعني نخلي النواه محترمة، أولاً تشوف إيه اللي ساعدنا وإيه اللي هيظبط الدنيا. ثاني حاجة أو النقطة اللي بعد كده عايزين نضيف حاجة كمان، زي شفت دلوقتي المفروض المزود، الاثنين المزودين كأنهم شغالين مع بعض بس للأسف شكلهم عملوا حاجة غلط، يا إما هم عملوا حاجة غلط يا إما المحادثات ال 5000 دول أو 5000 وشوية دول ما عملوش قوالب صح، ما عملوش تفريغ صح، ما عملوش قواعد قاعدة بيانات صحيحة، ما عملوش بروفايل صحيح. تمام؟ المهم المهم ماشي، المهم إيه اللي حصل بقى أن هم كده ممكن محادثة فيها 100,000 رسالة، فيها مليون رسالة رايح جاي وبتاع فشكل المزودين بيقص من الرسائل دي، تمام؟ فاحنا عايزين نظبط الموضوع كله كامل متكامل، ما نسيبش أي نقطة خالص، وكل حاجة زي ما قلت لك تتسجل الملف رايح جاي وزيزو رايح جاي وبتاع كل ده أنت ما سجلتهوش للأسف. سجل برضه في المجلد أوبن كود علشان برضه تشوف، هتشوف برضه إيه اللي كان موجود، إيه اللي كان بيضايقك، وإيه اللي كان مش شغال صح وتشوف هل فعلاً اتحلت المشاكل ولا لسه في مشاكل فاهم قصدي؟ وبرضه أي مشاكل جديدة تحصل اعملها، يعني خلي القرارات مفتوحة مثلاً في أوبن كود في مشاكل زي كده، ها اتحلت ليك ومناسبة ليك عشان نكمل في نفس المحادثة، مش كل شوية نبدأ نفتح محادثة جديدة وهكذا. المهم نشوف الأفضل ليك إيه، إيه المناسب ليك. تمام كده؟ المهم فاحنا عايزين دلوقتي نعمل الموضوع ده حلو كده؟ فنظبط الموضوع ده حرفياً دلوقتي علشان لما نخلص الموضوع ده ماشي، عايزين برضه تخش برضه في نفس، ما تخلص كده النقط دي كلها كاملة متكاملة علشان هروح أصلي تفريغ الصوت مجلد تفريغ الصوت، برضه عايزينه يفضل يفرغ الأصوات، يفضل كده الكوتا بتاعته تخلص خلاص يوقف، ويفتح تاني الساعة 11 الصبح مثلاً، لحد ما يخلص كل التفريغ، يعني يكون محادثة خام كده لوحدها بس يفرغ كل الفويسز بتاعتها. تخلص الكوتا بتاعة المفاتيح، يحصل إيه؟ يحصل إيه بقى؟ إنه يشغل إنه يشغل كل حاجة مع بعضيهم. الصور إحنا مش عايزين نفرغ الصور خالص دلوقتي، معرفش أساساً الصور ديت لازم تترفع على استضافة أو سيرفر أو حاجة علشان الحقيقة الموضوع رخم، ممكن تترفع فعلاً تصدق على استضافة أو سيرفر بحيث إن الواحد ما طيب بقول لك إيه، أنا عندي ليك حل حلو في تفريغ الصوت ده، ونسهل جداً جداً في عملية تفريغ الصوت. هقول لك يعني ممكن نعمل إيه، إحنا ممكن نفرغ نبعت تحطهم كلهم في مجلد واحد بحيث أرفعهم على جوجل درايف، ومن جوجل درايف أخلي جيمناي آب التطبيق بتاع جيمناي آب في الخلفية هو يفضل يفرغ الصوت، بس شوف هيرجعه ازاي عشان تاخده بنفس الاسم، ممكن ممكن يعني مثلاً الفويس هنا اسم الملف اسمه فويس 01 بآي دي مثلاً بالآي دي، فالآي دي هيرجع لك بنفس تفريغ الفويس بالآي دي، لكن هيرجع لك ازاي بقى؟ مثال يعني آي دي مثلاً جنبيه 0 أو جنبيه 1 أو بلس + 1 معرفش مش عارف إيه أفضل حاجة الصراحة، المهم يكون شكله محترم، يرجع بقى ويرجع يعني إيه لما يخلصوا هقول لك إن هما خلصوا، فهقول لك إيه خش على المجلد أو هنزلهم لك هينزل كله كامل، يعني يخليه مجلد ومجلد، يعني بص بص هقول لك على حاجة، عشان بحيث ناخدهم مش ناخد الخام هو هو، يعني الفويس اللي رفعناه هيرجعه لنا مفرغ، تمام؟ بس لما يرجعه لنا مفرغ بس تصدق بس هنا في مشكلة لو رفعناها على مجلد جوجل درايف هيكون في مشكلة. مجلد التفريغ هنا الصوت حلاوته إنه هو عارف القاموس وعارف المصطلحات وعارف الكلام ده كله. مش عارف الصراحة، يعني شوف ممكن نعمل إيه، ممكن برضه نضيف عليه مجلد التفريغ نرفعه برضه معاهم هناك فوق على جوجل درايف بحيث وهو بيفرغ الصوت يفهم برضه إيه يديها لنا رسالة خام ويديها لنا رسالة منظمة وهكذا. ليه؟ علشان الموضوع بتاع تفريغ الرسالة المنظمة ديت علشان بتكون أفضل وأحسن بحيث بحيث إيه؟ أه، بحيث إن هما يكونوا موضحة أكتر حتى رسالة خام ورسالة منظمة فبتكون مصطلحات القاموس مش عارف إيه فكل دوت بيترجم بيكون أفضل بكتير. فمش عارف إيه الأفضل، هل ينفع فعلاً نعمل نفس التفريغ ده هنا يعملوه على جوجل درايف؟ لو ينفع كده و100 100 يلا بينا يا باشا ويا ريت نعمل كده أحسن طبعًا. وأنا مش هرجع لك هنا أقول لك التفريغ كله اتفرغ غير لما نخلص كله، ولما نخلص تفريغ الصوت نعمل نفس الكلام في الصور. يبقى كده إحنا إيه مرفوع على الصور هناك وإحنا مش هيسحب مننا أي حاجة إن شاء الله ولا كوتا ولا بتاع، هو يسحب الكوتا بتاعته ويخلص ولما يتجدد ويخلص تاني يتجدد ويخلص تاني وهكذا. تمام؟ ومش هيسحب مننا نت ولا يسحب مننا أي حاجة. يعني شوف برضه أنت وفابل 5 2 إيه أحسن حاجة تتعمل ويلا بينا، تمام كده؟
+
+### 🤖 رد الوكيل (كامل حرفياً):
+تم إغلاق Sprint 10A..10E بالكامل بالتعاون مع Claude Opus 5.5 Max وClaude Fable 5.2 Max في OpenCode (مع الالتزام بوضع Max وإعادة استخدام الجلسة وتحديث OpenCode/INDEX.md وOpenCode/ISSUES_AND_IMPROVEMENTS.md وOpenCode/COLLAB_JOURNAL.md وتوثيق Sprint 10 في OpenCode/SPRINT10_CORE_AND_VOICE_PLAN.md):
+
+1) إصلاح النواة والقوالب وترتيب الصفقة (`Sprint 10A + 10B + 10E`):
+- ترقية `engines/profile_dual_store.py`: إصلاح `_SUPPLIER_RE` وتنظيف `linked_suppliers` وفصل بطاقة `known_summary_ar` (`<= 280` حرفاً) عن `summary_ar` مع إعادة ترقية الـ 100 بروفايل متتبع (`rebuild-index --upgrade-tracked` وتنظيف `chat_20`).
+- ترقية `engines/chat_organizer.py` إلى `organizer_version=2`: مسح حتمي `100%` لجميع رسائل المحادثات الطويلة مع Chunked Map-Reduce وTwo-Tier Reduce (`cli.py sync` / `pipeline_orchestrator.py`) بدل الاقتصار على عينات قصيرة في الشاتات الضخمة.
+- بناء `engines/deal_flow.py` (`Stage 1 -> Stage 5` بوضع الظل الافتراضي `order_flow.enabled=false, shadow_mode=true`) وربطه بـ `telegram_bot/simulator.py` مع توحيد النطاق `50K..50M` و8 قنوات دفع (بإضافة `WE Pay`) وخانة `market_open` ومنع الافتراضات المبكرة (`vodafone_cash` / `instant` / `None`) ومنع تكرار الطلبات لنفس العميل (`find_open_order_for_customer` في `engines/order_ops.py`) وتقييد التسعير بـ `published=True` وتجاهل الأسئلة (`؟`) في التأكيد وStage 4 وتمرير `safe_user_text` المموّه لأسئلة المالك وبروفايل العميل.
+
+2) أولوية تفريغ الصوت `11:00 AM` وحزمة Google Drive + Colab (`Sprint 10C + 10D + 10E`):
+- تفعيل وضع الصوتيات فقط (`--voices-only` في `engines/pipeline_orchestrator.py` و`engines/infinite_worker.py` و`scripts/start_worker.ps1`) مع دالة الانتظار بتوقيت القاهرة إلى `11:00 AM` عند نفاد الكوتا (`-SleepUntil11Am` / `-ExitOnQuota`) ومهمة الجدولة الاختيارية `scripts/register_11am_voice_task.ps1` مع بقاء الصور مؤجلة حتى اكتمال الصوت.
+- توضيح حقيقة Google Drive + تطبيق Gemini Consumer App (الحد الأقصى `10` ملفات / `10` دقائق بلا مراقب مجلد ولا `Silero VAD` ولا تصدير بالـ `msg_id` ولا قاموس `glossary.json`) وتنفيذ البديل العملي الكامل: `engines/drive_media_bundle.py` (`cli.py export-voice-drive` و`cli.py import-voice-drive`) مع `scripts/colab_transcribe_drive.py` لتشغيل التفريغ على Google Drive + Colab مع تدوير مفاتيح `GEMINI_API_KEYS` وإرجاع `raw_text` + `polished_text` بالـ `msg_id` وبصمة `sha256` ودمج قاموس `glossary.py`/`glossary.json`.
 
 ---

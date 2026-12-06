@@ -11,6 +11,12 @@ import sqlite3
 from typing import Any
 
 from engines.entity_memory import consolidate_entity_memories, list_active_skills_index
+from engines.menu_catalog import (
+    DEFAULT_AMOUNT_RANGE,
+    DEFAULT_DEAL_STAGES,
+    DEFAULT_ONBOARDING_QUESTIONS,
+    DEFAULT_PAYMENT_CHANNELS,
+)
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
 from guards.persona_guard import persona_config
 from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
@@ -21,14 +27,14 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "title": "بيع كوينز لينا (العميل بيبيع)",
         "keywords": ["ابيع", "هبيع", "هبيعلك", "بيع", "عندى كوينز", "عندي كوينز", "معايا كوينز", "تشتري", "بتاخدوا", "ابيعهم", "هبيعهم", "عاوز ابيع", "عايز ابيع"],
         "strong_keywords": ["ابيع", "هبيع", "هبيعلك", "هبيعهم", "عاوز ابيع", "عايز ابيع", "معايا كوينز", "عندي كوينز", "عندى كوينز", "تشتري", "بتاخدوا"],
-        "required_slots": ["platform", "amount", "transfer_type", "payment_method"],
+        "required_slots": ["platform", "market_open", "amount", "transfer_type", "payment_method"],
         "smart_reply_ar": (
             "أهلاً بيك يا فندم! منورنا 🤝 بنشتري كوينز FC على PS4/PS5 وXbox وPC.\n"
             "عشان أقولك أنسب سعر وخطوة التنفيذ حالاً، ابعتلي:\n"
             "🔹 المنصة: (`PS` / `Xbox` / `PC`)\n"
-            "🔹 الكمية المتاحة عندك: (من `50K` لحد `10M`)\n"
+            f"🔹 الكمية المتاحة عندك: (من `{DEFAULT_AMOUNT_RANGE['min_label']}` لحد `{DEFAULT_AMOUNT_RANGE['max_label']}`)\n"
             "🔹 نوع التحويل المناسب: عادي (`24` ساعة) ولا فوري (`ساعة واحدة`)\n"
-            "🔹 وسيلة الاستلام: (`InstaPay` / `Vodafone Cash` / `Telda` / `USDT` / تحويل بنكي)"
+            f"🔹 وسيلة الاستلام: ({' / '.join(DEFAULT_PAYMENT_CHANNELS)})"
         ),
     },
     {
@@ -36,7 +42,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "title": "شراء كوينز مننا (العميل بيشتري)",
         "keywords": ["اشتري", "هشتري", "اشحن", "هشحن", "شراء", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "عاوز اشتري", "عايز اشتري", "كوينز", "عاوز كوين"],
         "strong_keywords": ["اشتري", "أشتري", "هشتري", "اشحن", "هشحن", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "شراء كوينز"],
-        "required_slots": ["platform", "amount", "transfer_type"],
+        "required_slots": ["platform", "market_open", "amount", "transfer_type", "payment_method"],
         "smart_reply_ar": (
             "أهلاً بيك يا فندم! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
             "حددلي بس:\n"
@@ -357,6 +363,10 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
         "ai_discovered_faq_cues": _sanitize_nested(ai_faq_cues),
         "ai_reply_audits": _sanitize_nested(ai_reply_audits),
         "scenarios": playbook_scenarios,
+        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
+        "payment_channels": DEFAULT_PAYMENT_CHANNELS,
+        "amount_range": DEFAULT_AMOUNT_RANGE,
+        "deal_stages": DEFAULT_DEAL_STAGES,
         "recent_business_cues": _sanitize_nested(sample_chat_cues),
     }
     atomic_write_json(playbook_path, playbook)
@@ -384,7 +394,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             "استخدام المصطلحات الإنجليزية المعتمدة في السوق داخل العامية المصرية (PS4/PS5, Xbox, PC, InstaPay, Vodafone Cash, Telda, USDT, Primary, Secondary, Full Account)",
             "عدم اختراع أسعار نهائية مالية غير موجودة في قاعدة التسعير؛ لو السؤال خارج الكتالوج أو تسعير حي يُحوّل لمراجعة الإدارة",
         ],
-        "onboarding_questions": p_cfg["onboarding_questions"],
+        "onboarding_questions": DEFAULT_ONBOARDING_QUESTIONS,
         "forbidden_reply_phrases": p_cfg["forbidden_reply_phrases"],
         "owner_reply_stats": {
             "total_owner_messages": owner_audit.get("total_owner_messages", 0),
