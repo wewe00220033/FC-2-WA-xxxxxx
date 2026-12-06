@@ -66,3 +66,40 @@
 1. **إثبات الكفاءة:** تشغيل `Fable 5.2 Max` محلياً على الملفات داخل OpenCode ممتاز ومثبت عملياً (قراءة + بحث + شيل + تعديل + تحقق ذاتي).
 2. **الضابط الحاسم:** الانتقال إلى جلسة جديدة ظاهرة عند بلوغ `compaction_rollover` يمنع تماماً «نسيان المهمة» الذي وقع في نهاية الجلسة القديمة `ses_db687e9a7ffes4BsjxZaLTgQcM`.
 3. **حفظ كوتة Antigravity ليلاً:** لا توجد مهام كود مطلوبة لـ `DEC-027` قبل حسم المالك لـ `BIZ-BUY-CLIENT` + `GO`؛ وبمجرد الاعتماد يفضَّل أن يقود `Fable 5.2 Max` التنفيذ في OpenCode تحت مراجعة Antigravity الدورية أو سكريبت مراقبة خارجي، مع تجنّب دورات فحص فارغة تحرق كوتة Antigravity بلا عمل فعلي.
+
+---
+
+## 🧩 Sprint 1 (`07:21 -> 07:28:58` القاهرة | المدة `472.75s` | `RC=0` | `ses_db6338ce5ffeTwtO7jc6CCrIrZ`)
+- **الجلسة المرئية:** `ses_db6338ce5ffeTwtO7jc6CCrIrZ` (`Puzzle Sprint 1 — Deep Gaps, Templates & DB Audit (Fable 5.2 Max)` | `variant: "max"` | `time_archived: None`).
+- **المخرج المُتحقق منه:** [`PUZZLE_SPRINT1_AUDIT.md`](PUZZLE_SPRINT1_AUDIT.md) (`137` سطر UTF-8 نظيفة، ملف وحيد جديد وممرر لبوابة `verify --public-repo` بـ `error_count: 0`).
+- **أبرز الاكتشافات الحقيقية لـ Fable بالدليل (`ملف:سطر`):**
+  1. `engines/vision_router.py:364-388` (`ask_text_with_failover`): يقبل أول نص غير فارغ ولا يملك حلقة تغذية راجعة من الحارس لإعادة التوليد (`P0`).
+  2. تضارب مصدر الحقيقة وتفاصيل `100K/200K` ومزودين ثابتين عند `simulator.py:921` (`doko,shelby`) وغياب `pricing_guard` مستقل في `guards/`.
+  3. جرد `archive/knowledge/*`: 3 ملفات مربوطة مباشرةً، 4 مربوطة جزئياً/وقت البناء، و3 شبه غير مستغلة وقت التشغيل (`session_context_schema`, `owner_reply_audit`, `pricing_history`).
+  4. تناقض رقم في `NEW_CHAT_HANDOFF.md:14` (`3,646` متبقي) مقابل `:60` (`3,662`) — سيُصلح في Sprint 5 اعتماداً على `state/organizer_status.json`.
+  5. جاهزية الحزم على الجهاز: `pluggy` و`pydantic` متاحان محلياً؛ `jsonschema` و`tenacity` و`pydantic_settings` و`hypothesis` غير مثبّتة، لذا يُبنى أي عقد باستخدام المتاح مع `stdlib fallback` كامل للحفاظ على clean-clone.
+- **حسم Antigravity للقرارات الـ 5 قبل انطلاق Sprint 2:**
+  1. **اتجاه التدرج:** معتمد `small < mid < large < merchant_sell_per_1m` (`pricing_calculator.py:343-347`).
+  2. **أقصى فرق بين الشرائح:** قابل للتهيئة عبر `config/settings.json` (`max_tier_step_pct = 25.0` افتراضياً).
+  3. **`100K/200K`:** تُقبل حسابياً مع إرفاق تنبيه `unit_label_note` كما في المواصفات والاختبارات دون كسر `test_enterprise_suite.py:409`.
+  4. **مصدر حقيقة الأسعار:** `config/pricing_live.json` هو القالب العام (`published: false`, `null`) و`state/pricing_live.json` (`.gitignore`) هو الملف التشغيلي الحي.
+  5. **الأسعار الحية:** غير محددة بعد لحين نزول السوق، والاختبارات تعمل بحقن سيناريوهات معزولة بدون أرقام مفترضة.
+
+- **الخطوة الجارية الآن (`Sprint 2`):** إطلاق جلسة نظيفة جديدة لـ `Fable 5.2 Max` لبناء نواة قطع البازل والعقود وحلقة إعادة التوليد (`engines/puzzle_contracts.py` + `engines/puzzle_kernel.py` + `tests/test_puzzle_kernel.py`).
+
+---
+
+## ✅ Sprint 2 (`07:30 -> 07:41` القاهرة | جلسة `ses_db62ae3deffexxvSi9Q8KV66T8` | النتيجة: نجاح التحقق `82 passed`)
+- **ما أنجزه Fable 5.2 Max بنفسه على القرص:**
+  1. `engines/puzzle_contracts.py` (`249` سطر): عقود `PieceInput`, `PuzzleContext`, `GuardViolation`, `GuardVerdict`, `PieceOutput`, `ProviderAttemptLog`, `PuzzleResult` بوضع `Pydantic v2` + `stdlib dataclass fallback` عبر `PUZZLE_FORCE_STDLIB=1`.
+  2. `engines/puzzle_kernel.py` (`187` سطر): نواة الخطافات بـ `pluggy` + `HookRegistry fallback` (`resolve_context -> compute_quote -> generate_candidate -> validate_gates -> feedback_repair -> record_outcome`) + حلقة `execute_with_guard_loop` (إعادة التوليد بالتغذية الراجعة ثم تصعيد المزود ثم `fail_closed`).
+  3. `config/settings.json`: إضافة كتلة `puzzle_kernel` بدون لمس باقي الإعدادات.
+  4. `tests/test_puzzle_kernel.py` (`170` سطر — `8` اختبارات تغطي العقود، `pluggy`، `clean-clone fallback`، سيناريو `800 vs 8000`، تصعيد المزودين، و`fail_closed`).
+- **ما رُصد من عوائق التشغيل في Sprint 2 (وسُجل في `ISSUES_AND_IMPROVEMENTS.md`):**
+  - استعمل Fable `timeout: 900` في أداة `shell` بدل الميلي ثانية (`180000`) فنُقل `pytest` للخلفية بعد `0.9s`، وبعدها مباشرة وقع `empty_response` عابر عند `compaction_rollover` فأُغلق الشات عند مهلة الـ 600s.
+- **تحقق Antigravity المستقل بعد انتهاء Fable:**
+  - `pytest tests/test_puzzle_kernel.py`: **`8 passed in 0.17s`**.
+  - `pytest -q` الكامل: **`82 passed in 14.91s`**.
+  - `cli.py evals`: **`ok: true` (`29/29`)**.
+
+- **الخطوة التالية (`Sprint 3`):** بناء حارس القفزات والتسعير المتدرج (`guards/pricing_jump_guard.py` + ربط `pricing_calculator.py` واختبارات الفوزينج `800 vs 8000` وحلقة التجديد بتغذية الخطأ) في جلسة جديدة نظيفة مع تنبيه صريح بأن `timeout` بالميلي ثانية (`180000`).

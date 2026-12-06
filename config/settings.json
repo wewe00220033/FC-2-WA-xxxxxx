@@ -382,5 +382,16 @@
   "organizer_watchdog": {
     "stall_alert_sec": 1800,
     "telegram_alert_on_long_stall": true
+  },
+  "puzzle_kernel": {
+    "enabled": true,
+    "shadow_mode": true,
+    "max_attempts_per_provider": 2,
+    "provider_chain": [
+      "doko",
+      "shelby"
+    ],
+    "max_tier_step_pct": 25.0,
+    "fail_closed_fallback_ar": "ثواني هراجع التسعير وأرجعلك بالسعر المظبوط من غير أي لخبطة."
   }
 }

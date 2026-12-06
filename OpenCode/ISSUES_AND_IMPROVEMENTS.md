@@ -45,3 +45,15 @@
   2. عدم تدوير الحساب عبر `compaction_rollover` داخل خطوات الـ tool-calls لنفس الرد إلا لو فاض الحد الفعلي أو سقط الحساب، لأن التدوير المتكرر في كل tool-step يضاعف إعادة القراءة ويزيد احتمال نسيان التعليمات.
 - **الإجراء الوقائي الفوري عندنا هنا (بدون تعديل كود الجسر):**
   - متى بدأ `infinall_turn_logs.jsonl` يطبع `compaction_rollover` متكرر في جلسة طويلة ← نبدأ **جلسة OpenCode جديدة نظيفة وظاهرة (بدون `--archived`)** بـ `infinall/claude-fable-5-2#max` ونحيلها لملف الحالة في `OpenCode/` بدل الحشو في نفس الجلسة القديمة.
+
+### 6. [OpenCode CLI JSON Stream] حدث يتيم `step-finish (reason: error)` عند نهاية المخرج رغم نجاح المهمة (`07:24 -> 07:28`)
+- **الدليل المرصود (`ses_db6338ce5ffeTwtO7jc6CCrIrZ`, Sprint 1):**
+  - في `infinall_turn_logs.jsonl` كل المكالمات العشر رجعت `status: ok` وأنهت الجلسة بنجاح (`reply_chars: 2256`, `PUZZLE_SPRINT1_AUDIT.md` محفوظ ومُتحقق منه).
+  - مع ذلك طبع `opencode-cli.exe run --format json` في السطر الأخير (رقم `94`) حدث `step-finish` قديم الطابع (`07:24:11`, `reason: "error"`, `26,129` tokens) بعد انتهاء السطر `93` (`reason: "stop"` عند `07:28:56`).
+- **ملاحظة:** المشغّل الآلي لازم يتحقق دائماً من `returncode == 0` وآخر `reason == "stop"` / حالة الملفات الفعلية على القرص قبل افتراض فشل الجلسة بسبب حدث `error` عابر قديم مذيّل في تدفق JSON.
+
+### 7. [Shell Timeout Units + Empty Response at Compaction] خطأ `0.9s` في وحدة `timeout` + `empty_response` في `07:40:23` (`Sprint 2`)
+- **الدليل المرصود (`ses_db62ae3deffexxvSi9Q8KV66T8`, Sprint 2):**
+  1. **فخ وحدة `timeout` في أداة `shell`:** استدعى النموذج `{"command": "...pytest...", "timeout": 900}` ظناً منه أنها ثوانٍ، فأخذها OpenCode بـ `900ms = 0.9 seconds` ورحّل الاختبار للخلفية مع رسالة انتظار! *(الحل في البرومبت: إلزام النموذج بكتابة `timeout: 180000` بالميلي ثانية دائماً)*.
+  2. **`empty_response` عند `compaction_rollover` (`07:40:23`):** `chatcmpl-9cd4a92de95540c8` على حساب `[acc_32]` في الخطوة الأخيرة بعد `compaction_rollover` أرجع `No response came back from the model. Try again.` وسُجل في `infinall_incidents.jsonl`، مع أن الملفات الـ 4 كانت قد كُتبت سليمةً بالكامل على القرص!
+- **تطوير مقترح لجسر `Infinall`:** عند رجوع `empty_response` أثناء `handoff_reason == "compaction_rollover"`, إعادة تجربة حساب آخر نظيف مرة واحدة تلقائياً قبل إرجاع `terminal_block` بشرط عدم بدء أي `emitted_delta` (لأنه `partial_chars == 0`).
