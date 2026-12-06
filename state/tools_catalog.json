@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-05T11:36:00+02:00",
+  "updated_at": "2026-12-06T06:35:09+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -1945,6 +1945,156 @@
           "url": "https://dspy.ai/",
           "source": "Official Docs",
           "note": "توثيق التوقيعات والمحسنات"
+        }
+      ]
+    },
+    {
+      "tool_id": "transitions",
+      "name": "pytransitions/transitions",
+      "category": "أدوات DEC-027 المقترحة للمراجعة",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / OSS Scout (Gist f54e588c)",
+      "url": "https://github.com/pytransitions/transitions",
+      "role_in_project": "خيار مكتبة بايثون نقية خفيفة لبناء آلة حالات البيع (Sales FSM) بدون LangChain مع conditional transitions وcallbacks في T27-04.",
+      "adopt_or_replicate": "مستهدف مجمّد لحين فك تجميد DEC-027 (Pure Python بدون PyTorch — يحتاج إضافة قاعدة رجوع يدوية لتعديل العميل في آخر رسالة).",
+      "risk_note": "لا تفرض أي تبعيات ثقيلة؛ يتنافس فقط مع Pure Python FSM أو python-statemachine.",
+      "updated_at": "2026-12-06T06:35:09+02:00",
+      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تقييمه مقابل Pure Python FSM بعد اعتماد BIZ-BUY-CLIENT + GO في T27-04"
+      ],
+      "similar_tools": [
+        "python-statemachine",
+        "salesgpt"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/pytransitions/transitions",
+          "source": "GitHub",
+          "note": "المستودع الرسمي النشط (MIT, Pure Python)"
+        }
+      ]
+    },
+    {
+      "tool_id": "python-statemachine",
+      "name": "fgmacedo/python-statemachine",
+      "category": "أدوات DEC-027 المقترحة للمراجعة",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / OSS Scout (Gist f54e588c)",
+      "url": "https://github.com/fgmacedo/python-statemachine",
+      "role_in_project": "بديل خفيف بالاعتماد على stdlib فقط عند الحاجة لحالات مركبة أو متوازية داخل Sales Closer FSM في DEC-027.",
+      "adopt_or_replicate": "مستهدف مجمّد؛ يُختار واحد فقط (إما transitions أو python-statemachine أو Pure Python FSM).",
+      "risk_note": "إضافات [diagrams]/[yaml] اختيارية وتُستبعد من التشغيل الحي؛ يُستخدم الأساسي فقط.",
+      "updated_at": "2026-12-06T06:35:09+02:00",
+      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "التقييم عند تنفيذ T27-04 (بدون تركيب مع transitions معاً)"
+      ],
+      "similar_tools": [
+        "transitions",
+        "salesgpt"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/fgmacedo/python-statemachine",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT)"
+        },
+        {
+          "url": "https://github.com/fgmacedo/python-statemachine/blob/main/README.md",
+          "source": "Docs",
+          "note": "توثيق الاعتماديات الاختيارية والأساسية"
+        }
+      ]
+    },
+    {
+      "tool_id": "model2vec",
+      "name": "MinishLab/model2vec",
+      "category": "أدوات DEC-027 المقترحة للمراجعة",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / OSS Scout (Gist f54e588c)",
+      "url": "https://github.com/MinishLab/model2vec",
+      "role_in_project": "تضمين دلالي ثابت (Static Token Embeddings) فائق السرعة على المعالج بـ NumPy فقط لتسريع Hybrid RAG في T27-07.",
+      "adopt_or_replicate": "مستهدف مشروط بقياس Recall@5 (>= +5% على 200 سؤال عامية وفرانكو) ضد FastEmbed ONNX؛ ممنوع تثبيت [train] لتجنب PyTorch.",
+      "risk_note": "أدائه على العامية المصرية والفرانكو غير مضمون بدون قياس؛ إضافات [train] تجلب PyTorch ويجب استبعادها.",
+      "updated_at": "2026-12-06T06:35:09+02:00",
+      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "قياس Recall@5 على 200 سؤال حقيقي ضد FastEmbed ONNX في T27-07"
+      ],
+      "similar_tools": [
+        "fastembed-onnx",
+        "sqlite-vec"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/MinishLab/model2vec",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT, NumPy core inference)"
+        }
+      ]
+    },
+    {
+      "tool_id": "bm25s",
+      "name": "xhluca/bm25s",
+      "category": "أدوات DEC-027 المقترحة للمراجعة",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / OSS Scout (Gist f54e588c)",
+      "url": "https://github.com/xhluca/bm25s",
+      "role_in_project": "محرك BM25 خفيف على NumPy بدون Java بتحكم كامل في الـ Tokenizer لوضع Arabizi Normalizer قبله ومقارنته مع FTS5.",
+      "adopt_or_replicate": "مستهدف مشروط بالقياس فقط مقابل SQLite FTS5 القائم؛ يظل FTS5 هو الافتراضي ما لم يتفوق bm25s رقمياً في T27-07.",
+      "risk_note": "يتطلب فهرساً منفصلاً عن SQLite WAL؛ لذلك لا يستبدل FTS5 إلا بفارق قياس حقيقي.",
+      "updated_at": "2026-12-06T06:35:09+02:00",
+      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "اختبار مقارنة أمام SQLite FTS5 + Arabizi normalizer على Golden Set في T27-07"
+      ],
+      "similar_tools": [
+        "sqlite-utils",
+        "sqlite-vec"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/xhluca/bm25s",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT, Pure Python + NumPy)"
+        }
+      ]
+    },
+    {
+      "tool_id": "semhash",
+      "name": "MinishLab/semhash",
+      "category": "أدوات DEC-027 المقترحة للمراجعة",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub / OSS Scout (Gist f54e588c)",
+      "url": "https://github.com/MinishLab/semhash",
+      "role_in_project": "تنقية وتقليل تكرار سيناريوهات المحادثات الـ 5,265 لبناء evals/golden_dialogues.json بدون تسريب أمثلة التلقين في T27-03A.",
+      "adopt_or_replicate": "مستهدف أوفلاين لبناء Golden Eval Set فقط (نصوص فقط — ممنوع أي وضع للصور لتفادي PyTorch).",
+      "risk_note": "ممنوع تشغيل أي ميزة صور داخله لأنها تجلب PyTorch؛ يُستخدم في سكربت بناء الاختبارات فقط.",
+      "updated_at": "2026-12-06T06:35:09+02:00",
+      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "بناء Golden Eval Set خالٍ من التكرار من الأرشيف المنظم في T27-03A"
+      ],
+      "similar_tools": [
+        "model2vec",
+        "promptfoo"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/MinishLab/semhash",
+          "source": "GitHub",
+          "note": "المستودع الرسمي (MIT, NumPy + model2vec dedup)"
         }
       ]
     }

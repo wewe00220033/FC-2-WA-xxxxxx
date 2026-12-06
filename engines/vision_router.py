@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import logging
 import pathlib
 import re
 import sys
@@ -13,6 +14,8 @@ from typing import Any
 
 from engines.net_meter import record_network_usage, track_provider_network
 from engines.store import load_settings, read_json, resolve_cfg_path
+
+_LOGGER = logging.getLogger(__name__)
 
 VISION_EXTRACT_PROMPT = (
     "أنت محلل صور دقيق لمحادثات التجارة الرقمية والألعاب (كوينز EA FC، بطاقات شحن مثل Razer Gold وPSN وXbox وiTunes، حسابات وتضمين، وإيصالات تحويل مالية).\n"
@@ -83,8 +86,8 @@ class VisionRouter:
         if self.root_path is not None and (net_ctx.get("total_bytes", 0) > 0 or net_ctx.get("requests", 0) > 0):
             try:
                 record_network_usage(self.root_path, provider=prov, stats=net_ctx, ok=ok)
-            except Exception:
-                pass
+            except Exception as exc:
+                _LOGGER.debug("record_network_usage failed (%s): %s", prov, exc)
 
     def _load_provider(self, name: str) -> Any | None:
         with self._lock:

@@ -18,8 +18,8 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 اقرأ الملفات التالية بالترتيب:
 1. `zizo/CONVERSATION_QA.md` ثم `zizo/CONVERSATION__________QA.md` ثم أحدث أجزاء `zizo/qa_parts/` (خاصة `part_19`..`part_24`).
 2. `zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md` و`zizo/ZIZO_MEMORY_360.json`.
-3. `DECISIONS_HISTORY.md` (راجع خاصة `DEC-026` ومراجعتها `v2`), `OPEN_BACKLOG_360.md`, و`TOOLS_AUDIT_AND_TARGETS.md` (`59` أداة).
-4. **`DEC-027_PROPOSED_PLAN.md`** (النسخة المنقحة `v2` بعد دمج كل ملاحظات المراجعين الـ 8!).
+3. `DECISIONS_HISTORY.md` (راجع خاصة `DEC-026` ومراجعتها `v2`), `OPEN_BACKLOG_360.md`, و`TOOLS_AUDIT_AND_TARGETS.md` (`64` أداة بعد دمج ترشيحات `OSS Scout`).
+4. **`DEC-027_PROPOSED_PLAN.md`** (النسخة المنقحة `v3` بعد دمج كل ملاحظات المراجعين وكشّاف المصادر المفتوحة!).
 5. الملفات المعدّلة في البوابة التمهيدية `T27-00` / `T27-00b` / `T27-00c`:
    - `engines/pricing_calculator.py` (`load_dialect_glossary`, `root=root` في `calculate_payout`, فصل `state/pricing_live.json` المحجوب عن قالب `config/pricing_live.json`)
    - `telegram_bot/simulator.py` (توريث الاتجاه عند التصحيح، حجب `PayPal`، إغلاق `"السعر 950"` و`USDT/EUR/GBP` و`photo_analysis` في `_llm_reply_respects_pricing`، تقييد الـ `wrap_untrusted` على `hist/profile/fts`، إعادة استخدام `VisionRouter`، وفصل رفض الأسعار عن الحظر الدائم)
@@ -30,7 +30,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 
 === المرحلة 2: الاختبار الفعلي بالدليل (إذا توفرت بيئة التنفيذ) ===
 شغّل الأوامر التالية بدون تعديل ملفات المشروع الحية وانقل نتائجها الفعلية كما ظهرت:
-- `python -X utf8 -m unittest -v` (المتوقع تطابق العدد مع `pytest`: `73+`)
+- `python -X utf8 -m unittest -v` (المتوقع تطابق العدد مع `pytest`: `74`)
 - `python -X utf8 -m pytest -q`
 - `python -X utf8 cli.py evals`
 - `python -X utf8 cli.py verify --public-repo`
@@ -40,7 +40,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 
 === المرحلة 3: المطلوب منك بالضبط ===
 1. **تحقق إغلاق `T27-00..T27-00c` عبر الدليل والتنفيذ:** هل أُغلقت بالفعل كل الثغرات المرصودة في `8352d25` و`db7190e` (عزل `tg_*` و`state/pricing_live.json` في `.gitignore`، تحصين الصور وسياق الـ LLM بـ `wrap_untrusted`، ثغرة `"السعر 950"` و`USDT`، إبعاد رفض الأسعار عن الحظر الدائم، إصلاح `LIMIT 40` و`calculate_payout(root=root)` و`canonical_jid` و`O(1)` SQLite `identity_index.db` ورفض صور `Shelby`؟)
-2. **الاعتماد النهائي لخطة `DEC-027_PROPOSED_PLAN.md` (`v2` المحدّثة):** هل أصبحت المرحلة 1 جاهزة للانطلاق الفوري (`GO`) فور حسم سؤال المالك (`BIZ-BUY-CLIENT`)؟
+2. **الاعتماد النهائي لخطة `DEC-027_PROPOSED_PLAN.md` (`v3` المحدّثة):** هل أصبحت المرحلة 1 جاهزة للانطلاق الفوري (`GO`) فور حسم سؤال المالك (`BIZ-BUY-CLIENT`)؟
 
 === قواعد تنسيق الرد الإلزامية ===
 - اكتب بالعامية المصرية الواضحة والمختصرة، وادعم كل حكم بدليل فعلي `(ملف:سطر)` أو ناتج أمر أو `[غير مؤكد لعدم التوفر]`.

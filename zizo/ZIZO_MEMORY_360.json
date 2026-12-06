@@ -79,7 +79,7 @@
       "image_processing": "deferred_do_not_upload_now (22,388 images / 2,005.59 MB inventoried only; kept off public repo — Private/optional later if ever enabled)",
       "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true; live_bot_rules keep customer receipt numbers intact) until self-training reaches 100% zero errors -> Private later",
       "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
-      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (59 tools with explicit readiness & deferred rules)",
+      "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/; written chat questions only (no ask_question tool); continuous tools catalog tracking (64 tools with explicit readiness, OSS Scout merge & deferred rules)",
       "dec_026_updates": {
         "zero_skip_chats": true,
         "no_400_msg_cap_full_chat_sync_only_5mb_file_limit": true,

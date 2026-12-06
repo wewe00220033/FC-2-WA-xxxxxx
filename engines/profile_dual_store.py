@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import pathlib
 import re
 import secrets
@@ -17,6 +18,7 @@ from engines.store import atomic_write_json, atomic_write_text, load_settings, n
 from guards.public_repo_sanitizer import _NID_PATTERN, sanitize_public_text, scrub_national_ids_and_secrets
 
 _PROFILE_IO_LOCK = threading.RLock()
+_LOGGER = logging.getLogger(__name__)
 
 _SAFE_IDENTITY_RULES = frozenset({"citation_tag", "national_id", "token"})
 _PRIVATE_PREF_RULES = frozenset(
@@ -84,13 +86,14 @@ def _ensure_privacy_salt(root: pathlib.Path) -> str:
 
 
 def _hash_national_id(nid: str, root: str | pathlib.Path | None = None) -> str:
-    """Return a salted HMAC-SHA256 fingerprint (auto-seeding config/local_paths.json when root is provided)."""
+    """Return a salted HMAC-SHA256 fingerprint (pass root consistently so _ensure_privacy_salt matches across callers)."""
     clean_nid = re.sub(r"\D+", "", _normalize_digits(nid))
     salt = ""
     if root is not None:
         try:
             salt = _ensure_privacy_salt(pathlib.Path(root).resolve())
-        except Exception:
+        except Exception as exc:
+            _LOGGER.warning("privacy_salt unavailable for %s (%s); falling back to unsalted NID digest", root, exc)
             salt = ""
     msg = f"wb-nid:{clean_nid}".encode("utf-8")
     if salt:

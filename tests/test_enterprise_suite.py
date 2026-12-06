@@ -1265,6 +1265,44 @@ class TestEnterpriseSuite(unittest.TestCase):
             self.assertIn("معامل غير معروف: sall", sent_bot_msgs[1])
             self.assertIn("تم إعادة تفعيل", sent_bot_msgs[2])
 
+    def test_t27_00d_audit_cleanups_and_catalog_merge(self):
+        from engines.profile_dual_store import _hash_national_id
+        from engines.tools_audit import run_tools_audit
+        from engines.vision_router import VisionRouter
+
+        # 1) evals/run_evals.py docstring matches actual BOT_INTENT_CASES count (29)
+        import evals.run_evals as evals_mod
+
+        actual_intents = len(evals_mod.BOT_INTENT_CASES)
+        self.assertEqual(actual_intents, 29)
+        self.assertIn(f"{actual_intents} Bot Intents", evals_mod.__doc__ or "")
+
+        # 2) VisionRouter._record_net_attempt logs debug instead of crashing on persistence failure
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            vr_obj = VisionRouter.from_project(sb)
+            with (
+                mock.patch("engines.vision_router.record_network_usage", side_effect=OSError("disk full")),
+                self.assertLogs("engines.vision_router", level="DEBUG") as cm,
+            ):
+                vr_obj._record_net_attempt("doko", {"requests": 1, "tx_bytes": 10, "rx_bytes": 20}, {"requests": 0, "tx_bytes": 0, "rx_bytes": 0, "total_bytes": 0}, ok=True)
+            self.assertTrue(any("record_network_usage failed" in line for line in cm.output))
+
+            # 3) _hash_national_id logs warning cleanly if privacy salt lookup throws
+            with (
+                mock.patch("engines.profile_dual_store._ensure_privacy_salt", side_effect=OSError("io fail")),
+                self.assertLogs("engines.profile_dual_store", level="WARNING") as cm_nid,
+            ):
+                nid_h = _hash_national_id("29901011234567", sb)
+            self.assertTrue(nid_h.startswith("nid_"))
+            self.assertTrue(any("privacy_salt unavailable" in line for line in cm_nid.output))
+
+        # 4) Live tools catalog synced with verified OSS Scout additions (64 total, 0 stale, 0 errors)
+        ta = run_tools_audit(ROOT, mark_reviewed=False, sync=False)
+        self.assertTrue(ta["ok"], ta.get("errors"))
+        self.assertGreaterEqual(int((ta.get("counts") or {}).get("total", 0)), 64)
+        self.assertEqual(ta.get("stale"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,11 +5,11 @@
 
 ---
 
-## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`59` أداة ومرجع حالياً — كانت `35` في مراجعة `DEC-014` الأولية)
+## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`64` أداة ومرجع حالياً — كانت `59` في `DEC-026` و`35` في `DEC-014`)
 
 - **✅ مطبّقة فعلياً بالكود أو مثبّتة على الجهاز (`15`):** `n8n-io/nod` (الأنماط الستة), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `Silero VAD (ONNX)`, `WHAPA (Read-Only SQL)`, `Graphiti (Bitemporal pattern)`, `LiteQueue` (SQLite), `LangMem` (ضغط الذاكرة), `DBOS Transact` (Gate 3), `Prefect` (Checkpointing), `Happycapy`, `git-lfs-sharding`.
 - **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة (`6`):** `Mem0`, `NeMo Guardrails (patterns)`, `Instructor (patterns)`, `Letta`, `Hatchet`, `Windmill`.
-- **🎯 أدوات مستهدفة للمراحل القادمة (`28`):** تشمل أدوات العرض والتيرمينال (`LazyGit`, `GitUI`, `Textual`, `Datasette`, `whatsapp-msgstore-viewer`, `CryptX`) + أدوات الأتمتة والتقييم والبحث الدلالي (`Sim Studio`, `Activepieces`, `Cognee`, `Chatwoot`, `sqlite-vec`, `FastEmbed ONNX`, `RapidOCR`, `Hypothesis`, `Promptfoo`, `PyArabic`, `RapidFuzz`, `Tenacity`, `sqlite-utils`, `DuckDB`, `pytest-rerunfailures`, `DSPy`, ومرجع `LightRAG` المعماري المستبعد كتبعية) + `Unsloth`, `TEN VAD`, `Pydantic v2`, `LangGraph`, `python-telegram-bot`.
+- **🎯 أدوات مستهدفة للمراحل القادمة (`33`):** تشمل أدوات العرض والتيرمينال (`LazyGit`, `GitUI`, `Textual`, `Datasette`, `whatsapp-msgstore-viewer`, `CryptX`) + أدوات الأتمتة والتقييم والبحث الدلالي (`Sim Studio`, `Activepieces`, `Cognee`, `Chatwoot`, `sqlite-vec`, `FastEmbed ONNX`, `RapidOCR`, `Hypothesis`, `Promptfoo`, `PyArabic`, `RapidFuzz`, `Tenacity`, `sqlite-utils`, `DuckDB`, `pytest-rerunfailures`, `DSPy`, ومرجع `LightRAG` المعماري المستبعد كتبعية) + ترشيحات `OSS Scout (f54e588c)` لـ `DEC-027` (`transitions`, `python-statemachine`, `model2vec`, `bm25s`, `semhash`) + `Unsloth`, `TEN VAD`, `Pydantic v2`, `LangGraph`, `python-telegram-bot`.
 - **⏸️ مؤجلة بقرار المالك (`5`):** `Gemini Decision 1`, `Jev AI`, `Hugging Face TRL (Actor-Critic)`, `ImageHash`, `gspread`.
 - **📐 مراجع ومنافسات مدفوعة للمقارنة (`5` — `benchmark`):** `SalesGPT`, `Elcomsoft / iCareFone / Dr.Fone / MobileTrans`, `TeleMessage / Smarsh / LeapXpert / Global Relay`, `Respond.io / WATI / AiSensy`, `Deepgram Nova-2 / AssemblyAI`.
 
@@ -206,12 +206,20 @@
 - **DSPy (`dspy`)** (https://github.com/stanfordnlp/dspy, MIT) — 🎯 **مستهدف مقترح (`target`):**
   - **الوظيفة والفائدة:** تحويل برومبتات البيع والرد إلى توقيعات وموديولات تتحسن تلقائياً عبر تجارب المحاكاة الذاتية رايح جاي (`Self-Play`) بالقياس على إتمام الصفقة ودقة السعر بدلاً من التعديل اليدوي الهش.
   - **التحفظات وموعد التفعيل:** يتطلب دالة تقييم صارمة ومحددة (`Deal Outcome + Stop-Guard + HITL ARB-Q3`) ومراجعة المالك لأي تعديل قبل تفعيله في القالب الحي.
+- **مرشحات كشّاف المصادر المفتوحة (`OSS Scout Gist f54e588c` — مجمّدة التنفيذ حتى `BIZ-BUY-CLIENT` + `GO`):**
+  - **`transitions` (`pytransitions/transitions`, MIT)** & **`python-statemachine` (`fgmacedo/python-statemachine`, MIT):** 🎯 مكتبتا بايثون نقية خفيفة لبناء `sales_state_machine` في `T27-04` (يُختار واحدة أو `Pure Python` فقط بدون `LangChain` ومع انتقالات رجوع لتعديل العميل).
+  - **`model2vec` (`MinishLab/model2vec`, MIT)** & **`bm25s` (`xhluca/bm25s`, MIT):** 🎯 بديلا اختبار مقاس بـ `NumPy` فقط (بدون `[train]`/`PyTorch`) لطبقة `T27-07 Hybrid RAG`؛ شرط الاعتماد التفوق بنسبة `>= +5% Recall@5` على `FastEmbed ONNX` و`SQLite FTS5` على `200` سؤال مصري/فرانكو حقيقي.
+  - **`semhash` (`MinishLab/semhash`, MIT):** 🎯 أداة أوفلاين لبناء وتنقية `evals/golden_dialogues.json` (`T27-03A`, نصوص فقط بدون وضع الصور لتجنب `PyTorch`).
+  - **ملاحظات تنقية وتنظيف الكتالوج (`Catalog Hygiene`):**
+    - **`protectai/llm-guard`:** مستبعدة رسمياً — المستودع أُرشِف (`Archived` في يوليو 2026) وتغنينا عنها حراسنا المحلية (`persona_guard.py`, `public_repo_sanitizer.py`, `untrusted_fence.py`) + نمط `Canary Token` المستلهم في 5 أسطر من `deadbits/vigil-llm` (`Apache-2.0`).
+    - **`ImageHash` & `RapidOCR`:** موجودتان مسبقاً في القسم `8️⃣` (`imagehash-dedup` مؤجلة مع الـ `22,388` صورة، و`rapidocr` مستهدفة في `py -3.12`) وليستا مفقودتين.
+    - **منع التكرار النظري:** مراجع الطوابير (`Prefect` / `DBOS` / `Hatchet`) ومراجع الذاكرة (`Mem0` / `LangMem` / `Letta` / `Graphiti`) تُحفظ في جدول واحد على `SQLite` بدون تداخل، مع الإبقاء على `smart_sales_bot.py` المستقر بدون نقل مكلف لـ `aiogram` الآن.
 
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `59` | **آخر تحديث للكتالوج:** `2026-12-05T11:36:00+02:00`
-- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=28` | `deferred=5` | `benchmark=5`
+- **إجمالي الأدوات المسجلة:** `64` | **آخر تحديث للكتالوج:** `2026-12-06T06:35:09+02:00`
+- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=33` | `deferred=5` | `benchmark=5`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki

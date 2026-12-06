@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+import logging
 import os
 import pathlib
 import queue
@@ -19,6 +20,8 @@ from engines.memory_compactor import compact_chat_messages, init_memory_fts, ups
 from engines.net_meter import get_network_usage_summary
 from engines.pipeline_orchestrator import _export_chat_transcript_md
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _fallback_from_summary(
@@ -932,8 +935,8 @@ def run_organizer_daemon(
                         last_error=msg[:180],
                         include_pending_media_text=include_pending_media_text,
                     )
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _LOGGER.debug("Watchdog status snapshot write failed: %s", exc)
                 _notify_owner_long_stall(root_path, msg)
 
     wd_thread = threading.Thread(target=_watchdog_loop, name="organizer-watchdog", daemon=True)
@@ -1049,8 +1052,8 @@ def run_organizer_daemon(
                     stats["_last_brain_rebuild_done"] = stats["done_this_run"]
                     try:
                         rebuild_bot_brain(root_path)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        _LOGGER.debug("Periodic bot-brain rebuild failed: %s", exc)
     except KeyboardInterrupt:
         _write_organizer_status(
             root_path,
@@ -1067,8 +1070,8 @@ def run_organizer_daemon(
             pass
         try:
             rebuild_bot_brain(root_path)
-        except Exception:
-            pass
+        except Exception as exc:
+            _LOGGER.debug("Final bot-brain rebuild in organizer cleanup failed: %s", exc)
         try:
             if pid_path.is_file() and pid_path.read_text(encoding="utf-8", errors="ignore").strip() == str(os.getpid()):
                 pid_path.unlink(missing_ok=True)

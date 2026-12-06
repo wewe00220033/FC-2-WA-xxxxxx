@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Automated Evals Runner (15 AR Glossary Negatives + 10 Prompt Injections + 10 Bot Intents + Zero-Delete Memory Lint)."""
+"""Automated Evals Runner (15 AR Glossary Negatives + 10 Prompt Injections + 29 Bot Intents + Zero-Delete Memory Lint)."""
 
 from __future__ import annotations
 

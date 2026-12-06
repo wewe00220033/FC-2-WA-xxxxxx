@@ -1,8 +1,8 @@
-# 🏗️ خطة التصميم المقترحة ومهام المرحلة القادمة (`DEC-027_PROPOSED_PLAN` — المنقّحة `v2`)
+# 🏗️ خطة التصميم المقترحة ومهام المرحلة القادمة (`DEC-027_PROPOSED_PLAN` — المنقّحة `v3`)
 
-> **⛔ الحالة الرسمية الآن:** **`PROPOSED PLAN ONLY — NOT IMPLEMENTED (تجميد تنفيذي لميزات 027 لحين موافقة المالك بعد مراجعة الخطة المنقّحة)`**
+> **⛔ الحالة الرسمية الآن:** **`PROPOSED PLAN v3 — NOT IMPLEMENTED (تجميد تنفيذي لميزات 027 لحين قرار المالك BIZ-BUY-CLIENT + GO)`**
 >
-> - **ما نُفّذ حتى الآن هو البوابة التمهيدية `T27-00`..`T27-00c` فقط (تقفيل ثغرات `DEC-026` ومراجعات الفحص الجنائي العميق قبل `027`)** — ولا يزال كود ميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) **صفر سطر** التزاماً بقرار التجميد، مع إمكانية البدء في المرحلة 3 مباشرة بعد القرار لأن طابور الـ `5,265` شات اكتمل (`all_organized_done`, `db_remaining: 0`).
+> - **ما نُفّذ حتى الآن هو البوابة التمهيدية `T27-00`..`T27-00d` فقط (تقفيل ثغرات `DEC-026` ومراجعات الفحص الجنائي العميق + `OSS Scout` على `acfaba5`)** — ولا يزال كود ميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) **صفر سطر** التزاماً بقرار التجميد، مع جاهزية المرحلة 3 بعد القرار لأن طابور الـ `5,265` شات اكتمل (`all_organized_done`, `db_remaining: 0`).
 > - **المستودع المرجعي:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 
 ---
@@ -14,7 +14,7 @@
 2. **إصلاح تغلّب الكمية/الوسيلة القديمة في `simulator.py`:** استخراج `slots` من **أحدث رسالة للمستخدم أولاً (`prefer_latest=True`)** وإكمال النواقص فقط من `reversed(user_history)` + كشف وسائل الدفع المرفوضة (`PayPal / باي بال / Skrill / Payoneer / Wise`) ورفضها صراحةً دون سقوط صامت على `vodafone_cash`.
 3. **إغلاق ثغرات `_llm_reply_respects_pricing` (`Fail-Closed` الصارم):** فحص `price_inquiry` وجميع النوايا حتى عند `pricing_quote=None`، إلزام **`all(...)`** بدل `any(...)`، التقاط `950 ج` و`بس 400` و`ب 400` و`$` والأرقام العائمة داخل ردود الأسعار، حصر الأسعار في الاتجاه والشريحة النشطة دون خلط، وفصل ضريبة/رسوم `EA 5%` عن الخصم الترويجي غير المعتمد، والرجوع المغلق عند أي خطأ، مع حجب LLM عن تمرير وسائل الدفع المرفوضة (`PayPal / pay pal`).
 4. **تشديد الرقم القومي والخصوصية وإكمال المزامنة (`profile_dual_store.py` + `public_repo_sanitizer.py`):** دعم صيغ `7-7` (`2990505 2345678`) و`4-4-6` و`8-6` بما فيها الفواصل `.` و`/` والمحارف الخفية (`BiDi / zero-width`) والأرقام العربية الهندية والفارسية، تطهير `whatsapp_nicknames/likes/dislikes/preferences` عبر `_strip_private_pref_pii`، إضافة `start_seq_after` و`sync_all` (`cli.py sync-dual-profiles --after-seq ... --all`) ودمج `merged_lids_json` بكل صيغتيه (`dict` و`list`)، وتوليد `privacy_salt` تلقائياً عند غيابه في `config/local_paths.json` (المحجوب بـ `.gitignore`) باستخدام `HMAC-SHA256`.
-5. **صلابة `T27-00..T27-00c` (`persona_guard`, `/calc`, `/hitl`, `pricing_live`, `live_profiles`, `vision_router`, `backfill_organizer`):** رفض الحروف المتفرقة والمسميات التقنية، توحيد `/calc`، عزل `state/pricing_live.json` و`state/live_profiles/tg_*` في `.gitignore`، فهرس `state/identity_index.db` `O(1)`، إيديمبوتينسي `/hitl`، `/reset_providers` وإصلاح قفل `cooldown_open` ورفض الروابط في `vision_router`، تأكيد `PRAGMA busy_timeout=15000;` وحراسة الإطار غير الموثوق `<untrusted_customer_message>`، ومزامنة كتالوج الأدوات في `TOOLS_AUDIT_AND_TARGETS.md`.
+5. **صلابة `T27-00..T27-00d` (`persona_guard`, `/calc`, `/hitl`, `pricing_live`, `live_profiles`, `vision_router`, `backfill_organizer`, `evals`):** رفض الحروف المتفرقة والمسميات التقنية، توحيد `/calc`، عزل `state/pricing_live.json` و`state/live_profiles/tg_*` في `.gitignore`، فهرس `state/identity_index.db` `O(1)`، إيديمبوتينسي `/hitl`، `/reset_providers` وإصلاح قفل `cooldown_open` ورفض الروابط وتسجيل أعطال العداد في `vision_router`، تحذير سقوط ملح التشفير في `profile_dual_store`، تسجيل أخطاء `backfill_organizer` بـ `logging`، توحيد docstring `evals/run_evals.py` (`29`)، وتوسيع الكتالوج لـ `64` أداة عبر `TOOLS_AUDIT_AND_TARGETS.md`.
 
 ---
 
@@ -30,11 +30,11 @@
 ## 2️⃣ القرار المعماري المنقّح (`Scope Trim`): البساطة الآمنة بدل التضخيم (`Anti-Over-Engineering`)
 
 استجابةً لإجماع الوكلاء المراجعين في الجولة #66 على مخاطر تكديس 6 أطر ثقيلة وتوافق `Python 3.15` على ويندوز:
-- **✅ نعتمد بناءه ببايثون نقي + SQLite محلي (`Zero Bloat`):**
-  - **آلة الحالات (`Sales FSM`):** 200–300 سطر بايثون نقي + جدول `tg_sales_states` داخل `state/telegram_bot.db` (ممتد مع جدول الجلسات الحالي، بـ `idempotency_key` و`out-of-order` و`Quote Contract`) بدل تثبيت `LangChain` / `SalesGPT` / `LangGraph`.
-  - **حراس المخرجات والتفاوض:** امتداد حتمي فوق `_llm_reply_respects_pricing` + `persona_guard.py` + `Pydantic v2` (`Instructor` اختيارياً في استخراج الخانات فقط) — **واستبعاد تثبيت `NVIDIA NeMo-Guardrails`** (مقيّد بـ `Python <3.14` ويطلب `C++ MSVC`).
-  - **الاسترجاع الهجين والعلاقات (`Beyond Flat RAG`):** `SQLite FTS5` القائم + تجربة معزولة لـ `FastEmbed (ONNX)` عبر دايمون `py -3.12` + `sqlite-vec` داخل قاعدة مشتقة في `state/` (`state/rag_index.db`, **خارج GitHub وخارج `pipeline.db` الحي**) + جدول علاقات زمنية مزدوجة محلي (`Bitemporal Edges`: `valid_from/valid_to/recorded_at/invalid_at/source_id`) — **واستبعاد تثبيت `graphiti-core` (يطلب Neo4j/Docker) و`lightrag-hku` (يستهلك توكنات زائدة مكررة)**.
-  - **التعلم الذاتي والاختبارات:** حلقة `Self-Play` أوفلاين بسقف ميزانية صارم فوق `gan_trainer.py` + `Hypothesis` + `Promptfoo` (في بيئة التطوير فقط)، وتأجيل `DSPy` الاختياري لما بعد بناء **`Gold Set` (50–100 محادثة مصرية معتمدة)** + حسم `ARB-Q3`.
+- **✅ ما نعتمد بناءه ببايثون نقي + SQLite + مرشحات `OSS Scout (f54e588c)` المصفّاة (`Zero Bloat`):**
+  - **آلة الحالات (`Sales FSM`):** 200–300 سطر بايثون نقي أو مكتبة **`pytransitions/transitions` (`MIT`)** (خفيفة بدون LangChain؛ أو `fgmacedo/python-statemachine` إن احتجنا حالات مركبة) فوق جدول `tg_sales_states` داخل `state/telegram_bot.db` (بـ `idempotency_key` و`out-of-order` و`Slot Dataclass Overwrite` لآخر رسالة و`Quote Contract`) بدل `LangChain` / `SalesGPT` / `LangGraph` ونقل `smart_sales_bot.py` إلى `aiogram`.
+  - **حراس المخرجات والتفاوض:** توسيع الحارس الحتمي الموجود فعلاً `_llm_reply_respects_pricing` + `persona_guard.py` بنمط **`on_fail = reject | fix | escalate`** + نمط **`Canary Token`** (5 أسطر مستلهمة من `vigil-llm`) + قواعد الفرانكو (`Arabizi Normalizer`) داخل `config/dialect_glossary.json` — **مع استبعاد `protectai/llm-guard` (مؤرشفة يوليو 2026) و`NVIDIA NeMo-Guardrails` و`guardrails-ai` كحزم ثقيلة**.
+  - **الاسترجاع الهجين والعلاقات (`Beyond Flat RAG`):** `SQLite FTS5` القائم (مع Arabizi Normalizer) + مقارنة قياس رقمية في `T27-07` بين **`FastEmbed (ONNX عبر py -3.12)` + `sqlite-vec`** ومرشحي NumPy الخفاف **`MinishLab/model2vec` + `xhluca/bm25s`** (شريطة كسب `>= +5% Recall@5` على `200` سؤال حقيقي) داخل `state/rag_index.db` + جدول علاقات زمنية مزدوجة محلي (`Bitemporal Edges`) — **مع استبعاد `graphiti-core` (Neo4j/Docker) و`lightrag-hku` و`sqlite-lembed` (WIP)**.
+  - **التعلم الذاتي والاختبارات:** تنقية أمثلة الـ `5,265` شات لبناء `evals/golden_dialogues.json` عبر **`MinishLab/semhash` (نصوص فقط — ممنوع وضع الصور)** + تنظيم `evals/probes.jsonl` (هجمات فرانكو/ZWJ بنمط `garak Probes/Detectors`) + حلقة `Self-Play` بـ **`6` شخصيات عملاء مصرية مستخلصة من الأرشيف (نمط `tau2-bench`)** بسقف ميزانية فوق `gan_trainer.py` + `Hypothesis` + `Promptfoo`، وتأجيل `DSPy` / `inspect_ai` لما بعد حسم `Gold Set` و`ARB-Q3`.
 - **🚫 قيود ثابتة لا تتغير:** ❌ `Baileys` / `whatsapp-web.js` / `wa-agent` | ❌ `Whisper` / `PyTorch` | ❌ رفع الـ `22,388` صورة الآن | ❌ ربط لوجن حسابات EA الخارجي في [`engines/order_ops.py`](engines/order_ops.py) الآن.
 
 ---
@@ -42,10 +42,10 @@
 ## 3️⃣ الترتيب الجديد للتنفيذ والتاسكات بعد اعتماد المالك (`Stages 1..4` — مجمّدة الآن)
 
 ### المرحلة 1 — الأساس والتقييم والأمان أولاً (`Gold Set` + `Sales Closer FSM` على مساحة واحدة)
-- **`T27-03A` (تمهيدي) | بناء المجموعة الذهبية (`evals/golden_dialogues.json`):**
-  - تجميع 50–100 محادثة مصرية حقيقية منزوعة الهوية (بيع، شراء، استفسار، فصال، قلق من بان، تحويل، رفض لطيف، حقن برومبت) مع مقاييس رقمية (`p95 latency`, `LLM calls/msg`, `Recall@5`, `price_error_rate = 0%`).
-- **`T27-12` | حارس التفاوض والهيكل والـ Quote Contract (`guards/negotiation_guardrail.py`):**
-  - توحيد عقد العرض `Quote Contract` (`quote_id`, `direction`, `amount`, `platform`, `rate_per_1m`, `gross`, `net`, `fee_pct`, `expires_at`)، ومنع اعتبار كلام العميل "حوّلت" أو صورة غير متحقق منها تأكيد دفع نهائي، ومنع طلب إيميل/باسورد EA داخل البوت الحي (معزول لحين قرار السوق).
+- **`T27-03A` (تمهيدي) | بناء المجموعة الذهبية وتنقية التكرار (`evals/golden_dialogues.json`):**
+  - استخدام `MinishLab/semhash` (نصوص فقط — بدون `PyTorch`) لإزالة التكرار من الـ `5,265` شات ومنع تسريب أمثلة التلقين وبناء 50–100 محادثة مصرية حقيقية منزوعة الهوية (بيع، شراء، استفسار، فصال، قلق من بان، تحويل، رفض لطيف، حقن برومبت بنمط `garak` فرانكو و`ZWJ`) مع مقاييس رقمية (`p95 latency`, `LLM calls/msg`, `Recall@5`, `price_error_rate = 0%`).
+- **`T27-12` | حارس التفاوض والهيكل والـ Quote Contract (`guards/negotiation_guardrail.py` + `Canary Token`):**
+  - توحيد عقد العرض `Quote Contract` (`quote_id`, `direction`, `amount`, `platform`, `rate_per_1m`, `gross`, `net`, `fee_pct`, `expires_at`)، توسيع `_llm_reply_respects_pricing` + `persona_guard.py` بآلية `on_fail = reject | fix | escalate` وتوليد `Canary Token` لكل جلسة لكشف تسريب التلقين، ومنع اعتبار كلام العميل "حوّلت" أو صورة غير متحقق منها تأكيد دفع نهائي، ومنع طلب إيميل/باسورد EA داخل البوت الحي (معزول لحين قرار السوق).
 - **`T27-04` + `T27-05` + `T27-06` | آلة حالات البيع «من طقطق لسلام عليكم» على مساحة افتراضية واحدة (خلف `feature flag: sales_fsm_enabled=false`):**
   - الحالات في `tg_sales_states` (مع `schema_version`, و`ttl_expires_at` لانتهاء الجلسات الخاملة، وربط `fence_token` داخل نفس الـ Transaction): (`greeting → discovery → grounded_quote → objection_handling → payment_selected → closing_pending_verify → followup_5m → polite_exit / human_handoff`).
   - دعم مقاطعات منتصف الصفقة (`Slot Override` عند تغيير الكمية والعودة الآمنة بدون قلب الاتجاه)، وحارس عدم الإلحاح (`Anti-Pushiness`: بحد أقصى 1 CTA وبدون تطفل عند الرفض)، وتشغيل `Shadow Mode` بشكل حتمي (`0` نداء LLM إضافي) للمقارنة قبل التفعيل.
