@@ -16,7 +16,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 === المرحلة 1: القراءة الإلزامية بالترتيب (قبل كتابة كلمة حكم واحدة) ===
 إذا كانت بيئة التنفيذ متاحة لديك، اعمل `git clone` نظيف للمستودع على `main` واذكر رقم الكومِت الذي فحصته (`git rev-parse HEAD` — مع التحقق بـ `git diff --stat 6657230..HEAD` من بقاء ميزات `DEC-027` مجمّدة `0` سطر كود). وإن لم تتوفر بيئة shell، صرّح بحدود القراءة الفعلية ولا تخمّن أي سطر لم تقرأه.
 اقرأ الملفات التالية بالترتيب:
-1. `zizo/CONVERSATION_QA.md` ثم `zizo/CONVERSATION__________QA.md` ثم أحدث أجزاء `zizo/qa_parts/` (خاصة `part_19`, `part_20`, `part_21`).
+1. `zizo/CONVERSATION_QA.md` ثم `zizo/CONVERSATION__________QA.md` ثم أحدث أجزاء `zizo/qa_parts/` (خاصة `part_19`..`part_24`).
 2. `zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md` و`zizo/ZIZO_MEMORY_360.json`.
 3. `DECISIONS_HISTORY.md` (راجع خاصة `DEC-026` ومراجعتها `v2`), `OPEN_BACKLOG_360.md`, و`TOOLS_AUDIT_AND_TARGETS.md` (`59` أداة).
 4. **`DEC-027_PROPOSED_PLAN.md`** (النسخة المنقحة `v2` بعد دمج كل ملاحظات المراجعين الـ 8!).

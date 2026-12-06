@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..66 (both implemented in code and open future/pending-data items, with zero omissions).",
+  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..73 (both implemented in code and open future/pending-data items, with zero omissions).",
   "owner_persona": {
     "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
     "handle": "#سنيورة_شهد",
@@ -90,14 +90,20 @@
       "dec_027_planned_architecture": {
         "status": "PROPOSED_V2_WITH_T27_00_PREREQ_DONE",
         "execution_frozen_pending_external_audit": true,
-        "t27_00_prereqs_implemented": [
+          "t27_00_prereqs_implemented": [
           "dialect_glossary_json_runtime_mtime_loader",
           "prefer_latest_slot_override_and_unsupported_payment_rejection",
           "fail_closed_post_llm_pricing_guard_all_intents",
           "egyptian_nid_7_7_4_4_6_8_6_and_likes_pii_scrub",
           "sync_dual_profiles_cursor_pagination_and_merged_lids",
-          "persona_spaced_letters_and_backfill_work_stealing_backoff"
+          "persona_spaced_letters_and_backfill_work_stealing_backoff",
+          "t27_00c_live_profiles_pricing_split_o1_sqlite_wrap_untrusted_and_bot_hardening"
         ],
+        "external_audit_policy": {
+          "github_only_no_manual_file_uploads": true,
+          "require_web_deep_research_toggle_on": true,
+          "oss_scout_candidates_gist_f54e588c": ["MinishLab/model2vec", "xhluca/bm25s", "MinishLab/semhash", "pytransitions/transitions", "canary_token_pattern", "garak_probes_pattern", "tau2_bench_6_personas_pattern"]
+        },
         "proposed_plan_file": "DEC-027_PROPOSED_PLAN.md",
         "audit_prompt_file": "zizo/DEC027_AUDIT_PROMPT.md",
         "name": "Gold Set + Lean Python Sales Closer FSM + Per-Model Workspace Factory + Derived Hybrid RAG & Bitemporal SQLite",
