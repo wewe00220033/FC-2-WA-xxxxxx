@@ -149,7 +149,18 @@
 ## ✅ Sprint 5B-Micro (`08:29 -> 08:35:15` القاهرة | جلسة `ses_db5f550f0ffe5ge2IZwFO0aAi0` | المدة `371.77s`!)
 - **ما أنجزه Fable 5.2 Max بدقة:**
   1. `telegram_bot/simulator.py`: تحميل `provider_chain` ديناميكياً عبر `load_puzzle_settings(root_path)` (بدل القائمة الثابتة — إغلاق `W6`).
-  2. `cli.py`: إضافة الأمر `context-card` (`--actor-id`, `--role`, `--message`, `--no-record`) مع مخرج JSON موثق.
+  2. `cli.py`: إضافة الأمر `context-card` (`--actor-id`, `--role`, `--message`, `--record`) مع مخرج JSON موثق والافتراضي قراءة فقط (`record=False`).
   3. `evals/run_evals.py`: إضافة `pricing_jump_and_isolation_ok` (`8000` vs `800`, شريحة `500K @ 800` ضد `900`, `published: false`, وعزل المالك عن العميل).
   4. التشغيل الفعلي: `cli.py evals` (`ok: true`), `cli.py context-card` (`intent == "followup_123"`), `pytest -q` (**`99 passed in 23.88s`**).
 - **الخطوة الأخيرة (`Sprint 5C-Micro`):** كتابة **`tests/test_puzzle_end_to_end.py`** (`>= 7` اختبارات تكامل شاملة + توثيق logging خفيف في `simulator.py` عند سقوط `load_puzzle_settings`) وتشغيل البوابات الـ 5 الكاملة (`pytest`, `unittest`, `evals`, `tools-audit`, `verify --public-repo`)!
+
+---
+
+## 🎉 Sprint 5C-Micro والختام الليلي (`08:36 -> 08:52` القاهرة | جلسة `ses_db5ef4e3bffeLYKl8MZmu5HhxW` | النتيجة: `108 passed`!)
+- **ما أنجزه Fable 5.2 Max على القرص:**
+  1. تعديل `telegram_bot/simulator.py:921-929`: تسجيل تشخيصي بـ `logging.getLogger(__name__).debug(...)` بدل الصمت عند سقوط `load_puzzle_settings` (دُفع في `fb0703f`).
+  2. إنشاء **`tests/test_puzzle_end_to_end.py`** (`353` سطر — **`9` اختبارات تكامل شاملة**): تصحيح `8000 -> 800` بالتغذية الراجعة ثم حفظ `context_brain.db`، تصعيد `PERSONA_VIOLATION` للمزود التالي، `fail_closed` عند فشل الكل، عزل بطاقة العميل عن بيانات المالك، `record=True/False`، احترام `provider_chain=["shelby"]` ديناميكياً، اختبار `cli.py context-card`, وفحص `run_all_evals`.
+- **تدقيق وتقفيل Antigravity النهائي:**
+  - تأكيد عمل `test_cli_context_card_no_record_returns_followup_123` (`tests/test_puzzle_end_to_end.py`) مع افتراضي `--record=False` لعدم لمس `state/context_brain.db` أثناء `pytest`.
+  - إضافة `.useai/` إلى `.gitignore` (مجلد كاش أدوات محلي)، وتحديث عداد الاختبارات المرجعي إلى **`108`** في `AGENTS.md` و`NEW_CHAT_HANDOFF.md` و`RUN_GUIDE.md`.
+  - **حصيلة التعاون الليلي (`Claude Fable 5.2 Max` × `Antigravity`):** `5` سبرينتات مكتملة + `10` مشاكل تقنية لـ `OpenCode / Infinall` موثقة بالأدلة الحرفية في [`ISSUES_AND_IMPROVEMENTS.md`](ISSUES_AND_IMPROVEMENTS.md) + **`34` اختباراً جديداً (`74 -> 108 passed`)** بصفر كسر لأي ميزة سابقة!

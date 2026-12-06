@@ -14,7 +14,7 @@
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-06T07:19:06+02:00`
+- **آخر مزامنة:** `2026-12-06T08:53:51+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 
@@ -27,7 +27,7 @@
 
 ## ⚙️ المحركات والحراس والاختبارات
 - **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)
-- **المحركات (`engines/` — `29` ملف):** `archive_packer.py`, `backfill_organizer.py`, `bitemporal_memory.py`, `bot_brain_builder.py`, `chat_organizer.py`, `decision_arbiter.py`, `decision_ledger.py`, `dossier_sync.py`, `entity_manager.py`, `entity_memory.py`, `gan_trainer.py`, `infinite_worker.py`, `knowledge_miner.py`, `loop_reviewer.py`, `memory_compactor.py`, `menu_catalog.py`, `net_meter.py`, `order_ops.py`, `pipeline_orchestrator.py`, `pricing_calculator.py`, `profile_dual_store.py`, `prompts_pack.py`, `qa_logger.py`, `store.py`, `tools_audit.py`, `tools_catalog.py`, `vision_router.py`, `w4b_decrypt.py`, `whapa_readonly.py`
-- **الحراس (`guards/` — `8` ملف):** `checkpoint_arbiter_guard.py`, `completeness_gate.py`, `integrity_guard.py`, `persona_guard.py`, `prompts_pack_guard.py`, `public_repo_sanitizer.py`, `tools_audit_guard.py`, `untrusted_fence.py`
+- **المحركات (`engines/` — `33` ملف):** `archive_packer.py`, `backfill_organizer.py`, `bitemporal_memory.py`, `bot_brain_builder.py`, `chat_organizer.py`, `context_intent_brain.py`, `decision_arbiter.py`, `decision_ledger.py`, `dossier_sync.py`, `entity_manager.py`, `entity_memory.py`, `gan_trainer.py`, `infinite_worker.py`, `knowledge_miner.py`, `loop_reviewer.py`, `memory_compactor.py`, `menu_catalog.py`, `net_meter.py`, `order_ops.py`, `pipeline_orchestrator.py`, `pricing_calculator.py`, `profile_dual_store.py`, `prompts_pack.py`, `puzzle_contracts.py`, `puzzle_kernel.py`, `puzzle_pipeline.py`, `qa_logger.py`, `store.py`, `tools_audit.py`, `tools_catalog.py`, `vision_router.py`, `w4b_decrypt.py`, `whapa_readonly.py`
+- **الحراس (`guards/` — `9` ملف):** `checkpoint_arbiter_guard.py`, `completeness_gate.py`, `integrity_guard.py`, `persona_guard.py`, `pricing_jump_guard.py`, `prompts_pack_guard.py`, `public_repo_sanitizer.py`, `tools_audit_guard.py`, `untrusted_fence.py`
 - **ملفات التخطيط والمتابعة:** [OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) | [DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md) | [zizo/DEC027_AUDIT_PROMPT.md](zizo/DEC027_AUDIT_PROMPT.md)
 - **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`
