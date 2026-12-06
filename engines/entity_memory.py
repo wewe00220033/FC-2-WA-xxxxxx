@@ -15,10 +15,9 @@ DEFAULT_CONFIDENCE = ("tentative", "observed", "stated", "archived")
 
 
 def _redact_text(text: str) -> str:
-    cleaned = re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", text or "")
-    cleaned = re.sub(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b", "[REDACTED_TOKEN]", cleaned)
-    cleaned = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{8,})\b", "[REDACTED_SECRET]", cleaned)
-    return cleaned.strip()
+    from guards.public_repo_sanitizer import scrub_national_ids_and_secrets
+
+    return scrub_national_ids_and_secrets(text or "").strip()
 
 
 def _fact_digest(entity_key: str, category: str, fact_text: str) -> str:

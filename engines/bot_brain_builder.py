@@ -38,7 +38,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "strong_keywords": ["اشتري", "أشتري", "هشتري", "اشحن", "هشحن", "عايز اشتري", "عاوز اشتري", "عايز كوينز", "عاوز كوينز", "محتاج كوينز", "شراء كوينز"],
         "required_slots": ["platform", "amount", "transfer_type"],
         "smart_reply_ar": (
-            "تحت أمرك يا كبير! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
+            "أهلاً بيك يا فندم! 🎮 الكوينز متوفرة بأمان تام على `PS4/PS5` و`Xbox` و`PC`.\n"
             "حددلي بس:\n"
             "🔹 المنصة بتاعتك إيه؟\n"
             "🔹 محتاج كام كوينز تقريباً؟\n"
@@ -51,7 +51,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "keywords": ["فوري", "عادي", "24", "ساعه", "ساعة", "وقت", "امتي", "امتى", "مده", "مدة"],
         "required_slots": ["platform"],
         "smart_reply_ar": (
-            "بص يا صاحبي، عندنا نظامين شغل مضمونين 100%:\n"
+            "ببساطة شديدة، عندنا نظامين شغل مضمونين 100%:\n"
             "🔹 **التحويل الفوري:** بيخلص تقريباً في خلال ساعة واحدة (ممتاز لو مستعجل).\n"
             "🔹 **التحويل العادي:** بياخد حتى `24` ساعة بهدوء وبسعر أعلى للمورد/توفير أكبر.\n"
             "قولي منصتك وكميتك ونظبطلك الأحسن ليك حالاً!"
@@ -78,7 +78,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "strong_keywords": ["برايمري", "سكندري", "فول", "اكونت", "اكونتات", "تضمين", "اشتراك", "بلس", "حسابات"],
         "required_slots": ["platform", "account_tier"],
         "smart_reply_ar": (
-            "موجودين يا غالي في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n"
+            "موجودين يا فندم في شغل الحسابات والتضمين (`Full Account` / `Primary Share` / `Secondary Share` / `PlayStation Plus`) لـ `PS5` / `PS4` / `Xbox`:\n"
             "🔹 قولّي تقصد أي لعبة وإصدار وأي جهاز؟\n"
             "🔹 وهل عايز `Primary` ولا `Secondary` ولا `Full Account` بالإيميل الأساسي؟ (ولو للتسليم أو التفعيل بتجهّز الـ `Backup Codes` وقت التنفيذ)."
         ),
@@ -100,7 +100,7 @@ BASE_SCENARIOS: list[dict[str, Any]] = [
         "keywords": ["امان", "أمان", "بان", "حظر", "تصفير", "ضمان", "مضمون", "امنه", "ضريبه", "ضريبة", "ترانسفير ماركت", "transfer market", "ممنوع"],
         "required_slots": [],
         "smart_reply_ar": (
-            "أهم حاجة عندنا أمان أكونتك قبل أي خطوة يا صاحبي 🛡️\n"
+            "أهم حاجة عندنا أمان أكونتك قبل أي خطوة 🛡️\n"
             "التحويلات بتتم بطرق مدروسة (`Comfort Trade` / `Web App` / `Coins Sender`) بتوزيع مريح ومختبر، مع مراعاة ضريبة سوق `EA 5%` عشان يوصلك صافي الكمية المتفق عليها.\n"
             "بس أهم حاجة تمشي على التعليمات البسيطة اللي هنبعتهالك وقت التنفيذ بالحرف."
         ),
@@ -195,6 +195,7 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
     voice_candidates: list[tuple[int, str, str]] = []
     if pipe_db.is_file():
         con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+        con.execute("PRAGMA busy_timeout=15000;")
         try:
             for t, c in con.execute("SELECT primary_topic, COUNT(*) FROM chat_memories GROUP BY primary_topic").fetchall():
                 if t:
@@ -216,8 +217,11 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
 
             for (txt_img,) in con.execute(
                 "SELECT polished_text FROM media_items "
-                "WHERE media_type='image' AND status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 20"
+                "WHERE media_type='image' AND status='done' AND polished_text != '' ORDER BY updated_at DESC LIMIT 40"
             ).fetchall():
+                low_img = str(txt_img).lower()
+                if any(bad in low_img for bad in ("مش قادر أعرض محتوى الصورة", "ارفع الصورة نفسها", "cannot view the image", "unable to access")):
+                    continue
                 clean_img = _clean_pub_str(str(txt_img).strip().replace("\n", " ")[:220])
                 if clean_img and len(sample_vision_insights) < 12:
                     sample_vision_insights.append(clean_img)
@@ -225,12 +229,16 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
             voices_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0])
             images_done = int(con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0])
 
+            away_noise_markers = ("توقف الشغل", "توقف النشاط", "النشاط متوقف", "ظروف شخصية", "ظروف خاصه", "الشغل متوقف مؤقت")
             for s_txt in con.execute(
-                "SELECT summary_text FROM chat_memories WHERE primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') ORDER BY updated_at DESC LIMIT 20"
+                "SELECT summary_text FROM chat_memories WHERE primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') AND compacted_count >= 4 ORDER BY compacted_count DESC, updated_at DESC LIMIT 60"
             ).fetchall():
+                raw_block = str(s_txt[0] or "")
+                if any(mk in raw_block for mk in away_noise_markers):
+                    continue
                 raw_lines = [
                     re.sub(r"https?://\S+", "[REDACTED_LINK]", ln).strip()
-                    for ln in str(s_txt[0] or "").splitlines()[0:3]
+                    for ln in raw_block.splitlines()[0:3]
                     if ln.strip() and "http" not in ln.lower() and not ln.strip().startswith("#")
                 ]
                 joined = _clean_pub_str(" / ".join(raw_lines[:2]).strip()[:200])
@@ -239,8 +247,16 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
 
             mem_cols = {r[1] for r in con.execute("PRAGMA table_info(chat_memories)").fetchall()}
             if "ai_organized_json" in mem_cols:
+                ai_organized_count = int(
+                    con.execute(
+                        "SELECT COUNT(*) FROM chat_memories WHERE json_valid(ai_organized_json) AND COALESCE(json_extract(ai_organized_json, '$.status'), '') = 'done'"
+                    ).fetchone()[0]
+                )
                 ai_rows = con.execute(
-                    "SELECT ai_organized_json FROM chat_memories WHERE ai_organized_json != '' ORDER BY updated_at DESC LIMIT 40"
+                    "SELECT ai_organized_json FROM chat_memories "
+                    "WHERE json_valid(ai_organized_json) AND COALESCE(json_extract(ai_organized_json, '$.status'), '') = 'done' "
+                    "AND compacted_count >= 4 "
+                    "ORDER BY CASE WHEN primary_topic IN ('coins_fc','accounts_sharing','snipe_trade') THEN 0 ELSE 1 END ASC, compacted_count DESC, updated_at DESC LIMIT 120"
                 ).fetchall()
                 for (raw_ai,) in ai_rows:
                     try:
@@ -249,14 +265,17 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                         continue
                     if not isinstance(parsed_ai, dict):
                         continue
-                    if parsed_ai.get("status") == "done":
-                        ai_organized_count += 1
                     org_inner = parsed_ai.get("organized") or {}
+                    sum_ar = str(org_inner.get("summary_ar") or "")
+                    ra_raw = str(org_inner.get("reply_audit") or "").strip()
+                    is_away_chat = any(mk in sum_ar or mk in ra_raw for mk in away_noise_markers)
                     for fq in org_inner.get("faq_cues") or []:
                         fq_s = _clean_pub_str(str(fq).strip()[:180])
                         if fq_s and fq_s not in ai_faq_cues and len(ai_faq_cues) < 15:
                             ai_faq_cues.append(fq_s)
-                    ra = _clean_pub_str(str(org_inner.get("reply_audit") or "").strip()[:200])
+                    if is_away_chat:
+                        continue
+                    ra = _clean_pub_str(ra_raw[:200])
                     if ra and ra not in ai_reply_audits and len(ai_reply_audits) < 12:
                         ai_reply_audits.append(ra)
         finally:
@@ -291,9 +310,12 @@ def rebuild_bot_brain(root: str | pathlib.Path) -> dict[str, Any]:
                         mids,
                     ).fetchall()
                 }
+                from guards.persona_guard import evaluate_reply_persona
+
                 for mid, _rel, clean_txt in voice_candidates:
                     if mid in from_me_ids and len(owner_voice_insights) < 10:
-                        owner_voice_insights.append(clean_txt)
+                        if evaluate_reply_persona(clean_txt, settings=settings)["compliant"]:
+                            owner_voice_insights.append(clean_txt)
         finally:
             con_msg.close()
 

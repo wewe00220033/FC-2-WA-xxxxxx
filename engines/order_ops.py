@@ -187,9 +187,12 @@ def advance_account_intake(
                 f"لو مش عارف تجيبهم ادخل بنفس الإيميل والباسورد هنا: {EA_BACKUP_CODES_URL}\n"
                 "وابعتلي الـ 6 أكواد السوداء الغامقة (Bold) لسه مولّدها دلوقتي."
             )
+        elif cur_email and pw_ok and bool(row["codes_verified"]):
+            new_state = str(row["state"])
+            reply = "﮼تمام ✅ حسابك والأكواد مستلمة ومفعّلة بالفعل، جاري المتابعة #سنيورة_شهد 👑"
         else:
             new_state = str(row["state"])
-            reply = "ابعتلي الإيميل الأول يا غالي عشان نبدأ."
+            reply = "ابعتلي الإيميل الأول يا فندم عشان نبدأ."
 
         con.execute(
             "UPDATE customer_orders SET email = ?, has_password = ?, state = ?, followup_due_ts = ?, updated_at = ? WHERE order_id = ?",
@@ -271,10 +274,16 @@ def record_coin_snapshot(
     val = max(0, int(coins_balance))
     con = _open_ops_db(root)
     try:
-        row = con.execute("SELECT initial_coins FROM customer_orders WHERE order_id = ?", (order_id,)).fetchone()
+        row = con.execute("SELECT initial_coins, state FROM customer_orders WHERE order_id = ?", (order_id,)).fetchone()
         if not row:
             return {"ok": False, "reason": "order_not_found"}
-        if is_initial or int(row["initial_coins"]) == 0:
+        has_init_event = bool(
+            con.execute(
+                "SELECT 1 FROM coin_audit_log WHERE order_id = ? AND event_type = 'initial_balance_recorded' LIMIT 1",
+                (order_id,),
+            ).fetchone()
+        )
+        if is_initial or (not has_init_event and int(row["initial_coins"]) == 0):
             con.execute(
                 "UPDATE customer_orders SET initial_coins = ?, last_observed_coins = ?, state = 'coins_held', updated_at = ? WHERE order_id = ?",
                 (val, val, now_iso(), order_id),

@@ -2,7 +2,7 @@
 
 > **⛔ الحالة الرسمية الآن:** **`PROPOSED PLAN ONLY — NOT IMPLEMENTED (تجميد تنفيذي لميزات 027 لحين موافقة المالك بعد مراجعة الخطة المنقّحة)`**
 >
-> - **ما نُفّذ الآن هو البوابة التمهيدية `T27-00` فقط (تقفيل ثغرات `DEC-026` المؤكدة قبل `027`)** — ولا يزال كود ميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) **صفر سطر** التزاماً بقرار التجميد في الجولتين #65 و#66.
+> - **ما نُفّذ حتى الآن هو البوابة التمهيدية `T27-00`..`T27-00c` فقط (تقفيل ثغرات `DEC-026` ومراجعات الفحص الجنائي العميق قبل `027`)** — ولا يزال كود ميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) **صفر سطر** التزاماً بقرار التجميد، مع إمكانية البدء في المرحلة 3 مباشرة بعد القرار لأن طابور الـ `5,265` شات اكتمل (`all_organized_done`, `db_remaining: 0`).
 > - **المستودع المرجعي:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 
 ---
@@ -14,7 +14,7 @@
 2. **إصلاح تغلّب الكمية/الوسيلة القديمة في `simulator.py`:** استخراج `slots` من **أحدث رسالة للمستخدم أولاً (`prefer_latest=True`)** وإكمال النواقص فقط من `reversed(user_history)` + كشف وسائل الدفع المرفوضة (`PayPal / باي بال / Skrill / Payoneer / Wise`) ورفضها صراحةً دون سقوط صامت على `vodafone_cash`.
 3. **إغلاق ثغرات `_llm_reply_respects_pricing` (`Fail-Closed` الصارم):** فحص `price_inquiry` وجميع النوايا حتى عند `pricing_quote=None`، إلزام **`all(...)`** بدل `any(...)`، التقاط `950 ج` و`بس 400` و`ب 400` و`$` والأرقام العائمة داخل ردود الأسعار، حصر الأسعار في الاتجاه والشريحة النشطة دون خلط، وفصل ضريبة/رسوم `EA 5%` عن الخصم الترويجي غير المعتمد، والرجوع المغلق عند أي خطأ، مع حجب LLM عن تمرير وسائل الدفع المرفوضة (`PayPal / pay pal`).
 4. **تشديد الرقم القومي والخصوصية وإكمال المزامنة (`profile_dual_store.py` + `public_repo_sanitizer.py`):** دعم صيغ `7-7` (`2990505 2345678`) و`4-4-6` و`8-6` بما فيها الفواصل `.` و`/` والمحارف الخفية (`BiDi / zero-width`) والأرقام العربية الهندية والفارسية، تطهير `whatsapp_nicknames/likes/dislikes/preferences` عبر `_strip_private_pref_pii`، إضافة `start_seq_after` و`sync_all` (`cli.py sync-dual-profiles --after-seq ... --all`) ودمج `merged_lids_json` بكل صيغتيه (`dict` و`list`)، وتوليد `privacy_salt` تلقائياً عند غيابه في `config/local_paths.json` (المحجوب بـ `.gitignore`) باستخدام `HMAC-SHA256`.
-5. **صلابة `persona_guard`, `/calc`, `/hitl`, و`backfill_organizer`:** رفض `"ر و ب و ت"` و`"A.I / a i / R.O.B.O.T / بووت / برنامج كمبيوتر / نظام آلي / GPT / LLM / chatbot"` و`"موديل لغوي"`, توحيد `/calc` لـ `Telda/اتصالات كاش -> other_wallets` و`كاش -> vodafone_cash` ورفض `pay pal`، إيديمبوتينسي `/hitl ... راجع تاني` وتمرير ملاحظة المالك، وتأخير سحب المهام (`work-stealing grace`) + قفل `failed_by` تحت `state_cond` + تأخير أُسّي للدفعات (`batch-level exponential backoff + jitter` `15→30→60→120s + 1..5s`, بينما تهدئة المزود الفردي في `vision_router.py` ثابتة)، وتوحيد عداد الأدوات الواضح (`59` حالياً) في `TOOLS_AUDIT_AND_TARGETS.md`.
+5. **صلابة `T27-00..T27-00c` (`persona_guard`, `/calc`, `/hitl`, `pricing_live`, `live_profiles`, `vision_router`, `backfill_organizer`):** رفض الحروف المتفرقة والمسميات التقنية، توحيد `/calc`، عزل `state/pricing_live.json` و`state/live_profiles/tg_*` في `.gitignore`، فهرس `state/identity_index.db` `O(1)`، إيديمبوتينسي `/hitl`، `/reset_providers` وإصلاح قفل `cooldown_open` ورفض الروابط في `vision_router`، تأكيد `PRAGMA busy_timeout=15000;` وحراسة الإطار غير الموثوق `<untrusted_customer_message>`، ومزامنة كتالوج الأدوات في `TOOLS_AUDIT_AND_TARGETS.md`.
 
 ---
 
@@ -63,9 +63,9 @@
 - **`T27-03` | مقارن الموديلات الأعمى (`Doko` مقابل `Shelby` مقابل `Offline Deterministic` كبداية):**
   - تحكيم بنظام **البوابات الصلبة أولاً (`Lexicographic`)**: أي خطأ سعر أو تسريب أو كسر هوية `#سنيورة_شهد` = درجة `0`؛ بعد عبور البوابات تُحسب الـ `100` نقطة (التقدم بالمراحل `35%` + دقة الاعتراض `25%` + وضوح بدون إلحاح `20%` + إيجاز وطبيعية المصرية `20%`) مع عزل حصة المنظم الحي `start_organizer.ps1`.
 
-### المرحلة 3 — التحسين الذاتي والبحث الدلالي (مؤجل لحين اكتمال طابور الـ 5,265 شات)
+### المرحلة 3 — التحسين الذاتي والبحث الدلالي (مؤجل فقط لحين قرار المالك — طابور الـ 5,265 شات اكتمل 100%)
 - **`T27-07` | البحث الهجين المشتق (`engines/hybrid_rag.py` داخل `state/rag_index.db`):**
-  - بعد وصول `organizer remaining == 0`: اختبار `FTS5 BM25` أولاً على `Golden Set`، ثم إضافة `FastEmbed (ONNX multilingual عبر py -3.12 daemon)` + `sqlite-vec` + `RRF` ومقارنة `Recall@5` رقمياً (بشرط قابلية إعادة البناء من الصفر من الأرشيف وتمرير التطهير قبل الفهرسة).
+  - بعد تأكيد اكتمال الطابور (`organizer remaining == 0`, `5,265 / 5,265 DONE`) والموافقة على البدء: اختبار `FTS5 BM25` أولاً على `Golden Set`، ثم إضافة `FastEmbed (ONNX multilingual عبر py -3.12 daemon)` + `sqlite-vec` + `RRF` ومقارنة `Recall@5` رقمياً (بشرط قابلية إعادة البناء من الصفر من الأرشيف وتمرير التطهير قبل الفهرسة).
 - **`T27-08` | جدول العلاقات الزمنية المزدوجة (`Bitemporal Edges` في `SQLite`):**
   - جدول علائقي بسيط في `state/` يجمع الروابط (`رقم ↔ @lid ↔ تفضيل ↔ مقاطعة`) بمحورين زمنيين (`valid_from/valid_to` + `recorded_at/invalid_at`) كطبقة مشتقة بدون لمس `File 1 Raw`.
 - **`T27-09` + `T27-10` | حلبة `Self-Play` بسقف ميزانية صارم + تحسين أوفلاين (بشرط حسم `ARB-Q3`):**

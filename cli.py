@@ -115,10 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     p_bq = sub.add_parser("build-queues", help="Merge @lid chats via jid_map and build sequential text_queue + media_queue")
     p_bq.add_argument("--force", action="store_true", help="Rebuild queue_chats even when progress already exists")
 
-    p_qb = sub.add_parser("run-queue-batch", help="Run strict sequential batch (default dry-run = 0 live API calls)")
+    p_qb = sub.add_parser("run-queue-batch", help="Run dry-run queue batch diagnostics (live execution uses infinite_worker)")
     p_qb.add_argument("--queue", default="text_queue", choices=["text_queue", "media_queue"])
     p_qb.add_argument("--batch-size", type=int, default=10)
-    p_qb.add_argument("--dry-run", action="store_true", help="Strict pre-flight mode with zero live voice/vision API calls")
+    p_qb.add_argument("--dry-run", action="store_true", help="Keep strict dry-run mode (zero live API calls)")
 
     p_sm = sub.add_parser("search-memory", help="Search compacted chat memories in SQLite FTS5")
     p_sm.add_argument("--query", required=True)
@@ -245,6 +245,9 @@ def main(argv: list[str] | None = None) -> int:
     p_oa.add_argument("--observed", type=int, default=None)
 
     sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 29 intents, persona 100%%, memory lint)")
+
+    p_rp = sub.add_parser("reset-providers", help="Reset excluded status on persona-guarded LLM providers")
+    p_rp.add_argument("--provider", default="", help="Optional provider name (doko|shelby); empty resets all")
 
     args = parser.parse_args(argv)
 
@@ -638,6 +641,11 @@ def main(argv: list[str] | None = None) -> int:
         res = run_all_evals(ROOT)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["ok"] else 1
+    if args.cmd == "reset-providers":
+        from guards.persona_guard import reset_provider_persona_status
+        res = reset_provider_persona_status(ROOT, args.provider.strip() or None)
+        print(json.dumps({"ok": True, "providers": res.get("providers", {})}, ensure_ascii=False, indent=2))
+        return 0
     return 1
 
 

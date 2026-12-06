@@ -404,12 +404,14 @@ class TestBridgeCore(unittest.TestCase):
             missing = process_voice_item_guarded(sb / "absent.opus", allow_api_calls=False)
             self.assertEqual(missing["status"], "missing_on_disk")
 
-            # Public repo guard rejects missing .gitignore then approves clean sandbox
+            # Public repo guard rejects missing/incomplete .gitignore then approves synced .gitignore sandbox
             self.assertFalse(validate_public_repo_ready(sb)["ok"])
             (sb / ".gitignore").write_text(
                 "extracted/\nvoice_transcriber/keys.txt\nvoice_transcriber/keys.json\nconfig/local_paths.json\n",
                 encoding="utf-8",
             )
+            self.assertFalse(validate_public_repo_ready(sb)["ok"])
+            shutil.copy2(PROJECT_ROOT / ".gitignore", sb / ".gitignore")
             self.assertTrue(validate_public_repo_ready(sb)["ok"])
 
             # Detect secret in voice_transcriber non-ignored code

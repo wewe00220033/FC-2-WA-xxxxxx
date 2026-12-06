@@ -27,6 +27,7 @@ def _read_queue_progress(pipe_db: pathlib.Path) -> dict[str, Any]:
     if not pipe_db.is_file():
         return {}
     con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=15000;")
     try:
         tq_done = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('complete','empty_closed')").fetchone()[0])
         tq_pend = int(con.execute("SELECT COUNT(*) FROM queue_chats WHERE queue_name='text_queue' AND status IN ('pending','dry_run_audited','paused_quota','blocked_pending_media','paused_with_failures')").fetchone()[0])

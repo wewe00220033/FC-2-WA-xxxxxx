@@ -258,16 +258,50 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
     max_mb = float(guards_cfg.get("max_git_file_mb", 50))
     max_bytes = int(max_mb * 1024 * 1024)
     ignored_vt_dirs = {"data", "state", "logs", "incidents", "transcripts", "memory", "drafts", "backups", "زيزو"}
-    ignored_vt = {"keys.txt", "keys.json", ".env", "local_paths.json"}
+    ignored_runtime_names = {
+        "keys.txt",
+        "keys.json",
+        ".env",
+        "local_paths.json",
+        "pending_owner_questions.json",
+        "hitl_review_queue.json",
+        "pricing_live.local.json",
+        "worker_status.json",
+        "organizer_status.json",
+        "network_usage.json",
+        "provider_persona_scores.json",
+        "telegram_offset.txt",
+    }
+
+    # Verify tracked config/pricing_live.json stays unpublished template unless explicitly allowed
+    pub_pricing_p = root_path / "config" / "pricing_live.json"
+    if pub_pricing_p.is_file():
+        pp_data = read_json(pub_pricing_p, default={})
+        if isinstance(pp_data, dict) and pp_data.get("published") is True and not guards_cfg.get("allow_published_repo_pricing", False):
+            errors.append("Tracked config/pricing_live.json has published=true; live rates must live in gitignored state/pricing_live.json")
+
+    # Verify zero live Telegram profiles exist inside tracked public archive/profiles/
+    pub_prof_dir = root_path / "archive" / "profiles"
+    if pub_prof_dir.is_dir():
+        for tg_fp in sorted(pub_prof_dir.rglob("tg_*")):
+            if tg_fp.is_file():
+                errors.append(f"Live Telegram profile leaked into public archive: {tg_fp.relative_to(root_path).as_posix()}")
 
     # Collect live secret fingerprints from gitignored local stores so no real key ever leaks
     live_secrets: list[str] = []
     lp_file = root_path / "config" / "local_paths.json"
     if lp_file.is_file():
         lp_data = read_json(lp_file, default={})
-        tg_tok = str((lp_data.get("telegram_bot") or {}).get("token", "")).strip()
-        if len(tg_tok) >= 20:
-            live_secrets.append(tg_tok)
+        if isinstance(lp_data, dict):
+            tg_tok = str((lp_data.get("telegram_bot") or {}).get("token", "")).strip()
+            if len(tg_tok) >= 20:
+                live_secrets.append(tg_tok)
+            p_salt = str(lp_data.get("privacy_salt") or "").strip()
+            if len(p_salt) >= 12:
+                live_secrets.append(p_salt)
+            gh_pat = str((lp_data.get("github") or {}).get("pat", "")).strip()
+            if len(gh_pat) >= 20:
+                live_secrets.append(gh_pat)
     vt_keys_file = root_path / "voice_transcriber" / "keys.json"
     if vt_keys_file.is_file():
         vk_data = read_json(vt_keys_file, default={})
@@ -281,13 +315,18 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
             continue
         rel = p.relative_to(root_path)
         parts = set(rel.parts[:-1])
-        if parts & {"extracted", "__pycache__", ".git", "queue_reports"}:
+        if parts & {"extracted", "__pycache__", ".git", "queue_reports", "workspaces"}:
             continue
-        if "state" in parts and (p.suffix in {".db", ".db-wal", ".db-shm", ".pid", ".lock"} or "queue_reports" in parts):
+        if "state" in parts and (
+            "live_profiles" in parts
+            or "queue_reports" in parts
+            or p.suffix in {".db", ".db-wal", ".db-shm", ".pid", ".lock"}
+            or p.name in {"pricing_live.json", "pending_owner_questions.json", "hitl_review_queue.json", "worker_status.json", "organizer_status.json", "network_usage.json", "provider_persona_scores.json", "telegram_offset.txt"}
+        ):
             continue
         if "voice_transcriber" in parts and (parts & ignored_vt_dirs):
             continue
-        if p.name in ignored_vt:
+        if p.name in ignored_runtime_names:
             continue
         if p.stat().st_size >= max_bytes:
             errors.append(f"Oversized file >= {max_mb}MB would fail GitHub push: {rel.as_posix()}")
@@ -305,7 +344,7 @@ def validate_public_repo_ready(root: str | pathlib.Path) -> dict[str, Any]:
             if not p.is_file() or p.suffix.lower() not in {".py", ".json", ".md", ".txt"}:
                 continue
             vt_parts = set(p.relative_to(vt_dir).parts)
-            if p.name in ignored_vt or "tests" in vt_parts or (vt_parts & ignored_vt_dirs):
+            if p.name in ignored_runtime_names or "tests" in vt_parts or (vt_parts & ignored_vt_dirs):
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
             if SECRET_RE.search(txt):

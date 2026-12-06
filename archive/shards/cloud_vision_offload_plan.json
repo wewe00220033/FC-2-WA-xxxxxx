@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-05T02:32:18+02:00",
+  "generated_at": "2026-12-06T02:36:37+02:00",
   "voice_execution": "local_gemini_plus_silero_vad",
   "image_execution": "cloud_repo_sharded_offload",
   "total_images_on_disk": 22388,

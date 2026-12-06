@@ -9,12 +9,12 @@
 - **الحسابات والجروبات المصنفة بـ ID:** `39` ([archive/ARCHIVE_INDEX.md](archive/ARCHIVE_INDEX.md))
 - **الدوسيهات الموضوعية الحية:** `6` في `dossiers/`
 - **تقدم الطوابير الحي:** نصوص `17477/17477` | ميديا `36/3682` | فويسات `887` | صور `1646` | ذاكرة FTS5 `5286`
-- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `3541` ملف تفريغ Markdown
+- **قاموس الصوت وعقل البوت:** `135` قاعدة في `voice_transcriber/glossary.json` | `10` سيناريوهات في `smart_qa_playbook.json` | `5262` ملف تفريغ Markdown
 - **بطاقة الشات الجديد الشاملة:** [NEW_CHAT_HANDOFF.md](NEW_CHAT_HANDOFF.md)
 - **الدليل الشامل للمشروع:** [AGENTS.md](AGENTS.md) | **دليل التشغيل والسكربتات:** [RUN_GUIDE.md](RUN_GUIDE.md)
 - **خطة مراجعة الوكلاء:** [AGENT_REVIEW_PLAN.md](AGENT_REVIEW_PLAN.md) | **البرومبتات:** [PROMPTS_PACK.md](PROMPTS_PACK.md)
 - **التقدم والاستئناف:** [PROGRESS.md](PROGRESS.md) | [RESUME.md](RESUME.md) | [HANDOFF.md](HANDOFF.md)
-- **آخر مزامنة:** `2026-12-05T12:51:17+02:00`
+- **آخر مزامنة:** `2026-12-06T02:47:04+02:00`
 
 ## 📂 الدوسيهات الموضوعية (`dossiers/`)
 
@@ -27,6 +27,7 @@
 
 ## ⚙️ المحركات والحراس والاختبارات
 - **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)
-- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `entity_memory.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`
-- **الحراس (`guards/`):** `integrity_guard.py`, `completeness_gate.py`, `checkpoint_arbiter_guard.py`
+- **المحركات (`engines/` — `29` ملف):** `archive_packer.py`, `backfill_organizer.py`, `bitemporal_memory.py`, `bot_brain_builder.py`, `chat_organizer.py`, `decision_arbiter.py`, `decision_ledger.py`, `dossier_sync.py`, `entity_manager.py`, `entity_memory.py`, `gan_trainer.py`, `infinite_worker.py`, `knowledge_miner.py`, `loop_reviewer.py`, `memory_compactor.py`, `menu_catalog.py`, `net_meter.py`, `order_ops.py`, `pipeline_orchestrator.py`, `pricing_calculator.py`, `profile_dual_store.py`, `prompts_pack.py`, `qa_logger.py`, `store.py`, `tools_audit.py`, `tools_catalog.py`, `vision_router.py`, `w4b_decrypt.py`, `whapa_readonly.py`
+- **الحراس (`guards/` — `8` ملف):** `checkpoint_arbiter_guard.py`, `completeness_gate.py`, `integrity_guard.py`, `persona_guard.py`, `prompts_pack_guard.py`, `public_repo_sanitizer.py`, `tools_audit_guard.py`, `untrusted_fence.py`
+- **ملفات التخطيط والمتابعة:** [OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) | [DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md) | [zizo/DEC027_AUDIT_PROMPT.md](zizo/DEC027_AUDIT_PROMPT.md)
 - **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`

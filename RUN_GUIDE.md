@@ -7,6 +7,14 @@
 
 ---
 
+### إعداد البيئة (للاستنساخ النظيف على جهاز جديد)
+```powershell
+pip install -r D:\WhatsApp_Bridge_Concept\requirements.txt
+# ولدايمون Silero VAD المعزول (Python 3.12 فقط):
+py -3.12 -m pip install onnxruntime numpy imageio-ffmpeg
+# راجع .env.example وأعدّ config/local_paths.json + voice_transcriber/keys.json محلياً (محجوبان في .gitignore).
+```
+
 ## 1️⃣ فحص إن كل حاجة شغالة الأول (أمر واحد بيختبر كله ويقفل لوحده)
 
 افتح PowerShell واكتب:
@@ -17,10 +25,16 @@ cd D:\WhatsApp_Bridge_Concept
 **أو مباشرة ببايثون:**
 ```powershell
 python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
+python -X utf8 -m pytest -q
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py evals
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py tools-audit
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```
 **إزاي تتأكد من الشاشة إن كله تمام:**
-- `Ran 16 tests ... OK` ← كل الاختبارات والأمان سليمة.
+- `Ran 72+ tests ... OK` (وتطابق `pytest`) ← كل الاختبارات والأمان سليمة.
+- `verify --public-repo` ← `"ok": true, "error_count": 0`.
+- `evals` ← `"ok": true` (`15/15` glossary + `10/10` injections + `29/29` intents).
 - قسم `"voice"` ← `"status": "done"` ومعاه نص تفريغ عربي/مصطلحات إنجليزية مظبوطة.
 - قسم `"vision"` ← `"doko": {"status": "done"}` و`"shelby": {"status": "done"}` الاتنين بيقروا الصور.
 - قسم `"chat_organizer"` ← `"status": "done"` ومعاه `summary_preview` و`role_guess` منظمين من المحادثة.
@@ -79,8 +93,24 @@ cd D:\WhatsApp_Bridge_Concept
 ```powershell
 python -X utf8 -u D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py
 ```
-- بيدعم أوامر المتابعة من تليجرام: `/status` و`/brain` و`/loop`، وبيرد على النصوص والفويسات وصور الإيصالات.
-- للتوقف في أي لحظة: اضغط `Ctrl+C`.
+- بيدعم أوامر المالك من تليجرام: `/status` و`/brain` و`/loop` و`/set_pricing` و`/vip_add` و`/vip_remove` و`/hitl` و`/calc` و`/check_claim` و`/reset_providers` و`/start` و`/help`، وبيرد على النصوص والفويسات وصور الإيصالات بأمان.
+- **إيقاف آمن:** `Ctrl+C` داخل الشباك، أو عند تشغيل أي عملية في الخلفية افحص الـ `PID` عبر `.\scripts\check_status.ps1` ثم `Stop-Process -Id <PID>`.
+- ⚠️ **تنبيه التزامن:** شغّل `start_organizer.ps1` أو `start_worker.ps1` كل واحد على حدة لتقليل الضغط على `state/pipeline.db` وحصة المزودين.
+
+---
+
+## 4️⃣ب قائمة المزامنة النظيفة بعد انتهاء المنظم (`Post-Organizer Sync Checklist`)
+
+بعد اكتمال تنظيم `5,265 / 5,265` شات (تتحقق من `state/organizer_status.json` -> `state: "all_organized_done"`):
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+python -X utf8 cli.py bot-brain
+python -X utf8 cli.py sync
+python -X utf8 cli.py tools-audit --sync
+python -X utf8 cli.py pack-shards
+python -X utf8 cli.py verify --public-repo
+```
+*(والمزودات والتوكنات الحية وأرقام تيليجرام الحية `tg_*` وأسعار `state/pricing_live.json` محمية ومعزولة أوتوماتيك في `.gitignore`.)*
 
 ---
 

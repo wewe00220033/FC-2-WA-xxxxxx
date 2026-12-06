@@ -174,6 +174,7 @@ def _read_live_pipeline_summary(root_path: pathlib.Path, settings: dict[str, Any
     pipe_db = resolve_cfg_path(root_path, settings, "pipeline_db") if "pipeline_db" in settings.get("paths", {}) else (root_path / "state" / "pipeline.db")
     if pipe_db.is_file():
         con = sqlite3.connect(f"file:{pipe_db}?mode=ro", uri=True)
+        con.execute("PRAGMA busy_timeout=15000;")
         try:
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
             if "queue_chats" in tables:
@@ -190,6 +191,12 @@ def _read_live_pipeline_summary(root_path: pathlib.Path, settings: dict[str, Any
                 summary["fts_memories"] = int(con.execute("SELECT COUNT(*) FROM chat_memories").fetchone()[0])
         finally:
             con.close()
+    org_p = root_path / "state" / "organizer_status.json"
+    org_status = read_json(org_p, default={}) if org_p.is_file() else {}
+    summary["organizer_state"] = str((org_status or {}).get("state", "unknown"))
+    summary["ai_organized_done"] = int((org_status or {}).get("db_ai_done", 0) or 0)
+    summary["ai_organized_total"] = int((org_status or {}).get("db_total_organizable", 0) or 0)
+    summary["ai_organized_remaining"] = int((org_status or {}).get("db_remaining", 0) or 0)
     return summary
 
 
@@ -252,12 +259,15 @@ def sync_index_and_handoff(root: str | pathlib.Path, *, next_steps: list[str] | 
             f"مؤكد: `{c_conf}` | مفتوح: `{c_open}` | يحتاج توضيح: `{c_clar}` | مستبعد: `{c_rej}`"
         )
 
+    engines_list = sorted(p.name for p in (root_path / "engines").glob("*.py") if p.name != "__init__.py") if (root_path / "engines").is_dir() else []
+    guards_list = sorted(p.name for p in (root_path / "guards").glob("*.py") if p.name != "__init__.py") if (root_path / "guards").is_dir() else []
     idx_lines.extend([
         "",
         "## ⚙️ المحركات والحراس والاختبارات",
         "- **مصدر الحقيقة الواحد (`Zero Hardcoding`):** [config/settings.json](config/settings.json)",
-        "- **المحركات (`engines/`):** `store.py`, `qa_logger.py`, `decision_ledger.py`, `entity_manager.py`, `entity_memory.py`, `dossier_sync.py`, `pipeline_orchestrator.py`, `memory_compactor.py`, `vision_router.py`, `chat_organizer.py`, `bot_brain_builder.py`, `infinite_worker.py`, `loop_reviewer.py`, `w4b_decrypt.py`, `knowledge_miner.py`",
-        "- **الحراس (`guards/`):** `integrity_guard.py`, `completeness_gate.py`, `checkpoint_arbiter_guard.py`",
+        f"- **المحركات (`engines/` — `{len(engines_list)}` ملف):** " + ", ".join(f"`{n}`" for n in engines_list),
+        f"- **الحراس (`guards/` — `{len(guards_list)}` ملف):** " + ", ".join(f"`{n}`" for n in guards_list),
+        "- **ملفات التخطيط والمتابعة:** [OPEN_BACKLOG_360.md](OPEN_BACKLOG_360.md) | [DEC-027_PROPOSED_PLAN.md](DEC-027_PROPOSED_PLAN.md) | [zizo/DEC027_AUDIT_PROMPT.md](zizo/DEC027_AUDIT_PROMPT.md)",
         "- **الواجهة الموحدة:** `python -X utf8 cli.py verify --public-repo`",
     ])
     atomic_write_text(resolve_cfg_path(root_path, settings, "index_md"), "\n".join(idx_lines))

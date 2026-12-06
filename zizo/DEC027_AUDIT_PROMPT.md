@@ -11,7 +11,7 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 ملاحظات مرجعية حاسمة قبل البدء:
 - اسم المستودع `FC-2-WA-xxxxxx` هو الاسم الفعلي للمستودع (وليس placeholder).
 - كل الإيميلات والباسوردات والأكواد وروابط الفيسبوك التاريخية داخل `archive/transcripts/*.md` تعود لحسابات قديمة مغلقة ومتوقفة تماماً وفق `config/settings.json`، بينما الأرقام القومية ومفاتيح API الحية والبيانات الشخصية الخاصة في `whatsapp_nicknames/likes/dislikes/preferences` وأسعار النقل التاريخية محجوبة عبر `guards/public_repo_sanitizer.py`.
-- سياسة المالك الحالية: المستودع يبقى `Public` (`allow_public_business_prices: true`, `allow_public_margins: true` مع أولوية حجب أسعار النقل التاريخية), الـ 22,388 صورة مؤجلة وغير مرفوعة، وكود لوجن سيستم التاجر الخارجي (`engines/order_ops.py`) مؤجل ومعزول عمداً لحين دخول السوق (فلا تدرج ربطه كفجوة معطّلة)، وميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) ما زالت **مجمّدة التنفيذ (`0` سطر كود جديد)** — وما أُضيف بعد `6657230` (عبر `28db3da`, `82f78b4`, وتقفيل `T27-00b` على `HEAD`) هو فقط إغلاق كل ملاحظات المراجعين ومختبرات الـ Dry-Run على `T27-00` وتنقيح خطة `DEC-027_PROPOSED_PLAN.md` (`v2`).
+- سياسة المالك الحالية: المستودع يبقى `Public` (`allow_public_business_prices: true`, `allow_public_margins: true` مع أولوية حجب أسعار النقل التاريخية), الـ 22,388 صورة مؤجلة وغير مرفوعة، وكود لوجن سيستم التاجر الخارجي (`engines/order_ops.py`) مؤجل ومعزول عمداً لحين دخول السوق، وبروفايلات تيليجرام الحية `tg_*` معزولة في `state/live_profiles/` والأسعار الحية في `state/pricing_live.json` (محجوبة في `.gitignore`)، وميزات `DEC-027` الجديدة (`sales_state_machine`, `workspaces/models`, `hybrid_rag`, `self_play`) ما زالت **مجمّدة التنفيذ (`0` سطر كود جديد)** — وما أُضيف بعد `6657230` (عبر `28db3da`, `82f78b4`, `db7190e`, وتقفيل `T27-00c` على `HEAD`) هو إغلاق كافة ملاحظات المراجعين ومراجعة EGM الباردة ومواءمة الوثائق (`5,265/5,265` منظم اكتمل).
 
 === المرحلة 1: القراءة الإلزامية بالترتيب (قبل كتابة كلمة حكم واحدة) ===
 إذا كانت بيئة التنفيذ متاحة لديك، اعمل `git clone` نظيف للمستودع على `main` واذكر رقم الكومِت الذي فحصته (`git rev-parse HEAD` — مع التحقق بـ `git diff --stat 6657230..HEAD` من بقاء ميزات `DEC-027` مجمّدة `0` سطر كود). وإن لم تتوفر بيئة shell، صرّح بحدود القراءة الفعلية ولا تخمّن أي سطر لم تقرأه.
@@ -20,18 +20,17 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 2. `zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md` و`zizo/ZIZO_MEMORY_360.json`.
 3. `DECISIONS_HISTORY.md` (راجع خاصة `DEC-026` ومراجعتها `v2`), `OPEN_BACKLOG_360.md`, و`TOOLS_AUDIT_AND_TARGETS.md` (`59` أداة).
 4. **`DEC-027_PROPOSED_PLAN.md`** (النسخة المنقحة `v2` بعد دمج كل ملاحظات المراجعين الـ 8!).
-5. الملفات المعدّلة في البوابة التمهيدية `T27-00` / `T27-00b`:
-   - `engines/pricing_calculator.py` (`load_dialect_glossary`, `3 مليون و ربع`, `"مليون"` المنفردة مع `prefer_latest=True`)
-   - `telegram_bot/simulator.py` (توريث اتجاه البيع/الشراء عند التصحيح مثل `"عايز أبيع 2M"` ← `"خليها 1M كوينز"`, حجب LLM عن الوسائل المرفوضة `PayPal / pay pal`, وإغلاق ثغرات `_llm_reply_respects_pricing` كاملة: `price_inquiry`, `all(...)`, تقييد الشريحة والاتجاه النشط، مسح الأرقام العائمة، وفصل ضريبة/رسوم `EA 5%` عن الخصم الترويجي غير المعتمد)
-   - `engines/profile_dual_store.py` + `guards/public_repo_sanitizer.py` (دعم صيغ `7-7`/`4-4-6`/`8-6` والفواصل `.` و`/` والمحارف الخفية `BiDi / zero-width` والفارسية والهندية، توليد `privacy_salt` تلقائياً بـ `HMAC-SHA256` في `config/local_paths.json`, `_strip_private_pref_pii` على `whatsapp_nicknames/likes/dislikes/preferences`, ترقيم `start_seq_after`/`sync_all`, ودعم صيغتي `merged_lids_json`: `dict` و`list`)
-   - `guards/persona_guard.py` + `config/settings.json` (كشف `"ر و ب و ت"` و`"بـ وت"` و`"A.I / a i / R.O.B.O.T / بووت / برنامج كمبيوتر / نظام آلي / GPT / LLM / chatbot / موديل لغوي"` مع الدمج)
-   - `telegram_bot/smart_sales_bot.py` + `engines/gan_trainer.py` (`/calc Telda/كاش/اتصالات كاش/pay pal`, وIdempotency لـ `/hitl ... راجع تاني`)
-   - `engines/backfill_organizer.py` (`work-stealing startup grace` ضد سباق البداية على الدفعات الصغيرة + قفل `failed_by` + تأخير الدفعات `15..120s + jitter`)
-   - `tests/test_enterprise_suite.py` (`test_t27_00_slot_override_llm_guard_glossary_nid_pagination_and_persona`)
+5. الملفات المعدّلة في البوابة التمهيدية `T27-00` / `T27-00b` / `T27-00c`:
+   - `engines/pricing_calculator.py` (`load_dialect_glossary`, `root=root` في `calculate_payout`, فصل `state/pricing_live.json` المحجوب عن قالب `config/pricing_live.json`)
+   - `telegram_bot/simulator.py` (توريث الاتجاه عند التصحيح، حجب `PayPal`، إغلاق `"السعر 950"` و`USDT/EUR/GBP` و`photo_analysis` في `_llm_reply_respects_pricing`، تقييد الـ `wrap_untrusted` على `hist/profile/fts`، إعادة استخدام `VisionRouter`، وفصل رفض الأسعار عن الحظر الدائم)
+   - `engines/profile_dual_store.py` + `guards/public_repo_sanitizer.py` (فصل `tg_*` في `state/live_profiles/` + فهرس `O(1)` SQLite `state/identity_index.db` + رفض `baseline_tampered` + توسيع `Tatweel/BiDi/1-6-7/3-4-3-4/.jsonl.zst/by_nickname` وجداول `Edition/PRIM/SEC/لي/💵` + توليد `privacy_salt`)
+   - `guards/persona_guard.py` + `guards/integrity_guard.py` + `config/settings.json` (مهلة `persona_cooldown_sec` + كشف المتفرقة + فحص `tg_*` و`privacy_salt` و`.gitignore` الكامل)
+   - `telegram_bot/smart_sales_bot.py` (`cmd_head` لأوامر `@BotName` + `/reset_providers` + `else` في `/set_pricing` + تحصين `caption` الصور بـ `wrap_untrusted` + `offset` دائم + قفل `msvcrt` واحترام `stale_turn`)
+   - `engines/bot_brain_builder.py` + `engines/net_meter.py` + `engines/pipeline_orchestrator.py` + `engines/backfill_organizer.py` (`ai_organized_chats` بدون `LIMIT 40` + `canonical_jid` الحقيقي + قراءة `RO` في `net_meter` + منع `deadlock` و`refusal` في `vision_router`)
 
 === المرحلة 2: الاختبار الفعلي بالدليل (إذا توفرت بيئة التنفيذ) ===
 شغّل الأوامر التالية بدون تعديل ملفات المشروع الحية وانقل نتائجها الفعلية كما ظهرت:
-- `python -X utf8 -m unittest -v` (المتوقع تطابق العدد مع `pytest`: `72`)
+- `python -X utf8 -m unittest -v` (المتوقع تطابق العدد مع `pytest`: `73+`)
 - `python -X utf8 -m pytest -q`
 - `python -X utf8 cli.py evals`
 - `python -X utf8 cli.py verify --public-repo`
@@ -40,8 +39,8 @@ https://github.com/wewe00220033/FC-2-WA-xxxxxx
 (إذا لم تتوفر بيئة تشغيل، اكتب صراحة `[غير مختبر تشغيلّياً — لا تتوفر بيئة تنفيذ]`).
 
 === المرحلة 3: المطلوب منك بالضبط ===
-1. **تحقق إغلاق `T27-00` / `T27-00b` عبر الدليل والتنفيذ:** هل أُغلقت بالفعل كل الثغرات والحواف المرصودة في `8352d25` (اتجاه الصفقة في التصحيح، حارس السعر بعد الـ LLM على الأرقام غير المسبوقة وشرائح الجدول وضريبة `5%`, `privacy_salt` التلقائي + الرقم القومي بالنقاط والشرطة والـ `BiDi`, صيغة `merged_lids_json` كـ `dict`، وكفاءة `work-stealing` على `35/35` تشغيل توازي بدون أي ارتداد)؟
-2. **الاعتماد النهائي لخطة `DEC-027_PROPOSED_PLAN.md` (`v2`):** هل أصبحت المرحلة 1 جاهزة للانطلاق الفوري (`GO`) فور حسم سؤال المالك (`BIZ-BUY-CLIENT`)؟
+1. **تحقق إغلاق `T27-00..T27-00c` عبر الدليل والتنفيذ:** هل أُغلقت بالفعل كل الثغرات المرصودة في `8352d25` و`db7190e` (عزل `tg_*` و`state/pricing_live.json` في `.gitignore`، تحصين الصور وسياق الـ LLM بـ `wrap_untrusted`، ثغرة `"السعر 950"` و`USDT`، إبعاد رفض الأسعار عن الحظر الدائم، إصلاح `LIMIT 40` و`calculate_payout(root=root)` و`canonical_jid` و`O(1)` SQLite `identity_index.db` ورفض صور `Shelby`؟)
+2. **الاعتماد النهائي لخطة `DEC-027_PROPOSED_PLAN.md` (`v2` المحدّثة):** هل أصبحت المرحلة 1 جاهزة للانطلاق الفوري (`GO`) فور حسم سؤال المالك (`BIZ-BUY-CLIENT`)؟
 
 === قواعد تنسيق الرد الإلزامية ===
 - اكتب بالعامية المصرية الواضحة والمختصرة، وادعم كل حكم بدليل فعلي `(ملف:سطر)` أو ناتج أمر أو `[غير مؤكد لعدم التوفر]`.

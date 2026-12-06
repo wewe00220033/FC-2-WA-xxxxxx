@@ -26,9 +26,9 @@ _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 _YEAR_PRICE_BEFORE_RE = re.compile(
     r"(?:"
     r"(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
-    r"|(?:(?<![\w\u0621-\u064A])و?(?:FULL(?:\s+ULTIMATE)?|PRIMARY|SECONDARY|STANDARD|ULTIMATE|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:\s+ps[45])?\s*(?:[:=—\-]\s*|\s+)[*_`~]*)"
+    r"|(?:(?<![\w\u0621-\u064A])و?(?:FULL(?:\s+(?:ULTIMATE|Account))?|PRIM(?:ARY)?(?:\s+Account)?|SEC(?:ONDARY)?(?:\s+Account)?|(?:Standard|Ultimate|Deluxe)\s+Edition|STANDARD|ULTIMATE|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:\s*\(\s*(?:\x00SH\d+LD\x00|PS[45])\s*\)|\s+ps[45])?\s*(?:[:=—\-\|]\s*|\s+)[*_`~]*)"
     r"|(?:(?<![\w\u0621-\u064A])(?:و?ب[\sـ]*|و?بسعر\s+|و?التجاري\s+عندي\s+|سعره?\s+|سعر\s+)"
-    r"[^\n.،;]{1,32}?(?:أو|او|و|/|،|,|-|–|إلى|الى|ل|حتى|لحد)\s*)"
+    r"[^\n.،;]{1,32}?(?:أو|او|و|/|،|,|-|–|إلى|الى|لي|ل|حتى|لحد)\s*)"
     r")$",
     re.IGNORECASE,
 )
@@ -36,7 +36,7 @@ _YEAR_CURRENCY_AFTER_RE = re.compile(
     r"^\s*(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|ج(?![A-Za-z\u0621-\u064A])|"
     r"EGP|L\.?\s*E\.?|USD|USDT|EUR|GBP|دولار(?:ات)?|يورو|استرليني|"
     r"SAR|AED|KWD|QAR|OMR|BHD|"
-    r"ر\.?\s*س\.?|ريال|درهم|د\.?\s*إ\.?|دينار|د\.?\s*ك\.?|ر\.?\s*ق\.?|ر\.?\s*ع\.?|\$|£|€)(?![\w\u0621-\u064A])",
+    r"ر\.?\s*س\.?|ريال|درهم|د\.?\s*إ\.?|دينار|د\.?\s*ك\.?|ر\.?\s*ق\.?|ر\.?\s*ع\.?|\$|£|€|💵)(?![\w\u0621-\u064A])",
     re.IGNORECASE,
 )
 
@@ -80,12 +80,13 @@ _CURRENCY_SUFFIX = (
     r"(?:جنيه(?:اً|ا|ات)?|ج\.?\s*م\.?|EGP|L\.?\s*E\.?|"
     r"USD|USDT|دولار(?:ات)?|يورو|EUR|استرليني|GBP|\$|£|€|"
     r"ر\.?\s*س\.?|ريال(?:\s*سعودي)?|SAR|درهم(?:\s*إماراتي|\s*اماراتي)?|AED|د\.?\s*إ\.?|"
-    r"دينار(?:\s*كويتي)?|KWD|د\.?\s*ك\.?|QAR|ر\.?\s*ق\.?|OMR|ر\.?\s*ع\.?|BHD)"
+    r"دينار(?:\s*كويتي)?|KWD|د\.?\s*ك\.?|QAR|ر\.?\s*ق\.?|OMR|ر\.?\s*ع\.?|BHD|💵)"
 )
 _SHORT_J_AMOUNT = rf"(?:{_THOUSANDS_NUM}|{_DIGIT}{{1,5}}(?:[.\u066b]{_DIGIT}{{1,3}})?)"
 
 _TAG_STRIP_RE = re.compile(
-    r"<citation\b[^>]*>.*?</citation>"
+    r"\[\s*<citation\b[^>]*>.*?</citation>\s*\]"
+    r"|<citation\b[^>]*>.*?</citation>"
     r"|<RelatedSearchTerms\b[^>]*>.*?</RelatedSearchTerms>"
     r"|<suggestions\b[^>]*>.*?</suggestions>"
     r"|<(?:Cite|Link)\b[^>]*/>"
@@ -93,26 +94,37 @@ _TAG_STRIP_RE = re.compile(
     r"|\[citation\b[^\]]*\].*?\[/citation\]"
     r"|\[citation\b[^\]]*(?:\]\s*</citation>|\]\s*>?)"
     r"|(?:\(\s*)?\[{1,2}\s*/?\s*(?:citation|cite|src)\b[^\]]*(?:\]{1,2}|>)\s*\)?"
+    r"|(?<=[^\s:,\[\{])\[\](?=\s*[.،!؟])|(?<=\s)\[\](?=[.،!؟])"
     r"|</?(?:badge|AsyncImage|row|col|card|metric|citation|box|divider|text|button|icon|title|caption|grid|grid-item|Cite|Link|RelatedSearchTerms|suggestions)\b[^>]*>",
     re.IGNORECASE | re.DOTALL,
 )
 
 _NID_D = r"[0-9\u0660-\u0669\u06F0-\u06F9]"
 _NID_START = r"[23\u0662\u0663\u06F2\u06F3]"
-_NID_ZW = r"[\u200b-\u200f\ufeff\u202a-\u202e\u2066-\u2069]*"
+_NID_ZW = r"[\u0640\u200b-\u200f\ufeff\u202a-\u202e\u2060-\u2069]*"
 _NID_ZWD = rf"{_NID_ZW}{_NID_D}"
 _NID_SEP = rf"{_NID_ZW}[-.\s/]{_NID_ZW}"
 _NID_PATTERN = re.compile(
     rf"(?<!{_NID_D}){_NID_START}(?:"
     rf"(?:{_NID_ZWD}){{13}}"
-    rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
     rf"|(?:{_NID_ZWD}){{6}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
     rf"|(?:{_NID_ZWD}){{7}}{_NID_SEP}(?:{_NID_ZWD}){{6}}"
+    rf"|{_NID_SEP}(?:{_NID_ZWD}){{6}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
+    rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{7}}"
     rf"|(?:{_NID_ZWD}){{3}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{6}}"
     rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{3}}"
     rf"|(?:{_NID_ZWD}){{3}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{2}}"
+    rf"|(?:{_NID_ZWD}){{2}}{_NID_SEP}(?:{_NID_ZWD}){{4}}{_NID_SEP}(?:{_NID_ZWD}){{3}}{_NID_SEP}(?:{_NID_ZWD}){{4}}"
     rf")(?!{_NID_D})"
 )
+
+DEFAULT_SCRUB_SECRET_RULES: frozenset[str] = frozenset({"citation_tag", "national_id", "token", "credential"})
+
+
+def scrub_national_ids_and_secrets(text: str) -> str:
+    """Single-source sanitizer helper for removing NIDs (including BiDi/Tatweel/dot/slash), API tokens, credentials, and LLM tags."""
+    cleaned, _ = sanitize_public_text(text, rules=DEFAULT_SCRUB_SECRET_RULES)
+    return cleaned
 
 REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("citation_tag", _TAG_STRIP_RE, ""),
@@ -148,7 +160,8 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
         "cash_price_prefix",
         re.compile(
             rf"(?:(?:\$|£|€|💵|🦈(?=\s*{_TIER_PRICE_NUM}))\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?"
-            rf"|\b(?:EGP|USD|USDT|EUR|GBP|LE|SAR|AED|KWD|QAR|OMR|BHD|جنيه|دولار|يورو|ريال|ر\.?\s*س\.?|درهم|د\.?\s*ك\.?)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?)"
+            rf"|\b(?:EGP|USD|USDT|EUR|GBP|LE|SAR|AED|KWD|QAR|OMR|BHD|جنيه|دولار|يورو|ريال|ر\.?\s*س\.?|درهم|د\.?\s*ك\.?)\s*[:=]?\s*{_DIGIT}[0-9\u0660-\u0669,]*(?:[.\u066b]{_DIGIT}+)?"
+            rf"|(?:ج\.?\s*م\.?|EGP|L\.?\s*E\.?|جنيه)\s+(?:PS[45]?|PC|XBOX)\s+[:=]?\s*{_TIER_PRICE_NUM})"
             rf"(?!\s*[KkMm]\b)",
             re.IGNORECASE,
         ),
@@ -157,13 +170,13 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "colloquial_cash_price",
         re.compile(
-            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)(?:[^\n.!؟]{{0,45}}?)(?:\s+(?:من|بين|زي|مثل|بقيم)\s*\(?|\s+السوق\s+\(){_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?!(?:{_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}{_EXPLICIT_PRICE_NUM}){_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
-            rf"|(?<![\w\u0621-\u064A])((?:من|بين)\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}\[REDACTED_PRICE\])"
+            rf"(?<![\w\u0621-\u064A])(و?ب?(?:الأسعار|الاسعار|أسعار|اسعار|سعر(?:ه|ها|هم)?)(?:[^\n.!؟]{{0,45}}?)(?:\s+(?:من|بين|زي|مثل|بقيم)\s*\(?|\s+السوق\s+\(){_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?!(?:{_MD_WRAP}[ \t]+(?:إلى|الى|لي|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}{_EXPLICIT_PRICE_NUM}){_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لي|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
+            rf"|(?<![\w\u0621-\u064A])((?:من|بين)\s+{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?!(?:{_MD_WRAP}[ \t]+(?:إلى|الى|لي|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}{_EXPLICIT_PRICE_NUM}){_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]+(?:إلى|الى|لي|لـ?|حتى|لحد|-|–|و)[ \t]*{_MD_WRAP}(?:{_EXPLICIT_PRICE_NUM}|\[REDACTED_PRICE\]))"
             rf"|(?<![\w\u0621-\u064A])((?:و?ب?(?:الأسعار|الاسعار|بسعر|سعر(?:ه|ها|هم)?|السعر(?:\s+(?:الظاهر|المعروض))?|مع\s+السعر|مقابل\s+مبلغ|بمبلغ|مبلغ))(?:\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي))?\s*[:=]?\s*{_MD_WRAP}|(?i:(?<!Total\s)(?<!Start\s)(?<!Starting\s)(?<!Buy\sNow\s)(?<!Bid\s)(?<!Max\s)(?<!Min\s)\bPrice\s*[:=]\s*{_MD_WRAP})|(?:بسعر|والسعر|سعر)\s+(?:الظاهر|ظاهر|المعروض|معروض|القديم|الجديد|فوري|عادي)\s*[:=]?\s*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
             rf"|(?<![\w\u0621-\u064A])((?:و?بسعر\s+|و?التجاري\s+عندي\s+|و?بـ\s*)[\"']?{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
             rf"|(?<![\w\u0621-\u064A])(و?ب[\sـ]*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])((?:(?:اسعار|أسعار)\s+{_RANK_NUM}|(?:(?i:Rank)|رانك)\s+{_RANK_NUM})(?:\s*(?:يخدو|[:=\-–—])\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
-            rf"|(?<![\w\u0621-\u064A])(و?(?:(?:\x00SH\d+LD\x00\s+)?(?i:FULL(?:\s+ULTIMATE)?|PRIMARY|SECONDARY|STANDARD|ULTIMATE)|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:{_SHIELD_PLAT})?(?:\s*[:=—\-]\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?![ \t]+\d{{3,4}}\b)"
+            rf"|(?<![\w\u0621-\u064A])((?:(?:اسعار|أسعار)\s+{_RANK_NUM}|(?:(?i:Rank)|رانك)\s+{_RANK_NUM})(?:\s*(?:يخدو|[:=\-–—|])\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})"
+            rf"|(?<![\w\u0621-\u064A])(و?(?:(?:\x00SH\d+LD\x00[:\s]+)?(?:فئة\s+|الفئة\s+(?:الأولى|الثانية|الثالثة|الرابعة)\s*\|?\s*)?(?i:(?:FULL(?:\s+(?:ULTIMATE|Account))?|PRIM(?:ARY)?(?:\s+Account)?|SEC(?:ONDARY)?(?:\s+Account)?|STANDARD(?:\s+Edition)?|ULTIMATE(?:\s+Edition)?|DELUXE(?:\s+Edition)?)|Xbox\s*\d{{2}}\s*:\s*(?:Standard|Ultimate)\s+Edition)|فول(?:\s+اكونت)?|برايمري|سكندري|ستاندر|التيمت|ألتيمت|التميت)(?:{_SHIELD_PLAT}|\s+(?:على|علي)\s+\x00SH\d+LD\x00|\s*\(\s*(?:\x00SH\d+LD\x00|PS[45]|Primary|Secondary)\s*\)|\s*-\s*(?:PRIM|SEC|FULL)(?:\s+Account)?)*(?:\s*\|\s*|\s*[:=—\-]\s*|\s+){_MD_WRAP}){_TIER_PRICE_NUM}(?!{_MD_WRAP}\s*\(?{_NON_PRICE_SUFFIX})(?![ \t]+\d{{3,4}}\b)"
             rf"|(?<![\w\u0621-\u064A]){_TIER_PRICE_NUM}(?={_MD_WRAP}[ \t]+(?:برايمري|سكندري|فول\b|ستاندر|التيمت|ألتيمت|التميت|(?i:Primary|Secondary|Ultimate)\b))"
         ),
         "[REDACTED_PRICE]",
@@ -171,11 +184,11 @@ REDACT_RULES: list[tuple[str, re.Pattern[str], str]] = [
 ]
 
 _CONJOINED_PRICE_RE = re.compile(
-    rf"(\[REDACTED_PRICE\][\"']?{_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|إلى|الى|لـ?|حتى|لحد)[ \t]*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})"
+    rf"(\[REDACTED_PRICE\][\"']?{_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|إلى|الى|لي|لـ?|حتى|لحد)[ \t]*{_MD_WRAP})(?:{_SPACE_THOUSANDS}|{_EXPLICIT_PRICE_NUM})(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})"
     rf"|(\[REDACTED_PRICE\]{_MD_WRAP}(?:[ \t]+[^\n.،;]{{1,25}})?[،,][ \t]*و[ \t]*{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})"
 )
 _REV_CONJOINED_PRICE_RE = re.compile(
-    rf"(?<![\w\u0621-\u064A])(\(?{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|—|إلى|الى|لـ?|حتى|لحد)[ \t]*{_MD_WRAP}\[REDACTED_PRICE\])"
+    rf"(?<![\w\u0621-\u064A])(\(?{_MD_WRAP}){_EXPLICIT_PRICE_NUM}(?!{_MD_WRAP}[ \t]*\(?{_NON_PRICE_SUFFIX})(?={_MD_WRAP}[ \t]*(?:أو|او|و|/|،|,|-|–|—|إلى|الى|لي|لـ?|حتى|لحد)[ \t]*{_MD_WRAP}\[REDACTED_PRICE\])"
 )
 _LEFTOVER_DEC_PRICE_RE = re.compile(rf"\[REDACTED_PRICE\][.\u066b]{_DIGIT}{{1,2}}\b")
 
@@ -319,15 +332,35 @@ def sanitize_public_text(text: str, *, rules: set[str] | frozenset[str] | None =
     return _unshield(cur, held), hits
 
 
-def _sanitize_json_tree(node: Any, *, rules: set[str], hits_acc: list[SanitizeHit]) -> Any:
+def _sanitize_json_tree(
+    node: Any,
+    *,
+    rules: set[str],
+    hits_acc: list[SanitizeHit],
+    sanitize_keys: bool = False,
+) -> Any:
     if isinstance(node, str):
         cleaned, hits = sanitize_public_text(node, rules=rules)
         hits_acc.extend(hits)
         return cleaned
     if isinstance(node, list):
-        return [_sanitize_json_tree(x, rules=rules, hits_acc=hits_acc) for x in node]
+        return [_sanitize_json_tree(x, rules=rules, hits_acc=hits_acc, sanitize_keys=sanitize_keys) for x in node]
     if isinstance(node, dict):
-        return {k: _sanitize_json_tree(v, rules=rules, hits_acc=hits_acc) for k, v in node.items()}
+        out_d: dict[Any, Any] = {}
+        for k, v in node.items():
+            clean_k = (
+                _sanitize_json_tree(k, rules=rules, hits_acc=hits_acc, sanitize_keys=False)
+                if (sanitize_keys and isinstance(k, str))
+                else k
+            )
+            clean_v = _sanitize_json_tree(v, rules=rules, hits_acc=hits_acc, sanitize_keys=(sanitize_keys or k == "by_nickname"))
+            if isinstance(clean_k, str) and clean_k in out_d and isinstance(out_d[clean_k], list) and isinstance(clean_v, list):
+                for item in clean_v:
+                    if item not in out_d[clean_k]:
+                        out_d[clean_k].append(item)
+            else:
+                out_d[clean_k] = clean_v
+        return out_d
     return node
 
 
@@ -378,11 +411,12 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
                 fp.write_text(cleaned, encoding="utf-8")
                 modified_files.append(rel)
 
-    # Extra hard-secret & National ID hygiene check across dual profiles & shards (never strips legacy closed phones)
+    # Extra hard-secret, National ID & public price hygiene check across dual profiles & shards (never strips legacy closed phones)
     scanned_extra = 0
     raw_prof_dir = root_path / "archive" / "profiles" / "raw"
     smart_prof_dir = root_path / "archive" / "profiles" / "smart"
     idx_prof_file = root_path / "archive" / "profiles" / "identity_index.json"
+    prof_public_rules = set(hard_secret_rules) | (set(rules) & {"cash_price", "cash_price_prefix", "colloquial_cash_price"})
 
     if raw_prof_dir.is_dir():
         for fp in sorted(raw_prof_dir.glob("*.json")):
@@ -408,7 +442,7 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
             try:
                 parsed_p = json.loads(raw)
             except Exception:
-                cleaned_p, p_hits = sanitize_public_text(raw, rules=set(hard_secret_rules))
+                cleaned_p, p_hits = sanitize_public_text(raw, rules=prof_public_rules)
                 if p_hits:
                     findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
                     if apply and cleaned_p != raw:
@@ -416,14 +450,14 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
                         modified_files.append(rel)
                 continue
             j_hits_p: list[SanitizeHit] = []
-            cleaned_obj_p = _sanitize_json_tree(parsed_p, rules=set(hard_secret_rules), hits_acc=j_hits_p)
+            cleaned_obj_p = _sanitize_json_tree(parsed_p, rules=prof_public_rules, hits_acc=j_hits_p)
             if j_hits_p:
                 findings.append({"file": rel, "hits": len(j_hits_p), "rules": sorted({h.rule_id for h in j_hits_p})})
                 if apply:
                     fp.write_text(json.dumps(cleaned_obj_p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                     modified_files.append(rel)
         else:
-            cleaned_p, p_hits = sanitize_public_text(raw, rules=set(hard_secret_rules))
+            cleaned_p, p_hits = sanitize_public_text(raw, rules=prof_public_rules)
             if p_hits:
                 findings.append({"file": rel, "hits": len(p_hits), "rules": sorted({h.rule_id for h in p_hits})})
                 if apply and cleaned_p != raw:
@@ -437,11 +471,33 @@ def sanitize_public_archive_files(root: str | pathlib.Path, *, apply: bool = Fal
             rel = gz.relative_to(root_path).as_posix()
             try:
                 raw_s = gzip.decompress(gz.read_bytes()).decode("utf-8", errors="ignore")
-            except Exception:
+            except Exception as exc:
+                findings.append({"file": rel, "hits": 1, "rules": [f"shard_corrupt:{type(exc).__name__}"]})
                 continue
             _, s_hits = sanitize_public_text(raw_s, rules=hard_secret_rules)
             if s_hits:
                 findings.append({"file": rel, "hits": len(s_hits), "rules": sorted({h.rule_id for h in s_hits})})
+        zst_files = sorted(shards_dir.glob("*.jsonl.zst"))
+        if zst_files:
+            try:
+                import zstandard as zstd  # type: ignore[import-not-found]
+            except ImportError:
+                for zf in zst_files:
+                    scanned_extra += 1
+                    findings.append({"file": zf.relative_to(root_path).as_posix(), "hits": 1, "rules": ["zstandard_missing_unscanned"]})
+            else:
+                dctx = zstd.ZstdDecompressor()
+                for zf in zst_files:
+                    scanned_extra += 1
+                    rel = zf.relative_to(root_path).as_posix()
+                    try:
+                        raw_z = dctx.decompress(zf.read_bytes()).decode("utf-8", errors="ignore")
+                    except Exception as exc:
+                        findings.append({"file": rel, "hits": 1, "rules": [f"shard_corrupt:{type(exc).__name__}"]})
+                        continue
+                    _, z_hits = sanitize_public_text(raw_z, rules=hard_secret_rules)
+                    if z_hits:
+                        findings.append({"file": rel, "hits": len(z_hits), "rules": sorted({h.rule_id for h in z_hits})})
 
     return {
         "checked_files": len(targets) + scanned_extra,

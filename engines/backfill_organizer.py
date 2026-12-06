@@ -164,6 +164,15 @@ def _load_full_chat_from_msgstore_ro(
     return combined_msgs, media_notes, "msgstore_readonly_full"
 
 
+def _organizable_queues_where_sql(*, include_pending_media_text: bool = False) -> str:
+    if include_pending_media_text:
+        media_clause = "(q.queue_name = 'media_queue' AND q.status IN ('complete', 'pending', 'paused_quota', 'blocked_pending_media') AND (m.seq_num IS NULL OR m.raw_count > 0))"
+    else:
+        media_clause = "(q.queue_name = 'media_queue' AND q.status = 'complete')"
+    text_clause = "(q.queue_name = 'text_queue' AND q.status = 'complete' AND m.seq_num IS NOT NULL AND m.raw_count > 0)"
+    return f"({media_clause} OR {text_clause})"
+
+
 def _query_pending_organizer_rows(
     con: sqlite3.Connection,
     *,
@@ -232,12 +241,14 @@ def count_remaining_organizable_chats(
     if not pipe_db.is_file():
         return {"total_organizable": 0, "done": 0, "remaining": 0}
     con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=15000;")
     try:
         cols = {r[1] for r in con.execute("PRAGMA table_info(chat_memories)").fetchall()}
         if "ai_organized_json" not in cols:
             return {"total_organizable": 0, "done": 0, "remaining": 0}
+        where_org = _organizable_queues_where_sql(include_pending_media_text=include_pending_media_text)
         rows = con.execute(
-            """
+            f"""
             SELECT q.queue_name, q.status,
                    COUNT(*) AS tot,
                    SUM(
@@ -249,13 +260,9 @@ def count_remaining_organizable_chats(
                    ) AS done_cnt
             FROM queue_chats q
             LEFT JOIN chat_memories m ON m.seq_num = q.seq_num
-            WHERE (
-                (q.queue_name = 'media_queue' AND (q.status = 'complete' OR (? = 1 AND m.raw_count > 0)))
-                OR (q.queue_name = 'text_queue' AND q.status = 'complete' AND m.seq_num IS NOT NULL AND m.raw_count > 0)
-            )
+            WHERE {where_org}
             GROUP BY q.queue_name, q.status
-            """,
-            (1 if include_pending_media_text else 0,),
+            """
         ).fetchall()
         total = 0
         done = 0
@@ -483,88 +490,100 @@ def _execute_bundles_parallel(
             bundle = _acquire_bundle(lane_prov)
             if bundle is None:
                 return
+            finished = False
+            try:
+                seq_num = int(bundle["seq_num"])
+                # Respect provider circuit cooldown before firing HTTP calls
+                health = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
+                cool_rem = int((health.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
+                if cool_rem > 0:
+                    with state_cond:
+                        failed_seq_set = set(failed_by.get(seq_num, set()))
+                    other_ready = [
+                        op for op in lane_list
+                        if op != lane_prov
+                        and int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
+                        and op not in failed_seq_set
+                    ]
+                    if other_ready:
+                        _finish_bundle(lane_prov, reput_lane=other_ready[0], reput_bundle=bundle)
+                        finished = True
+                        stop_event.wait(min(float(cool_rem), 8.0))
+                        continue
+                    stop_event.wait(min(float(cool_rem), 6.0))
 
-            seq_num = int(bundle["seq_num"])
-            # Respect provider circuit cooldown before firing HTTP calls
-            health = vr.get_health_snapshot() if hasattr(vr, "get_health_snapshot") else {}
-            cool_rem = int((health.get(lane_prov) or {}).get("cooldown_remaining_sec", 0) or 0)
-            if cool_rem > 0:
-                with state_cond:
-                    failed_seq_set = set(failed_by.get(seq_num, set()))
-                other_ready = [
-                    op for op in lane_list
-                    if op != lane_prov
-                    and int((health.get(op) or {}).get("cooldown_remaining_sec", 0) or 0) == 0
-                    and op not in failed_seq_set
-                ]
-                if other_ready:
-                    _finish_bundle(lane_prov, reput_lane=other_ready[0], reput_bundle=bundle)
-                    stop_event.wait(min(float(cool_rem), 8.0))
-                    continue
-
-            org_res = organize_chat_with_providers(
-                seq_num=seq_num,
-                chat_row_id=int(bundle["chat_row_id"]),
-                combined_messages=bundle["combined_msgs"],
-                compacted=bundle["compacted"],
-                media_notes=bundle["media_notes"],
-                allow_api_calls=True,
-                ask_fn=None,
-                vision_router=vr,
-                preferred_provider=lane_prov,
-                allowed_providers=[lane_prov],
-                root_path=root_path,
-            )
-
-            status = str(org_res.get("status") or "local_fallback")
-            if status not in {"done", "empty"}:
-                with state_cond:
-                    failed_by.setdefault(seq_num, set()).add(lane_prov)
-                    already_retried = seq_num in requeued
-                    if not already_retried:
-                        requeued.add(seq_num)
-                    alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
-                if not already_retried and alt_lanes:
-                    _finish_bundle(lane_prov, reput_lane=alt_lanes[0], reput_bundle=bundle)
-                    continue
-
-                if skip_write_on_local_fallback:
-                    item_res = {
-                        "seq_num": seq_num,
-                        "queue_name": bundle["queue_name"],
-                        "chat_row_id": bundle["chat_row_id"],
-                        "status": status,
-                        "provider": lane_prov,
-                        "model": "",
-                        "source_mode": bundle["source_mode"],
-                        "raw_messages_count": bundle["compacted"]["raw_messages_count"],
-                        "media_notes": len(bundle["media_notes"]),
-                        "net_bytes": dict(org_res.get("net_bytes") or {}),
-                        "error": str(org_res.get("error") or ""),
-                        "transcript_md": "",
-                        "updated_at": now_iso(),
-                    }
-                    with db_lock:
-                        results_by_seq[seq_num] = item_res
-                    if on_item_done:
-                        on_item_done(item_res)
-                    _finish_bundle(lane_prov)
-                    continue
-
-            with db_lock:
-                item_res = _persist_organized_bundle(
-                    con,
-                    bundle,
-                    org_res,
+                org_res = organize_chat_with_providers(
+                    seq_num=seq_num,
+                    chat_row_id=int(bundle["chat_row_id"]),
+                    combined_messages=bundle["combined_msgs"],
+                    compacted=bundle["compacted"],
+                    media_notes=bundle["media_notes"],
+                    allow_api_calls=True,
+                    ask_fn=None,
+                    vision_router=vr,
+                    preferred_provider=lane_prov,
+                    allowed_providers=[lane_prov],
                     root_path=root_path,
-                    settings=settings,
-                    t_dir=t_dir,
-                    export_transcripts=export_transcripts,
                 )
-                results_by_seq[seq_num] = item_res
-            if on_item_done:
-                on_item_done(item_res)
-            _finish_bundle(lane_prov)
+
+                status = str(org_res.get("status") or "local_fallback")
+                if status not in {"done", "empty"}:
+                    with state_cond:
+                        failed_by.setdefault(seq_num, set()).add(lane_prov)
+                        already_retried = seq_num in requeued
+                        if not already_retried:
+                            requeued.add(seq_num)
+                        alt_lanes = [op for op in lane_list if op not in failed_by.get(seq_num, set())]
+                    if not already_retried and alt_lanes:
+                        _finish_bundle(lane_prov, reput_lane=alt_lanes[0], reput_bundle=bundle)
+                        finished = True
+                        continue
+
+                    if skip_write_on_local_fallback:
+                        item_res = {
+                            "seq_num": seq_num,
+                            "queue_name": bundle["queue_name"],
+                            "chat_row_id": bundle["chat_row_id"],
+                            "status": status,
+                            "provider": lane_prov,
+                            "model": "",
+                            "source_mode": bundle["source_mode"],
+                            "raw_messages_count": bundle["compacted"]["raw_messages_count"],
+                            "media_notes": len(bundle["media_notes"]),
+                            "net_bytes": dict(org_res.get("net_bytes") or {}),
+                            "error": str(org_res.get("error") or ""),
+                            "transcript_md": "",
+                            "updated_at": now_iso(),
+                        }
+                        with db_lock:
+                            results_by_seq[seq_num] = item_res
+                        if on_item_done:
+                            on_item_done(item_res)
+                        _finish_bundle(lane_prov)
+                        finished = True
+                        continue
+
+                with db_lock:
+                    item_res = _persist_organized_bundle(
+                        con,
+                        bundle,
+                        org_res,
+                        root_path=root_path,
+                        settings=settings,
+                        t_dir=t_dir,
+                        export_transcripts=export_transcripts,
+                    )
+                    results_by_seq[seq_num] = item_res
+                if on_item_done:
+                    on_item_done(item_res)
+                _finish_bundle(lane_prov)
+                finished = True
+            except Exception:
+                stop_event.set()
+                raise
+            finally:
+                if not finished:
+                    _finish_bundle(lane_prov)
 
     with ThreadPoolExecutor(max_workers=len(lane_list)) as pool:
         futs = [pool.submit(_lane_worker, p) for p in lane_list]
@@ -1025,7 +1044,9 @@ def run_organizer_daemon(
                 time.sleep(wait_sec)
             else:
                 stats["_consecutive_zero_batches"] = 0
-                if stats["done_this_run"] % 100 < len(proc_items):
+                prev_done = int(stats.get("_last_brain_rebuild_done", 0))
+                if (stats["done_this_run"] // 100) > (prev_done // 100):
+                    stats["_last_brain_rebuild_done"] = stats["done_this_run"]
                     try:
                         rebuild_bot_brain(root_path)
                     except Exception:

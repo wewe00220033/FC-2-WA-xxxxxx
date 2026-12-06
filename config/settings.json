@@ -33,7 +33,9 @@
     "worker_status_json": "state/worker_status.json",
     "loop_journal_md": "state/loop_journal.md",
     "pricing_live_json": "config/pricing_live.json",
+    "pricing_runtime_json": "state/pricing_live.json",
     "dual_profiles_dir": "archive/profiles",
+    "live_profiles_dir": "state/live_profiles",
     "shards_dir": "archive/shards",
     "hitl_queue_json": "state/hitl_review_queue.json",
     "order_ops_db": "state/order_ops.db",
@@ -136,7 +138,6 @@
     },
     "judge_b": {
       "id": "jev_ai",
-      "provider_dir": "D:/SMS/.hRhR_gateway-service/.AAA_GGG_iii_VIBE_CODING_مجلد_المزودين/jev-ai.pro",
       "client_script": "01_jev_client.py",
       "text_model": "jev-latest",
       "image_model": "clef-flash",
@@ -204,7 +205,17 @@
     "skip_scan_dirs": ["extracted", "__pycache__", ".git", "voice_transcriber", "queue_reports"],
     "max_entity_file_bytes": 5242880,
     "max_git_file_mb": 50,
-    "required_gitignore_entries": ["extracted/", "voice_transcriber/keys.txt", "voice_transcriber/keys.json", "config/local_paths.json"]
+    "required_gitignore_entries": [
+      "extracted/",
+      "voice_transcriber/keys.txt",
+      "voice_transcriber/keys.json",
+      "config/local_paths.json",
+      "state/live_profiles/",
+      "state/pending_owner_questions.json",
+      "state/hitl_review_queue.json",
+      "state/pricing_live.json",
+      "workspaces/"
+    ]
   },
   "pipeline": {
     "strict_sequential_mode": true,
@@ -322,7 +333,8 @@
       "(?<![\\w\\u0621-\\u064A])(?:(?:انا|أنا)[\\s،,;:\\-ـ]+)?(?:وسيطك|ضامنك|اخوك|أخوك|مستنيك)(?![ةه\\w\\u0621-\\u064A])"
     ],
     "min_compliance_score": 1.0,
-    "max_consecutive_failures": 2
+    "max_consecutive_failures": 2,
+    "persona_cooldown_sec": 1800
   },
   "tools_audit": {
     "enabled": true,

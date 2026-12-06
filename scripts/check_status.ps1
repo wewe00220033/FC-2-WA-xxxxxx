@@ -30,11 +30,12 @@ if os_p.is_file():
 db = root / "state" / "pipeline.db"
 if db.is_file():
     con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=15000;")
     tq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='text_queue'").fetchone()
     mq = con.execute("SELECT COUNT(*), SUM(CASE WHEN status IN ('complete','empty_closed') THEN 1 ELSE 0 END) FROM queue_chats WHERE queue_name='media_queue'").fetchone()
     v_done = con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='voice' AND status='done'").fetchone()[0]
     i_done = con.execute("SELECT COUNT(*) FROM media_items WHERE media_type='image' AND status='done'").fetchone()[0]
-    ai_done = con.execute("SELECT COUNT(*) FROM chat_memories WHERE ai_organized_json LIKE '%\"status\": \"done\"%'").fetchone()[0]
+    ai_done = con.execute("SELECT COUNT(*) FROM chat_memories WHERE json_valid(ai_organized_json) AND json_extract(ai_organized_json, '$.status') = 'done'").fetchone()[0]
     con.close()
     org_rem = count_remaining_organizable_chats(root)
     print(f"text_queue: {tq[1]}/{tq[0]} | media_queue: {mq[1]}/{mq[0]} (remaining={mq[0]-mq[1]}) | voices_done={v_done} | images_done={i_done} | ai_organized_chats={ai_done} (organizable_done={org_rem['done']}/{org_rem['total_organizable']}, remaining={org_rem['remaining']})")

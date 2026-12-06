@@ -168,7 +168,7 @@ https://docs.google.com/spreadsheets/d/14tr9EoyrU5hbCaD8KmzFT7ASG5xZaRc-1YDJIIKe
 - 3️⃣ . كم الكمية لديك؟
 [الطرف] كونسل
 اه مفتوح 
-من 300 لي 400 الف
+من [REDACTED_PRICE] لي 400 الف
 [أنا] - *سعر مليون `5,000`*
 
 ✖️

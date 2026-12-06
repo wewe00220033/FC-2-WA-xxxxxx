@@ -51,6 +51,7 @@ def pack_chats_for_github(
     cap_bytes = max(256 * 1024, int(float(max_shard_mb) * 1024 * 1024))
 
     con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=15000;")
     con.row_factory = sqlite3.Row
     shards_info: list[dict[str, Any]] = []
     total_rows = 0

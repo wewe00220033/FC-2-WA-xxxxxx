@@ -22,13 +22,28 @@ from engines.store import atomic_write_text, load_settings, now_iso, read_json, 
 from guards.integrity_guard import validate_public_repo_ready
 
 
-def _resolve_github_pat() -> str | None:
-    keys_file = pathlib.Path(r"D:\SMS\.hRhR_gateway-service\Root\keys.md")
-    if not keys_file.is_file():
-        return None
-    txt = keys_file.read_text(encoding="utf-8", errors="ignore")
-    pats = re.findall(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})", txt)
-    for cand in pats:
+def _resolve_github_pat(root_path: pathlib.Path | None = None) -> str | None:
+    env_pat = str(os.environ.get("GITHUB_PAT") or "").strip()
+    if env_pat:
+        return env_pat
+    candidates: list[str] = []
+    if root_path is not None:
+        settings = load_settings(root_path)
+        lp_path = resolve_cfg_path(root_path, settings, "local_paths_json") if "local_paths_json" in settings.get("paths", {}) else (root_path / "config" / "local_paths.json")
+        lp = read_json(lp_path, default={}) if lp_path.is_file() else {}
+        if isinstance(lp, dict):
+            gh_cfg = lp.get("github") or {}
+            if isinstance(gh_cfg, dict):
+                direct_pat = str(gh_cfg.get("pat") or "").strip()
+                if direct_pat:
+                    candidates.append(direct_pat)
+                pat_file_raw = str(gh_cfg.get("pat_file") or "").strip()
+                if pat_file_raw:
+                    pf = pathlib.Path(pat_file_raw)
+                    if pf.is_file():
+                        txt = pf.read_text(encoding="utf-8", errors="ignore")
+                        candidates.extend(re.findall(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})", txt))
+    for cand in candidates:
         try:
             req = urllib.request.Request(
                 "https://api.github.com/repos/wewe00220033/FC-2-WA-xxxxxx",
@@ -79,11 +94,32 @@ def _git_auto_push(root_path: pathlib.Path, insights: dict[str, Any]) -> dict[st
     if not st.stdout.strip():
         return {"pushed": False, "reason": "no_changes"}
 
-    pat = _resolve_github_pat()
+    pat = _resolve_github_pat(root_path)
     if not pat:
         return {"pushed": False, "reason": "no_github_pat_available"}
 
-    subprocess.run(["git", "add", "-A"], cwd=str(root_path), check=True)
+    # Explicitly stage safe public repo paths only (NEVER blind git add -A!)
+    safe_stage_targets = [
+        p
+        for p in (
+            "archive/knowledge",
+            "archive/transcripts",
+            "archive/profiles/raw",
+            "archive/profiles/smart",
+            "archive/profiles/identity_index.json",
+            "INDEX.md",
+            "HANDOFF.md",
+            "PROGRESS.md",
+            "RESUME.md",
+            "state/loop_journal.md",
+        )
+        if (root_path / p).exists()
+    ]
+    if not safe_stage_targets:
+        return {"pushed": False, "reason": "no_safe_stage_targets"}
+    subprocess.run(["git", "add", "--", *safe_stage_targets], cwd=str(root_path), check=True)
+    # Unstage any accidental runtime tg_* or secret-adjacent file just in case
+    subprocess.run(["git", "reset", "-q", "HEAD", "--", "archive/profiles/*/tg_*", "config/local_paths.json", "state/pricing_live.json"], cwd=str(root_path), check=False)
     msg = (
         f"Loop review: text={insights.get('text_chats_compacted', 0)}, "
         f"media={insights.get('media_chats_completed', 0)}, "

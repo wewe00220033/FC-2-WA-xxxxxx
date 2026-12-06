@@ -7,10 +7,11 @@
 
 ## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`59` أداة ومرجع حالياً — كانت `35` في مراجعة `DEC-014` الأولية)
 
-- **✅ مطبّقة فعلياً بالكود أو مثبتة على الجهاز (`10`):** `n8n-io/nod` (الأنماط الهندسية الستة في Python), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `LiteQueue` (نمط SQLite), `LangMem` (نمط ضغط الذاكرة), `DBOS Transact` (نمط Gate 3), `Prefect` (نمط Checkpointing).
-- **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة ما خدناهاش (`8`):** `Mem0`, `Graphiti`, `Letta`, `Hatchet`, `Windmill`, `Chatwoot`, `Gemini Decision 1`, `Jev AI`.
-- **🎯 أدوات مستهدفة جاهزة للتشغيل أو الفحص الأعمق (`6`):** `LazyGit`, `GitUI`, `Textual`, `Silero VAD`, `WHAPA`, `Cognee`, `absadiki/whatsapp-msgstore-viewer`, `Sim Studio`, `Activepieces`, `CryptX`.
-- **💰 أدوات مدفوعة للمقارنة ومحاكاة مزاياها مجاناً (`4` حزم سوقية):** `Elcomsoft / iCareFone / Dr.Fone / MobileTrans`, `TeleMessage / Smarsh / LeapXpert / Global Relay`, `Mem0 Cloud / Zep Enterprise`, `Respond.io / WATI / AiSensy` + `Deepgram Nova-2 / AssemblyAI`.
+- **✅ مطبّقة فعلياً بالكود أو مثبّتة على الجهاز (`15`):** `n8n-io/nod` (الأنماط الستة), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `Silero VAD (ONNX)`, `WHAPA (Read-Only SQL)`, `Graphiti (Bitemporal pattern)`, `LiteQueue` (SQLite), `LangMem` (ضغط الذاكرة), `DBOS Transact` (Gate 3), `Prefect` (Checkpointing), `Happycapy`, `git-lfs-sharding`.
+- **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة (`6`):** `Mem0`, `NeMo Guardrails (patterns)`, `Instructor (patterns)`, `Letta`, `Hatchet`, `Windmill`.
+- **🎯 أدوات مستهدفة للمراحل القادمة (`28`):** تشمل أدوات العرض والتيرمينال (`LazyGit`, `GitUI`, `Textual`, `Datasette`, `whatsapp-msgstore-viewer`, `CryptX`) + أدوات الأتمتة والتقييم والبحث الدلالي (`Sim Studio`, `Activepieces`, `Cognee`, `Chatwoot`, `sqlite-vec`, `FastEmbed ONNX`, `RapidOCR`, `Hypothesis`, `Promptfoo`, `PyArabic`, `RapidFuzz`, `Tenacity`, `sqlite-utils`, `DuckDB`, `pytest-rerunfailures`, `DSPy`, ومرجع `LightRAG` المعماري المستبعد كتبعية) + `Unsloth`, `TEN VAD`, `Pydantic v2`, `LangGraph`, `python-telegram-bot`.
+- **⏸️ مؤجلة بقرار المالك (`5`):** `Gemini Decision 1`, `Jev AI`, `Hugging Face TRL (Actor-Critic)`, `ImageHash`, `gspread`.
+- **📐 مراجع ومنافسات مدفوعة للمقارنة (`5` — `benchmark`):** `SalesGPT`, `Elcomsoft / iCareFone / Dr.Fone / MobileTrans`, `TeleMessage / Smarsh / LeapXpert / Global Relay`, `Respond.io / WATI / AiSensy`, `Deepgram Nova-2 / AssemblyAI`.
 
 ---
 
@@ -48,7 +49,7 @@
 - **الرابط والترخيص:** `https://github.com/ElDavoo/wa-crypt-tools` | `GPL-3.0` | **الحالة:** `✅ مثبّتة (`wa-crypt-tools==0.1.0`) ومستخدمة بالكامل`
 - **الملفات/الموديولات الأساسية:** `wa_crypt_tools/decrypt15.py` / `wadecrypt` CLI لفك `msgstore.db.crypt15` بالمفتاح ذي الـ 64 خانة (`hex`) أوفلاين 100%.
 - **✅ إيه اللي خدناه منها فعلاً:** استُخدمت في [decrypt_w4b.ps1](decrypt_w4b.ps1) و[engines/w4b_decrypt.py](engines/w4b_decrypt.py) لفك `msgstore.db` (`21,222` شات / `1,386,407` رسالة) بأمان في الذاكرة دون كتابة المفتاح على القرص.
-- **🔎 إيه اللي لسه ما خدناهوش:** فك قواعد إضافية ثانوية إن وجدت مثل `wa.db` / `chatsettingsbackup.db.crypt15` (ملاحظة: `wa.db` غالباً مشفرة بنفس المفتاح لو احتجنا أسماء جهات الاتصال المحفوظة من الموبايل!).
+- **🔎 إيه اللي لسه ما خدناهوش:** قواعد إضافية مثل `chatsettingsbackup.db.crypt15`؛ بينما `wa.db` **مفكوكة التشفير بالفعل ومربوطة قراءةً فقط (`mode=ro`)** في [`engines/profile_dual_store.py`](engines/profile_dual_store.py) و[`engines/whapa_readonly.py`](engines/whapa_readonly.py).
 
 ### 3. `WhatsApp-Chat-Exporter` (`KnugiHK`) — تصدير الشاتات
 - **الرابط والترخيص:** `https://github.com/KnugiHK/WhatsApp-Chat-Exporter` | `MIT` | **الحالة:** `✅ مثبّتة (`whatsapp-chat-exporter==0.13.1`) ومستخدمة بالكامل`
@@ -80,7 +81,7 @@
 - **الأصل:** `C:\Users\USER\Downloads\111\منظومة_التفريغ_الصوتي_الذكي_Gemini\` (سليم `100%` لم يُلمس) | **النسخة عندنا:** [voice_transcriber/](voice_transcriber/) | **الحالة:** `✅ مطبّقة ومطوّرة`
 - **✅ إيه اللي خدناه وعدلناه فيها:**
   - `213` ملفاً أساسياً متطابقاً (`config.py`, `prompts.py`, `key_manager.py`, `glossary.py`, `transcriber.py`, إلخ).
-  - أضفنا [bridge_worker.py](voice_transcriber/bridge_worker.py) + عزلنا `28` مفتاح في `keys.json` + أضفنا دور `fc_business` في [roles.json](voice_transcriber/roles.json) وفعّلناه في [settings.json](voice_transcriber/settings.json) + أضفنا سطر `.opus -> audio/ogg` في `transcriber.py` + طوّرنا `glossary.json` لـ `125` قاعدة.
+  - أضفنا [bridge_worker.py](voice_transcriber/bridge_worker.py) + عزلنا `28` مفتاح في `keys.json` + أضفنا دور `fc_business` في [roles.json](voice_transcriber/roles.json) وفعّلناه في [settings.json](voice_transcriber/settings.json) + أضفنا سطر `.opus -> audio/ogg` في `transcriber.py` + طوّرنا `glossary.json` لـ `135` قاعدة.
 - **🔎 إيه اللي لسه جوه `voice_transcriber/` ما استغليناهوش بالكامل في الجسر:**
   - ميزة **السبك الثلاثي (`Synthesizer` / `Shelby` polish layer)** في `voice_transcriber/prompts.py` (`compose_synthesis_prompt`): حالياً `bridge_worker.py` بياخد التفريغ الخام من Gemini ويعدّي عليه `glossary.apply(target="polished")` محلياً بدون جولة `polish` ثانية؛ ده ممتاز للسرعة (7 ثواني للفويس)، خصوصاً بعد ما خلّينا `Doko/Shelby` ينظموا الشات كله في `chat_organizer.py`.
 
@@ -201,7 +202,7 @@
   - **التحفظات والبديل المعتمد في `DEC-027 v2`:** يستهلك مكالمات LLM إضافية مضاعفة لكل مقطع مع عبء تثبيت، ولذا استُعيض عنه وعن `graphiti-core` (تطلب Neo4j/Docker) في خطة `DEC-027 v2` بجداول **`Bitemporal SQLite` المحلية + `FastEmbed ONNX / sqlite-vec`** المشتقة في `state/` بدون مكالمات LLM إضافية.
 - **SalesGPT (`salesgpt`)** (https://github.com/filip-michalsky/SalesGPT, MIT) — 📐 **مرجع معماري (`benchmark`):**
   - **الوظيفة والفائدة:** نموذج واضح لإدارة مراحل البيع («من طقطق لسلام عليكم»: الترحيب ← التأهيل ← عرض السعر ← معالجة الاعتراض ← قفل الصفقة) مع أدوات الاستعلام، منعاً لترك العميل بدون خطوة تالية.
-  - **التحفظات وموعد التفعيل:** لا يُركّب كـ LangChain ثقيل أعمى بل نستلهم/نبني نمطه ببايثون نقي مربوطاً بـ `pricing_calculator.py` وروح `#سنيورة_شهد` في المرحلة B من `DEC-027`.
+  - **التحفظات وموعد التفعيل:** لا يُركّب كـ LangChain ثقيل أعمى بل نستلهم/نبني نمطه ببايثون نقي مربوطاً بـ `pricing_calculator.py` وروح `#سنيورة_شهد` في المراحل `1..4` من [`DEC-027_PROPOSED_PLAN.md`](DEC-027_PROPOSED_PLAN.md) عند اعتماد المالك.
 - **DSPy (`dspy`)** (https://github.com/stanfordnlp/dspy, MIT) — 🎯 **مستهدف مقترح (`target`):**
   - **الوظيفة والفائدة:** تحويل برومبتات البيع والرد إلى توقيعات وموديولات تتحسن تلقائياً عبر تجارب المحاكاة الذاتية رايح جاي (`Self-Play`) بالقياس على إتمام الصفقة ودقة السعر بدلاً من التعديل اليدوي الهش.
   - **التحفظات وموعد التفعيل:** يتطلب دالة تقييم صارمة ومحددة (`Deal Outcome + Stop-Guard + HITL ARB-Q3`) ومراجعة المالك لأي تعديل قبل تفعيله في القالب الحي.

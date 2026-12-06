@@ -109,30 +109,52 @@ class VisionRouter:
             self._modules[name] = mod
             return mod
 
-    def _available_order(self) -> list[str]:
+    _REFUSAL_PHRASES: tuple[str, ...] = (
+        "مش قادر أعرض محتوى الصورة",
+        "مش قادر افتح الرابط",
+        "ارفع الصورة نفسها",
+        "cannot view the image",
+        "unable to view the image",
+        "unable to access the url",
+        "don't have access to view",
+        "دون فتح الرابط عبر الويب",
+    )
+
+    def _available_order(self, *, include_cooling: bool = False) -> list[str]:
         now = time.time()
         pair = ["doko", "shelby"]
-        ready = [p for p in pair if now >= self._cooldown_until.get(p, 0.0)]
-        cooling = [p for p in pair if p not in ready]
-        cooling.sort(key=lambda p: self._cooldown_until.get(p, 0.0))
-        return ready + cooling
+        with self._lock:
+            ready = [p for p in pair if now >= self._cooldown_until.get(p, 0.0)]
+            if not include_cooling:
+                return ready
+            cooling = [p for p in pair if p not in ready]
+            cooling.sort(key=lambda p: self._cooldown_until.get(p, 0.0))
+            return ready + cooling
+
+    @classmethod
+    def _is_refusal_reply(cls, text: str) -> bool:
+        low = (text or "").lower()
+        return any(p.lower() in low for p in cls._REFUSAL_PHRASES)
 
     @staticmethod
     def _clean_provider_text(raw_text: str) -> str:
-        """Strip provider UI/JSX/citation tags via single-source `_TAG_STRIP_RE` and redact 14-digit National IDs."""
-        from guards.public_repo_sanitizer import _TAG_STRIP_RE
+        """Strip provider UI/JSX/citation tags and redact 14-digit National IDs & secrets via single-source sanitizer."""
+        from guards.public_repo_sanitizer import scrub_national_ids_and_secrets
 
-        txt = _TAG_STRIP_RE.sub("", raw_text or "").strip()
-        txt = re.sub(r"\n{3,}", "\n\n", txt)
-        return re.sub(r"\b[23]\d{13}\b", "[REDACTED_NATIONAL_ID]", txt)
+        txt = scrub_national_ids_and_secrets(raw_text or "").strip()
+        return re.sub(r"\n{3,}", "\n\n", txt)
 
     def _apply_doko_pacing(self, prov: str) -> None:
         if prov != "doko":
             return
         with self._lock:
-            wait = self.min_interval_sec - (time.time() - self._last_call_ts.get("doko", 0.0))
+            now = time.time()
+            last = self._last_call_ts.get("doko", 0.0)
+            target_ts = max(now, last + self.min_interval_sec) if last > 0 else now
+            wait = min(max(0.0, target_ts - now), 6.0)
+            self._last_call_ts["doko"] = now + wait
         if wait > 0:
-            time.sleep(min(wait, 6.0))
+            time.sleep(wait)
 
     def _record_success(self, prov: str, latency_ms: int) -> None:
         with self._lock:
@@ -145,11 +167,15 @@ class VisionRouter:
 
     def _record_cooldown(self, prov: str, msg: str) -> None:
         with self._lock:
-            cool = self.cooldown_sec if ("429" in msg or "418" in msg or "auth" in msg.lower()) else 30.0
-            self._cooldown_until[prov] = time.time() + cool
             h = self._health.setdefault(prov, {})
+            consec = int(h.get("consecutive_failures", 0)) + 1
+            if "429" in msg or "418" in msg or "auth" in msg.lower():
+                cool = self.cooldown_sec
+            else:
+                cool = min(300.0, 30.0 * (2 ** min(3, consec - 1)))
+            self._cooldown_until[prov] = time.time() + cool
             h["failures"] = int(h.get("failures", 0)) + 1
-            h["consecutive_failures"] = int(h.get("consecutive_failures", 0)) + 1
+            h["consecutive_failures"] = consec
             h["last_error"] = msg[:140]
 
     def _provider_sequence(
@@ -158,8 +184,9 @@ class VisionRouter:
         *,
         capability: str | None = None,
         allowed_providers: list[str] | None = None,
+        include_cooling: bool = False,
     ) -> list[str]:
-        order = self._available_order()
+        order = self._available_order(include_cooling=include_cooling)
         if allowed_providers is not None:
             allowed_set = set(allowed_providers)
             order = [p for p in order if p in allowed_set]
@@ -214,7 +241,21 @@ class VisionRouter:
 
         errors: list[str] = []
         acc_net: dict[str, int] = {"requests": 0, "tx_bytes": 0, "rx_bytes": 0, "total_bytes": 0}
-        for prov in self._provider_sequence(preferred_provider, capability="vision"):
+        seq = self._provider_sequence(preferred_provider, capability="vision")
+        if not seq:
+            snap = self.get_health_snapshot()
+            rems = [int((snap.get(x) or {}).get("cooldown_remaining_sec", 0)) for x in ("doko", "shelby") if int((snap.get(x) or {}).get("cooldown_remaining_sec", 0)) > 0]
+            return {
+                "status": "cooldown_open",
+                "text": "",
+                "provider": "",
+                "model": "",
+                "latency_ms": 0,
+                "retry_after_sec": min(rems) if rems else int(self.cooldown_sec),
+                "error": "all_vision_providers_in_cooldown",
+                "net_bytes": acc_net,
+            }
+        for prov in seq:
             mod = None
             try:
                 mod = self._load_provider(prov)
@@ -236,7 +277,10 @@ class VisionRouter:
                         self._last_call_ts[prov] = time.time()
                     raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
                     txt = self._clean_provider_text(raw_txt)
-                    if txt:
+                    if txt and self._is_refusal_reply(txt):
+                        errors.append(f"{prov}:url_refusal")
+                        self._record_cooldown(prov, "url_refusal")
+                    elif txt:
                         call_ok = True
                         lat = int((time.time() - t0) * 1000)
                         self._record_success(prov, lat)
@@ -281,6 +325,19 @@ class VisionRouter:
         errors: list[str] = []
         acc_net: dict[str, int] = {"requests": 0, "tx_bytes": 0, "rx_bytes": 0, "total_bytes": 0}
         seq = self._provider_sequence(preferred_provider, capability="text", allowed_providers=allowed_providers)
+        if not seq:
+            snap = self.get_health_snapshot()
+            rems = [int((snap.get(x) or {}).get("cooldown_remaining_sec", 0)) for x in ("doko", "shelby") if int((snap.get(x) or {}).get("cooldown_remaining_sec", 0)) > 0]
+            return {
+                "ok": False,
+                "status": "cooldown_open",
+                "text": "",
+                "provider": "",
+                "model": "",
+                "retry_after_sec": min(rems) if rems else int(self.cooldown_sec),
+                "error": "all_text_providers_in_cooldown",
+                "net_bytes": acc_net,
+            }
         for prov in seq:
             call_ok = False
             return_payload: dict[str, Any] = {}
@@ -301,7 +358,10 @@ class VisionRouter:
                         self._last_call_ts[prov] = time.time()
                     raw_txt = (res.get("text") or "") if isinstance(res, dict) else str(res or "")
                     txt = self._clean_provider_text(raw_txt)
-                    if txt:
+                    if txt and self._is_refusal_reply(txt):
+                        errors.append(f"{prov}:url_refusal")
+                        self._record_cooldown(prov, "url_refusal")
+                    elif txt:
                         call_ok = True
                         lat = int((time.time() - t0) * 1000)
                         self._record_success(prov, lat)

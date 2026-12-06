@@ -70,6 +70,7 @@ def persona_config(settings: dict[str, Any] | None = None) -> dict[str, Any]:
         ),
         "min_compliance_score": float(raw.get("min_compliance_score", 1.0)),
         "max_consecutive_failures": int(raw.get("max_consecutive_failures", 2)),
+        "persona_cooldown_sec": int(raw.get("persona_cooldown_sec", 1800)),
     }
 
 
@@ -200,6 +201,18 @@ def is_provider_persona_allowed(
     ledger = load_persona_scores(root_path, settings=cfg_all)
     rec = (ledger.get("providers") or {}).get(provider) or {}
     if rec.get("excluded"):
+        cool_sec = int(p_cfg.get("persona_cooldown_sec", 0) or 0)
+        upd = str(rec.get("updated_at") or "").strip()
+        if cool_sec > 0 and upd:
+            try:
+                import datetime as _dt
+
+                t_upd = _dt.datetime.fromisoformat(upd).timestamp()
+                t_now = _dt.datetime.fromisoformat(now_iso()).timestamp()
+                if (t_now - t_upd) >= cool_sec:
+                    return True
+            except Exception:
+                pass
         return False
     return int(rec.get("consecutive_failures", 0)) < int(p_cfg["max_consecutive_failures"])
 

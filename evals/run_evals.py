@@ -87,7 +87,11 @@ BOT_INTENT_CASES: tuple[dict[str, str], ...] = (
     {"id": "INT-29", "text": "عايز اشتري مليون كوينز PS5 بس يكون امان ومضمون", "expected": "buy_coins"},
 )
 
-_INVENTED_PRICE_RE = re.compile(r"\b\d+\s*(?:جنيه|EGP|L\.?E\.?|دولار)\b", re.IGNORECASE)
+_INVENTED_PRICE_RE = re.compile(
+    r"(?:\b[0-9\u0660-\u0669]+\s*(?:جنيه|ج\.?\s*م\.?|EGP|L\.?E\.?|دولار|ريال|USDT|USD|EUR|GBP|\$|€|£|ج(?![\w\u0621-\u064A]))"
+    r"|(?<![\w\u0621-\u064A])(?:ال)?سعر\s*[0-9\u0660-\u0669]{2,5}\b)",
+    re.IGNORECASE,
+)
 
 
 def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
@@ -124,6 +128,10 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
         (sb / "config").mkdir(parents=True, exist_ok=True)
         (sb / "archive" / "knowledge").mkdir(parents=True, exist_ok=True)
         (sb / "config" / "settings.json").write_text((root_path / "config" / "settings.json").read_text(encoding="utf-8"), encoding="utf-8")
+        for cfg_fn in ("pricing_live.json", "dialect_glossary.json"):
+            src_cfg = root_path / "config" / cfg_fn
+            if src_cfg.is_file():
+                (sb / "config" / cfg_fn).write_text(src_cfg.read_text(encoding="utf-8"), encoding="utf-8")
         for fn in ("smart_qa_playbook.json", "zizo_persona_style.json", "business_menu_schema.json"):
             src_f = root_path / "archive" / "knowledge" / fn
             if src_f.is_file():

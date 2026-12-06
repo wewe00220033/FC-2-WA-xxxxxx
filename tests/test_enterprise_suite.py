@@ -330,7 +330,8 @@ class TestEnterpriseSuite(unittest.TestCase):
 
             t2 = generate_smart_reply(sb, user_id=445, user_text="السعر كام النهارده؟", use_llm=False)
             self.assertEqual(t2["profile_summary"]["interactions_count"], 2)
-            raw_doc = json.loads((sb / "archive" / "profiles" / "raw" / "tg_445.json").read_text(encoding="utf-8"))
+            self.assertFalse((sb / "archive" / "profiles" / "raw" / "tg_445.json").exists())
+            raw_doc = json.loads((sb / "state" / "live_profiles" / "raw" / "tg_445.json").read_text(encoding="utf-8"))
             self.assertEqual(len(raw_doc["immutable_raw"]["messages"]), 1)
             self.assertEqual(len(raw_doc["append_only_events"]), 1)
 
@@ -577,7 +578,8 @@ class TestEnterpriseSuite(unittest.TestCase):
             inv_nid = investigate_identity_claim(sb, text_claim="رقمي القومي 29905052345678")
             self.assertEqual(inv_nid["searched_phones"], [])
             self.assertEqual(inv_nid["verdict"], "review_cross_linked_identity")
-            raw_txt = (sb / "archive" / "profiles" / "raw" / "tg_9001.json").read_text(encoding="utf-8")
+            self.assertFalse((sb / "archive" / "profiles" / "raw" / "tg_9001.json").exists())
+            raw_txt = (sb / "state" / "live_profiles" / "raw" / "tg_9001.json").read_text(encoding="utf-8")
             self.assertNotIn("29901011234567", raw_txt)
             self.assertNotIn("29905052345678", raw_txt)
             self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
@@ -689,15 +691,19 @@ class TestEnterpriseSuite(unittest.TestCase):
             self.assertIn("التعامل السريع", nid_pref["profile_summary"]["likes"])
             self.assertNotIn("التاخير", nid_pref["profile_summary"]["likes"])
             self.assertIn("التاخير", nid_pref["profile_summary"]["dislikes"])
-            smart_md = (sb / "archive" / "profiles" / "smart" / "tg_9101.md").read_text(encoding="utf-8")
+            self.assertFalse((sb / "archive" / "profiles" / "smart" / "tg_9101.md").exists())
+            smart_md = (sb / "state" / "live_profiles" / "smart" / "tg_9101.md").read_text(encoding="utf-8")
             self.assertNotIn("29901011234567", smart_md)
             self.assertNotIn("٢٩٩٠٥٠٥٢٣٤٥٦٧٨", smart_md)
             self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
-            # Even if smart MD gets polluted directly, sanitize_public_archive_files(apply=True) catches and cleans it
-            (sb / "archive" / "profiles" / "smart" / "tg_9101.md").write_text(smart_md + "\n29901011234567\n", encoding="utf-8")
+            # Even if an archive smart MD gets polluted directly, sanitize_public_archive_files(apply=True) catches and cleans it
+            upsert_smart_profile(sb, profile_key="chat_9101", updates={"whatsapp_nicknames": ["عميل تجريبي"]})
+            chat_smart_path = sb / "archive" / "profiles" / "smart" / "chat_9101.md"
+            chat_md = chat_smart_path.read_text(encoding="utf-8")
+            chat_smart_path.write_text(chat_md + "\n29901011234567\n", encoding="utf-8")
             rem = sanitize_public_archive_files(sb, apply=True)
             self.assertGreaterEqual(rem["files_with_findings"], 1)
-            self.assertNotIn("29901011234567", (sb / "archive" / "profiles" / "smart" / "tg_9101.md").read_text(encoding="utf-8"))
+            self.assertNotIn("29901011234567", chat_smart_path.read_text(encoding="utf-8"))
 
             # 2) Post-LLM unpublished price invention blocker when use_llm=True
             with mock.patch("engines.vision_router.VisionRouter.from_project") as m_vr:
@@ -926,7 +932,8 @@ class TestEnterpriseSuite(unittest.TestCase):
             likes_pii = generate_smart_reply(sb, user_id=9204, user_text="بحب انستاباي على test@example.com و 01099887766 بطاقة 2990.1011.234567 و 2990505\u200b2345678", use_llm=False)
             self.assertNotIn("test@example.com", " ".join(likes_pii["profile_summary"]["likes"]))
             self.assertNotIn("01099887766", " ".join(likes_pii["profile_summary"]["likes"]))
-            raw_masked_txt = (sb / "archive" / "profiles" / "raw" / "tg_9204.json").read_text(encoding="utf-8")
+            self.assertFalse((sb / "archive" / "profiles" / "raw" / "tg_9204.json").exists())
+            raw_masked_txt = (sb / "state" / "live_profiles" / "raw" / "tg_9204.json").read_text(encoding="utf-8")
             self.assertNotIn("2990.1011.234567", raw_masked_txt)
             self.assertNotIn("2990505\u200b2345678", raw_masked_txt)
             self.assertEqual(sanitize_public_archive_files(sb)["files_with_findings"], 0)
@@ -1017,6 +1024,246 @@ class TestEnterpriseSuite(unittest.TestCase):
             self.assertIn("other_wallets", calc_msgs[0])
             self.assertIn("vodafone_cash", calc_msgs[1])
             self.assertIn("غير معروفة", calc_msgs[2])
+
+    def test_t27_00c_egm_cold_audit_hardening(self):
+        from engines.bot_brain_builder import BASE_SCENARIOS, rebuild_bot_brain
+        from engines.net_meter import get_network_usage_summary, record_network_usage
+        from engines.pricing_calculator import _pricing_runtime_path, load_pricing_config
+        from engines.vision_router import VisionRouter
+        from guards.integrity_guard import validate_public_repo_ready
+        from guards.persona_guard import (
+            is_provider_persona_allowed,
+            record_provider_persona_outcome,
+            reset_provider_persona_status,
+        )
+        from guards.public_repo_sanitizer import (
+            sanitize_public_archive_files,
+            sanitize_public_text,
+            scrub_national_ids_and_secrets,
+        )
+        from telegram_bot.simulator import _llm_reply_respects_pricing
+
+        with tempfile.TemporaryDirectory() as td:
+            sb = self._init_sandbox(td)
+            shutil.copy2(ROOT / "config" / "pricing_live.json", sb / "config" / "pricing_live.json")
+            shutil.copy2(ROOT / ".gitignore", sb / ".gitignore")
+            (sb / "archive" / "knowledge" / "business_menu_schema.json").write_text("{}", encoding="utf-8")
+
+            # 1) Runtime pricing isolated in state/pricing_live.json + root=root dialect glossary fix
+            self.assertFalse(load_pricing_config(sb).get("published"))
+            save_res = save_manual_pricing(
+                sb,
+                {
+                    "merchant_sell_per_1m": 1000.0,
+                    "tier_small_50k_to_under_500k": 800.0,
+                    "tier_mid_500k_to_under_1m": 900.0,
+                    "tier_large_1m_to_50m": 950.0,
+                },
+            )
+            self.assertTrue(save_res.get("saved"))
+            tracked_pricing = json.loads((sb / "config" / "pricing_live.json").read_text(encoding="utf-8"))
+            self.assertFalse(tracked_pricing.get("published"))
+            runtime_pricing = json.loads(_pricing_runtime_path(sb).read_text(encoding="utf-8"))
+            self.assertTrue(runtime_pricing.get("published"))
+
+            gl_path = sb / "config" / "dialect_glossary.json"
+            gl_data = json.loads(gl_path.read_text(encoding="utf-8"))
+            gl_data.setdefault("coin_fraction_aliases", {}).setdefault("exact_millions", {})["تيست_تريبل"] = 3.0
+            gl_path.write_text(json.dumps(gl_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            calc_custom = calculate_payout(sb, amount_input="تيست_تريبل", direction="sell_to_merchant")
+            self.assertTrue(calc_custom.get("ok"))
+            self.assertEqual(calc_custom.get("millions"), 3.0)
+
+            # 2) Tampered baseline fails closed + live tg_* goes to state/live_profiles + O(1) SQLite identity index
+            res_init = ensure_immutable_raw_profile(
+                sb,
+                profile_key="chat_77",
+                chat_row_id=77,
+                canonical_jid="201001112233@s.whatsapp.net",
+                raw_messages=[{"msg_id": 1, "timestamp": 1700000000, "from_me": 0, "text": "hello"}],
+            )
+            self.assertEqual(res_init.get("action"), "created")
+            raw_p = sb / "archive" / "profiles" / "raw" / "chat_77.json"
+            tampered_doc = json.loads(raw_p.read_text(encoding="utf-8"))
+            tampered_doc["immutable_raw"]["messages"][0]["text"] = "tampered"
+            raw_p.write_text(json.dumps(tampered_doc, ensure_ascii=False, indent=2), encoding="utf-8")
+            res_blocked = ensure_immutable_raw_profile(
+                sb,
+                profile_key="chat_77",
+                chat_row_id=77,
+                canonical_jid="201001112233@s.whatsapp.net",
+                raw_messages=[{"msg_id": 2, "timestamp": 1700000010, "from_me": 0, "text": "next"}],
+            )
+            self.assertFalse(res_blocked.get("allowed"))
+            self.assertEqual(res_blocked.get("action"), "blocked_tampered_baseline")
+
+            with mock.patch("engines.profile_dual_store.rebuild_identity_index", side_effect=AssertionError("must be O(1)")):
+                record_customer_chat_profile(
+                    sb,
+                    user_id=55501,
+                    user_text="حسابي test55@example.com",
+                    slots={},
+                )
+            self.assertTrue((sb / "state" / "live_profiles" / "raw" / "tg_55501.json").is_file())
+            self.assertFalse((sb / "archive" / "profiles" / "raw" / "tg_55501.json").exists())
+            self.assertTrue((sb / "state" / "identity_index.db").is_file())
+
+            # integrity_guard flags leaked tg_* under archive/profiles/ and published config Template
+            (sb / "archive" / "profiles" / "raw" / "tg_999.json").write_text("{}", encoding="utf-8")
+            (sb / "config" / "pricing_live.json").write_text(json.dumps({"published": True}), encoding="utf-8")
+            ig_res = validate_public_repo_ready(sb)
+            errs_joined = "\n".join(ig_res.get("errors") or [])
+            self.assertIn("Live Telegram profile leaked into public archive", errs_joined)
+            self.assertIn("Tracked config/pricing_live.json has published=true", errs_joined)
+            (sb / "archive" / "profiles" / "raw" / "tg_999.json").unlink()
+            shutil.copy2(ROOT / "config" / "pricing_live.json", sb / "config" / "pricing_live.json")
+
+            # 3) Sanitizer T27-00c coverage: dict keys, pc price, brackets/citations, dotted/Tatweel NID
+            sample = (
+                "FC 24: Ultimate Edition - 1950 | PRIM Account (PS5) | 1075 "
+                "من 2700 لي 2800 و220 💵 و ج.م pc 8,000 "
+                "و 2-990101-1234567 و ٢\u0640٩٩٠٥٠٥\u0640٢٣٤٥٦٧٨ [<citation src=\"1\"></citation>]."
+            )
+            cleaned = scrub_national_ids_and_secrets(sample)
+            for forbidden_nid in ("1234567", "٢٣٤٥٦٧٨", "citation", "[]"):
+                self.assertNotIn(forbidden_nid, cleaned)
+            cleaned_pub, _ = sanitize_public_text(sample)
+            for forbidden in ("1950", "1075", "2700", "2800", "220", "8,000", "1234567", "٢٣٤٥٦٧٨", "citation", "[]"):
+                self.assertNotIn(forbidden, cleaned_pub)
+            json_safe = scrub_national_ids_and_secrets('{"append_only_events": []}')
+            self.assertIn('"append_only_events": []', json_safe)
+
+            idx_p = sb / "archive" / "profiles" / "identity_index.json"
+            idx_p.write_text(
+                json.dumps({"by_nickname": {"سنايب ( ج.م pc 8,000 )": ["chat_20"]}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            sanitize_public_archive_files(sb, apply=True)
+            self.assertNotIn("8,000", idx_p.read_text(encoding="utf-8"))
+
+            # 4) Post-LLM pricing guard (photo_analysis + unpublished numbers + no FIFO26/15-20 false positive)
+            self.assertFalse(_llm_reply_respects_pricing("السعر 950 دلوقتي", pricing_published=False, pricing_quote=None, intent="price_inquiry")[0])
+            self.assertFalse(_llm_reply_respects_pricing("السعر 20 USDT", pricing_published=False, pricing_quote=None, intent="price_inquiry")[0])
+            self.assertTrue(_llm_reply_respects_pricing("إيصال تحويل بمبلغ 500 جنيه", pricing_published=False, pricing_quote=None, intent="photo_analysis")[0])
+            self.assertFalse(_llm_reply_respects_pricing("سعر المليون 850 جنيه", pricing_published=False, pricing_quote=None, intent="photo_analysis")[0])
+            q_live = {"ok": True, "gross_amount": 950, "net_payout": 950, "rate_per_1m": 950}
+            self.assertTrue(_llm_reply_respects_pricing("فيفا 26 بسعر 950 جنيه", pricing_published=True, pricing_quote=q_live, intent="sell_coins")[0])
+            self.assertTrue(_llm_reply_respects_pricing("التنفيذ خلال 15-20 دقيقة وسعر المليون 950 جنيه", pricing_published=True, pricing_quote=q_live, intent="sell_coins")[0])
+
+            # Persona violations can be reset and cooldown expires cleanly
+            record_provider_persona_outcome(sb, "doko", passed=False, violations=[{"type": "bot_disclosure"}])
+            record_provider_persona_outcome(sb, "doko", passed=False, violations=[{"type": "bot_disclosure"}])
+            self.assertFalse(is_provider_persona_allowed(sb, "doko"))
+            reset_provider_persona_status(sb, "doko")
+            self.assertTrue(is_provider_persona_allowed(sb, "doko"))
+
+            # Pricing rejection must NOT exclude provider persona
+            with mock.patch("engines.vision_router.VisionRouter.from_project") as m_vr2:
+                m_vr2.return_value.ask_text_with_failover.return_value = {
+                    "status": "done",
+                    "provider": "doko",
+                    "model": "m",
+                    "text": "سعر المليون 7777 جنيه",
+                }
+                generate_smart_reply(sb, user_id=55502, user_text="عايز اشتري مليون", use_llm=True)
+            self.assertTrue(is_provider_persona_allowed(sb, "doko"))
+
+            # 5) VisionRouter cooldown_open & Shelby URL-refusal failover
+            vr_obj = VisionRouter.from_project(sb)
+            vr_obj._record_cooldown("doko", "rate_limit_429")
+            vr_obj._record_cooldown("shelby", "rate_limit_429")
+            cd_txt = vr_obj.ask_text_with_failover("test")
+            self.assertEqual(cd_txt.get("status"), "cooldown_open")
+
+            vr_img = VisionRouter.from_project(sb)
+            fake_img = sb / "sample.jpg"
+            fake_img.write_bytes(b"fakejpegdata")
+
+            class _FakeShelby:
+                @staticmethod
+                def analyze_vision(path, question=""):
+                    return {"text": "الرابط موجود، لكن مش قادر أعرض محتوى الصورة؛ ارفع الصورة نفسها"}
+
+            class _FakeDoko:
+                @staticmethod
+                def analyze_vision(path, question=""):
+                    return {"text": "إيصال تحويل 500 جنيه مؤكد", "model": "doko-v"}
+
+            with mock.patch.object(vr_img, "_load_provider", side_effect=lambda p: _FakeShelby if p == "shelby" else _FakeDoko):
+                img_res = vr_img.analyze_image(fake_img, preferred_provider="shelby")
+            self.assertEqual(img_res.get("status"), "done")
+            self.assertEqual(img_res.get("provider"), "doko")
+            self.assertIn("500", img_res.get("text", ""))
+
+            # 6) Net Meter RO read directly from pipeline.db + Bot Brain no-LIMIT-40 + closure filter
+            record_network_usage(sb, provider="doko", stats={"tx_bytes": 1000, "rx_bytes": 2500, "requests": 2})
+            (sb / "state" / "network_usage.json").unlink(missing_ok=True)
+            nm_summary = get_network_usage_summary(sb)
+            self.assertEqual(int(nm_summary.get("total_bytes", 0)), 3500)
+
+            pipe_db = sb / "state" / "pipeline.db"
+            con = sqlite3.connect(str(pipe_db))
+            try:
+                con.execute("CREATE TABLE IF NOT EXISTS queue_chats (chat_row_id INTEGER PRIMARY KEY, seq_num INTEGER, queue_name TEXT, status TEXT)")
+                con.execute("CREATE TABLE IF NOT EXISTS chat_memories (chat_row_id INTEGER PRIMARY KEY, seq_num INTEGER, raw_count INTEGER, primary_topic TEXT, compacted_count INTEGER, updated_at TEXT, summary_text TEXT, ai_organized_json TEXT)")
+                con.execute("CREATE TABLE IF NOT EXISTS media_items (msg_id INTEGER PRIMARY KEY, rel_path TEXT, polished_text TEXT, media_type TEXT, status TEXT, updated_at TEXT)")
+                con.execute("CREATE TABLE IF NOT EXISTS message (_id INTEGER PRIMARY KEY, from_me INTEGER, text_data TEXT)")
+                for cid_i in range(1, 51):
+                    con.execute("INSERT INTO queue_chats VALUES (?, ?, 'text_queue', 'complete')", (cid_i, cid_i))
+                    org = {
+                        "status": "done",
+                        "owner_replies": [
+                            "تم اضافة الباقه بنجاح يرجى عدم فتح الحسب لحين الانتهاء" if cid_i <= 2 else f"سعر المليون النهاردة كويس يا فندم {cid_i}"
+                        ],
+                    }
+                    con.execute(
+                        "INSERT INTO chat_memories VALUES (?, ?, 5, 'coins_fc', 5, '2026-12-06T00:00:00Z', 'ملخص', ?)",
+                        (cid_i, cid_i, json.dumps(org, ensure_ascii=False)),
+                    )
+                con.commit()
+            finally:
+                con.close()
+            brain_res = rebuild_bot_brain(sb)
+            self.assertEqual(brain_res.get("ai_organized_chats"), 50)
+            for sc in BASE_SCENARIOS:
+                self.assertNotIn("أخويا", sc.get("reply", ""))
+                self.assertNotIn("بوسة", sc.get("reply", ""))
+
+            # 7) Telegram bot /status@bot, unknown /set_pricing, /reset_providers, stale_turn skip
+            (sb / "config" / "local_paths.json").write_text(
+                json.dumps({"telegram_bot": {"token": "000000:TEST_DUMMY_TOKEN", "allowed_chat_id": 1124247595}}),
+                encoding="utf-8",
+            )
+            sent_bot_msgs: list[str] = []
+            bot_batches = [{"result": [
+                {"update_id": 201, "message": {"chat": {"id": 1124247595}, "text": "/status@Quotefromyour_bot"}},
+                {"update_id": 202, "message": {"chat": {"id": 1124247595}, "text": "/set_pricing sall=1000"}},
+                {"update_id": 203, "message": {"chat": {"id": 1124247595}, "text": "/reset_providers"}},
+                {"update_id": 204, "message": {"chat": {"id": 999999}, "text": "رسالة قديمة"}},
+            ]}]
+
+            class StopTG4(BaseException):
+                pass
+
+            def fake_tg4(token: str, method: str, data: dict, timeout: int = 30):
+                if method == "getUpdates":
+                    if bot_batches:
+                        return bot_batches.pop(0)
+                    raise StopTG4()
+                if method == "sendMessage":
+                    sent_bot_msgs.append(str(data["text"]))
+                return {"ok": True}
+
+            with (
+                mock.patch("telegram_bot.smart_sales_bot._tg_post", side_effect=fake_tg4),
+                mock.patch("telegram_bot.smart_sales_bot.generate_smart_reply", return_value={"reply": "ignored", "stale_turn": True}),
+            ):
+                with self.assertRaises(StopTG4):
+                    run_telegram_bot(sb)
+            self.assertEqual(len(sent_bot_msgs), 3)
+            self.assertIn("حالة العامل اللانهائي", sent_bot_msgs[0])
+            self.assertIn("معامل غير معروف: sall", sent_bot_msgs[1])
+            self.assertIn("تم إعادة تفعيل", sent_bot_msgs[2])
 
 
 if __name__ == "__main__":

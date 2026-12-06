@@ -136,8 +136,8 @@ ______________________________________
 
 📌For PC ( Steam - EA )
 
-🖥️ FC 24: Standard Edition - 1470. ✅
-🖥️ FC 24: Ultimate Edition - 1950.✅
+🖥️ FC 24: Standard Edition - [REDACTED_PRICE]. ✅
+🖥️ FC 24: Ultimate Edition - [REDACTED_PRICE].✅
 ______________________________
 📌For PS ( Ps4 - Ps5 )
 
@@ -156,8 +156,8 @@ ______________________________
                        Ps 5 [REDACTED_PRICE].  ✅( Ultimate )
 ______________________________
 📌For ( XBOX )
-🖥️ Xbox 24: Standard Edition - 2100.✅ 
-🖥️ Xbox 24: Ultimate Edition - 2400.✅
+🖥️ Xbox 24: Standard Edition - [REDACTED_PRICE].✅ 
+🖥️ Xbox 24: Ultimate Edition - [REDACTED_PRICE].✅
 [أنا] [image] ## الصورة إعلان بيع حسابات FC 24 على PS4 وPS5
 
 الصورة **إعلان بيع Account** لمتجر اسمه **ELOSTORA** لحسابات لعبة **EA SPORTS FC 24**، وكلمة **PRE ORDER** ظاهرة تحت العنوان. ده مش إيصال ولا كارت شحن ولا بطاقة هوية.
@@ -167,10 +167,10 @@ ______________________________
 | البند | النص الظاهر في الصورة | السعر الظاهر |
 |---|---|---|
 | المنتج | EA SPORTS FC 24 | - |
-| نوع الحساب | FULL Account | **2300** |
-| المنصة | PS5 - PRIM Account | **900** |
-| المنصة | PS4 - PRIM Account | **825** |
-| نوع الحساب | SEC Account | **675** |
+| نوع الحساب | FULL Account | **[REDACTED_PRICE]** |
+| المنصة | PS5 - PRIM Account | **[REDACTED_PRICE]** |
+| المنصة | PS4 - PRIM Account | **[REDACTED_PRICE]** |
+| نوع الحساب | SEC Account | **[REDACTED_PRICE]** |
 | بيانات التواصل | ELOSTORA STORE وعليها "OFFICIAL PAGE ON FACEBOOK" | - |
 | أرقام الواتساب | 01013326942 و01273774357 (ظاهر عليها WHATSAPP) | - |
 
@@ -195,10 +195,10 @@ ______________________________
 | نوع الصورة | إعلان حسابات ألعاب (Account Price – Pre Order) |
 | اسم اللعبة | EA SPORTS FC 24، وعلبة اللعبة عليها شعار EA SPORTS وFC24 |
 | المنصات | PS4 وPS5 (شعارين على أعلى علبة اللعبة) |
-| FULL Account | 2600 |
-| PRIM Account (PS5) | 1075 |
-| PRIM Account (PS4) | 975 |
-| SEC Account | 775 |
+| FULL Account | [REDACTED_PRICE] |
+| PRIM Account (PS5) | [REDACTED_PRICE] |
+| PRIM Account (PS4) | [REDACTED_PRICE] |
+| SEC Account | [REDACTED_PRICE] |
 | أرقام التواصل | 01013326942 (أحمر) و01273774357 (أخضر، مكتوب تحته WHATSAPP) |
 | نصوص أخرى | "OFFICIAL PAGE ON FACEBOOK"، "ELOSTORA STORE"، وعلامات مائية بكلمات "ARABIC" و"ELOSTORA" |
 | تاريخ | مفيش أي تاريخ ظاهر |
@@ -225,10 +225,10 @@ ______________________________
 |---|---|
 | اسم المنتج | EA SPORTS FC 24 - Ultimate Edition |
 | المنصات المذكورة | PS4 وPS5 |
-| الفئة الأولى | FULL Account: **3700** |
-| الفئة الثانية | PRIM Account (PS5): **1225** |
-| الفئة الثالثة | PRIM Account (PS4): **1125** |
-| الفئة الرابعة | SEC Account: **1475** |
+| الفئة الأولى | FULL Account: **[REDACTED_PRICE]** |
+| الفئة الثانية | PRIM Account (PS5): **[REDACTED_PRICE]** |
+| الفئة الثالثة | PRIM Account (PS4): **[REDACTED_PRICE]** |
+| الفئة الرابعة | SEC Account: **[REDACTED_PRICE]** |
 | العملة | مش مكتوبة في الصورة |
 | اسم المتجر | ELOSTORA STORE |
 | الصفحة | OFFICIAL PAGE ON FACEBOOK |
@@ -257,10 +257,10 @@ ______________________________
 | الإصدار | ULTIMATE EDITION |
 | المنصات على الغلاف | PS4 وPS5 |
 | عنوان القسم | ACCOUNT PRICE / PRE ORDER |
-| فئة Full Account | 3100 |
-| فئة PRIM على PS5 | 1000 |
-| فئة PRIM على PS4 | 925 |
-| فئة SEC (Secondary) | 1275 |
+| فئة Full Account | [REDACTED_PRICE] |
+| فئة PRIM على PS5 | [REDACTED_PRICE] |
+| فئة PRIM على PS4 | [REDACTED_PRICE] |
+| فئة SEC (Secondary) | [REDACTED_PRICE] |
 | أرقام التواصل | 01013326942 و01273774357 (مكتوب عليه WhatsApp) |
 | بيانات أخرى | "Official Page on Facebook" |
 | العملة | غير مكتوبة في الصورة |
@@ -390,8 +390,8 @@ Secondary ps4,5 [REDACTED_PRICE]
 ---
 
 ## تحذيرات مهمة
-- EA بتقول إن **بيع وشراء الـ EA Accounts نفسها ممنوع في شروط الاستخدام**، واللاعبين اللي بيتعاملوا مع المواقع دي ممكن يتبانوا [].
-- EA مبتطلبش الباسورد أبدًا في رسائل أو إيميلات أو منتديات، ولو حد بيقولك إنه "EA Support" ويطلب بيانات الدخول يبقى نصب [].
+- EA بتقول إن **بيع وشراء الـ EA Accounts نفسها ممنوع في شروط الاستخدام**، واللاعبين اللي بيتعاملوا مع المواقع دي ممكن يتبانوا .
+- EA مبتطلبش الباسورد أبدًا في رسائل أو إيميلات أو منتديات، ولو حد بيقولك إنه "EA Support" ويطلب بيانات الدخول يبقى نصب .
 - لو الباسورد ده اتشارك بالفعل في أي حتة، **غيّر الباسورد فورًا وفعّل 2FA**، وتأكد إن الـ EA Account ماتجيبش أجهزة غريبة في الـ Security.
 
 ملحوظة: أنا مش محامي، ولو فيه نزاع مالي على عملية بيع الحساب دي، ابعت الموضوع لمحامي متخصص.
@@ -434,7 +434,7 @@ https://wa.me/+2001094591331
 من 6 : 8 سعات
 في اليوم
 راتب بظبط بين
-من 2700 لي 2800
+من [REDACTED_PRICE] لي [REDACTED_PRICE]
 [الطرف] تفاصيل : الشغل ✅
 
 الشغل يومياً  ✅
@@ -445,15 +445,15 @@ https://wa.me/+2001094591331
 
 راتب بظبط بين  ✅
 
-من 2700 لي 2800  ✅
+من [REDACTED_PRICE] لي [REDACTED_PRICE]  ✅
 [الطرف] Account Full    ✅
 ‎انجلش_#
-‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS ) [REDACTED_PRICE] 220 💵 .60
-‎👑  اسعارنا : نسخه التميت سعر  ✅  ( PS ) [REDACTED_PRICE] 310  💵.  85
+‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS ) [REDACTED_PRICE] [REDACTED_PRICE] .60
+‎👑  اسعارنا : نسخه التميت سعر  ✅  ( PS ) [REDACTED_PRICE] [REDACTED_PRICE].  85
 ‎ #_عربي
-‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS )  [REDACTED_PRICE] 290  💵  . 80
+‎👑  اسعارنا : نسخه استاندر سعر ✅  ( PS )  [REDACTED_PRICE] [REDACTED_PRICE]  . 80
 
-‎👑  اسعارنا : نسخه التميت سعر ✅  ( PS )  [REDACTED_PRICE] 410  💵  . 115
+‎👑  اسعارنا : نسخه التميت سعر ✅  ( PS )  [REDACTED_PRICE] [REDACTED_PRICE]  . 115
 
 🙈🙈🙈🙈
 ✅
@@ -481,7 +481,7 @@ https://wa.me/+2001094591331
 | اسم الجروب | PS5 Egy Gamers، Private group، "140.7K members" |
 | الصفحات في القايمة | Psn cards UAE، Casper Ps Store، SS Store، Game Rising، Dynamo Craft، Dragon PS Store (جزء من الاسم ظاهر) |
 | الخدمات | PS Plus وPSN Cards وGameshare |
-| الترقيم | من 11 لـ 14 (القايمة مقطوعة) |
+| الترقيم | من [REDACTED_PRICE] لـ [REDACTED_PRICE] (القايمة مقطوعة) |
 | وقت الشاشة | 2:03، وبطارية 67% |
 
 القايمة فيها أسماء أشخاص بجانب كل صفحة. ما كتبتهاش هنا لأنهم أفراد، ومش ضروري للغرض.
@@ -553,7 +553,7 @@ https://wa.me/+2001094591331
 
 ‎راتب بظبط بين  ✅
 
-‎من 2700 لي 2800  ✅
+‎من [REDACTED_PRICE] لي [REDACTED_PRICE]  ✅
 
  ( PS ) فقط    ✅
 ————————————-
@@ -587,7 +587,7 @@ https://wa.me/+2001094591331
 
 ‎راتب بظبط بين  ✅
 
-‎من 2700 لي 2800  ✅
+‎من [REDACTED_PRICE] لي [REDACTED_PRICE]  ✅
 
  ( PS ) فقط    ✅
 ————————————-
@@ -960,10 +960,10 @@ Full Account Ultimate English
 | البند | النص الظاهر في الصورة | السعر الظاهر |
 |---|---|---|
 | المنتج | EA SPORTS FC 24 | - |
-| نوع الحساب | FULL Account | **2300** |
-| المنصة | PS5 - PRIM Account | **900** |
-| المنصة | PS4 - PRIM Account | **825** |
-| نوع الحساب | SEC Account | **675** |
+| نوع الحساب | FULL Account | **[REDACTED_PRICE]** |
+| المنصة | PS5 - PRIM Account | **[REDACTED_PRICE]** |
+| المنصة | PS4 - PRIM Account | **[REDACTED_PRICE]** |
+| نوع الحساب | SEC Account | **[REDACTED_PRICE]** |
 | بيانات التواصل | ELOSTORA STORE وعليها "OFFICIAL PAGE ON FACEBOOK" | - |
 | أرقام الواتساب | 01013326942 و01273774357 (ظاهر عليها WHATSAPP) | - |
 
@@ -989,10 +989,10 @@ Full Account Ultimate English
 | نوع الصورة | إعلان حسابات ألعاب (Account Price – Pre Order) |
 | اسم اللعبة | EA SPORTS FC 24، وعلبة اللعبة عليها شعار EA SPORTS وFC24 |
 | المنصات | PS4 وPS5 (شعارين على أعلى علبة اللعبة) |
-| FULL Account | 2600 |
-| PRIM Account (PS5) | 1075 |
-| PRIM Account (PS4) | 975 |
-| SEC Account | 775 |
+| FULL Account | [REDACTED_PRICE] |
+| PRIM Account (PS5) | [REDACTED_PRICE] |
+| PRIM Account (PS4) | [REDACTED_PRICE] |
+| SEC Account | [REDACTED_PRICE] |
 | أرقام التواصل | 01013326942 (أحمر) و01273774357 (أخضر، مكتوب تحته WHATSAPP) |
 | نصوص أخرى | "OFFICIAL PAGE ON FACEBOOK"، "ELOSTORA STORE"، وعلامات مائية بكلمات "ARABIC" و"ELOSTORA" |
 | تاريخ | مفيش أي تاريخ ظاهر |
@@ -1021,10 +1021,10 @@ Full Account Ultimate English
 |---|---|
 | اسم المنتج | EA SPORTS FC 24 - Ultimate Edition |
 | المنصات المذكورة | PS4 وPS5 |
-| الفئة الأولى | FULL Account: **3700** |
-| الفئة الثانية | PRIM Account (PS5): **1225** |
-| الفئة الثالثة | PRIM Account (PS4): **1125** |
-| الفئة الرابعة | SEC Account: **1475** |
+| الفئة الأولى | FULL Account: **[REDACTED_PRICE]** |
+| الفئة الثانية | PRIM Account (PS5): **[REDACTED_PRICE]** |
+| الفئة الثالثة | PRIM Account (PS4): **[REDACTED_PRICE]** |
+| الفئة الرابعة | SEC Account: **[REDACTED_PRICE]** |
 | العملة | مش مكتوبة في الصورة |
 | اسم المتجر | ELOSTORA STORE |
 | الصفحة | OFFICIAL PAGE ON FACEBOOK |
@@ -1054,10 +1054,10 @@ Full Account Ultimate English
 | الإصدار | ULTIMATE EDITION |
 | المنصات على الغلاف | PS4 وPS5 |
 | عنوان القسم | ACCOUNT PRICE / PRE ORDER |
-| فئة Full Account | 3100 |
-| فئة PRIM على PS5 | 1000 |
-| فئة PRIM على PS4 | 925 |
-| فئة SEC (Secondary) | 1275 |
+| فئة Full Account | [REDACTED_PRICE] |
+| فئة PRIM على PS5 | [REDACTED_PRICE] |
+| فئة PRIM على PS4 | [REDACTED_PRICE] |
+| فئة SEC (Secondary) | [REDACTED_PRICE] |
 | أرقام التواصل | 01013326942 و01273774357 (مكتوب عليه WhatsApp) |
 | بيانات أخرى | "Official Page on Facebook" |
 | العملة | غير مكتوبة في الصورة |
@@ -1125,8 +1125,8 @@ Full Account Ultimate English
 ---
 
 ## تحذيرات مهمة
-- EA بتقول إن **بيع وشراء الـ EA Accounts نفسها ممنوع في شروط الاستخدام**، واللاعبين اللي بيتعاملوا مع المواقع دي ممكن يتبانوا [].
-- EA مبتطلبش الباسورد أبدًا في رسائل أو إيميلات أو منتديات، ولو حد بيقولك إنه "EA Support" ويطلب بيانات الدخول يبقى نصب [].
+- EA بتقول إن **بيع وشراء الـ EA Accounts نفسها ممنوع في شروط الاستخدام**، واللاعبين اللي بيتعاملوا مع المواقع دي ممكن يتبانوا .
+- EA مبتطلبش الباسورد أبدًا في رسائل أو إيميلات أو منتديات، ولو حد بيقولك إنه "EA Support" ويطلب بيانات الدخول يبقى نصب .
 - لو الباسورد ده اتشارك بالفعل في أي حتة، **غيّر الباسورد فورًا وفعّل 2FA**، وتأكد إن الـ EA Account ماتجيبش أجهزة غريبة في الـ Security.
 
 ملحوظة: أنا مش محامي، ولو فيه نزاع مالي على عملية بيع الحساب دي، ابعت الموضوع لمحامي متخصص.
@@ -1154,7 +1154,7 @@ Full Account Ultimate English
 | اسم الجروب | PS5 Egy Gamers، Private group، "140.7K members" |
 | الصفحات في القايمة | Psn cards UAE، Casper Ps Store، SS Store، Game Rising، Dynamo Craft، Dragon PS Store (جزء من الاسم ظاهر) |
 | الخدمات | PS Plus وPSN Cards وGameshare |
-| الترقيم | من 11 لـ 14 (القايمة مقطوعة) |
+| الترقيم | من [REDACTED_PRICE] لـ [REDACTED_PRICE] (القايمة مقطوعة) |
 | وقت الشاشة | 2:03، وبطارية 67% |
 
 القايمة فيها أسماء أشخاص بجانب كل صفحة. ما كتبتهاش هنا لأنهم أفراد، ومش ضروري للغرض.
@@ -1323,8 +1323,8 @@ Full Account Ultimate English
 | رسالة بنفسجية | السلام عليكم |
 | رسالة رمادية | وعليكم السلام |
 | رسالة رمادية | Standard Fc24 |
-| رسالة رمادية | Prim 5 = 800 |
-| رسالة رمادية | Prim 4 = 700 |
+| رسالة رمادية | Prim 5 = [REDACTED_PRICE] |
+| رسالة رمادية | Prim 4 = [REDACTED_PRICE] |
 | رسالة رمادية | Sec 4'5 = 600 |
 | رسالة بنفسجية | ايه الفرق بين prim 5 و 4 |
 | رسالة صوتية | 0:04 |

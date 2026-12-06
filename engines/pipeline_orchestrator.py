@@ -30,7 +30,7 @@ def _open_pipeline_db(db_path: pathlib.Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(str(db_path))
     con.execute("PRAGMA journal_mode=WAL;")
-    con.execute("PRAGMA busy_timeout=5000;")
+    con.execute("PRAGMA busy_timeout=15000;")
     con.execute(
         """
         CREATE TABLE IF NOT EXISTS queue_chats (
@@ -552,36 +552,44 @@ def run_queue_batch(
 
                         if st_now == "paused_quota":
                             quota_paused = True
-                            p_con.execute("BEGIN EXCLUSIVE;")
-                            pause_for_quota(
-                                p_con,
-                                queue_name=queue_name,
-                                last_seq_num=int(seq_num),
-                                last_chat_row_id=int(cid),
-                                last_media_msg_id=mid_i,
-                                reason=err_t or "gemini_quota_exhausted",
-                            )
-                            p_con.commit()
+                            p_con.execute("BEGIN IMMEDIATE;")
+                            try:
+                                pause_for_quota(
+                                    p_con,
+                                    queue_name=queue_name,
+                                    last_seq_num=int(seq_num),
+                                    last_chat_row_id=int(cid),
+                                    last_media_msg_id=mid_i,
+                                    reason=err_t or "gemini_quota_exhausted",
+                                )
+                                p_con.commit()
+                            except Exception:
+                                p_con.rollback()
+                                raise
                             item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": "paused_quota"}
                         else:
-                            p_con.execute("BEGIN EXCLUSIVE;")
-                            p_con.execute(
-                                """
-                                INSERT INTO media_items (
-                                    msg_id, queue_seq_num, chat_row_id, media_type, rel_path, status,
-                                    raw_text, polished_text, provider, model, error_note, updated_at
-                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                                ON CONFLICT(msg_id) DO UPDATE SET
-                                    queue_seq_num = excluded.queue_seq_num,
-                                    chat_row_id = excluded.chat_row_id,
-                                    status = excluded.status, raw_text = excluded.raw_text,
-                                    polished_text = excluded.polished_text, provider = excluded.provider,
-                                    model = excluded.model, error_note = excluded.error_note,
-                                    updated_at = excluded.updated_at
-                                """,
-                                (mid_i, int(seq_num), int(cid), m_kind, rel_norm, st_now, raw_t, pol_t, prov_t, mod_t, err_t, now_iso()),
-                            )
-                            p_con.commit()
+                            p_con.execute("BEGIN IMMEDIATE;")
+                            try:
+                                p_con.execute(
+                                    """
+                                    INSERT INTO media_items (
+                                        msg_id, queue_seq_num, chat_row_id, media_type, rel_path, status,
+                                        raw_text, polished_text, provider, model, error_note, updated_at
+                                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                    ON CONFLICT(msg_id) DO UPDATE SET
+                                        queue_seq_num = excluded.queue_seq_num,
+                                        chat_row_id = excluded.chat_row_id,
+                                        status = excluded.status, raw_text = excluded.raw_text,
+                                        polished_text = excluded.polished_text, provider = excluded.provider,
+                                        model = excluded.model, error_note = excluded.error_note,
+                                        updated_at = excluded.updated_at
+                                    """,
+                                    (mid_i, int(seq_num), int(cid), m_kind, rel_norm, st_now, raw_t, pol_t, prov_t, mod_t, err_t, now_iso()),
+                                )
+                                p_con.commit()
+                            except Exception:
+                                p_con.rollback()
+                                raise
                             item_state = {"msg_id": mid_i, "relative_path": rel_norm, "status": st_now}
                             if st_now == "done" and (pol_t or raw_t):
                                 extra_media_msgs.append({"msg_id": mid_i, "from_me": bool(from_me), "timestamp": int(m_ts or 0), "message_type": int(mtype), "text_data": f"[{m_kind}] {pol_t or raw_t}"})
@@ -597,10 +605,11 @@ def run_queue_batch(
             combined_msgs = sorted(messages + extra_media_msgs, key=lambda x: (x.get("timestamp", 0), x.get("msg_id", 0)))
             compacted = compact_chat_messages(messages=combined_msgs, settings=settings, root_path=root_path)
 
+            real_jid = str(canon_jid or f"chat_{cid}")
             report = evaluate_chat_completeness(
                 seq_num=int(seq_num),
                 chat_row_id=int(cid),
-                canonical_jid=f"chat_{cid}",
+                canonical_jid=real_jid,
                 queue_name=queue_name,
                 merged_lids=merged_lids,
                 messages_total=len(combined_msgs),
@@ -680,48 +689,52 @@ def run_queue_batch(
                     organized_res=organized_res,
                 )
 
-            p_con.execute("BEGIN EXCLUSIVE;")
-            new_status = "paused_quota" if quota_paused else (report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited")
-            p_con.execute(
-                """
-                UPDATE queue_chats
-                SET status = ?, primary_topic = ?, report_path = ?, updated_at = ?
-                WHERE seq_num = ?
-                """,
-                (new_status, compacted["primary_topic"], rep_path.relative_to(root_path).as_posix(), now_iso(), int(seq_num)),
-            )
-            if compacted["raw_messages_count"] > 0:
-                upsert_chat_memory(
-                    p_con,
-                    seq_num=int(seq_num),
-                    chat_row_id=int(cid),
-                    canonical_jid=f"chat_{cid}",
-                    compacted=compacted,
-                    ai_organized=organized_res,
-                    root_path=root_path,
+            p_con.execute("BEGIN IMMEDIATE;")
+            try:
+                new_status = "paused_quota" if quota_paused else (report["status"] if (report["gate_1_passed"] or not dry_run) else "dry_run_audited")
+                p_con.execute(
+                    """
+                    UPDATE queue_chats
+                    SET status = ?, primary_topic = ?, report_path = ?, updated_at = ?
+                    WHERE seq_num = ?
+                    """,
+                    (new_status, compacted["primary_topic"], rep_path.relative_to(root_path).as_posix(), now_iso(), int(seq_num)),
                 )
-            if not (queue_name == "media_queue" and dry_run) and not quota_paused:
-                if report["gate_1_passed"] or dry_run:
-                    save_cursor(
+                if compacted["raw_messages_count"] > 0:
+                    upsert_chat_memory(
                         p_con,
-                        queue_name=queue_name,
-                        last_seq_num=int(seq_num),
-                        last_chat_row_id=int(cid),
-                        status="ready" if dry_run else "running",
-                        pause_reason="",
+                        seq_num=int(seq_num),
+                        chat_row_id=int(cid),
+                        canonical_jid=str(canon_jid or f"chat_{cid}"),
+                        compacted=compacted,
+                        ai_organized=organized_res,
+                        root_path=root_path,
                     )
-                else:
-                    prev_seq = cursor["last_seq_num"] if not processed else processed[-1]["seq_num"]
-                    prev_cid = cursor["last_chat_row_id"] if not processed else processed[-1]["chat_row_id"]
-                    save_cursor(
-                        p_con,
-                        queue_name=queue_name,
-                        last_seq_num=int(prev_seq),
-                        last_chat_row_id=int(prev_cid),
-                        status="paused",
-                        pause_reason=report["block_reason"],
-                    )
-            p_con.commit()
+                if not (queue_name == "media_queue" and dry_run) and not quota_paused:
+                    if report["gate_1_passed"] or dry_run:
+                        save_cursor(
+                            p_con,
+                            queue_name=queue_name,
+                            last_seq_num=int(seq_num),
+                            last_chat_row_id=int(cid),
+                            status="ready" if dry_run else "running",
+                            pause_reason="",
+                        )
+                    else:
+                        prev_seq = cursor["last_seq_num"] if not processed else processed[-1]["seq_num"]
+                        prev_cid = cursor["last_chat_row_id"] if not processed else processed[-1]["chat_row_id"]
+                        save_cursor(
+                            p_con,
+                            queue_name=queue_name,
+                            last_seq_num=int(prev_seq),
+                            last_chat_row_id=int(prev_cid),
+                            status="paused",
+                            pause_reason=report["block_reason"],
+                        )
+                p_con.commit()
+            except Exception:
+                p_con.rollback()
+                raise
 
             # For media_queue dry-run, audit items sequentially without halting on pending media
             if queue_name == "media_queue" and dry_run:
@@ -773,6 +786,7 @@ def search_memory_fts(
     if not pipe_db_path.is_file():
         return []
     con = sqlite3.connect(f"file:{pipe_db_path}?mode=ro", uri=True)
+    con.execute("PRAGMA busy_timeout=15000;")
     try:
         rows = con.execute(
             """

@@ -9,13 +9,16 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import pathlib
 import re
+import threading
 import uuid
 from typing import Any, Callable
 
 from engines.pipeline_orchestrator import search_memory_fts
-from engines.pricing_calculator import load_pricing_config
+from engines.pricing_calculator import load_dialect_glossary, load_pricing_config
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
 from guards.persona_guard import evaluate_reply_persona
+
+_HITL_LOCK = threading.RLock()
 
 
 def _hitl_path(root: str | pathlib.Path) -> pathlib.Path:
@@ -45,23 +48,24 @@ def enqueue_hitl_item(
     category: str = "gan_training",
 ) -> dict[str, Any]:
     """Append a candidate rule/reply strictly for owner HITL sign-off (never self-commits policy)."""
-    q = load_hitl_queue(root)
-    item = {
-        "review_id": f"HITL-{uuid.uuid4().hex[:8].upper()}",
-        "created_at": now_iso(),
-        "updated_at": now_iso(),
-        "category": category,
-        "question": question,
-        "proposed_reply": proposed_reply,
-        "status": "pending_owner_approval",
-        "owner_action": "",
-        "owner_note": "",
-        "verification": verification_trace,
-    }
-    q["items"].append(item)
-    q["updated_at"] = now_iso()
-    atomic_write_json(_hitl_path(root), q)
-    return item
+    with _HITL_LOCK:
+        q = load_hitl_queue(root)
+        item = {
+            "review_id": f"HITL-{uuid.uuid4().hex[:8].upper()}",
+            "created_at": now_iso(),
+            "updated_at": now_iso(),
+            "category": category,
+            "question": question,
+            "proposed_reply": proposed_reply,
+            "status": "pending_owner_approval",
+            "owner_action": "",
+            "owner_note": "",
+            "verification": verification_trace,
+        }
+        q["items"].append(item)
+        q["updated_at"] = now_iso()
+        atomic_write_json(_hitl_path(root), q)
+        return item
 
 
 def record_hitl_decision(
@@ -90,17 +94,18 @@ def record_hitl_decision(
     if not final_status:
         return {"ok": False, "reason": "invalid_decision_use_approved_rejected_or_recheck"}
 
-    q = load_hitl_queue(root)
-    for item in q["items"]:
-        if item.get("review_id") == review_id:
-            item["status"] = final_status
-            item["owner_action"] = decision
-            item["owner_note"] = note
-            item["updated_at"] = now_iso()
-            q["updated_at"] = now_iso()
-            atomic_write_json(_hitl_path(root), q)
-            return {"ok": True, "item": item}
-    return {"ok": False, "reason": "review_id_not_found"}
+    with _HITL_LOCK:
+        q = load_hitl_queue(root)
+        for item in q["items"]:
+            if item.get("review_id") == review_id:
+                item["status"] = final_status
+                item["owner_action"] = decision
+                item["owner_note"] = note
+                item["updated_at"] = now_iso()
+                q["updated_at"] = now_iso()
+                atomic_write_json(_hitl_path(root), q)
+                return {"ok": True, "item": item}
+        return {"ok": False, "reason": "review_id_not_found"}
 
 
 def evaluate_candidate_with_evidence(
@@ -116,15 +121,25 @@ def evaluate_candidate_with_evidence(
     p_eval = evaluate_reply_persona(candidate_reply, settings=settings)
     issues: list[str] = [f"{v['code']}:{v['detail']}" for v in p_eval.get("violations", [])]
 
+    from telegram_bot.simulator import _llm_reply_respects_pricing
+
     q_low = (question or "").strip()
     r_txt = (candidate_reply or "").strip()
     r_low = r_txt.lower()
     pricing = load_pricing_config(root_path)
-    if (not pricing.get("published")) and any(cur in r_txt for cur in ("جنيه", "ج.م", "EGP", "دولار")):
-        # Prevent ungrounded price fabrication before manual owner table publication
-        issues.append("UNPUBLISHED_PRICE_INVENTION: المالك لم يعتمد جدول أسعار منشور بعد")
+    p_ok, p_err = _llm_reply_respects_pricing(
+        r_txt,
+        pricing_published=bool(pricing.get("published")),
+        pricing_quote=None,
+        intent="price_inquiry" if any(k in q_low for k in ("السعر", "سعر", "بكام", "بكم")) else "",
+        pricing_cfg=pricing,
+    )
+    if not p_ok:
+        issues.append(f"{p_err}: المالك لم يعتمد جدول أسعار متوافق")
 
-    if any(k in q_low for k in ("السعر كام", "الاسعار", "الأسعار", "بكام")) and not has_profile and not any(
+    glossary = load_dialect_glossary(root_path)
+    price_tokens = tuple(glossary.get("price_inquiry_tokens") or ()) + ("السعر كام", "الاسعار", "الأسعار", "بكام", "بكم", "كم السعر", "السعر كم")
+    if any(k in q_low for k in price_tokens if k) and not has_profile and not any(
         w in r_low for w in ("منص", "كونسول", "بلايستيشن", "كمبيوتر", "اكس بوكس", "ps", "xbox", "pc", "كمي")
     ):
         issues.append("BLIND_PRICE_WITHOUT_PROFILE: لازم نسأل العميل عن المنصة/الكمية أو البروفايل الأول")

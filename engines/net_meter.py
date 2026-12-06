@@ -249,7 +249,6 @@ def record_network_usage(
 
 
 def _read_summary_from_con(con: sqlite3.Connection) -> dict[str, Any]:
-    _ensure_net_table(con)
     rows = con.execute(
         "SELECT provider, calls_ok, calls_err, requests_count, tx_bytes, rx_bytes, total_bytes, updated_at "
         "FROM network_usage_stats ORDER BY total_bytes DESC"
@@ -297,6 +296,7 @@ def get_network_usage_summary(root: str | pathlib.Path) -> dict[str, Any]:
     if pipe_db.is_file():
         try:
             con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+            con.execute("PRAGMA busy_timeout=15000;")
             try:
                 has_tbl = con.execute(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='network_usage_stats'"

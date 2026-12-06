@@ -103,7 +103,9 @@ def record_temporal_fact(
       - Identical active value increments `confirmation_count` and promotes `tentative -> observed` at >= 2.
       - Changed active value inserts the new row FIRST and sets old `invalid_at = new.valid_at` + `superseded_by = new_id`.
     """
-    q_clean = re.sub(r"\b(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|\d{8,11}:AA[A-Za-z0-9_-]{25,}|gh[pousr]_[A-Za-z0-9]{16,})\b", "[REDACTED_TOKEN]", (source_quote or "").strip())[:MAX_QUOTE_CHARS]
+    from guards.public_repo_sanitizer import scrub_national_ids_and_secrets
+
+    q_clean = scrub_national_ids_and_secrets((source_quote or "").strip())[:MAX_QUOTE_CHARS]
     if not q_clean:
         raise ValueError("Quote-backed provenance required: source_quote cannot be empty")
     if confidence_tier not in ("tentative", "observed", "stated"):

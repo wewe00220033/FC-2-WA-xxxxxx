@@ -253,7 +253,7 @@ Secondary ps4,5 [REDACTED_PRICE]
 
 ‎راتب بظبط بين  ✅
 
-‎من 2700 لي 2800  ✅
+‎من [REDACTED_PRICE] لي [REDACTED_PRICE]  ✅
 
  ( PS ) فقط    ✅
 ————————————-

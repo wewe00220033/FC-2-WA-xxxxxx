@@ -12,7 +12,12 @@ import tempfile
 import time
 from typing import Any
 
-_CAIRO_TZ = _dt.timezone(_dt.timedelta(hours=2))
+try:
+    from zoneinfo import ZoneInfo
+
+    _CAIRO_TZ: _dt.tzinfo = ZoneInfo("Africa/Cairo")
+except Exception:
+    _CAIRO_TZ = _dt.timezone(_dt.timedelta(hours=2))
 _DEFAULT_SETTINGS_REL = pathlib.Path("config") / "settings.json"
 
 

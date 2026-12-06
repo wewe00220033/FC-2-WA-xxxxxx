@@ -107,7 +107,16 @@ def probe_configured_judges(root: str | pathlib.Path) -> dict[str, Any]:
     elif keys_txt.is_file():
         ja_keys_count = sum(1 for ln in keys_txt.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip() and not ln.strip().startswith("#"))
 
-    jev_dir = pathlib.Path(str(jb.get("provider_dir", "")))
+    lp_path = resolve_cfg_path(root_path, settings, "local_paths_json") if "local_paths_json" in settings.get("paths", {}) else (root_path / "config" / "local_paths.json")
+    lp_data = read_json(lp_path, default={}) if lp_path.is_file() else {}
+    jev_dir_raw = ""
+    if isinstance(lp_data, dict):
+        da_lp = lp_data.get("decision_arbiter") or {}
+        if isinstance(da_lp, dict):
+            jev_dir_raw = str(da_lp.get("jev_ai_dir", "")).strip()
+    if not jev_dir_raw:
+        jev_dir_raw = str(jb.get("provider_dir", "")).strip()
+    jev_dir = pathlib.Path(jev_dir_raw) if jev_dir_raw else pathlib.Path("__missing_jev_dir__")
     jev_client = jev_dir / str(jb.get("client_script", "01_jev_client.py"))
     return {
         "judge_a": {

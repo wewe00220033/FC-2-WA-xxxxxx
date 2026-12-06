@@ -9,9 +9,13 @@ import pathlib
 import re
 import sqlite3
 import sys
+import threading
 from typing import Any
 
 from engines.store import now_iso
+
+_GLOSSARY_LOCK = threading.RLock()
+_GLOSSARY_INST_CACHE: dict[str, tuple[float, Any]] = {}
 
 
 def _normalize_ar(text: str) -> str:
@@ -21,30 +25,42 @@ def _normalize_ar(text: str) -> str:
 
 
 def _try_apply_glossary(text: str, vt_dir: pathlib.Path) -> str:
-    """Apply localized voice_transcriber Glossary safely without touching its hits."""
+    """Apply localized voice_transcriber Glossary safely (thread-safe & mtime-cached) without shadowing ROOT imports."""
     g_file = vt_dir / "glossary.json"
     cfg_file = vt_dir / "config.py"
     gl_file = vt_dir / "glossary.py"
     if not (vt_dir.is_dir() and g_file.is_file() and cfg_file.is_file() and gl_file.is_file()):
         return text
     try:
-        v_str = str(vt_dir.resolve())
-        if v_str not in sys.path:
-            sys.path.insert(0, v_str)
-        cfg_mod = sys.modules.get("config")
-        mod_file = getattr(cfg_mod, "__file__", None) if cfg_mod is not None else None
-        needs_reload = cfg_mod is None or not hasattr(cfg_mod, "Config") or not mod_file
-        if not needs_reload and mod_file:
-            needs_reload = pathlib.Path(mod_file).resolve() != cfg_file.resolve()
-        if needs_reload:
-            spec = importlib.util.spec_from_file_location("config", str(cfg_file))
-            if spec and spec.loader:
-                mod = importlib.util.module_from_spec(spec)
-                sys.modules["config"] = mod
-                spec.loader.exec_module(mod)
-        from glossary import Glossary  # type: ignore
+        with _GLOSSARY_LOCK:
+            g_mtime = float(g_file.stat().st_mtime)
+            g_key = str(g_file.resolve())
+            cached = _GLOSSARY_INST_CACHE.get(g_key)
+            if cached and cached[0] == g_mtime:
+                gl = cached[1]
+            else:
+                root_str = str(pathlib.Path(__file__).resolve().parents[1])
+                v_str = str(vt_dir.resolve())
+                if root_str in sys.path:
+                    sys.path.remove(root_str)
+                sys.path.insert(0, root_str)
+                if v_str not in sys.path:
+                    sys.path.append(v_str)
+                cfg_mod = sys.modules.get("config")
+                mod_file = getattr(cfg_mod, "__file__", None) if cfg_mod is not None else None
+                needs_reload = cfg_mod is None or not hasattr(cfg_mod, "Config") or not mod_file
+                if not needs_reload and mod_file:
+                    needs_reload = pathlib.Path(mod_file).resolve() != cfg_file.resolve()
+                if needs_reload:
+                    spec = importlib.util.spec_from_file_location("config", str(cfg_file))
+                    if spec and spec.loader:
+                        mod = importlib.util.module_from_spec(spec)
+                        sys.modules["config"] = mod
+                        spec.loader.exec_module(mod)
+                from glossary import Glossary  # type: ignore
 
-        gl = Glossary(str(g_file))
+                gl = Glossary(str(g_file))
+                _GLOSSARY_INST_CACHE[g_key] = (g_mtime, gl)
         out, _ = gl.apply(text, target="polished", count_hits=False)
         return out
     except Exception:

@@ -74,14 +74,36 @@ def _pricing_path(root: str | pathlib.Path) -> pathlib.Path:
     return root_path / "config" / "pricing_live.json"
 
 
+def _pricing_runtime_path(root: str | pathlib.Path) -> pathlib.Path:
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    if "pricing_runtime_json" in settings.get("paths", {}):
+        return resolve_cfg_path(root_path, settings, "pricing_runtime_json")
+    return root_path / "state" / "pricing_live.json"
+
+
+def _deep_merge_pricing(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for key, val in override.items():
+        if isinstance(val, dict) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge_pricing(out[key], val)
+        else:
+            out[key] = val
+    return out
+
+
 def load_pricing_config(root: str | pathlib.Path) -> dict[str, Any]:
-    p = _pricing_path(root)
-    if not p.is_file():
-        return default_pricing_schema()
-    data = read_json(p, default={})
+    rt = _pricing_runtime_path(root)
+    tmpl = _pricing_path(root)
     base = default_pricing_schema()
-    if isinstance(data, dict):
-        base.update(data)
+    if tmpl.is_file():
+        tdata = read_json(tmpl, default={})
+        if isinstance(tdata, dict):
+            base = _deep_merge_pricing(base, tdata)
+    if rt.is_file():
+        rdata = read_json(rt, default={})
+        if isinstance(rdata, dict):
+            base = _deep_merge_pricing(base, rdata)
     return base
 
 
@@ -398,7 +420,7 @@ def save_manual_pricing(root: str | pathlib.Path, updates: dict[str, Any], *, pu
     if not guard["ok"]:
         return {"saved": False, **guard}
 
-    atomic_write_json(_pricing_path(root), cfg)
+    atomic_write_json(_pricing_runtime_path(root), cfg)
     return {"saved": True, "stop_alert": False, "errors": [], "config": cfg}
 
 
@@ -420,7 +442,7 @@ def calculate_payout(
     if transfer_method not in VALID_TRANSFER_METHODS:
         return {"ok": False, "reason": f"UNKNOWN_TRANSFER_METHOD:{transfer_method}"}
     cfg = load_pricing_config(root)
-    parsed = parse_coin_amount_millions(amount_input)
+    parsed = parse_coin_amount_millions(amount_input, root=root)
     if not parsed["ok"]:
         return {"ok": False, "reason": parsed.get("reason", "invalid_amount")}
     millions = float(parsed["millions"])
@@ -545,5 +567,5 @@ def update_vip_members(
     rates["vip"] = vip
     cfg["rates_per_1m"] = rates
     cfg["updated_at"] = now_iso()
-    atomic_write_json(_pricing_path(root), cfg)
+    atomic_write_json(_pricing_runtime_path(root), cfg)
     return {"ok": True, "member_ids": vip["member_ids"], "vip_enabled": bool(vip.get("enabled"))}
