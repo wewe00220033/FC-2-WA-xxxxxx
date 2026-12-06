@@ -67,3 +67,12 @@
 - **تطوير مهم جداً للوكيل المطوِّر (`D:\SMS\.Open-Code-InfinAll.ai`):**
   - في محلل استخراج ````tool_call` (بداخل `infinall_runtime` / `tool_parser`): السماح بوجود نص قبل ````tool_call` على نفس السطر (أو البحث بـ regex لا يشترط `^\s*` في بداية السطر للفتح `(?<!\\)```tool_call`), حتى لا يضيع استدعاء أداة كتابة ملف كامل بسبب غياب سطر جديد قبل الثلاث علامات!
 - **الإجراء الوقائي الفوري عندنا:** تنبيه Fable بأن يضع دائماً `write` / استدعاء الأداة مستقلًا بعد سطر فارغ، ومتابعة `run_fable_sprint.py` بمهلة `900s` (15 دقيقة) مع إبقاء مراقبة Antigravity كل `300s` (5 دقائق).
+
+### 9. [Long Thinking Stream Cutoff] انقطاع عند `498.1s` بـ `partial_chars=0` مصنَّف خطأً كـ `content_blocked`! (`08:07:42`, Sprint 4)
+- **الدليل المرصود (`ses_db611d5b6ffeE55lf1D963KKx0`, `chatcmpl-d57e56c2a5654bb4`):**
+  - عند طلب كتابة موديولين كبيرين معاً (`engines/context_intent_brain.py` + `tests/test_context_intent_brain.py`) في ضربة واحدة، قضى `Fable 5.2 Max` نحو `498,117ms` (`8.3` دقيقة) بوضع `xhigh`، فانتهى البث بصفر حروف (`partial_chars=0`) وعاد من الجسر بـ:
+    `classification: "content_blocked"`, `code: "stream_incomplete"`, `non_retryable: true`!
+- **تطوير مقترح للوكيل المطوِّر (`D:\SMS\.Open-Code-InfinAll.ai`):**
+  1. عدم تصنيف فشل البث ذي **`partial_chars == 0`** على أنه `content_blocked` إذا تجاوز زمن الاتصال سقف البث (`498s` مقابل `stream_sec: 300`) — فهذا انقطاع مهلة/تفكير طويل وليس فلتر محتوى، ويقبل التدوير لحساب آخر بسلامة تامة ما دام `partial_chars == 0` ولم يصل أي دلتا!
+  2. مراعاة زيادة `stream_sec` أو إرسال نبض thinking أطول لموديل `claude-fable-5-2` عند `effort=xhigh/max`.
+- **الإجراء الوقائي الفوري عندنا (`Rule B`):** تقسيم المهام الكبيرة لـ `Fable 5.2 Max` بحيث يكتب **ملفاً واحداً مركزاً فقط** (`<= 220` سطر) في كل دفعة (`Sprint 4A`: المحرك فقط ← `Sprint 4B`: الاختبارات والتشغيل).

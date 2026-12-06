@@ -112,3 +112,24 @@
   1. `guards/pricing_jump_guard.py`: يعيد استخدام أدوات استخراج الأرقام والتحقق من `telegram_bot/simulator.py` و`engines/pricing_calculator.py` بدون تكرار (DRY)، ويصنف `UNPUBLISHED_PRICE_INVENTION`, `MAGNITUDE_X10_JUMP`, `MAGNITUDE_X01_DROP`, `WRONG_TIER_RATE`, `TIER_DIRECTION_REVERSED`, `TIER_STEP_OVERFLOW`, `TOTAL_PAYOUT_NON_MONOTONIC`, `NOT_IN_ALLOWED_PRICING` بإرجاع `GuardVerdict`/`GuardViolation` متوافق مباشرة مع `execute_with_guard_loop`.
   2. `tests/test_pricing_jump_guard.py` (`8` اختبارات تغطي سيناريو زيزو `500K @ 800 vs 1M @ 900` وقفزة `8000` وهبوط `80` ورتابة `50K..50M` وتصحيح المحاولة 2 و`PUZZLE_FORCE_STDLIB=1`).
 - **الخطوة التالية (`Sprint 4`):** بناء نواة السياق والنية الموحدة (`engines/context_intent_brain.py` + `tests/test_context_intent_brain.py`) لدمج ذاكرة المالك/العميل والـ `Bitemporal` و`entity_memories` و`session_context_schema` و`smart_qa_playbook` و`learned_skills` و`menu_catalog` بعزل تام لبيانات المالك عن ردود العميل.
+
+---
+
+## ✅ Sprint 4A (`08:08 -> 08:11:44` القاهرة | جلسة `ses_db6085f5effeMLI0Au5w4LKc1o` | المدة `209.7s`)
+- **ملحوظة تقنية موثقة (`بج OpenCode #9`):** المحاولة الأولى (`07:57 -> 08:07`) حاولت كتابة المحرك + الاختبارات معاً فاستغرقت `498.1s` بـ `partial_chars=0` وعادت `stream_incomplete (content_blocked)`. تم تطبيق قاعدة **`Rule B`** بتقسيم الدفعة إلى `Sprint 4A` (كتابة المحرك فقط) ثم `Sprint 4B` (الاختبارات والتشغيل).
+- **نتيجة `Sprint 4A`:**
+  - كتب Fable 5.2 Max ملف **`engines/context_intent_brain.py`** (`237` سطر) نظيفاً متوافقاً مع `PUZZLE_FORCE_STDLIB=1`.
+  - يضم `classify_intent_deterministic`, `record_context_interaction` (`state/context_brain.db`), `build_context_card` بعزل صارم بين `owner`/`delegate` و`customer` (مع حارس تسريب فوري `CUSTOMER_FORBIDDEN_TERMS`)، و`ContextIntentPuzzlePlugin` متوافق مع `PuzzleKernel`.
+  - راجع Antigravity توقيعات الربط الفعلي مع `bitemporal_memory.get_fact_as_of`, `menu_catalog.lookup_menu_answer`, `profile_dual_store.get_smart_profile`, `entity_memory.list_active_skills_index` وتأكد من تطابقها 100%.
+
+- **الخطوة الجارية الآن (`Sprint 4B`):** كتابة `tests/test_context_intent_brain.py` (`>= 7` اختبارات) وتشغيل كامل الحزمة + `verify --public-repo`.
+
+---
+
+## ✅ Sprint 4B (`08:12 -> 08:18` القاهرة | جلسة `ses_db604a507ffeAIrj624AKTGKcQ` | المدة `347.85s` | النتيجة: `99 passed`!)
+- **ما أنجزه Fable 5.2 Max على القرص:**
+  - أنشأ **`tests/test_context_intent_brain.py`** بـ **9 اختبارات** فعلية في `TemporaryDirectory` (أوامر المالك والمفوض `"1 2 3"` / `"HAR"` / `"سكريبت"`, العزل الصارم للعميل + حارس التسريب, التكامل الحقيقي مع `bitemporal_memory` و`entity_memories` و`menu_catalog`, استمرارية `state/context_brain.db`, تكامل `PuzzleKernel` تحت `PUZZLE_FORCE_STDLIB=1`).
+  - **اكتشاف وإصلاح ذاتي حقيقي أثناء الاختبار:** رصد Fable أن تعبير `followup_123` في `engines/context_intent_brain.py:33` لم يطابق الأرقام المفصولة بمسافة مثل `"1 2 3"` ← عدّل السطر `33` فوراً فنجحت كل الاختبارات!
+  - ناتج التشغيل الفعلي بعد آخر تعديل: `tests/test_context_intent_brain.py` (`9 passed`)، الحزمة الكاملة **`99 passed in 23.31s`**, و`cli.py verify --public-repo` (`error_count: 0`).
+
+- **الخطوة التالية (`Sprint 5`):** الربط التكاملي النهائي للنواة (`PuzzleKernel` + `pricing_jump_guard` + `context_intent_brain` في نقاط الدخول خلف إعدادات `settings.json` بدون كسر السلوك القائم)، وإضافة أمر فحص/اختبار موحد + إصلاح تناقض `NEW_CHAT_HANDOFF.md:60` (`3,646` بدل `3,662`) + الوصول إلى `104+` اختبار ناجح.
