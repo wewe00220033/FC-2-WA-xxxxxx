@@ -133,3 +133,23 @@
   - ناتج التشغيل الفعلي بعد آخر تعديل: `tests/test_context_intent_brain.py` (`9 passed`)، الحزمة الكاملة **`99 passed in 23.31s`**, و`cli.py verify --public-repo` (`error_count: 0`).
 
 - **الخطوة التالية (`Sprint 5`):** الربط التكاملي النهائي للنواة (`PuzzleKernel` + `pricing_jump_guard` + `context_intent_brain` في نقاط الدخول خلف إعدادات `settings.json` بدون كسر السلوك القائم)، وإضافة أمر فحص/اختبار موحد + إصلاح تناقض `NEW_CHAT_HANDOFF.md:60` (`3,646` بدل `3,662`) + الوصول إلى `104+` اختبار ناجح.
+
+---
+
+## ✅ Sprint 5A-Micro (`08:25 -> 08:28:32` القاهرة | جلسة `ses_db5f88f5effeyYJPkQhdor2LdW` | المدة `181.5s`!)
+- **حل مشكلة الدوران (`Rule C`):** بفضل قصر المهمة على ملفين (`<= 4` قراءات)، انتهت الجلسة في **3 دقائق فقط** بصفر `compaction_rollover`!
+- **ما أُنجز على القرص:**
+  1. `engines/puzzle_pipeline.py` (`107` سطر): واجهة ربط نظيفة تجمع `resolve_owner_context_puzzle` (تشغيل `ContextIntentPuzzlePlugin` داخل `PuzzleKernel` + تسجيل في `context_brain.db`) و`run_customer_reply_puzzle` (بطاقة عميل معزولة + دمج `build_pricing_guard` مع `_persona_puzzle_guard` داخل `execute_with_guard_loop`).
+  2. `NEW_CHAT_HANDOFF.md:60`: تصحيح التناقض من `3,662` إلى **`3,646`** ليطابق سطر `:14` و`state/organizer_status.json`.
+
+- **الخطوة الجارية الآن (`Sprint 5B-Micro`):** ربط `provider_chain` في `simulator.py:921`، إضافة أمر `cli.py context-card`، وتوسيع `evals/run_evals.py` بفحص `pricing_jump_and_isolation_ok`.
+
+---
+
+## ✅ Sprint 5B-Micro (`08:29 -> 08:35:15` القاهرة | جلسة `ses_db5f550f0ffe5ge2IZwFO0aAi0` | المدة `371.77s`!)
+- **ما أنجزه Fable 5.2 Max بدقة:**
+  1. `telegram_bot/simulator.py`: تحميل `provider_chain` ديناميكياً عبر `load_puzzle_settings(root_path)` (بدل القائمة الثابتة — إغلاق `W6`).
+  2. `cli.py`: إضافة الأمر `context-card` (`--actor-id`, `--role`, `--message`, `--no-record`) مع مخرج JSON موثق.
+  3. `evals/run_evals.py`: إضافة `pricing_jump_and_isolation_ok` (`8000` vs `800`, شريحة `500K @ 800` ضد `900`, `published: false`, وعزل المالك عن العميل).
+  4. التشغيل الفعلي: `cli.py evals` (`ok: true`), `cli.py context-card` (`intent == "followup_123"`), `pytest -q` (**`99 passed in 23.88s`**).
+- **الخطوة الأخيرة (`Sprint 5C-Micro`):** كتابة **`tests/test_puzzle_end_to_end.py`** (`>= 7` اختبارات تكامل شاملة + توثيق logging خفيف في `simulator.py` عند سقوط `load_puzzle_settings`) وتشغيل البوابات الـ 5 الكاملة (`pytest`, `unittest`, `evals`, `tools-audit`, `verify --public-repo`)!

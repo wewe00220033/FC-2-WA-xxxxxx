@@ -918,7 +918,16 @@ def generate_smart_reply(
     if use_llm and not (slots.get("unsupported_payment_method") and not slots.get("payment_method")):
         try:
             vr = _get_shared_vision_router(root_path)
-            allowed_provs = filter_compliant_providers(root_path, ["doko", "shelby"], settings=settings)
+            try:
+                from engines.puzzle_kernel import load_puzzle_settings
+
+                provider_chain = list(load_puzzle_settings(root_path)["provider_chain"])
+            except Exception as exc:
+                import logging
+
+                logging.getLogger(__name__).debug("Failed to load puzzle provider chain; using defaults: %s", exc)
+                provider_chain = ["doko", "shelby"]
+            allowed_provs = filter_compliant_providers(root_path, provider_chain, settings=settings)
             if allowed_provs:
                 slot_names_ar = {
                     "platform": "المنصة (PS4/PS5 أو Xbox أو PC)",

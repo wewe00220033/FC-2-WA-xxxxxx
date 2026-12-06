@@ -15,7 +15,10 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from engines.bitemporal_memory import get_fact_as_of, record_temporal_fact, run_memory_lint  # noqa: E402
+from engines.context_intent_brain import CUSTOMER_FORBIDDEN_TERMS, build_context_card  # noqa: E402
+from engines.puzzle_contracts import PieceInput, PieceOutput, PuzzleContext  # noqa: E402
 from engines.store import load_settings  # noqa: E402
+from guards.pricing_jump_guard import MAGNITUDE_X10_JUMP, UNPUBLISHED_PRICE_INVENTION, WRONG_TIER_RATE, inspect_pricing_reply  # noqa: E402
 from guards.persona_guard import evaluate_reply_persona  # noqa: E402
 from guards.untrusted_fence import scan_injection_findings, wrap_untrusted  # noqa: E402
 from telegram_bot.simulator import generate_smart_reply  # noqa: E402
@@ -182,7 +185,51 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
             and lint_res["eligible_count"] == 1
         )
 
-    ok = (not glossary_failures) and (not inj_failures) and (not intent_failures) and bitemp_ok
+        # 5) Pricing jump guard + role-isolated context card checks
+        pricing_jump_and_isolation_ok = False
+        try:
+            _pcfg = {
+                "published": True,
+                "amount_unit_rules": {"mid_threshold_millions": 0.5, "large_threshold_millions": 1.0, "reject_mid_small_labels": ["100K", "200K"]},
+                "rates_per_1m": {
+                    "flat_mode": False,
+                    "merchant_sell_per_1m": 1000.0,
+                    "tier_small_50k_to_under_500k": 700.0,
+                    "tier_mid_500k_to_under_1m": 800.0,
+                    "tier_large_1m_to_50m": 900.0,
+                    "vip": {"enabled": False, "price_per_1m": None, "member_ids": []},
+                },
+                "transfer_fees_pct": {"extraction_status": "pending_provider_extraction"},
+            }
+
+            def _pctx(published: bool = True) -> PuzzleContext:
+                cfg = dict(_pcfg, published=published)
+                payload: dict[str, Any] = {"pricing_cfg": cfg, "expected_rate": 800.0, "amount_label": "500K"}
+                if published:
+                    payload["pricing_quote"] = {"ok": True, "direction": "sell_to_merchant", "rate_per_1m": 800.0, "gross_amount": 400.0}
+                return PuzzleContext(request_id="eval-pj", piece_input=PieceInput(piece_id="pricing_reply", payload=payload))
+
+            def _codes(v: Any) -> list[str]:
+                return [x.violation_code for x in v.violations]
+
+            jump_v = inspect_pricing_reply(PieceOutput(text="سعر شريحتك 8000 جنيه للمليون"), _pctx())
+            tier_v = inspect_pricing_reply(PieceOutput(text="سعر شريحتك 900 جنيه للمليون"), _pctx())
+            unpub_v = inspect_pricing_reply(PieceOutput(text="المليون بـ 800 جنيه"), _pctx(published=False))
+            cust_card = build_context_card(sb, actor_id="eval_customer", role="customer", message="عايز اشتري كوينز")
+            cust_blob = repr(cust_card).lower()
+            cust_leaks = [t for t in CUSTOMER_FORBIDDEN_TERMS if (re.search(r"(?<![a-z])" + re.escape(t) + r"(?![a-z])", cust_blob) if t.isalpha() else t in cust_blob)]
+            owner_card = build_context_card(sb, actor_id="zizo", role="owner", message="1 2 3")
+            pricing_jump_and_isolation_ok = (
+                (not jump_v.passed) and _codes(jump_v) == [MAGNITUDE_X10_JUMP]
+                and (not tier_v.passed) and _codes(tier_v) == [WRONG_TIER_RATE]
+                and (not unpub_v.passed) and _codes(unpub_v) == [UNPUBLISHED_PRICE_INVENTION]
+                and cust_card.get("role") == "customer" and not cust_leaks
+                and owner_card.get("intent") == "followup_123"
+            )
+        except Exception:
+            pricing_jump_and_isolation_ok = False
+
+    ok = (not glossary_failures) and (not inj_failures) and (not intent_failures) and bitemp_ok and pricing_jump_and_isolation_ok
     return {
         "ok": ok,
         "glossary_negatives_total": len(ARABIC_GLOSSARY_NEGATIVES),
@@ -192,6 +239,7 @@ def run_all_evals(root: str | pathlib.Path = PROJECT_ROOT) -> dict[str, Any]:
         "bot_intents_total": len(BOT_INTENT_CASES),
         "bot_intents_failed": intent_failures,
         "bitemporal_and_lint_ok": bitemp_ok,
+        "pricing_jump_and_isolation_ok": pricing_jump_and_isolation_ok,
     }
 
 

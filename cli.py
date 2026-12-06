@@ -246,6 +246,12 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("evals", help="Run offline evals matrix (15 glossary negatives, 10 prompt injections, 29 intents, persona 100%%, memory lint)")
 
+    p_cc = sub.add_parser("context-card", help="Resolve role-isolated context card + intent via the puzzle pipeline")
+    p_cc.add_argument("--actor-id", default="zizo")
+    p_cc.add_argument("--role", choices=["owner", "delegate", "customer"], default="owner")
+    p_cc.add_argument("--message", default="")
+    p_cc.add_argument("--record", action="store_true", help="Persist the interaction in state/context_brain.db (owner/delegate)")
+
     p_rp = sub.add_parser("reset-providers", help="Reset excluded status on persona-guarded LLM providers")
     p_rp.add_argument("--provider", default="", help="Optional provider name (doko|shelby); empty resets all")
 
@@ -641,6 +647,16 @@ def main(argv: list[str] | None = None) -> int:
         res = run_all_evals(ROOT)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["ok"] else 1
+    if args.cmd == "context-card":
+        if args.role == "customer":
+            from engines.context_intent_brain import build_context_card
+            card = build_context_card(ROOT, actor_id=args.actor_id, role="customer", message=args.message)
+            res = {"ok": True, "intent": card["intent"], "context_card": card}
+        else:
+            from engines.puzzle_pipeline import resolve_owner_context_puzzle
+            res = resolve_owner_context_puzzle(ROOT, actor_id=args.actor_id, role=args.role, message=args.message, record=args.record)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
     if args.cmd == "reset-providers":
         from guards.persona_guard import reset_provider_persona_status
         res = reset_provider_persona_status(ROOT, args.provider.strip() or None)
