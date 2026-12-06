@@ -245,3 +245,21 @@
 - وضع بلوك `System Rules v1` في السطر الأول من `AGENTS.md` و`OpenCode/INDEX.md` و`NEW_CHAT_HANDOFF.md` وتفعيل الحارس الفيزيائي `_check_system_rules_and_domain_registry` داخل `guards/integrity_guard.py`.
 - بناء `engines/domain_registry.py` كمصدر حقيقة واحد مرتبط بـ `config/settings.json` (`order_flow`, `order_ops`, `worker`, `drive_media`) وتوحيد `"Binance USDT"` عبر `deal_flow.py`, `menu_catalog.py`, `bot_brain_builder.py`, `chat_organizer.py`, `profile_dual_store.py`, و`simulator.py`.
 - بعد تنبيه `Claude Fable 5.2 Max`: جعل قيد الطلب النشط الفردي `idx_customer_one_active_order` في `engines/order_ops.py` يقرأ `terminal_states` ديناميكياً ويعالج التكرارات القديمة صريحاً بدون ابتلاع أخطاء SQLite، وإزالة بقايا `"USDT"` و`"Binance / USDT"` المتبقية مع إعادة بناء بطاقة `known_summary_ar` وتنظيف `chat_20` (`36` بروفايلاً محدثاً بـ `errors=[]`) وتغطيتها بـ `tests/test_sprint11_architecture_and_rules.py`.
+
+---
+
+## 📅 سجل Sprint 12 — الاختبار الحي لإصلاحات الجسر `#15..#18` + تثبيت `Fable 5.2 Max` + دليل Drive/Colab (`ses_db30dcd19ffeO0Jz7sG33X4Xw2`)
+
+### 1) الجولة 1 (Read-Only Verify + Audit على `infinall/claude-fable-5-2#max`)
+- تحققت عبر `Claude Fable 5.2 Max` من ذيل `infinall_incidents.jsonl` و`infinall_turn_logs.jsonl` و`OpenCode/` و`RUN_GUIDE.md`:
+  - **`#16` مؤكد حياً:** `declared_tools: 15` و`tool_calls` ناجحة (`1..6`) في كل الطلبات الحديثة.
+  - **`#17` مؤكد حياً:** القيد العربي في ذيل رسالة طويلة تجاوز الضغط (`compacted_turns: 108`) وصل كاملاً بدون قطع.
+  - **`#18` مؤكد حياً:** سجل الحوادث يحتوي `pre_delta_empty_failover` حقيقياً على `claude-fable-5-2` عند `20:45:56` بدون أي `terminal_block` لاحق.
+  - اكتشاف ثغرة حقيقية في `RUN_GUIDE.md` (أمر تسجيل مهمة 11:05 كان ينقصه `-Register`، وخطوات Drive/Colab الوسطى مفقودة) وتضارب رقم `168 pytest` في `INDEX.md:45` و`850` في `ISSUES #15` + 4 ظواهر upstream جديدة (`#19`).
+
+### 2) الجولة 2 في نفس الجلسة (Build Mode Live Test لـ `#15`)
+- نُفذت التعديلات فعلياً داخل **نفس الجلسة `ses_db30dcd19ffeO0Jz7sG33X4Xw2`** (إثبات حي لانتقال Read-Only -> Build في `#15` بدون حمل قيد "لا تعدّل" وبدون `question`):
+  - تثبيت **`infinall/claude-fable-5-2#max`** كموديل أساسي وافتراضي للمشروع في `OpenCode/INDEX.md` وتحديث الرقم لـ `239 pytest`.
+  - توثيق **`#19 [Observed Upstream & Refresh Telemetry]`** وتصحيح `#5`, `#14`, `#15`, ووسوم `#2/#4/#6/#11` في `OpenCode/ISSUES_AND_IMPROVEMENTS.md`.
+  - تحسين `scripts/start_worker.ps1` (منع جمع `-SleepUntil11Am` و`-ExitOnQuota` وإرجاع `$LASTEXITCODE`) + إضافة `scripts/start_voices_11am.ps1` و`scripts/drive_voice_sync.ps1` (مع المسار الافتراضي المحمول) + تحديث `README_COLAB_UPLOAD.md` بخلايا Colab كاملة.
+  - إعادة كتابة وتنظيم `RUN_GUIDE.md` بقسم **«⚡ شغّل من هنا فوراً»** + `-Register/-Unregister` + دليل Google Drive & Colab خطوة بخطوة + اختبار `test_sprint12_worker_and_drive_helper_scripts_contracts`.

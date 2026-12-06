@@ -21,7 +21,7 @@
 - **تطوير مقترح للوكيل المطوِّر:**
   - إضافة تذكير/تحقق اختياري في سكريبت الاختبار أو `/health` يقارن `code_mtime` بـ `process_start_time` (مثل حقل `"bridge_restart_needed": true/false`) حتى يعرف أي وكيل أو مراقب أن البورت `8024` يعمل بنسخة أقدم من الكود على القرص.
 
-### 2. [Infinall Upstream] تكرار `stream_incomplete` بعد ~5,100 حرف على `claude-fable-5-2`
+### 2. [Infinall Upstream — للمراقبة] تكرار `stream_incomplete` بعد ~5,100 حرف على `claude-fable-5-2`
 - **الدليل المرصود:**
   - في `D:\SMS\.Open-Code-InfinAll.ai\infinall_incidents.jsonl` ظهر سقوط `stream_incomplete (no_done_marker)` مرتين على حسابين مختلفين (`06:19:08` بعد `5,081` حرف، و`06:21:05` بعد `5,160` حرف)، وأوقفت إضافة `infinall-guard` التكرار التلقائي برسالة التراجع `msg_infinall_fb_...`.
 - **تطوير مقترح للوكيل المطوِّر:**
@@ -35,7 +35,7 @@
 - **تطوير مقترح:**
   - متابعة عدّاد `conv_reset_once` داخل `infinall_runtime/chat_engine.py:534` عند تدوير الحسابات بين `3` حسابات، وتأكيد أن التبديل لحساب ثانٍ لا يورّث `conversation_id` مملوكاً للحساب الأول.
 
-### 4. [Variant Consistency] ثبات اختيار `variant: "max"` عبر إعادة المحاولة/التكملة
+### 4. [✅ محكوم تشغيلياً بـ #max] ثبات اختيار `variant: "max"` عبر إعادة المحاولة/التكملة
 - **الدليل المرصود:**
   - في قاعدة بيانات OpenCode (`session_message`) للجلسة `ses_db687e9a7ffes4BsjxZaLTgQcM`: بدأت الجلسة بـ `variant="high"` (قبل تحديث الإعداد) ثم تحوّل لـ `"default"` عند إعادة المحاولة في `seq=240` رغم أن المالك أراده `Max`.
 - **ملاحظة تشغيلية مهمة:**
@@ -50,10 +50,10 @@
 - **التطوير المقترح للوكيل المطوِّر (`D:\SMS\.Open-Code-InfinAll.ai`):**
   1. في `prepare_infinall_turns_with_meta` (`infinall_runtime/compaction.py`): **تثبيت آخر رسالة مستخدم حقيقية (`active_user_goal`)** وعدم إدخالها في الضغط طوال دورة الأدوات الجارية، حتى لو وصل عدد خطوات الأدوات المتتالية داخل نفس الـ turn إلى 6+ خطوات.
   2. عدم تدوير الحساب عبر `compaction_rollover` داخل خطوات الـ tool-calls لنفس الرد إلا لو فاض الحد الفعلي أو سقط الحساب، لأن التدوير المتكرر في كل tool-step يضاعف إعادة القراءة ويزيد احتمال نسيان التعليمات.
-- **الإجراء الوقائي الفوري عندنا هنا (بدون تعديل كود الجسر):**
-  - متى بدأ `infinall_turn_logs.jsonl` يطبع `compaction_rollover` متكرر في جلسة طويلة ← نبدأ **جلسة OpenCode جديدة نظيفة وظاهرة (بدون `--archived`)** بـ `infinall/claude-fable-5-2#max` ونحيلها لملف الحالة في `OpenCode/` بدل الحشو في نفس الجلسة القديمة.
+- **قاعدة الجلسات المعتمدة بعد الإغلاق:**
+  - نستمر افتراضياً في نفس جلسة OpenCode عبر `--session <SESSION_ID>` (أو نفس النافذة) للحفاظ على السياق. نفتح جلسة جديدة نظيفة فقط عند بداية Sprint مستقل، أو إذا تكرر `stream_incomplete` ولم يتعافَ المسار الحالي.
 
-### 6. [OpenCode CLI JSON Stream] حدث يتيم `step-finish (reason: error)` عند نهاية المخرج رغم نجاح المهمة (`07:24 -> 07:28`)
+### 6. [ملاحظة JSON CLI] حدث يتيم `step-finish (reason: error)` عند نهاية المخرج رغم نجاح المهمة (`07:24 -> 07:28`)
 - **الدليل المرصود (`ses_db6338ce5ffeTwtO7jc6CCrIrZ`, Sprint 1):**
   - في `infinall_turn_logs.jsonl` كل المكالمات العشر رجعت `status: ok` وأنهت الجلسة بنجاح (`reply_chars: 2256`, `PUZZLE_SPRINT1_AUDIT.md` محفوظ ومُتحقق منه).
   - مع ذلك طبع `opencode-cli.exe run --format json` في السطر الأخير (رقم `94`) حدث `step-finish` قديم الطابع (`07:24:11`, `reason: "error"`, `26,129` tokens) بعد انتهاء السطر `93` (`reason: "stop"` عند `07:28:56`).
@@ -92,7 +92,7 @@
   1. زيادة `keep_recent_full_tools` أو الاحتفاظ بملخص ذكي يحتوي على أسماء الدوال/التوقيعات/أرقام السطور المستخرجة عند ضغط مخرجات `read`، بدلاً من إسقاط محتوى الملف فجأة وإجبار النموذج على إعادة القراءة من الصفر.
 - **الإجراء الوقائي الفوري عندنا (`Rule C`):** أي دفعة لـ `Fable 5.2 Max` يجب ألا تتعدى **`<= 2` ملف تعديل (و`<= 3` قراءات قصيرة)** في الجلسة الواحدة (`5A -> 5B -> 5C`) حتى يظل السياق بالكامل تحت سقف التدوير.
 
-### 11. [Long Session Wrapper Timeout & Strict `fail_closed` Side Effects] مهلة الغلاف عند `900s/1200s` والتكلفة الزمنية لتصحيح الاختبارات (`Sprint 7B / 7D`)
+### 11. [محكوم بسقف 1200s] Long Session Wrapper Timeout & Strict `fail_closed` Side Effects مهلة الغلاف عند `900s/1200s` والتكلفة الزمنية لتصحيح الاختبارات (`Sprint 7B / 7D`)
 - **الدليل المرصود (`ses_db5c54c28ffeMyBh0fnq6EplWc` عند `900s` و`ses_db5977062ffeMrwR3EifohU9nH` عند `1200s`):**
   - في المرتين لم يكن هناك تعليق ولا `compaction_rollover`؛ كان **Fable 5.2 Max** ينفذ تعديلين كبيرين + يصحح حالات اختبار ثم يضرب غلاف `subprocess.run(timeout=...)` بينما الجلسة الخلفية تكمل كتابة الرد الأخير بأمان.
   - كذلك في `unittest` ظهرت مخرجات تحذير `logging.warning("FTS memory search degraded...")` على `stderr`، وهو ما يترجمه بعض مغلفات PowerShell كـ `exit code 1` رغم كون `unittest` أعاد `Ran 146 tests - OK` و`RC=0` تحت Python المباشر.
@@ -115,14 +115,15 @@
 - **الدليل المرصود (`ses_db52c4f30ffej4A7FMyX8KHKed` و`ses_db525c4fbffeHdo5GMh2sR5yT2`):**
   1. في `9B-3` التقط النموذج تلقائياً مهارة `00-lock360` ثم `useai-compound_useai_read` وبعدها أخرج استدعاء `useai-compound_useai_apply` كنص عادي (`tool_call`) مع اسم أداة مفقود على التنفيذ الفعلي، ثم استغرق التكرار بعد حذف الإرشاد في الجلسة الجديدة.
   2. عند انتهاء مهلة `subprocess.run(..., timeout=1200)` في المشغل الخارجي (`run_fable_sprint.py`)، قد تبقى عملية `opencode-cli.exe run ...` الفرعية حيّة في الخلفية على ويندوز ما لم تُغلق شجرة العمليات (`taskkill /T /F` عند timeout).
-- **القرار العملي عندنا (للتحقق الحي في Sprint 10):**
-  - نختبر اليوم بقاء نفس الجلسة عبر `--session <SESSION_ID>` + إضافة إغلاق نظيف لشجرة العمليات في مشغلنا عند timeout فقط، مع رصد أي سلوك جديد وتوثيقه هنا مباشرة.
+- **نتيجة الملاحظة العملية:**
+  - نجح الاستمرار في نفس الجلسة عبر `--session <SESSION_ID>` خلال انتقالات القراءة والتنفيذ اللاحقة، مع بقاء الأدوات متاحة. يظل إغلاق شجرة العمليات عند timeout إلزامياً للمشغّل الخارجي، وتُفتح جلسة جديدة فقط لبداية Sprint مستقل أو عند تكرر `stream_incomplete`.
 
 ### 15. [✅ مغلق في الجسر (`prompting.py`) — Stale `<ACTIVE_USER_GOAL_PINNED>` Across Phase Transition] تعارض الهدف المثبّت عند التحول من خطة (Read-Only) إلى تنفيذ (Build) في نفس الجلسة (`18:28`)
 - **الدليل المرصود (`ses_db3db167effeho8warM1DsYKCR`, Turn 1 vs Turn 2/3):**
   - الجولة 1 (كتابة الخطة `SPRINT10_CORE_AND_VOICE_PLAN.md`) نجحت بالكامل في `5m50s` بالتوازي النظيف وبقيت الجلسة تحت `32K`.
   - لكن لأن `<ACTIVE_USER_GOAL_PINNED>` ثبّت قيد الجولة 1 (`"بدون تعديل كود"`) عبر الجولات التالية، استمر النموذج في رفض التعديل عند الجولة 2/3 رغم تلقي أمر تنفيذ صريح، وحاول استدعاء أداة `question` التي فشلت/توقفت في `--auto`.
-- **حل الجسر المطبق والمختبَر (`infinall_runtime/prompting.py`):** الإبقاء على `history_part[0]` مثبّتاً لبداية الجلسة، مع تحديث `primary_user_goal` داخل `<ACTIVE_USER_GOAL_PINNED>` ليأخذ **أحدث رسالة مستخدم بشرية حقيقية** (`human_goals[-1]`, حد `850` حرف) وتفعيله عند أي انتقال مرحلة (`multi_phase_goal`), ما يمنع قيد خطة قديمة من قفل مرحلة `BUILD MODE` التالية في نفس الجلسة (يبقى تجنّب استدعاء `question` إلزامياً في برومبت `--auto`).
+- **حل الجسر المطبق والمختبَر (`infinall_runtime/prompting.py`):** الإبقاء على `history_part[0]` مثبّتاً لبداية الجلسة، مع تحديث `primary_user_goal` داخل `<ACTIVE_USER_GOAL_PINNED>` ليأخذ **أحدث رسالة مستخدم بشرية حقيقية** (`human_goals[-1]`, حد `2,400` حرف بعد توسيع `#17`) وتفعيله عند أي انتقال مرحلة (`multi_phase_goal`), ما يمنع قيد خطة قديمة من قفل مرحلة `BUILD MODE` التالية في نفس الجلسة (يبقى تجنّب استدعاء `question` إلزامياً في برومبت `--auto`).
+- **تحقق حي في الجولة 2 (`2026-12-06`):** نجح الانتقال داخل نفس الجلسة من فحص Read-Only إلى Build Mode؛ تم استلام أحدث هدف بشري وتنفيذ تعديلات المشروع فعلياً بدون استمرار قيد «لا تعدّل» من الجولة الأولى، وبلا استدعاء `question`.
 
 ### 16. [✅ مغلق/مُحصَّن في الجسر (`prompting.py` + Telemetry) — Turn-1 Local Tool Bridge Doubt on `claude-fable-5-2#max`] رفض أدوات OpenCode رغم إرسال `9,132` توكن (`18:34`, Sprint 10 Build)
 - **الدليل المرصود (`ses_db3cc28a6ffeSyyER3owcA5v6E`, `msg_24c33d7c3001g38za8nCWs4Ir9`, `chatcmpl-e8cf31ddbd1442a4`):**
@@ -142,3 +143,10 @@
 - **حل الجسر المطبق والمراجع مع `Claude Fable 5.2 Max`:**
   1. في `infinall_runtime/chat_engine.py`: عند `done`/`run_end` مع `emitted_delta=False` يفحص `_probe_conversation_tail` أولاً، ولو ظل فارغاً يرفع `PreDeltaEmptyResponse` لتدوير الحساب تلقائياً لمرة نظيفة (`retry.pre_delta_empty_failovers: 1`) في **كل الجولات** (العادية والـ handoff).
   2. في `infinall_opencode_bridge.py`: إيقاف إدراج `root_sig` في `DuplicateBlockShield.record_blocked_prompt` عند `empty_response` أثناء `tool` loop أو `compaction_rollover` مع تقليص cooldown لـ `10s`، وتطبيق `older_tool_max_chars=2400` في تقدير `raw_hist_chars` قبل آخر `keep_recent_turns*2` جولة لمنع `compaction_rollover` المبكر على `Opus 5.5` و`Astra 6.2` (`test_issue18_empty_done_probe_and_failover_plus_rollover_budget_cap`).
+
+### 19. [Observed Upstream & Refresh Telemetry — للمتابعة]
+- **`POST /chat 504`:** ظهر ثلاث مرات بحساب فارغ عند `11:09:55` و`11:16:03` و`13:03:05`؛ الثالثة أثناء `compaction_rollover` وبـ `partial_chars=0`.
+- **`transient_refresh_error`:** ظهر `HTTP 502` على `/auth/refresh` عند `14:55:16`، ثم `curl (28)` بعد مهلة `25,009ms` وبدون بايتات عند `19:18:16`.
+- **`server_memory_wiped`:** سُجل عند `15:15:46` لحسابين، مع `deleted=24` و`deleted=25`. يلزم متابعة أثره على ذاكرة السيرفر فقط، مع بقاء سجلات المشروع المحلية مصدر الاستمرارية.
+- **تنبيه البطء:** سُجل طلب استغرق قرابة `171s` قبل سقف الغلاف `300s`. هو تحذير سعة/زمن وليس فشلاً مثبتاً، ويجب رصده مع `latency_ms` وعدم خفض السقف بناءً على واقعة واحدة.
+- **الحالة:** ظواهر upstream/refresh مرصودة وليست عيوباً مثبتة في ملفات هذا المشروع؛ لا تعديل لبنية الجسر من هنا، وتستمر المراقبة عبر `infinall_incidents.jsonl` و`infinall_turn_logs.jsonl`.

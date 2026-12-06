@@ -163,6 +163,15 @@
         "canonical_crypto_channel": "Binance USDT",
         "opencode_joint_review_sessions": ["ses_db3358d1bffemsOkxzYIk5Mxen", "ses_db31b1b8dffetn41Pk24H7ldor"],
         "status": "implemented_and_verified_sprint11"
+      },
+      "turn88_fable_primary_live_bridge_audit_and_easy_run_guide": {
+        "primary_opencode_model": "infinall/claude-fable-5-2#max",
+        "live_verified_bridge_fixes": ["#15", "#16", "#17", "#18"],
+        "upstream_telemetry_documented": "#19",
+        "fable_two_turn_session_id": "ses_db30dcd19ffeO0Jz7sG33X4Xw2",
+        "launcher_scripts": ["scripts/start_voices_11am.ps1", "scripts/drive_voice_sync.ps1", "scripts/start_worker.ps1"],
+        "run_guide_sections": ["⚡ شغّل من هنا فوراً", "2. تشغيل العامل (-Register fix)", "3. حزمة Google Drive + Colab للفويسات خطوة بخطوة"],
+        "status": "implemented_and_verified_sprint12"
       }
     }
   }

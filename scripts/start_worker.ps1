@@ -7,6 +7,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SleepUntil11Am -and $ExitOnQuota) {
+    Write-Host "Use either -SleepUntil11Am or -ExitOnQuota, not both." -ForegroundColor Red
+    exit 2
+}
+
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
@@ -37,3 +42,4 @@ if ($ExitOnQuota) {
 }
 
 & python @argsList
+exit $LASTEXITCODE

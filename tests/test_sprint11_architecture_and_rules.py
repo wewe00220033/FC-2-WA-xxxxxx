@@ -320,3 +320,18 @@ def test_image_drive_bundle_adapter_and_colab_atomic_retry(tmp_path, monkeypatch
     finally:
         p_con.close()
     assert row == ("image", "done", "إيصال InstaPay بمبلغ كوينز")
+    readme_txt = (bundle / "README_COLAB_UPLOAD.md").read_text(encoding="utf-8")
+    assert "GEMINI_API_KEYS" in readme_txt and "colab_transcribe_drive.py" in readme_txt
+
+
+def test_sprint12_worker_and_drive_helper_scripts_contracts():
+    sw = (ROOT / "scripts" / "start_worker.ps1").read_text(encoding="utf-8")
+    assert "$SleepUntil11Am -and $ExitOnQuota" in sw
+    assert "exit $LASTEXITCODE" in sw
+    sv = (ROOT / "scripts" / "start_voices_11am.ps1").read_text(encoding="utf-8")
+    assert "-VoicesOnly -SleepUntil11Am" in sv
+    dv = (ROOT / "scripts" / "drive_voice_sync.ps1").read_text(encoding="utf-8")
+    assert "export-voice-drive" in dv and "import-voice-drive" in dv
+    rg = (ROOT / "RUN_GUIDE.md").read_text(encoding="utf-8")
+    assert "register_11am_voice_task.ps1 -Register" in rg
+    assert "register_11am_voice_task.ps1 -Unregister" in rg

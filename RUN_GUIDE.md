@@ -1,28 +1,59 @@
 # 🚀 دليل التشغيل اليدوي الكامل من التيرمينال (`RUN_GUIDE`)
 
-> **القاعدة الذهبية:** كل الشغل التقيل (تفريغ الفويسات + قراءة الصور + تنظيم المحادثات + بوت تليجرام) بيشتغل من **شباك PowerShell عندك إنت** على جهازك (`0%` استهلاك كوتة Antigravity).
-> - **تفريغ الفويس:** `Gemini` (`voice_transcriber/` بـ `28` مفتاح في `keys.json`).
-> - **قراءة الصور:** `ChatGPT_Doko` ↔ `ChatGPT_Shelby` (`engines/vision_router.py`).
-> - **تنظيم وتفريغ المحادثات كامل:** `ChatGPT_Doko` ↔ `ChatGPT_Shelby` (`engines/chat_organizer.py` -> FTS5 + `archive/transcripts/*.md`).
+> **القاعدة الذهبية:** كل الشغل التقيل بيشتغل من شباك PowerShell خارجي على جهازك، مش من داخل جلسة الـ IDE. الإيقاف بـ `Ctrl+C` آمن لأن التقدم بيتحفظ لكل عنصر في SQLite.
 
----
+## ⚡ شغّل من هنا فوراً
 
-### إعداد البيئة (للاستنساخ النظيف على جهاز جديد)
+افتح PowerShell وشغّل الأمر المناسب:
+
 ```powershell
-pip install -r D:\WhatsApp_Bridge_Concept\requirements.txt
-# ولدايمون Silero VAD المعزول (Python 3.12 فقط):
-py -3.12 -m pip install onnxruntime numpy imageio-ffmpeg
-# راجع .env.example وأعدّ config/local_paths.json + voice_transcriber/keys.json محلياً (محجوبان في .gitignore).
+cd D:\WhatsApp_Bridge_Concept
+
+# فحص المشروع
+.\scripts\run_smoke_test.ps1
+
+# العامل الكامل: فويسات + صور + تنظيم
+.\scripts\start_worker.ps1
+
+# فويسات فقط، وينام تلقائياً لحد 11:00 صباحاً بتوقيت القاهرة عند نفاد الكوتا
+.\scripts\start_voices_11am.ps1
+
+# بوت تليجرام
+.\scripts\start_bot.ps1
+
+# منظم المحادثات فقط
+.\scripts\start_organizer.ps1
+
+# تجهيز حزمة Google Drive + Colab
+.\scripts\drive_voice_sync.ps1 -Action export
 ```
 
-## 1️⃣ فحص إن كل حاجة شغالة الأول (أمر واحد بيختبر كله ويقفل لوحده)
+لو PowerShell منع تشغيل سكربت، استخدم لنفس المرة فقط:
 
-افتح PowerShell واكتب:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_voices_11am.ps1
+```
+
+## 1. إعداد البيئة والفحص
+
+### إعداد جهاز جديد
+
+```powershell
+pip install -r D:\WhatsApp_Bridge_Concept\requirements.txt
+py -3.12 -m pip install onnxruntime numpy imageio-ffmpeg
+```
+
+راجع `.env.example`، ثم جهّز `config/local_paths.json` و`voice_transcriber/keys.json` محلياً. الملفان محجوبان في `.gitignore`.
+
+### الفحص الكامل
+
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 .\scripts\run_smoke_test.ps1
 ```
-**أو مباشرة ببايثون:**
+
+أو شغّل الفحوص منفردة:
+
 ```powershell
 python -X utf8 -m unittest discover -s D:\WhatsApp_Bridge_Concept\tests -v
 python -X utf8 -m pytest -q
@@ -31,90 +62,217 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py verify --public-repo
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py tools-audit
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```
-**إزاي تتأكد من الشاشة إن كله تمام:**
-- نجاح كامل اختبارات `unittest` و`pytest` بدون تخطٍ (شاملةً `Sprint 9`, `Sprint 10A..10E`, و`tests/test_sprint11_architecture_and_rules.py`) ← كل الاختبارات والأمان سليمة.
-- `verify --public-repo` ← `"ok": true, "error_count": 0`.
-- `evals` ← `"ok": true` (`15/15` glossary + `10/10` injections + `29/29` intents).
-- قسم `"voice"` ← `"status": "done"` ومعاه نص تفريغ عربي/مصطلحات إنجليزية مظبوطة.
-- قسم `"vision"` ← `"doko": {"status": "done"}` و`"shelby": {"status": "done"}` الاتنين بيقروا الصور.
-- قسم `"chat_organizer"` ← `"status": "done"` ومعاه `summary_preview` و`role_guess` منظمين من المحادثة.
-- قسم `"public_guard"` ← `"ok": true, "error_count": 0`.
 
----
+علامات النجاح:
 
-## 2️⃣ تشغيل عامل تفريغ الفويسات والصور وتنظيم المحادثات (في تيرمينال مستقل)
+- `pytest`: كل الاختبارات ناجحة بدون تخطٍ.
+- `verify --public-repo`: القيمة `"ok": true` و`"error_count": 0`.
+- `evals`: القاموس والحقن والنوايا كلها ناجحة.
+- `voice`, `vision`, `chat_organizer`, و`public_guard`: حالتها ناجحة في مخرج smoke test.
 
-افتح شباك PowerShell واكتب:
+## 2. تشغيل العامل
+
+### العامل الكامل
+
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 .\scripts\start_worker.ps1
 ```
-**ولو عاوز كمان يحدث عقل البوت والملفات ويرفع على GitHub تلقائياً كل 30 دقيقة من غير أي Cron جوه IDE:**
+
+للمراجعة والتحديث كل 30 دقيقة مع الرفع:
+
 ```powershell
-cd D:\WhatsApp_Bridge_Concept
 .\scripts\start_worker.ps1 -AutoReviewMin 30 -AutoPush
 ```
-**أو مباشرة ببايثون:**
+
+### الفويسات فقط وانتظار 11:00 صباحاً
+
+الأمر المختصر المعتمد:
+
 ```powershell
-python -X utf8 -u D:\WhatsApp_Bridge_Concept\engines\infinite_worker.py
+.\scripts\start_voices_11am.ps1
 ```
 
-**لتشغيل تفريغ الصوتيات فقط (`--voices-only`) والتوقف عند نفاد الكوتا أو انتظار `11:00 AM` بتوقيت القاهرة (أو تسجيل مهمة ويندوز اختيارياً):**
+وهو يشغّل داخلياً:
+
+```powershell
+.\scripts\start_worker.ps1 -VoicesOnly -SleepUntil11Am
+```
+
+- `-SleepUntil11Am`: عند نفاد الكوتا يظل العامل شغالاً وينام حتى موعد الاستئناف التالي عند `11:00 AM` بتوقيت القاهرة.
+- `-ExitOnQuota`: يحفظ حالة التوقف ثم يخرج فوراً عند نفاد الكوتا.
+- ممنوع جمع `-SleepUntil11Am` و`-ExitOnQuota`؛ السكربت يرفض الجمع بينهما برمز خروج `2`.
+- الإيقاف اليدوي الآمن: `Ctrl+C`.
+
+للخروج عند نفاد الكوتا بدلاً من الانتظار:
+
+```powershell
+.\scripts\start_worker.ps1 -VoicesOnly -ExitOnQuota
+```
+
+### تسجيل مهمة Windows يومية عند 11:05
+
+نفّذ PowerShell كحساب المستخدم الذي سيشغّل المهمة:
+
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
-.\scripts\start_worker.ps1 -VoicesOnly -SleepUntil11Am
-# أو لتفريغ المتاح ثم الخروج فوراً عند نفاد مفاتيح Gemini:
-.\scripts\start_worker.ps1 -VoicesOnly -ExitOnQuota
-# أو لتسجيل مهمة يومية يدوية 11:05 AM على Task Scheduler:
-powershell -ExecutionPolicy Bypass -File .\scripts\register_11am_voice_task.ps1
-# حزمة التفريغ المتوازي على Google Colab + Google Drive (بـ msg_id و glossary.json):
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py export-voice-drive --out-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py import-voice-drive --input-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_11am_voice_task.ps1 -Register
+Get-ScheduledTask -TaskName 'WhatsAppBridge_VoicesOnly_1105'
 ```
 
-**هتشوف إيه في التيرمينال (دليل التشغيل الحي قدام عينك):**
-- `[WORKER] Started (PID=...) | Voice=Gemini | Vision+ChatOrganizer=ChatGPT_Doko<->ChatGPT_Shelby`
-- وبعد كل شات بيخلص: `[MEDIA] seq=41 status=complete topic=... organizer=done/doko | total media_done=... voices=... images=...`
-- لو مفاتيح Gemini دخلت تهدئة مؤقتة: `[QUOTA] Cooldown at seq=...; sleeping 45s` وهيكمل لوحده بعدها.
-- **للتوقف في أي لحظة بدون ضياع حرف:** اضغط `Ctrl+C` (كل فويس وصورة وشات بيتحفظ لحظياً في `state/pipeline.db`).
+لتغيير الوقت:
 
----
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_11am_voice_task.ps1 -Register -At 11:05
+```
 
-## 2️⃣ب تشغيل منظم المحادثات المتوازي (`Doko + Shelby` مع قياس النت)
+لإلغاء المهمة:
 
-لتنظيم كل المحادثات المكتملة في `text_queue` و`media_queue` باستخدام **المزودين الاتنين بالتوازي معاً (`ChatGPT_Doko` + `ChatGPT_Shelby`)** مع حساب بايتات وميجابايت الإنترنت بدقة لحظياً:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_11am_voice_task.ps1 -Unregister
+```
+
+مهم:
+
+- الوقت هو وقت ويندوز المحلي، فاضبط المنطقة الزمنية على القاهرة.
+- الجهاز لازم يكون شغال وصاحي، والمستخدم مسجل الدخول وفق إعداد المهمة الحالي.
+- `StartWhenAvailable` يشغّل المهمة عند أول فرصة لو فات موعدها، لكنه لا يوقظ جهازاً مطفياً.
+- المهمة تستخدم `ExecutionPolicy Bypass` لهذه العملية فقط، ولا تغيّر سياسة الجهاز دائماً.
+
+## 3. حزمة Google Drive + Colab للفويسات
+
+### الخطوة 1: معاينة التصدير بدون كتابة
+
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+.\scripts\drive_voice_sync.ps1 -Action export -Limit 100 -BatchSize 500 -DryRun
+```
+
+### الخطوة 2: تصدير الحزمة
+
+```powershell
+.\scripts\drive_voice_sync.ps1 -Action export -Limit 0 -BatchSize 500
+```
+
+المسار الافتراضي:
+
+```text
+D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
+```
+
+يمكن تحديد مسار آخر بـ `-BundleDir`. قيمة `-Limit 0` تعني كل العناصر المتبقية، و`-BatchSize` يقسم الملفات إلى مجلدات `batch_001`, `batch_002` وهكذا.
+
+قبل الرفع تأكد أن الحزمة تحتوي على:
+
+- `manifest.jsonl`.
+- `colab_transcribe_drive.py`.
+- `glossary.json` ومعه ملفات القاموس/الأدوار المتاحة.
+- `README_COLAB_UPLOAD.md`.
+- لا تحتوي على `keys.json` أو `.env` أو أي مفاتيح API حية.
+
+### الخطوة 3: رفع الحزمة إلى Google Drive
+
+ارفع مجلد `drive_voice_bundle` كاملاً إلى `MyDrive` بدون تغيير بنية مجلدات `batch_*` أو `manifest.jsonl`.
+
+### الخطوة 4: تشغيل خلايا Colab
+
+الخلية الأولى:
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+```
+
+الخلية الثانية:
+
+```python
+!pip install -q google-generativeai
+```
+
+أضف Secret باسم `GEMINI_API_KEYS` من لوحة Secrets في Colab، وفعّل إتاحته للـ notebook. لا تكتب المفتاح داخل الخلية.
+
+الخلية الثالثة:
+
+```python
+import os
+from google.colab import userdata
+
+os.environ['GEMINI_API_KEYS'] = userdata.get('GEMINI_API_KEYS')
+os.environ['GEMINI_MODEL'] = 'gemini-2.5-flash'
+BUNDLE_DIR = '/content/drive/MyDrive/drive_voice_bundle'
+```
+
+الخلية الرابعة:
+
+```python
+!python "$BUNDLE_DIR/colab_transcribe_drive.py" "$BUNDLE_DIR"
+```
+
+يمكن تغيير `GEMINI_MODEL` عند الحاجة. الافتراضي داخل السكربت هو `gemini-2.5-flash`.
+
+### الخطوة 5: الاستئناف التلقائي
+
+- النتائج تُكتب داخل `outputs/`.
+- `outputs/run_state.json` يسجل حالة التشغيل.
+- الملف المكتمل لا يُتخطى إلا لو `status=done` والنص غير فارغ وبصمة `sha256` مطابقة للملف الأصلي.
+- إعادة تشغيل خلية التنفيذ آمنة: العناصر السليمة المكتملة تُتخطى، والفاشلة أو الناقصة يعاد التعامل معها.
+
+### الخطوة 6: تنزيل النتائج والاستيراد
+
+نزّل أو زامن مجلد `outputs/` مع بقاء `manifest.jsonl` متاحاً في الحزمة، ثم نفّذ:
+
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+.\scripts\drive_voice_sync.ps1 -Action import
+```
+
+لو نزّلت الحزمة لمسار مختلف:
+
+```powershell
+.\scripts\drive_voice_sync.ps1 -Action import -BundleDir 'D:\Path\To\drive_voice_bundle'
+```
+
+الاستيراد idempotent، ويتحقق من `msg_id`, `status=done`, النص، و`sha256` قبل تحديث قاعدة البيانات.
+
+## 4. تشغيل منظم المحادثات
+
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 .\scripts\start_organizer.ps1
 ```
-**أو مباشرة ببايثون (أو فحص استهلاك النت فقط):**
+
+أو:
+
 ```powershell
 python -X utf8 -u D:\WhatsApp_Bridge_Concept\cli.py run-organizer
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py net-usage
 ```
 
----
+شغّل `start_organizer.ps1` أو `start_worker.ps1` كل واحد على حدة لتقليل الضغط على `state/pipeline.db` وحصة المزودين.
 
-## 3️⃣ تشغيل بوت تليجرام الذكي (`@Quotefromyour_bot`)
+## 5. تشغيل بوت تليجرام
 
-افتح شباك PowerShell تاني واكتب:
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 .\scripts\start_bot.ps1
 ```
-**أو مباشرة ببايثون:**
+
+أو:
+
 ```powershell
 python -X utf8 -u D:\WhatsApp_Bridge_Concept\telegram_bot\smart_sales_bot.py
 ```
-- بيدعم أوامر المالك من تليجرام: `/status` و`/brain` و`/loop` و`/set_pricing` و`/vip_add` و`/vip_remove` و`/hitl` و`/calc` و`/check_claim` و`/reset_providers` و`/start` و`/help`، وبيرد على النصوص والفويسات وصور الإيصالات بأمان.
-- **إيقاف آمن:** `Ctrl+C` داخل الشباك، أو عند تشغيل أي عملية في الخلفية افحص الـ `PID` عبر `.\scripts\check_status.ps1` ثم `Stop-Process -Id <PID>`.
-- ⚠️ **تنبيه التزامن:** شغّل `start_organizer.ps1` أو `start_worker.ps1` كل واحد على حدة لتقليل الضغط على `state/pipeline.db` وحصة المزودين.
 
----
+الإيقاف الآمن بـ `Ctrl+C`. لفحص العمليات والحالة:
 
-## 4️⃣ب قائمة المزامنة النظيفة بعد انتهاء المنظم (`Post-Organizer Sync Checklist`)
+```powershell
+.\scripts\check_status.ps1
+```
 
-بعد اكتمال تنظيم `5,265 / 5,265` شات (تتحقق من `state/organizer_status.json` -> `state: "all_organized_done"`):
+## 6. مزامنة المشروع بعد انتهاء المنظم
+
+بعد تأكيد `state: "all_organized_done"` في `state/organizer_status.json`:
+
 ```powershell
 cd D:\WhatsApp_Bridge_Concept
 python -X utf8 cli.py bot-brain
@@ -127,42 +285,23 @@ python -X utf8 cli.py tools-audit --sync
 python -X utf8 cli.py pack-shards
 python -X utf8 cli.py verify --public-repo
 ```
-*(والمزودات والتوكنات الحية وأرقام تيليجرام الحية `tg_*` وأسعار `state/pricing_live.json` محمية ومعزولة أوتوماتيك في `.gitignore`.)*
 
----
+## 7. المراجعة وGitHub
 
-## 4️⃣ متابعة الحالة والفحص الأمني والرفع على GitHub
+دورة مراجعة وتحديث ورفع:
 
-### فحص الحالة والأرقام الحية في أي وقت:
-```powershell
-cd D:\WhatsApp_Bridge_Concept
-.\scripts\check_status.ps1
-```
-
-### تشغيل دورة مراجعة + تحديث ملفات المشروع + رفع على GitHub (`main`) بدون تشغيل خلفيات:
 ```powershell
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py loop-cycle
 ```
-*(أو لو عاوز مراجعة وبناء عقل البوت محلياً بدون Push: أضف `--no-push`).*
 
----
+للمراجعة بدون Push أضف `--no-push`.
 
-## 5️⃣ استخدام LazyGit (أو بديله GitUI) لمراجعة الشغل من التيرمينال بسهولة
+لتثبيت LazyGit وتشغيله:
 
-**LazyGit** (`https://github.com/jesseduffield/lazygit`) هيفيدك جداً في المشروع ده عشان:
-1. تتفرج على فروق تفريغات `archive/transcripts/*.md` وتعديلات `glossary.json` و`CONVERSATION_QA.md` بعينك جوه التيرمينال من غير ما تفتح IDE تقيل.
-2. تعمل Stage لملفات أو سطور معينة (بضغطة `Space`) وتعمل Commit أو Squash لكوميتات `Loop review` الكتيرة بسرعة.
-3. تحل أي Merge Conflict بسرعة لو رفعت تعديلات من أكتر من شباك.
-
-**التثبيت والتشغيل في Windows PowerShell:**
 ```powershell
 winget install JesseDuffield.lazygit
+cd D:\WhatsApp_Bridge_Concept
+lazygit
 ```
-*(أقفل التيرمينال وافتحه تاني بعد التثبيت، وبعدين جوه مجلد المشروع اكتب `lazygit` — وللبديل الأسرع في الريبوهات الضخمة: `winget install extrawurst.gitui`).*
 
-**اختصارات أساسية جوه LazyGit:**
-- الأسهم / `Tab`: التنقل بين الملفات والفروع والـ Commits.
-- `Space`: اختيار ملف أو جزء (Stage / Unstage).
-- `c`: كتابة رسالة Commit ثم `Enter`.
-- `P` (حرف كبير): Push على GitHub | `p` (صغير): Pull.
-- `q`: خروج من LazyGit.
+الاختصارات الأساسية: الأسهم و`Tab` للتنقل، `Space` للـ Stage، `c` للـ Commit، `P` للـ Push، `p` للـ Pull، و`q` للخروج.

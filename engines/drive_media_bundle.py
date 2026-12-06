@@ -166,8 +166,31 @@ def export_media_drive_bundle(
         colab_src = root_path / "scripts" / "colab_transcribe_drive.py"
         if colab_src.is_file():
             shutil.copy2(colab_src, out_root / "colab_transcribe_drive.py")
-        readme = """# Voice Drive / Colab Bundle\n\n1. Upload this folder to Google Drive.\n2. In Colab, set `GEMINI_API_KEYS` from Colab Secrets or environment variables only.\n3. Run `colab_transcribe_drive.py` with the bundle folder as input.\n4. Download or sync the generated `outputs/` folder.\n5. Import it locally with `python -X utf8 cli.py import-voice-drive --input-dir <bundle-or-outputs>`.\n\nThis bundle intentionally excludes `keys.json`, `.env`, and all local runtime secrets.\n"""
-        (out_root / "README_COLAB_UPLOAD.md").write_text(readme, encoding="utf-8")
+        readme = (
+            "# Drive / Colab Media Bundle\n\n"
+            "1. Upload this entire folder (`" + out_root.name + "`) to `Google Drive -> MyDrive`.\n"
+            "2. Open Google Colab (`https://colab.research.google.com`) and add Secret `GEMINI_API_KEYS` (enabled for notebook access).\n"
+            "3. Run these cells in Colab:\n\n"
+            "```python\n"
+            "from google.colab import drive, userdata\n"
+            "drive.mount('/content/drive')\n"
+            "```\n\n"
+            "```bash\n"
+            "!pip install -q google-generativeai\n"
+            "```\n\n"
+            "```python\n"
+            "import os\n"
+            "os.environ['GEMINI_API_KEYS'] = userdata.get('GEMINI_API_KEYS')\n"
+            "os.environ['GEMINI_MODEL'] = 'gemini-2.5-flash'\n"
+            f"BUNDLE_DIR = '/content/drive/MyDrive/{out_root.name}'\n"
+            "!python \"$BUNDLE_DIR/colab_transcribe_drive.py\" \"$BUNDLE_DIR\"\n"
+            "```\n\n"
+            "4. If quota stops early, just re-run the last cell next day (`run_state.json` & `status=done + sha256` skip completed files automatically).\n"
+            "5. Download `outputs/` back into this bundle folder and run:\n"
+            "   `python -X utf8 cli.py import-voice-drive --input-dir <bundle-folder>` (or `.\\scripts\\drive_voice_sync.ps1 -Action import`).\n\n"
+            "This bundle intentionally excludes `keys.json`, `.env`, and all local runtime secrets.\n"
+        )
+        atomic_write_text(out_root / "README_COLAB_UPLOAD.md", readme)
 
     return {
         "ok": True,

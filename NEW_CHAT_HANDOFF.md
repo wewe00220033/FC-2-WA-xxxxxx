@@ -97,12 +97,13 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 
 # 2) تشغيل عامل تفريغ الفويسات والصور وتنظيم المحادثات في تيرمينالك (0% كوتة Antigravity)
 .\scripts\start_worker.ps1
-# وضع الصوت فقط مع انتظار أوتوماتيك للساعة 11:00 صباحاً عند نفاد الكوتا (أو -AutoReviewMin 30 -AutoPush):
-.\scripts\start_worker.ps1 -VoicesOnly -SleepUntil11Am
+# وضع الصوت فقط المختصر (انتظار أوتوماتيك للساعة 11:00 صباحاً عند نفاد الكوتا):
+.\scripts\start_voices_11am.ps1
 
-# 2ب) تصدير فويسات للتفريغ عبر Google Drive + Colab (raw + polished بالـ msg_id و glossary.json) أو استيرادها:
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py export-voice-drive --dry-run
-python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py import-voice-drive --input-dir D:\WhatsApp_Bridge_Concept\workspaces\drive_voice_bundle
+# 2ب) تصدير/استيراد فويسات للتفريغ عبر Google Drive + Colab (راجع RUN_GUIDE.md للخطوات الكاملة):
+.\scripts\drive_voice_sync.ps1 -Action export -DryRun
+.\scripts\drive_voice_sync.ps1 -Action export
+.\scripts\drive_voice_sync.ps1 -Action import
 
 # 3) تشغيل بوت تليجرام @Quotefromyour_bot في نافذة PowerShell مستقلة
 .\scripts\start_bot.ps1

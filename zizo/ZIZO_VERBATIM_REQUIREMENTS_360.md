@@ -135,3 +135,8 @@
 - **قرار الجولة `#87` (`System Rules v1` + الفرض الفيزيائي بالحراس + مصدر حقيقة واحد `domain_registry` + تقفيل نهائي بدون ثغرات `[✅ منفذ ومختبر في Sprint 11 عبر Opus 5.5 Max + Fable 5.2 Max]`):**
   - تثبيت قاعدة التأسيس العليا `System Rules v1` (المرونة العالية، البساطة، `DRY / Zero Hardcoding`, القابلية للتوسع، الحفاظ على الحوكمة والمعمارية فيزيائياً، استشراف الأعطال `Pre-Mortem`، وتريكات التسريع وتنبيهات الكوتة) في أول `AGENTS.md` و`OpenCode/INDEX.md` و`NEW_CHAT_HANDOFF.md` وفرضها في `guards/integrity_guard.py`.
   - توحيد الثوابت في `engines/domain_registry.py` + `config/settings.json` (`Binance USDT`), إغلاق تراجع `deal_flow` لـ Stage 3 بعد تأكيد/طلب مفتوح، إزالة حقن `payment_method` في `simulator.py`، قيد SQLite فردي للطلب النشط في `order_ops.py`، إعادة بناء بطاقة `known_summary_ar` وتنظيف `chat_20`، وتوسيع حزمة Drive/Colab للصور والصوت بكتابة ذرية و`run_state.json`.
+
+- **قرار الجولة `#88` (تثبيت `Claude Fable 5.2 Max` أولاً + التحقق الحي من `#15..#18` وتوثيق `#19` + تبسيط دليل التشغيل وGoogle Drive/Colab `[✅ منفذ ومختبر في Sprint 12 via ses_db30dcd19ffeO0Jz7sG33X4Xw2]`):**
+  - اعتماد **`infinall/claude-fable-5-2#max`** كموديل أساسي أول للمشروع بناءً على توجيه المالك (`OpenCode/INDEX.md`).
+  - اختبار عملي حي لإغلاق `#15` (التحول من فحص Read-Only إلى Build في نفس الجلسة) و`#16` (`declared_tools: 15`) و`#17` (حماية القيد العربي الطويل) و`#18` (`pre_delta_empty_failover`) مع رصد 4 ظواهر upstream في البند `#19` بـ `OpenCode/ISSUES_AND_IMPROVEMENTS.md`.
+  - إصلاح علم `-Register` المفقود في `RUN_GUIDE.md` وتنظيم قسم **«⚡ شغّل من هنا فوراً»** + دليل Google Drive & Colab خطوة بخطوة + إضافة `scripts/start_voices_11am.ps1` و`scripts/drive_voice_sync.ps1` + حارس تعارض أعلام `scripts/start_worker.ps1`.
