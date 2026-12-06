@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import sqlite3
 from typing import Any, Callable
 
 from guards.public_repo_sanitizer import active_public_rules, sanitize_public_text
@@ -22,7 +23,11 @@ CHAT_ORGANIZER_PROMPT = (
     "  {\n"
     '    "summary_ar": "ملخص تنفيذي منظم للمحادثة في 2 إلى 4 جمل بالعامية المصرية المهنية",\n'
     '    "role_guess": "واحد من: customer_seller | customer_target | merchant_wa | supplier_external | group_traders | account_security | general",\n'
-    '    "platforms": ["PS5", "Xbox", "PC"],\n'
+    '    "platforms": ["PlayStation", "PS4", "PS5", "Xbox", "PC"],\n'
+    '    "game_accounts": ["أسماء أو أنواع حسابات الألعاب المذكورة"],\n'
+    '    "linked_friends": ["أسماء الأصدقاء المرتبطين بالمحادثة"],\n'
+    '    "linked_suppliers": ["أسماء الموردين المرتبطين بالمحادثة"],\n'
+    '    "preferred_tone": "واحد من: casual_egyptian | formal_polite | concise_direct | warm_playful | english | unknown",\n'
     '    "payment_methods": ["InstaPay", "Vodafone Cash"],\n'
     '    "transfer_speed": "فوري | عادي | غير محدد",\n'
     '    "supplier_cues": ["إشارات مورد خارجي أو جروب تجار أو جملة إن وجدت"],\n'
@@ -44,15 +49,76 @@ def _redact_sensitive(text: str, *, root_path: pathlib.Path | None = None) -> st
     return cleaned
 
 
+def normalize_platforms(items: list[str] | str) -> list[str]:
+    """Normalize platform aliases without duplicating broader PlayStation labels."""
+    values = items if isinstance(items, list) else [items]
+    normalized: list[str] = []
+    for raw in values:
+        for token in re.split(r"[,/|؛،]+", str(raw)):
+            value = token.strip()
+            folded = value.casefold()
+            platform = ""
+            if re.search(r"(?:\bps\s*5\b|بلايستيشن\s*5|بلاي\s*ستيشن\s*5|فايف)", folded):
+                platform = "PS5"
+            elif re.search(r"(?:\bps\s*4\b|بلايستيشن\s*4|بلاي\s*ستيشن\s*4)", folded):
+                platform = "PS4"
+            elif folded in {"ps", "playstation", "play station", "بلايستيشن", "بلاي ستيشن"}:
+                platform = "PlayStation"
+            elif "xbox" in folded or "اكس بوكس" in folded or "إكس بوكس" in value:
+                platform = "Xbox"
+            elif folded in {"pc", "steam", "origin"}:
+                platform = "PC"
+            if platform and platform not in normalized:
+                normalized.append(platform)
+    return normalized
+
+
+def _soft_limit(text: str, limit: int) -> str:
+    if limit <= 0 or len(text) <= limit:
+        return text
+    cut = text[:limit].rstrip()
+    boundary = max(cut.rfind(" "), cut.rfind("\n"), cut.rfind("\t"))
+    if boundary >= max(1, int(limit * 0.6)):
+        cut = cut[:boundary].rstrip()
+    return cut + "…"
+
+
+def _multi_window_indices(count: int, limit: int = 60) -> list[int]:
+    if count <= limit:
+        return list(range(count))
+    beginning = 15
+    tail = 20
+    middle_budget = limit - beginning - tail
+    middle_start, middle_end = beginning, count - tail
+    if middle_budget <= 0 or middle_start >= middle_end:
+        return list(range(beginning)) + list(range(count - tail, count))
+    slices = min(5, middle_budget)
+    per_slice = max(1, middle_budget // slices)
+    selected = set(range(beginning)) | set(range(count - tail, count))
+    span = middle_end - middle_start
+    for slot in range(slices):
+        center = middle_start + round((slot + 1) * span / (slices + 1))
+        start = max(middle_start, min(center - per_slice // 2, middle_end - per_slice))
+        selected.update(range(start, min(start + per_slice, middle_end)))
+    if len(selected) < limit:
+        candidates = range(middle_start, middle_end)
+        for idx in sorted(candidates, key=lambda i: abs(i - count / 2)):
+            selected.add(idx)
+            if len(selected) >= limit:
+                break
+    return sorted(selected)[:limit]
+
+
 def build_chat_digest(
     *,
     combined_messages: list[dict[str, Any]],
     compacted: dict[str, Any],
     media_notes: list[dict[str, Any]],
-    max_chars: int = 10000,
+    max_chars: int = 16000,
     root_path: pathlib.Path | None = None,
+    max_msg_chars: int = 800,
 ) -> str:
-    """Construct a bounded chronological chat digest combining text, voices, images, and cues."""
+    """Construct a bounded multi-window digest combining text, voices, images, and cues."""
     lines: list[str] = [
         f"- التصنيف المبدئي: {compacted.get('primary_topic', 'general')}",
         f"- عدد الرسائل الخام: {compacted.get('raw_messages_count', len(combined_messages))}",
@@ -60,43 +126,49 @@ def build_chat_digest(
     cues = compacted.get("decision_cues") or []
     if cues:
         lines.append("- إشارات اتفاق/تحويل بارزة:")
-        for c in cues[:8]:
-            lines.append(f"  * {_redact_sensitive(str(c), root_path=root_path)}")
+        for cue in cues[:8]:
+            lines.append(f"  * {_soft_limit(_redact_sensitive(str(cue), root_path=root_path), max_msg_chars)}")
 
     formatted: list[str] = []
-    for m in combined_messages:
-        txt = _redact_sensitive((m.get("text_data") or "").strip(), root_path=root_path)
-        if not txt:
-            continue
-        who = "أنا" if m.get("from_me") else "الطرف"
-        formatted.append(f"[{who}] {txt[:400]}")
+    for message in combined_messages:
+        text = _redact_sensitive((message.get("text_data") or "").strip(), root_path=root_path)
+        if text:
+            who = "أنا" if message.get("from_me") else "الطرف"
+            formatted.append(f"[{who}] {_soft_limit(text, max_msg_chars)}")
 
-    if len(formatted) > 60:
-        sample = formatted[:25] + ["... (اختصار منتصف المحادثة الطويلة) ..."] + formatted[-35:]
-    else:
-        sample = formatted
-
-    lines.append("- التسلسل الزمني للمحادثة:")
-    lines.extend(sample)
+    indices = _multi_window_indices(len(formatted))
+    lines.append("- التسلسل الزمني للمحادثة (نوافذ البداية والمحطات الوسطية والنهاية):")
+    previous = -1
+    for idx in indices:
+        if previous >= 0 and idx > previous + 1:
+            lines.append(f"... (انتقال إلى محطة وسطية عند الرسالة {idx + 1}/{len(formatted)}) ...")
+        lines.append(formatted[idx])
+        previous = idx
 
     if media_notes:
         lines.append("- خلاصة الميديا المستخرجة:")
         for item in media_notes[:20]:
             tag = "فويس" if item.get("media_type") == "voice" else "صورة"
-            m_txt = _redact_sensitive(str(item.get("polished_text") or item.get("raw_text") or "").strip(), root_path=root_path)
-            if m_txt:
-                lines.append(f"  * [{tag} #{item.get('msg_id')}] {m_txt[:350]}")
+            media_text = _redact_sensitive(str(item.get("polished_text") or item.get("raw_text") or "").strip(), root_path=root_path)
+            if media_text:
+                lines.append(f"  * [{tag} #{item.get('msg_id')}] {_soft_limit(media_text, min(max_msg_chars, 800))}")
 
-    digest = "\n".join(lines)
-    if len(digest) > max_chars:
-        head = digest[: int(max_chars * 0.55)]
-        tail = digest[-int(max_chars * 0.40) :]
-        digest = head + "\n...\n" + tail
-    return wrap_untrusted(digest, tag_name="untrusted_chat_data")
+    if max_chars > 0:
+        bounded: list[str] = []
+        used = 0
+        for line in lines:
+            remaining = max_chars - used - (1 if bounded else 0)
+            if remaining <= 0:
+                break
+            rendered = _soft_limit(line, remaining)
+            bounded.append(rendered)
+            used += len(rendered) + (1 if len(bounded) > 1 else 0)
+        lines = bounded
+    return wrap_untrusted("\n".join(lines), tag_name="untrusted_chat_data")
 
 
 def parse_organizer_response(raw_text: str, *, root_path: pathlib.Path | None = None) -> dict[str, Any]:
-    """Parse structured JSON returned by Doko/Shelby with resilient plain-text fallback."""
+    """Parse structured JSON returned by Doko/Shelby with an explicit fallback signal."""
     cleaned = _redact_sensitive((raw_text or "").strip(), root_path=root_path)
     candidate = cleaned
     fence_m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL | re.IGNORECASE)
@@ -112,12 +184,32 @@ def parse_organizer_response(raw_text: str, *, root_path: pathlib.Path | None = 
         obj = json.loads(candidate)
         if isinstance(obj, dict):
             parsed = obj
-    except Exception:
+    except (json.JSONDecodeError, TypeError, ValueError):
         parsed = None
 
+    def _as_list(value: Any) -> list[str]:
+        if isinstance(value, list):
+            raw_values = value
+        elif isinstance(value, str) and value.strip():
+            raw_values = [value]
+        else:
+            raw_values = []
+        result: list[str] = []
+        for item in raw_values:
+            safe = _redact_sensitive(str(item).strip(), root_path=root_path)
+            if safe and safe not in result:
+                result.append(safe)
+        return result[:15]
+
+    rich_defaults: dict[str, Any] = {
+        "game_accounts": [],
+        "linked_friends": [],
+        "linked_suppliers": [],
+        "preferred_tone": "unknown",
+    }
     if parsed is None:
         return {
-            "summary_ar": cleaned[:1200] if cleaned else "ملخص منظم متاح في السجل.",
+            "summary_ar": _soft_limit(cleaned, 1200) if cleaned else "ملخص منظم متاح في السجل.",
             "role_guess": "general",
             "platforms": [],
             "payment_methods": [],
@@ -126,20 +218,23 @@ def parse_organizer_response(raw_text: str, *, root_path: pathlib.Path | None = 
             "faq_cues": [],
             "reply_audit": "",
             "suggested_terms": [],
-            "organized_sections": [ln.strip("-* ") for ln in cleaned.splitlines()[:10] if ln.strip()],
+            "organized_sections": [line.strip("-* ") for line in cleaned.splitlines()[:10] if line.strip()],
+            **rich_defaults,
+            "organizer_fallback": True,
         }
 
-    def _as_list(val: Any) -> list[str]:
-        if isinstance(val, list):
-            return [_redact_sensitive(str(x).strip(), root_path=root_path) for x in val if str(x).strip()][:15]
-        if isinstance(val, str) and val.strip():
-            return [_redact_sensitive(val.strip(), root_path=root_path)]
-        return []
-
+    allowed_tones = {"casual_egyptian", "formal_polite", "concise_direct", "warm_playful", "english", "unknown"}
+    preferred_tone = str(parsed.get("preferred_tone") or "unknown").strip()
+    if preferred_tone not in allowed_tones:
+        preferred_tone = "unknown"
     return {
         "summary_ar": _redact_sensitive(str(parsed.get("summary_ar") or "").strip(), root_path=root_path),
         "role_guess": str(parsed.get("role_guess") or "general").strip() or "general",
-        "platforms": _as_list(parsed.get("platforms")),
+        "platforms": normalize_platforms(_as_list(parsed.get("platforms"))),
+        "game_accounts": _as_list(parsed.get("game_accounts")),
+        "linked_friends": _as_list(parsed.get("linked_friends")),
+        "linked_suppliers": _as_list(parsed.get("linked_suppliers")),
+        "preferred_tone": preferred_tone,
         "payment_methods": _as_list(parsed.get("payment_methods")),
         "transfer_speed": str(parsed.get("transfer_speed") or "غير محدد").strip() or "غير محدد",
         "supplier_cues": _as_list(parsed.get("supplier_cues")),
@@ -147,6 +242,7 @@ def parse_organizer_response(raw_text: str, *, root_path: pathlib.Path | None = 
         "reply_audit": _redact_sensitive(str(parsed.get("reply_audit") or "").strip(), root_path=root_path),
         "suggested_terms": _as_list(parsed.get("suggested_terms")),
         "organized_sections": _as_list(parsed.get("organized_sections")),
+        "organizer_fallback": False,
     }
 
 
@@ -166,11 +262,18 @@ def _build_local_fallback(
         "summary_ar": summary,
         "role_guess": topic,
         "platforms": [],
+        "game_accounts": [],
+        "linked_friends": [],
+        "linked_suppliers": [],
+        "preferred_tone": "unknown",
         "payment_methods": [],
+        "transfer_speed": "غير محدد",
+        "supplier_cues": [],
         "faq_cues": [],
         "reply_audit": "",
         "suggested_terms": [],
         "organized_sections": cues,
+        "organizer_fallback": True,
     }
 
 
@@ -187,8 +290,18 @@ def render_organized_section_md(org_res: dict[str, Any]) -> str:
         f"- **الملخص التنفيذي:** {org.get('summary_ar') or '-'}",
         f"- **تصنيف الطرف:** `{org.get('role_guess') or 'general'}`",
     ]
+    if org.get("organizer_fallback"):
+        lines.append("- **⚠️ تحذير:** تم استخدام تنظيم احتياطي محلي؛ النتيجة ليست تحليلاً ناجحاً من المزود.")
     if org.get("platforms"):
         lines.append(f"- **المنصات المذكورة:** `{', '.join(org['platforms'])}`")
+    if org.get("game_accounts"):
+        lines.append(f"- **حسابات الألعاب:** `{', '.join(org['game_accounts'])}`")
+    if org.get("linked_friends"):
+        lines.append(f"- **الأصدقاء المرتبطون:** `{', '.join(org['linked_friends'])}`")
+    if org.get("linked_suppliers"):
+        lines.append(f"- **الموردون المرتبطون:** `{', '.join(org['linked_suppliers'])}`")
+    if org.get("preferred_tone") and org.get("preferred_tone") != "unknown":
+        lines.append(f"- **النبرة المفضلة:** `{org['preferred_tone']}`")
     if org.get("payment_methods"):
         lines.append(f"- **طرق التحويل:** `{', '.join(org['payment_methods'])}`")
     if org.get("reply_audit"):
@@ -205,6 +318,83 @@ def render_organized_section_md(org_res: dict[str, Any]) -> str:
         lines.append(f"- **مصطلحات مقترحة للقاموس:** `{', '.join(org['suggested_terms'])}`")
     lines.append("")
     return "\n".join(lines)
+
+
+def audit_organized_memories(root: str | pathlib.Path) -> dict[str, Any]:
+    """Read-only depth audit of organized chat memories inside state/pipeline.db."""
+    root_path = pathlib.Path(root)
+    db_path = root_path / "state" / "pipeline.db"
+    rich_fields = ("game_accounts", "linked_friends", "linked_suppliers", "preferred_tone")
+    report: dict[str, Any] = {
+        "db_path": db_path.as_posix(),
+        "db_exists": db_path.exists(),
+        "chat_memories": 0,
+        "queue_complete": 0,
+        "queue_pending": 0,
+        "providers": {"doko": 0, "shelby": 0, "other": 0},
+        "organizer_fallback": 0,
+        "empty_or_broken_json": 0,
+        "rich_field_fill_ratio": {field: 0.0 for field in rich_fields},
+        "transcripts_md": 0,
+        "transcripts_gap": 0,
+    }
+    transcripts_dir = root_path / "archive" / "transcripts"
+    if transcripts_dir.is_dir():
+        report["transcripts_md"] = sum(1 for _ in transcripts_dir.glob("*.md"))
+    if not db_path.exists():
+        return report
+
+    con = sqlite3.connect(f"file:{db_path.resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        if "queue_chats" in tables:
+            for status, count in con.execute("SELECT status, COUNT(*) FROM queue_chats GROUP BY status").fetchall():
+                if str(status) == "complete":
+                    report["queue_complete"] += int(count)
+                elif str(status) == "pending":
+                    report["queue_pending"] += int(count)
+        if "chat_memories" not in tables:
+            return report
+        rows = con.execute("SELECT seq_num, ai_organized_json FROM chat_memories").fetchall()
+    finally:
+        con.close()
+
+    report["chat_memories"] = len(rows)
+    filled = {field: 0 for field in rich_fields}
+    for _seq, raw in rows:
+        text = str(raw or "").strip()
+        if not text:
+            report["empty_or_broken_json"] += 1
+            continue
+        try:
+            payload = json.loads(text)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            report["empty_or_broken_json"] += 1
+            continue
+        if not isinstance(payload, dict):
+            report["empty_or_broken_json"] += 1
+            continue
+        provider = str(payload.get("provider") or "").lower()
+        if "doko" in provider:
+            report["providers"]["doko"] += 1
+        elif "shelby" in provider:
+            report["providers"]["shelby"] += 1
+        else:
+            report["providers"]["other"] += 1
+        organized = payload.get("organized") if isinstance(payload.get("organized"), dict) else {}
+        if organized.get("organizer_fallback") is True or str(payload.get("status") or "") in {"local_fallback", "local_compacted", "empty"}:
+            report["organizer_fallback"] += 1
+        for field in rich_fields:
+            value = organized.get(field)
+            if isinstance(value, list) and value:
+                filled[field] += 1
+            elif isinstance(value, str) and value.strip() and value.strip() != "unknown":
+                filled[field] += 1
+
+    total = len(rows) or 1
+    report["rich_field_fill_ratio"] = {field: round(filled[field] / total, 4) for field in rich_fields}
+    report["transcripts_gap"] = max(0, report["chat_memories"] - report["transcripts_md"])
+    return report
 
 
 def organize_chat_with_providers(

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-06T07:17:57+02:00",
+  "updated_at": "2026-12-06T09:00:27+02:00",
   "tools": [
     {
       "tool_id": "n8n-nod",
@@ -2198,6 +2198,136 @@
           "url": "https://docs.pydantic.dev/latest/concepts/pydantic_settings/",
           "source": "Pydantic Docs",
           "note": "التوثيق الرسمي"
+        }
+      ]
+    },
+    {
+      "tool_id": "semantic-router",
+      "name": "aurelio-labs/semantic-router (Fast Off-Topic Guardrail & Hybrid Router)",
+      "category": "أدوات الحراس والتوجيه الهجين وفلاتر الأمان (DEC-027 / Turn #80)",
+      "pricing_model": "مفتوح المصدر (MIT)",
+      "source_platform": "GitHub + Reddit r/LocalLLaMA (Web Research 2026-12-06)",
+      "url": "https://github.com/aurelio-labs/semantic-router",
+      "role_in_project": "توجيه حتمي وسريع بالمسارات (`Routes`) لحجب الكلام خارج نطاق الشغل (`Off-Topic Guardrail`) بأسلوب مهذب وتفعيل التحويل الأوتوماتيكي بين المزود الأونلاين والأوفلاين قبل أي استدعاء LLM.",
+      "adopt_or_replicate": "تطبيق نمط Multi-Route Deterministic + Lexical/Semantic Guardrail داخل guards/persona_guard.py وpuzzle_pipeline.py مع قابلية توصيل FastEmbed لاحقاً في DEC-027.",
+      "risk_note": "المكتبة الرسمية تعتمد على encoders اختيارية؛ نطبق النمط الحتمي السريع أولاً بدون تبعيات ثقيلة ثم نرقّيها بالـ encoder في بيئة 3.12 عند الطلب.",
+      "updated_at": "2026-12-06T09:00:27+02:00",
+      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "دمج مسارات الرفض المهذب خارج النطاق ومطابقة نبرة العميل داخل persona_guard وsimulator"
+      ],
+      "similar_tools": [
+        "nemo-guardrails",
+        "transitions",
+        "bm25s"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/aurelio-labs/semantic-router",
+          "source": "GitHub",
+          "note": "المستودع الرسمي"
+        }
+      ]
+    },
+    {
+      "tool_id": "adversarial-code-loop",
+      "name": "chpomob/adversarial-code-loop & Self-Play Critic Pattern",
+      "category": "أدوات التدريب الذاتي والنواة المرنة (Turn #80 GAN Loop)",
+      "pricing_model": "مفتوح المصدر",
+      "source_platform": "GitHub (Web Research 2026-12-06)",
+      "url": "https://github.com/chpomob/adversarial-code-loop",
+      "role_in_project": "نموذج حلقة تكرارية حقيقية بين المولّد (`Generator`) والفاحص (`Critic/Discriminator`) بتغذية راجعة رايح جاي حتى اجتياز بوابات التحقق والجودة 100/100.",
+      "adopt_or_replicate": "استعارة نمط حلقة المراجعة المتبادلة المتقيدة بعدد دورات ثابت لتطوير engines/gan_trainer.py بالتكامل مع puzzle_kernel.",
+      "risk_note": "يجب تحديد حد أقصى للدورات (`max_rounds`) وبوابة توقف عند غياب تحسن الدرجة لمنع الحلقات اللانهائية.",
+      "updated_at": "2026-12-06T09:00:27+02:00",
+      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "ترقية gan_trainer.py إلى حلقة Generator <-> Critic تكرارية رايح جاي بقياس score وcritic_feedback"
+      ],
+      "similar_tools": [
+        "dspy",
+        "promptfoo",
+        "trl-actor-critic"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/chpomob/adversarial-code-loop",
+          "source": "GitHub",
+          "note": "مستودع حلقة التوليد والنقد المتبادلة"
+        },
+        {
+          "url": "https://github.com/tim-grams/awesome-llm-self-play",
+          "source": "GitHub",
+          "note": "مرجع أوراق وتطبيقات Self-Play Critic"
+        }
+      ]
+    },
+    {
+      "tool_id": "sqlite-memory",
+      "name": "sqliteai/sqlite-memory (Episodic + Typed Profile SQLite Memory)",
+      "category": "أدوات ذاكرة العميل وبروفايل CRM المحلي (Turn #80)",
+      "pricing_model": "مفتوح المصدر",
+      "source_platform": "GitHub + Reddit r/LocalLLaMA (Web Research 2026-12-06)",
+      "url": "https://github.com/sqliteai/sqlite-memory",
+      "role_in_project": "تخزين ملفات شخصية متكاملة ومنظمة فوق SQLite + FTS5 تفصل بين الأحداث الخام (`Episodes`) والحقائق المصنفة (`Typed Profile`: المنصات، الحسابات، الأصحاب، الموردين، ونبرة العميل).",
+      "adopt_or_replicate": "تطبيق نمط Typed CRM Profile + FTS5 Offline Sync داخل engines/profile_dual_store.py وengines/context_intent_brain.py باستخدام sqlite3 القياسي.",
+      "risk_note": "إضافات C/Rust الأصلية لـ sqliteai قد تتطلب تجميلاً خاصاً على Windows؛ لذا نعتمد النمط المعماري فوق sqlite3+FTS5 المدمج في Python.",
+      "updated_at": "2026-12-06T09:00:27+02:00",
+      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "إثراء البروفايل الغني للعميل (المنصات/الحسابات/الأصحاب/الموردين/النبرة المفضلة) وربطه بالردود"
+      ],
+      "similar_tools": [
+        "mem0",
+        "graphiti",
+        "sqlite-vec"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://github.com/sqliteai/sqlite-memory",
+          "source": "GitHub",
+          "note": "مستودع ذاكرة SQLite+FTS5 الهجينة"
+        },
+        {
+          "url": "https://github.com/gkanellopoulos/mnemefusion",
+          "source": "GitHub",
+          "note": "نمط ملف ذاكرة ذري لكل عميل/كيان"
+        }
+      ]
+    },
+    {
+      "tool_id": "gitlab-ai-gateway",
+      "name": "GitLab AI Gateway (Prompt Boundaries & Provider Fallback Pattern)",
+      "category": "أدوات الحراس والتوجيه الهجين وفلاتر الأمان (GitLab OSS)",
+      "pricing_model": "مفتوح المصدر (MIT / EE-OSS)",
+      "source_platform": "GitLab (Web Research 2026-12-06)",
+      "url": "https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist",
+      "role_in_project": "مرجع عملي حي على GitLab لبناء بوابة Python تفصل السياق الموثوق عن نص المستخدم بعلامات معزولة وتطبق التبديل التلقائي بين المزودين وحقن السياسات الأمنية.",
+      "adopt_or_replicate": "استخلاص أنماط العزل والتحويل التلقائي بين المزودين وتطبيقها مع نظام الرد الأوفلاين الحتمي في simulator.py وpuzzle_pipeline.py.",
+      "risk_note": "المستودع الكامل موجه لبنية GitLab السحابية، لذا نستفيد فقط من أنماط بوابة العزل والتحويل بدون سحب تبعياتها الثقيلة.",
+      "updated_at": "2026-12-06T09:00:27+02:00",
+      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
+      "status": "target",
+      "taken": [],
+      "not_taken_yet": [
+        "تعميم السقوط التلقائي الأوفلاين والهجين داخل simulator وpuzzle_pipeline عند تعذر كل المزودين"
+      ],
+      "similar_tools": [
+        "nemo-guardrails",
+        "pluggy",
+        "tenacity"
+      ],
+      "evidence_links": [
+        {
+          "url": "https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist",
+          "source": "GitLab",
+          "note": "المستودع الرسمي لبوابة GitLab Duo AI Gateway"
         }
       ]
     }

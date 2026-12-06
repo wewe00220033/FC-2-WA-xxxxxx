@@ -164,3 +164,19 @@
   - تأكيد عمل `test_cli_context_card_no_record_returns_followup_123` (`tests/test_puzzle_end_to_end.py`) مع افتراضي `--record=False` لعدم لمس `state/context_brain.db` أثناء `pytest`.
   - إضافة `.useai/` إلى `.gitignore` (مجلد كاش أدوات محلي)، وتحديث عداد الاختبارات المرجعي إلى **`108`** في `AGENTS.md` و`NEW_CHAT_HANDOFF.md` و`RUN_GUIDE.md`.
   - **حصيلة التعاون الليلي (`Claude Fable 5.2 Max` × `Antigravity`):** `5` سبرينتات مكتملة + `10` مشاكل تقنية لـ `OpenCode / Infinall` موثقة بالأدلة الحرفية في [`ISSUES_AND_IMPROVEMENTS.md`](ISSUES_AND_IMPROVEMENTS.md) + **`34` اختباراً جديداً (`74 -> 108 passed`)** بصفر كسر لأي ميزة سابقة!
+
+---
+
+## 🔍 جولة `#80` — دفعة `Sprint 6` + `Sprint 7A -> 7D-4` (`09:00 -> 10:42` القاهرة | الإجمالي: `146 passed`!)
+- **الهدف (جولة `#80` من زيزو):** البحث في `GitHub + Reddit + GitLab` للاستفادة من الجاهز (`71` أداة)، تدقيق `Fable 5.2 Max` لجودة تنظيم الـ `5,265` محادثة، البروفايل الشخصي الغني، النظام الهجين أونلاين/أوفلاين التلقائي، فلتر الرفض المهذب خارج النطاق ومطابقة النبرة، وحلقة `GAN` تكرارية رايح جاي (`Generator <-> Critic`).
+- **Sprint 6 Audit (`ses_db5d7d58affebaaQBmmjW91DHk`, `613.62s`, `RC=0`):**
+  - كتب Fable [`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](FABLE_5265_ORGANIZED_QUALITY_AUDIT.md): أكد صحة `5,284` من `5,286` JSON في `chat_memories` (`Shelby=4,273` و`Doko=1,011`, `0` فاسد)، وكشف `3` ثغرات حرجة: قص `chat_organizer.py` للمحادثات فوق `60` رسالة (مثل `seq=38` بـ `41,726` رسالة)، نجاح fallback صامت بلا علامة، و`temporal_facts=0` مع `identity_index.db=0` بايت وغياب `game_accounts / linked_friends / linked_suppliers / preferred_tone`.
+- **Sprint 7A (`ses_db5cd7739ffeMCZxu78wvJCOfs`, `489.74s`, `RC=0`, `116 passed`):**
+  - عدّل Fable `engines/chat_organizer.py` (وسم `organizer_fallback`, `normalize_platforms`, نوافذ متعددة للرسائل الطويلة، حقول البروفايل الغنية، وأداة `audit_organized_memories`) + `tests/test_chat_organizer_audit.py` (`8 passed`).
+- **Sprint 7B (`ses_db5c54c28ffeMyBh0fnq6EplWc`, `timeout` عند `900s` بعد إتمام الكود، `124 passed`):**
+  - رقّى Fable `engines/profile_dual_store.py` إلى `schema_version: 1.1` (`game_accounts`, `linked_friends`, `linked_suppliers`, `preferred_tone`, `known_summary_ar`)، وبنى `state/identity_index.db` (`61,440` بايت)، وغذّى `temporal_facts` (`678` حقيقة عبر `sync_temporal_facts_from_memories`)، وربط الحقول في `engines/context_intent_brain.py` مع العزل الصارم + `tests/test_rich_profile_brain.py` (`8 passed`).
+- **Sprint 7C (`ses_db5b6e665ffeOBu6U6hahZUcWa`, `774.13s`, `RC=0`, `136 passed`):**
+  - أضاف Fable لـ `guards/persona_guard.py`: `classify_out_of_scope_request`, `detect_customer_tone`, `build_polite_off_scope_reply`, `adapt_reply_to_customer_tone`؛ وحدّث `telegram_bot/simulator.py` لمنع تلويث طابور المالك خارج النطاق، وإظهار `fts_degraded=True` بدل البلع الصامت، وإضافة `build_offline_deterministic_reply` + `tests/test_hybrid_fallback_and_safety.py` (`12 passed`).
+- **Sprint 7D -> 7D-4 (`ses_db5aa8bdfffe...` / `ses_db5977062ffe...` / `ses_db5846386ffer...`, `146 passed`):**
+  - رقّى Fable `engines/gan_trainer.py` (`evaluate_candidate_with_evidence` بمؤشر `0..100` و`authentic_real` + `run_iterative_gan_loop` بمشاركة `_eval_with_custom_critic` + سقف `max_paid_escalations`)، وحدّث `engines/puzzle_pipeline.py` (`allow_offline_fallback` بوضع تلقائي عند `providers={}` يحفظ `fail_closed` عند فشل المزودين الصريحين + مسار `off_scope_safety_guard`)، وأغلق مشكلة كلمة `"اخبار الطلب"` في `_BUSINESS_CUES` + `tests/test_gan_iterative_loop.py` (`10 passed`).
+- **التحقق المباشر الشامل (`Antigravity`):** `pytest` (`146 passed`) | `unittest` (`146 tests OK`) | `evals` (`ok: true`, `29/15/10`) | `tools-audit` (`71` أداة، `stale: []`) | `verify --public-repo` (`error_count: 0`).

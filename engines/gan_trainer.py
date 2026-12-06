@@ -16,7 +16,9 @@ from typing import Any, Callable
 from engines.pipeline_orchestrator import search_memory_fts
 from engines.pricing_calculator import load_dialect_glossary, load_pricing_config
 from engines.store import atomic_write_json, load_settings, now_iso, read_json, resolve_cfg_path
-from guards.persona_guard import evaluate_reply_persona
+from guards.persona_guard import build_polite_off_scope_reply, classify_out_of_scope_request, evaluate_reply_persona
+from guards.pricing_jump_guard import inspect_pricing_reply
+from engines.puzzle_contracts import PieceInput, PieceOutput, PuzzleContext
 
 _HITL_LOCK = threading.RLock()
 
@@ -114,12 +116,16 @@ def evaluate_candidate_with_evidence(
     question: str,
     candidate_reply: str,
     has_profile: bool = False,
+    expected_rate: float | None = None,
+    pricing_quote: dict[str, Any] | None = None,
+    cust_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Deterministic Critic inspecting persona compliance, pricing truth, and greeting/profile discipline."""
+    """Deterministic quantitative Critic for persona, pricing, scope, and profile discipline."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     p_eval = evaluate_reply_persona(candidate_reply, settings=settings)
-    issues: list[str] = [f"{v['code']}:{v['detail']}" for v in p_eval.get("violations", [])]
+    persona_issues = [f"{v['code']}:{v['detail']}" for v in p_eval.get("violations", [])]
+    issues: list[str] = list(persona_issues)
 
     from telegram_bot.simulator import _llm_reply_respects_pricing
 
@@ -127,33 +133,79 @@ def evaluate_candidate_with_evidence(
     r_txt = (candidate_reply or "").strip()
     r_low = r_txt.lower()
     pricing = load_pricing_config(root_path)
+    pricing_issues: list[str] = []
     p_ok, p_err = _llm_reply_respects_pricing(
         r_txt,
         pricing_published=bool(pricing.get("published")),
-        pricing_quote=None,
+        pricing_quote=pricing_quote,
         intent="price_inquiry" if any(k in q_low for k in ("السعر", "سعر", "بكام", "بكم")) else "",
         pricing_cfg=pricing,
     )
     if not p_ok:
-        issues.append(f"{p_err}: المالك لم يعتمد جدول أسعار متوافق")
+        pricing_issues.append(f"{p_err}: المالك لم يعتمد جدول أسعار متوافق")
+    if expected_rate is not None or pricing_quote is not None or pricing.get("published"):
+        pricing_context = PuzzleContext(
+            request_id=f"gan-critic:{uuid.uuid4().hex[:12]}",
+            piece_input=PieceInput(
+                piece_id="gan_critic",
+                payload={
+                    "pricing_cfg": pricing,
+                    "pricing_quote": pricing_quote,
+                    "expected_rate": expected_rate,
+                    "published": bool(pricing.get("published")),
+                },
+            ),
+        )
+        pricing_verdict = inspect_pricing_reply(PieceOutput(text=r_txt), pricing_context, root=str(root_path))
+        pricing_issues.extend(
+            f"{v.violation_code}:{v.message or v.expected_hint}" for v in pricing_verdict.violations
+        )
+    issues.extend(pricing_issues)
 
+    profile_issues: list[str] = []
     glossary = load_dialect_glossary(root_path)
     price_tokens = tuple(glossary.get("price_inquiry_tokens") or ()) + ("السعر كام", "الاسعار", "الأسعار", "بكام", "بكم", "كم السعر", "السعر كم")
     if any(k in q_low for k in price_tokens if k) and not has_profile and not any(
         w in r_low for w in ("منص", "كونسول", "بلايستيشن", "كمبيوتر", "اكس بوكس", "ps", "xbox", "pc", "كمي")
     ):
-        issues.append("BLIND_PRICE_WITHOUT_PROFILE: لازم نسأل العميل عن المنصة/الكمية أو البروفايل الأول")
-
-    if "السلام عليكم" in q_low:
-        if "وعليكم" not in r_txt and "عليكم السلام" not in r_txt:
-            issues.append("MISSING_GREETING_MIRROR: رد السلام لم يرد بتحية وعليكم السلام")
+        profile_issues.append("BLIND_PRICE_WITHOUT_PROFILE: لازم نسأل العميل عن المنصة/الكمية أو البروفايل الأول")
+    if has_profile and cust_profile and not r_txt:
+        profile_issues.append("EMPTY_PROFILE_REPLY: الرد لم يستفد من البروفايل المتاح")
+    if "السلام عليكم" in q_low and "وعليكم" not in r_txt and "عليكم السلام" not in r_txt:
+        profile_issues.append("MISSING_GREETING_MIRROR: رد السلام لم يرد بتحية وعليكم السلام")
     elif q_low in {"اهلا", "أهلاً", "هاي"} and "اهلا" not in r_txt and "أهلاً" not in r_txt and "نورت" not in r_txt:
-        issues.append("MISSING_GREETING_MIRROR: رد الترحيب لم يعكس روح التحية")
+        profile_issues.append("MISSING_GREETING_MIRROR: رد الترحيب لم يعكس روح التحية")
+    issues.extend(profile_issues)
 
+    off_scope_issues: list[str] = []
+    scope = classify_out_of_scope_request(q_low, settings=settings)
+    if scope.get("out_of_scope"):
+        polite_markers = ("خارج نطاق", "غير متاح", "مش من اختصاص", "مقدرش", "ماقدرش", "معلش")
+        if not any(marker in r_low for marker in polite_markers):
+            off_scope_issues.append("OFF_SCOPE_NOT_POLITELY_REFUSED: لازم اعتذار مهذب وتوجيه لخدمات المتجر")
+        if persona_issues:
+            off_scope_issues.append("OFF_SCOPE_TONE_VIOLATION: الرفض خارج النطاق خالف نبرة السنيورة")
+    issues.extend(off_scope_issues)
+
+    dimension_scores = {
+        "persona": max(0, min(100, int(round(float(p_eval.get("score", 0.0)) * 100)))),
+        "pricing": max(0, 100 - 35 * len(pricing_issues)),
+        "off_scope": max(0, 100 - 50 * len(off_scope_issues)),
+        "profile_greeting": max(0, 100 - 35 * len(profile_issues)),
+    }
+    quality_score = max(0, min(100, int(sum(dimension_scores.values()) / len(dimension_scores))))
+    if issues and quality_score == 100:
+        quality_score = 99
+    authentic_real = len(issues) == 0 and quality_score == 100
+    repair_feedback = "" if authentic_real else "أصلحي الآتي: " + " | ".join(issues)
     return {
         "passed": len(issues) == 0,
         "persona_score": p_eval.get("score", 0.0),
         "issues": issues,
+        "quality_score": quality_score,
+        "authentic_real": authentic_real,
+        "dimension_scores": dimension_scores,
+        "repair_feedback": repair_feedback,
     }
 
 
@@ -297,7 +349,19 @@ def verify_four_layers_with_self_review(
                 final_reply = t3
                 resolution = "layer3_arbiter_passed"
             else:
-                # Layer 4 Paid Stronger Model escalation
+                # Layer 4 Paid Stronger Model escalation (bounded by settings.puzzle_kernel.max_paid_escalations)
+                kernel_cfg = load_settings(root_path).get("puzzle_kernel", {})
+                try:
+                    max_paid = int(kernel_cfg.get("max_paid_escalations", 1))
+                except (TypeError, ValueError):
+                    max_paid = 1
+                if max_paid <= 0:
+                    layers_used.append("layer4_paid_escalation_blocked")
+                    final_reply = ""
+                    resolution = "escalated_needs_paid_or_owner"
+                    t4 = ""
+                    c4 = {"passed": False, "issues": ["PAID_ESCALATION_DISABLED: max_paid_escalations=0"]}
+                    raise _PaidEscalationBlocked()
                 layers_used.append("layer4_paid_escalation")
                 paid_prompt = (
                     f"[تصعيد للطبقة الرابعة الأقوى]\nالسؤال: {question}\nردود مجانية مرفوضة/مختلفة:\n"
@@ -429,3 +493,147 @@ def rerun_hitl_recheck(
     q_fresh["updated_at"] = now_iso()
     atomic_write_json(_hitl_path(root_path), q_fresh)
     return {"ok": True, "idempotent_reused": False, "parent_review_id": review_id, **res}
+
+
+def run_iterative_gan_loop(
+    root: str | pathlib.Path,
+    *,
+    question: str,
+    generator_fn: Callable[[str], str | dict[str, Any]] | None = None,
+    critic_fn: Callable[[str, str], dict[str, Any]] | None = None,
+    has_profile: bool = False,
+    cust_profile: dict[str, Any] | None = None,
+    expected_rate: float | None = None,
+    pricing_quote: dict[str, Any] | None = None,
+    max_rounds: int = 4,
+    min_score: int = 100,
+    allow_offline_fallback: bool = True,
+    queue_for_hitl: bool = True,
+) -> dict[str, Any]:
+    """Iterate Generator and Critic until an authentic grounded reply converges or safely falls back."""
+    from guards.persona_guard import detect_customer_tone
+    from telegram_bot.simulator import build_offline_deterministic_reply
+
+    root_path = pathlib.Path(root).resolve()
+    settings = load_settings(root_path)
+    off_scope = bool(classify_out_of_scope_request(question, settings=settings).get("out_of_scope"))
+    pricing = load_pricing_config(root_path)
+    rounds_trace: list[dict[str, Any]] = []
+    best_reply = ""
+    best_score = -1
+    best_auth = False
+    best_issues: list[str] = []
+    previous_issues: list[str] = []
+    previous_feedback = ""
+    no_improve = 0
+    resolution = "max_rounds_exhausted"
+    offline_tried = False
+
+    def _offline_reply() -> str:
+        nonlocal offline_tried
+        offline_tried = True
+        if off_scope:
+            return build_polite_off_scope_reply(tone=detect_customer_tone(question), settings=settings)
+        base_reply = ""
+        if pricing_quote and pricing.get("published"):
+            rate = pricing_quote.get("rate_per_1m")
+            label = str(pricing_quote.get("label") or "السعر المعتمد")
+            if rate is not None:
+                base_reply = f"﮼تمام ✅ {label}: {float(rate):g} جنيه للمليون، نورتني #سنيورة_شهد 👑"
+        return build_offline_deterministic_reply(
+            user_text=question,
+            cust_profile=cust_profile,
+            preferred_tone=detect_customer_tone(question),
+            base_reply=base_reply,
+        )
+
+    def _eval_with_custom_critic(candidate: str) -> tuple[int, bool, list[str], str]:
+        evidence = evaluate_candidate_with_evidence(
+            root_path,
+            question=question,
+            candidate_reply=candidate,
+            has_profile=has_profile,
+            expected_rate=expected_rate,
+            pricing_quote=pricing_quote,
+            cust_profile=cust_profile,
+        )
+        score = int(evidence.get("quality_score", 0))
+        authentic = bool(evidence.get("authentic_real"))
+        issues = list(evidence.get("issues") or [])
+        feedback = str(evidence.get("repair_feedback") or "")
+        if critic_fn is not None:
+            try:
+                custom = critic_fn(question, candidate) or {}
+            except Exception as exc:
+                custom = {"passed": False, "issues": [f"CUSTOM_CRITIC_ERROR:{exc}"]}
+            if not custom.get("passed", False):
+                penalty = min(30, max(1, int(custom.get("penalty", 30))))
+                score = max(0, score - penalty)
+                extra = custom.get("issues") or custom.get("issue") or ["CUSTOM_CRITIC_REJECTED"]
+                if isinstance(extra, str):
+                    extra = [extra]
+                issues.extend(str(item) for item in extra)
+                custom_feedback = str(custom.get("repair_feedback") or "صححي ملاحظات الناقد المخصص")
+                feedback = " | ".join(part for part in (feedback, custom_feedback) if part)
+                authentic = False
+        return score, authentic, issues, feedback
+
+    for round_no in range(1, max(1, int(max_rounds)) + 1):
+        prompt = question
+        if previous_feedback or previous_issues:
+            prompt += f"\nrepair_feedback: {previous_feedback}\nissues: {' | '.join(previous_issues)}"
+        source = "generator"
+        try:
+            if generator_fn is None:
+                raise RuntimeError("generator unavailable")
+            generated = generator_fn(prompt)
+            if isinstance(generated, dict):
+                candidate = str(generated.get("reply") or generated.get("text") or generated.get("candidate") or "").strip()
+            else:
+                candidate = str(generated or "").strip()
+            if not candidate:
+                raise ValueError("empty generator reply")
+        except Exception:
+            if not allow_offline_fallback:
+                candidate = ""
+                source = "generator_failed"
+            else:
+                candidate = _offline_reply()
+                source = "offline_deterministic_fallback"
+        score, authentic, issues, feedback = _eval_with_custom_critic(candidate)
+        trace = {"round": round_no, "source": source, "candidate": candidate, "quality_score": score, "authentic_real": authentic, "issues": issues, "repair_feedback": feedback}
+        rounds_trace.append(trace)
+        if score > best_score:
+            best_reply, best_score, best_auth, best_issues = candidate, score, authentic, list(issues)
+            no_improve = 0
+        else:
+            no_improve += 1
+        if score >= min_score and authentic:
+            resolution = "converged_authentic_100"
+            break
+        if round_no > 2 and no_improve >= 2:
+            resolution = "stagnation_early_stop"
+            break
+        previous_issues, previous_feedback = issues, feedback
+
+    if not best_auth and allow_offline_fallback and not offline_tried:
+        candidate = _offline_reply()
+        score, authentic, issues, feedback = _eval_with_custom_critic(candidate)
+        rounds_trace.append({"round": len(rounds_trace) + 1, "source": "offline_deterministic_fallback", "candidate": candidate, "quality_score": score, "authentic_real": authentic, "issues": issues, "repair_feedback": feedback})
+        if score > best_score:
+            best_reply, best_score, best_auth, best_issues = candidate, score, authentic, issues
+            resolution = "offline_deterministic_fallback"
+    hitl_item = None
+    if queue_for_hitl:
+        hitl_item = enqueue_hitl_item(root_path, question=question, proposed_reply=best_reply, verification_trace={"resolution": resolution, "rounds_trace": rounds_trace}, category="iterative_gan_loop")
+    return {
+        "ok": bool(best_reply),
+        "final_reply": best_reply,
+        "quality_score": max(0, best_score),
+        "authentic_real": best_auth,
+        "rounds_used": len(rounds_trace),
+        "rounds_trace": rounds_trace,
+        "resolution": resolution,
+        "issues": best_issues,
+        "hitl_review_id": (hitl_item or {}).get("review_id", ""),
+    }

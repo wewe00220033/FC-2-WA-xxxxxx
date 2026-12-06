@@ -1,8 +1,9 @@
 {
-  "updated_at": "2026-12-05T02:32:14+02:00",
+  "updated_at": "2026-12-06T09:29:39+02:00",
   "profiles_total": 100,
   "phones_count": 73,
   "emails_count": 81,
+  "national_id_hashes_count": 0,
   "boycott_profiles": [
     "chat_60_chat_60",
     "chat_614_chat_614",
@@ -518,11 +519,12 @@
       "chat_789_201009431107"
     ]
   },
+  "by_national_id_hash": {},
   "by_nickname": {
-    "شهد السنيورة 🔹 أعلى سعر كوينز 🔹 سنايب ( ps [REDACTED_PRICE] ) ( [REDACTED_PRICE]  )": [
+    "شهد السنيورة 🔹 أعلى سعر كوينز 🔹 سنايب ( ps [redacted_price] ) ( [redacted_price]  )": [
       "chat_20_120363163900477592"
     ],
-    "شهد السنيورة 🔸 أعلى سعر كوينز 🔸 سنايب ( ps [REDACTED_PRICE] ) ( [REDACTED_PRICE]  )": [
+    "شهد السنيورة 🔸 أعلى سعر كوينز 🔸 سنايب ( ps [redacted_price] ) ( [redacted_price]  )": [
       "chat_26_120363160952820690",
       "chat_58_chat_58"
     ],
@@ -536,7 +538,7 @@
     "afc web app full team": [
       "chat_56_chat_56"
     ],
-    "الدفع فساعتها(1m ب [REDACTED_PRICE])3": [
+    "الدفع فساعتها(1m ب [redacted_price])3": [
       "chat_64_chat_64"
     ],
     "اسعار": [

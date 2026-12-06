@@ -1,7 +1,7 @@
 # كتالوج الأدوات والمشاريع المرجعية (`TOOLS_AND_REFERENCES`)
 
 > **القاعدة:** يتم تحديث هذا الدليل من نتائج البحث الفعلية في `GitHub` و`Reddit` و`Hacker News` والوثائق الرسمية — مجاني، مفتوح المصدر، ومدفوع (للمقارنة وبناء البديل).
-> إجمالي الأدوات والمشاريع المسجلة: **67** | آخر تحديث: `2026-12-06T07:17:57+02:00`
+> إجمالي الأدوات والمشاريع المسجلة: **71** | آخر تحديث: `2026-12-06T09:00:27+02:00`
 
 ---
 
@@ -494,5 +494,45 @@
   - الفائدة في مشروعنا: تحميل وتدقيق إعدادات التشغيل والبيئة (`pricing_live.json`, `.env`, ميزات التجميد `feature flags`) بعقد صارم يمنع القيم الناقصة أو المقلوبة عند الإقلاع.
   - هل نقدر نسحبه / نقلده؟: تطبيق نمط Typed Settings Validation في نواة الإعدادات مع احترام وضع stdlib-fallback عند التشغيل في بيئة محدودة.
   - تحذير/قيد: يجب أن يظل متوافقاً مع اختبارات الاستنساخ النظيف (clean-clone fallback عند غياب الحزمة).
+
+---
+
+## 📂 أدوات الحراس والتوجيه الهجين وفلاتر الأمان (DEC-027 / Turn #80)
+
+- **`semantic-router` — aurelio-labs/semantic-router (Fast Off-Topic Guardrail & Hybrid Router)** (`مفتوح المصدر (MIT)` | المصدر: `GitHub + Reddit r/LocalLLaMA (Web Research 2026-12-06)`)
+  - الرابط: https://github.com/aurelio-labs/semantic-router
+  - الفائدة في مشروعنا: توجيه حتمي وسريع بالمسارات (`Routes`) لحجب الكلام خارج نطاق الشغل (`Off-Topic Guardrail`) بأسلوب مهذب وتفعيل التحويل الأوتوماتيكي بين المزود الأونلاين والأوفلاين قبل أي استدعاء LLM.
+  - هل نقدر نسحبه / نقلده؟: تطبيق نمط Multi-Route Deterministic + Lexical/Semantic Guardrail داخل guards/persona_guard.py وpuzzle_pipeline.py مع قابلية توصيل FastEmbed لاحقاً في DEC-027.
+  - تحذير/قيد: المكتبة الرسمية تعتمد على encoders اختيارية؛ نطبق النمط الحتمي السريع أولاً بدون تبعيات ثقيلة ثم نرقّيها بالـ encoder في بيئة 3.12 عند الطلب.
+
+---
+
+## 📂 أدوات التدريب الذاتي والنواة المرنة (Turn #80 GAN Loop)
+
+- **`adversarial-code-loop` — chpomob/adversarial-code-loop & Self-Play Critic Pattern** (`مفتوح المصدر` | المصدر: `GitHub (Web Research 2026-12-06)`)
+  - الرابط: https://github.com/chpomob/adversarial-code-loop
+  - الفائدة في مشروعنا: نموذج حلقة تكرارية حقيقية بين المولّد (`Generator`) والفاحص (`Critic/Discriminator`) بتغذية راجعة رايح جاي حتى اجتياز بوابات التحقق والجودة 100/100.
+  - هل نقدر نسحبه / نقلده؟: استعارة نمط حلقة المراجعة المتبادلة المتقيدة بعدد دورات ثابت لتطوير engines/gan_trainer.py بالتكامل مع puzzle_kernel.
+  - تحذير/قيد: يجب تحديد حد أقصى للدورات (`max_rounds`) وبوابة توقف عند غياب تحسن الدرجة لمنع الحلقات اللانهائية.
+
+---
+
+## 📂 أدوات ذاكرة العميل وبروفايل CRM المحلي (Turn #80)
+
+- **`sqlite-memory` — sqliteai/sqlite-memory (Episodic + Typed Profile SQLite Memory)** (`مفتوح المصدر` | المصدر: `GitHub + Reddit r/LocalLLaMA (Web Research 2026-12-06)`)
+  - الرابط: https://github.com/sqliteai/sqlite-memory
+  - الفائدة في مشروعنا: تخزين ملفات شخصية متكاملة ومنظمة فوق SQLite + FTS5 تفصل بين الأحداث الخام (`Episodes`) والحقائق المصنفة (`Typed Profile`: المنصات، الحسابات، الأصحاب، الموردين، ونبرة العميل).
+  - هل نقدر نسحبه / نقلده؟: تطبيق نمط Typed CRM Profile + FTS5 Offline Sync داخل engines/profile_dual_store.py وengines/context_intent_brain.py باستخدام sqlite3 القياسي.
+  - تحذير/قيد: إضافات C/Rust الأصلية لـ sqliteai قد تتطلب تجميلاً خاصاً على Windows؛ لذا نعتمد النمط المعماري فوق sqlite3+FTS5 المدمج في Python.
+
+---
+
+## 📂 أدوات الحراس والتوجيه الهجين وفلاتر الأمان (GitLab OSS)
+
+- **`gitlab-ai-gateway` — GitLab AI Gateway (Prompt Boundaries & Provider Fallback Pattern)** (`مفتوح المصدر (MIT / EE-OSS)` | المصدر: `GitLab (Web Research 2026-12-06)`)
+  - الرابط: https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist
+  - الفائدة في مشروعنا: مرجع عملي حي على GitLab لبناء بوابة Python تفصل السياق الموثوق عن نص المستخدم بعلامات معزولة وتطبق التبديل التلقائي بين المزودين وحقن السياسات الأمنية.
+  - هل نقدر نسحبه / نقلده؟: استخلاص أنماط العزل والتحويل التلقائي بين المزودين وتطبيقها مع نظام الرد الأوفلاين الحتمي في simulator.py وpuzzle_pipeline.py.
+  - تحذير/قيد: المستودع الكامل موجه لبنية GitLab السحابية، لذا نستفيد فقط من أنماط بوابة العزل والتحويل بدون سحب تبعياتها الثقيلة.
 
 ---

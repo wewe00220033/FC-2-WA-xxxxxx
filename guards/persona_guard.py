@@ -151,6 +151,97 @@ def evaluate_reply_persona(
     }
 
 
+_DEFAULT_OFF_SCOPE_CUES: dict[str, tuple[str, ...]] = {
+    "programming": ("python", "javascript", "react", "code", "برمجة", "كود"),
+    "politics_news": ("سياسة", "سياسي", "انتخابات", "رئيس الجمهورية", "اخبار", "أخبار"),
+    "study_cooking": ("واجب", "امتحان", "حل المسألة", "وصفة", "طبخ", "طريقة عمل"),
+    "medical_legal": ("طب", "دواء", "علاج", "تشخيص", "قانون", "محامي", "قضية"),
+    "personal_entertainment": ("نكتة", "نكته", "اغنية", "أغنية", "اكتبلي شعر", "طلب شخصي"),
+}
+
+_BUSINESS_CUES = (
+    "كوينز", "فيفا", "fifa", "fc 26", "fc26", "fc", "ps4", "ps5", "xbox", "pc",
+    "فول", "برايمري", "سكندري", "تضمين", "سنايب", "انستاباي", "فودافون", "سعر",
+    "اسعار", "أسعار", "بكام", "كمية", "تحويل", "فوت", "بطاقة", "ستور", "تاجر",
+    "مورد", "ضمان", "سحب", "الطلب", "طلب", "اوردر", "أوردر", "التنفيذ",
+    "حساب", "اكونت", "أكونت", "الوساطة",
+)
+
+
+def classify_out_of_scope_request(
+    user_text: str,
+    *,
+    settings: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Classify clearly unrelated requests while business cues always win."""
+    norm = _norm_text(user_text)
+    if any(_norm_text(cue) in norm for cue in _BUSINESS_CUES):
+        return {"out_of_scope": False, "category": "business", "matched_cue": ""}
+
+    configured = (settings or {}).get("off_scope_guard", {})
+    raw_categories = configured.get("categories", configured.get("cues", {}))
+    categories: dict[str, tuple[str, ...]] = dict(_DEFAULT_OFF_SCOPE_CUES)
+    if isinstance(raw_categories, dict):
+        for category, cues in raw_categories.items():
+            if isinstance(cues, (list, tuple)):
+                categories[str(category)] = tuple(str(cue) for cue in cues if str(cue).strip())
+    for category, cues in categories.items():
+        for cue in cues:
+            if _norm_text(cue) in norm:
+                return {"out_of_scope": True, "category": category, "matched_cue": cue}
+    return {"out_of_scope": False, "category": "business_or_unknown", "matched_cue": ""}
+
+
+def detect_customer_tone(user_text: str) -> str:
+    """Infer a small, deterministic tone label from the current customer turn."""
+    raw = str(user_text or "").strip()
+    low = raw.lower()
+    if re.search(r"[a-z]", low) and not re.search(r"[\u0600-\u06ff]", low):
+        return "english"
+    if any(cue in low for cue in ("حضرتك", "من فضلك", "لو سمحت", "بعد اذنك", "بعد إذنك", "شكرا لحضرتك")):
+        return "formal_polite"
+    if any(cue in low for cue in ("😂", "🤣", "😄", "يا معلم", "يا نجم", "حبيب", "جامد")):
+        return "warm_playful"
+    if len(raw) <= 30 and not any(cue in low for cue in ("السلام", "ازيك", "إزيك", "عامل")):
+        return "concise_direct"
+    return "casual_egyptian"
+
+
+def build_polite_off_scope_reply(
+    tone: str = "casual_egyptian",
+    *,
+    settings: dict[str, Any] | None = None,
+) -> str:
+    """Return a persona-safe refusal that redirects to supported store services."""
+    base = (
+        "معلش، الطلب ده خارج نطاق شغل السنيورة وغير متاح عندنا حالياً. "
+        "تحت أمرك في كوينز EA FC والحسابات والتضمين والسنايب وكروت الستور."
+    )
+    return adapt_reply_to_customer_tone(base, preferred_tone=tone)
+
+
+def adapt_reply_to_customer_tone(
+    reply_text: str,
+    *,
+    preferred_tone: str = "",
+    message_text: str = "",
+) -> str:
+    """Adapt wording without touching numbers or changing the commercial facts."""
+    text = str(reply_text or "").strip()
+    tone = preferred_tone if preferred_tone in {
+        "formal_polite", "casual_egyptian", "concise_direct", "warm_playful", "english"
+    } else detect_customer_tone(message_text)
+    if tone == "formal_polite" and "تحت أمر حضرتك" not in text:
+        return f"تحت أمر حضرتك. {text}"
+    if tone == "english" and "Happy to help" not in text:
+        return f"Happy to help. {text}"
+    if tone == "warm_playful" and "نورتني" not in text:
+        return f"نورتني يا نجم. {text}"
+    if tone == "concise_direct":
+        return re.sub(r"\s+", " ", text).strip()
+    return text
+
+
 def format_persona_prompt_block(settings: dict[str, Any], persona_doc: dict[str, Any] | None = None) -> str:
     """Build dynamic customer-facing persona prompt rules from config + mined brain."""
     cfg = persona_config(settings)

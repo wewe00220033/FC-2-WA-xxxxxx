@@ -5,11 +5,11 @@
 
 ---
 
-## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`67` أداة ومرجع حالياً — كانت `64` في `T27-00d` و`59` في `DEC-026`)
+## 📊 ملخص سريع بالحالة الفعلية لكل الأدوات (`71` أداة ومرجع حالياً — كانت `67` في `Sprint 1` و`64` في `T27-00d`)
 
 - **✅ مطبّقة فعلياً بالكود أو مثبّتة على الجهاز (`15`):** `n8n-io/nod` (الأنماط الستة), `voice_transcriber/`, `ChatGPT_Doko`, `ChatGPT_Shelby`, `wa-crypt-tools` (`0.1.0`), `whatsapp-chat-exporter` (`0.13.1`), `Silero VAD (ONNX)`, `WHAPA (Read-Only SQL)`, `Graphiti (Bitemporal pattern)`, `LiteQueue` (SQLite), `LangMem` (ضغط الذاكرة), `DBOS Transact` (Gate 3), `Prefect` (Checkpointing), `Happycapy`, `git-lfs-sharding`.
 - **🟡 استلهمنا منها جزءاً ولسه فيها ملفات/أفكار قيمة (`6`):** `Mem0`, `NeMo Guardrails (patterns)`, `Instructor (patterns)`, `Letta`, `Hatchet`, `Windmill`.
-- **🎯 أدوات مستهدفة للمراحل القادمة (`33`):** تشمل أدوات العرض والتيرمينال (`LazyGit`, `GitUI`, `Textual`, `Datasette`, `whatsapp-msgstore-viewer`, `CryptX`) + أدوات الأتمتة والتقييم والبحث الدلالي (`Sim Studio`, `Activepieces`, `Cognee`, `Chatwoot`, `sqlite-vec`, `FastEmbed ONNX`, `RapidOCR`, `Hypothesis`, `Promptfoo`, `PyArabic`, `RapidFuzz`, `Tenacity`, `sqlite-utils`, `DuckDB`, `pytest-rerunfailures`, `DSPy`, ومرجع `LightRAG` المعماري المستبعد كتبعية) + ترشيحات `OSS Scout (f54e588c)` لـ `DEC-027` (`transitions`, `python-statemachine`, `model2vec`, `bm25s`, `semhash`) + `Unsloth`, `TEN VAD`, `Pydantic v2`, `LangGraph`, `python-telegram-bot`.
+- **🎯 أدوات مستهدفة للمراحل القادمة (`40`):** تشمل أدوات العرض والتيرمينال (`LazyGit`, `GitUI`, `Textual`, `Datasette`, `whatsapp-msgstore-viewer`, `CryptX`) + أدوات الأتمتة والتقييم والبحث الدلالي (`Sim Studio`, `Activepieces`, `Cognee`, `Chatwoot`, `sqlite-vec`, `FastEmbed ONNX`, `RapidOCR`, `Hypothesis`, `Promptfoo`, `PyArabic`, `RapidFuzz`, `Tenacity`, `sqlite-utils`, `DuckDB`, `pytest-rerunfailures`, `DSPy`, ومرجع `LightRAG` المعماري المستبعد كتبعية) + ترشيحات `OSS Scout (f54e588c)` لـ `DEC-027` (`transitions`, `python-statemachine`, `model2vec`, `bm25s`, `semhash`) + أدوات النواة المرنة (`pluggy`, `jsonschema`, `pydantic-settings`) + حزمة جولة `#80` من **GitHub + Reddit + GitLab** (`semantic-router`, `adversarial-code-loop`, `sqlite-memory`, `gitlab-ai-gateway`) + `Unsloth`, `TEN VAD`, `Pydantic v2`, `LangGraph`, `python-telegram-bot`.
 - **⏸️ مؤجلة بقرار المالك (`5`):** `Gemini Decision 1`, `Jev AI`, `Hugging Face TRL (Actor-Critic)`, `ImageHash`, `gspread`.
 - **📐 مراجع ومنافسات مدفوعة للمقارنة (`5` — `benchmark`):** `SalesGPT`, `Elcomsoft / iCareFone / Dr.Fone / MobileTrans`, `TeleMessage / Smarsh / LeapXpert / Global Relay`, `Respond.io / WATI / AiSensy`, `Deepgram Nova-2 / AssemblyAI`.
 
@@ -222,8 +222,8 @@
 <!-- TOOLS_AUDIT_AUTO_START -->
 ## 🤖 الملخص الآلي لتدقيق الأدوات (`tools-audit --sync`)
 
-- **إجمالي الأدوات المسجلة:** `67` | **آخر تحديث للكتالوج:** `2026-12-06T07:17:57+02:00`
-- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=36` | `deferred=5` | `benchmark=5`
+- **إجمالي الأدوات المسجلة:** `71` | **آخر تحديث للكتالوج:** `2026-12-06T09:00:27+02:00`
+- **التوزيع حسب الحالة:** `adopted=15` | `partial=6` | `target=40` | `deferred=5` | `benchmark=5`
 - **أدوات تحتاج مراجعة دورية (`stale`):** `0` (`لا يوجد`)
 - **ملخص أدلة الأدوات الرئيسية (`key_tools`):**
   - `silero-vad` (`adopted` | `2` روابط موثقة): https://github.com/snakers4/silero-vad, https://github.com/snakers4/silero-vad/wiki

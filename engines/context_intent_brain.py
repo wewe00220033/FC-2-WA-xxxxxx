@@ -174,7 +174,14 @@ def _customer_card(root_path: pathlib.Path, settings: dict[str, Any], actor_id: 
         from engines.profile_dual_store import get_smart_profile
 
         raw = get_smart_profile(root_path, actor_id) or {}
-        profile = {k: raw.get(k) for k in ("profile_key", "role_classification", "platforms", "payment_methods", "vip_tier", "interactions_count", "summary_ar") if k in raw}
+        _RICH_FIELDS = (
+            "profile_key", "role_classification", "platforms", "payment_methods",
+            "vip_tier", "interactions_count", "summary_ar",
+            "whatsapp_nicknames", "game_accounts", "linked_friends",
+            "linked_suppliers", "preferred_tone", "known_summary_ar",
+            "likes", "dislikes", "preferences",
+        )
+        profile = {k: raw[k] for k in _RICH_FIELDS if k in raw}
     except Exception:
         profile = {}
     ent = (_knowledge(root_path, settings, "entity_memories_file", "archive/knowledge/entity_memories.json").get("entities") or {}).get(actor_id) or {}

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..73 (both implemented in code and open future/pending-data items, with zero omissions).",
+  "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..80 (both implemented in code and open future/pending-data items, with zero omissions).",
   "owner_persona": {
     "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
     "handle": "#سنيورة_شهد",
@@ -124,6 +124,17 @@
         "domain_aliases": ["جروب المقطعه / المقاطعة", "شهد السنيورا / السنيورا شهد", "خالد (Owner/HITL)", "شلبي (ChatGPT_Shelby)", "الدوق (ChatGPT_Doko)", "بطة"],
         "testing_modes": ["telegram_live_bot", "terminal_cli_ask_brain"],
         "verification_mandate": "Evidence-only verification and full-codebase anti-regression check on every claim"
+      },
+      "turn80_oss_profile_hybrid_safety_and_gan_loop": {
+        "oss_search_platforms": ["GitHub", "Reddit", "GitLab"],
+        "prefer_ready_made_over_from_scratch": true,
+        "fable_audit_5265_organized_chats": true,
+        "rich_customer_profile_fields": ["name_alias", "classification", "multi_platform", "multi_account", "linked_friends", "linked_suppliers", "preferred_tone"],
+        "hybrid_auto_fallback_online_or_offline": true,
+        "polite_off_scope_safety_filter": true,
+        "tone_matching": true,
+        "iterative_generator_critic_gan_loop": true,
+        "status": "implemented_and_verified_in_sprints_6_and_7a_to_7d"
       }
     }
   }

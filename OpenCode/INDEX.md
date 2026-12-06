@@ -24,3 +24,4 @@
 - [`RAW_OPENCODE_TRANSCRIPTS.md`](RAW_OPENCODE_TRANSCRIPTS.md) — التفريغ الحرفي الكامل لاستدعاءات الأدوات وردود `Fable 5.2 Max` وسجلات `infinall_turn_logs.jsonl` و`infinall_incidents.jsonl`.
 - [`PUZZLE_ARCHITECTURE_BRIEF.md`](PUZZLE_ARCHITECTURE_BRIEF.md) — بريف البنية المعمارية المرنة («قطع البازل» + نواة السياق والنية + التسعير المتدرج + الحراس متعدد المراحل) المعتمد للتنفيذ مع `Fable 5.2 Max`.
 - [`FABLE_EDIT_SANDBOX.md`](FABLE_EDIT_SANDBOX.md) — ساحة اختبار محكومة للتحقق من دقة `Fable 5.2 Max` في `edit/write` قبل إسناد أي تعديل برمجي حقيقي له.
+- [`FABLE_5265_ORGANIZED_QUALITY_AUDIT.md`](FABLE_5265_ORGANIZED_QUALITY_AUDIT.md) — تقرير التدقيق العميق الذي أجراه `Claude Fable 5.2 Max` لجودة الـ `5,265` محادثة المنظمة من `Doko` و`Shelby` وفجوات الجولة `#80`.

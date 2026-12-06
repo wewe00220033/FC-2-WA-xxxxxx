@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import logging
 import pathlib
 import re
 import sqlite3
@@ -16,6 +17,10 @@ from engines.pricing_calculator import load_dialect_glossary, load_pricing_confi
 from engines.profile_dual_store import _strip_private_pref_pii, get_smart_profile, investigate_identity_claim, record_customer_chat_profile
 from engines.store import load_settings, now_iso, read_json, resolve_cfg_path
 from guards.persona_guard import (
+    adapt_reply_to_customer_tone,
+    build_polite_off_scope_reply,
+    classify_out_of_scope_request,
+    detect_customer_tone,
     evaluate_reply_persona,
     filter_compliant_providers,
     format_persona_prompt_block,
@@ -717,6 +722,50 @@ def _extract_likes_dislikes(text: str) -> tuple[list[str], list[str]]:
     return likes[:5], dislikes[:5]
 
 
+def build_offline_deterministic_reply(
+    *,
+    user_text: str,
+    cust_profile: dict[str, Any] | None = None,
+    slots: dict[str, Any] | None = None,
+    preferred_tone: str = "",
+    base_reply: str = "",
+) -> str:
+    """Build a deterministic, profile-aware reply without inventing live prices."""
+    profile = cust_profile or {}
+    known_slots = dict(slots or {})
+    platforms = list(profile.get("platforms") or [])
+    payments = list(profile.get("payment_methods") or [])
+    accounts = list(profile.get("game_accounts") or [])
+    if not known_slots.get("platform") and platforms:
+        known_slots["platform"] = str(platforms[0])
+    if not known_slots.get("payment_method") and payments:
+        known_slots["payment_method"] = str(payments[0])
+
+    facts: list[str] = []
+    if known_slots.get("platform"):
+        facts.append(f"منصتك `{known_slots['platform']}`")
+    if known_slots.get("payment_method"):
+        facts.append(f"التحويل `{known_slots['payment_method']}`")
+    if accounts:
+        account = accounts[0]
+        if isinstance(account, dict):
+            account = account.get("account_tier") or account.get("type") or account.get("platform") or ""
+        if str(account).strip():
+            facts.append(f"الحساب المعروف `{str(account).strip()}`")
+
+    if base_reply:
+        reply = str(base_reply).strip()
+    elif facts:
+        reply = f"﮼تمام، فاكرة إن {' و'.join(facts)}. قولي الكمية وبيع ولا شراء وهكمّل معاكي من غير ما أعيد الأسئلة المعروفة."
+    else:
+        reply = "نورتني مكانك #سنيورة_شهد 👑 قولي منصتك والكمية وبيع ولا شراء، وهظبطلك الطلب من غير ما أخمّن سعر."
+    return adapt_reply_to_customer_tone(
+        reply,
+        preferred_tone=preferred_tone,
+        message_text=user_text,
+    )
+
+
 def generate_smart_reply(
     root: str | pathlib.Path,
     *,
@@ -748,6 +797,46 @@ def generate_smart_reply(
 
     hist = list(reversed(hist_rows))
     user_msgs = [str(r[1]) for r in hist if r[0] == "user" and str(r[1] or "").strip()]
+
+    off_scope = classify_out_of_scope_request(user_text, settings=settings)
+    if off_scope["out_of_scope"]:
+        detected_tone = detect_customer_tone(user_text)
+        reply_text = build_polite_off_scope_reply(detected_tone, settings=settings)
+        persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent="out_of_scope")
+        if not persona_eval["compliant"]:
+            reply_text = "معلش، الطلب ده غير متاح عندنا حالياً. تحت أمرك في كوينز EA FC والحسابات والتضمين والسنايب وكروت الستور."
+            persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent="out_of_scope")
+        with _get_user_lock(int(user_id)):
+            con = _open_bot_db(bot_db)
+            try:
+                stale_turn = not _is_fence_valid(con, int(user_id), fence_tok)
+                if not stale_turn:
+                    con.execute(
+                        "INSERT INTO tg_conversations(user_id, role, text, created_at) VALUES (?, 'assistant', ?, ?)",
+                        (int(user_id), reply_text, now_iso()),
+                    )
+                    con.commit()
+            finally:
+                con.close()
+        return {
+            "reply": reply_text,
+            "intent": "out_of_scope",
+            "out_of_scope": True,
+            "off_scope_category": off_scope["category"],
+            "matched_cue": off_scope["matched_cue"],
+            "slots": {},
+            "missing_slots": [],
+            "fts_hits_count": 0,
+            "fts_degraded": False,
+            "mode": "off_scope_safety_guard",
+            "pricing_quote": None,
+            "profile_summary": {},
+            "persona_score": persona_eval.get("score", 1.0),
+            "persona_compliant": persona_eval.get("compliant", True),
+            "fence_token": fence_tok,
+            "stale_turn": stale_turn,
+        }
+
     glossary = load_dialect_glossary(root_path)
 
     # Extract slots from LATEST customer turn first so updated amounts/platforms/payments ALWAYS override old messages
@@ -764,6 +853,9 @@ def generate_smart_reply(
 
     uid_norm = f"tg_{int(user_id)}"
     cust_profile = get_smart_profile(root_path, uid_norm)
+    effective_tone = str(cust_profile.get("preferred_tone") or "").strip()
+    if not effective_tone or effective_tone == "unknown":
+        effective_tone = detect_customer_tone(user_text)
     live_risk_flags: list[str] = list(cust_profile.get("risk_flags") or [])
     if re.search(r"(?:(?:\+?2?0)?1[0125]\d{8}|@|[23]\d{6,})", user_text or ""):
         try:
@@ -810,10 +902,13 @@ def generate_smart_reply(
 
     # Search live FTS5 memories for grounding
     fts_hits: list[dict[str, Any]] = []
+    fts_degraded = False
     try:
         fts_hits = search_memory_fts(root_path, _safe_fts_query(user_text), limit=3, include_snippets=True)
-    except Exception:
+    except Exception as exc:
+        logging.getLogger(__name__).warning("FTS memory search degraded: %s", exc)
         fts_hits = []
+        fts_degraded = True
 
     missing_slots = []
     if matched_sc:
@@ -923,8 +1018,6 @@ def generate_smart_reply(
 
                 provider_chain = list(load_puzzle_settings(root_path)["provider_chain"])
             except Exception as exc:
-                import logging
-
                 logging.getLogger(__name__).debug("Failed to load puzzle provider chain; using defaults: %s", exc)
                 provider_chain = ["doko", "shelby"]
             allowed_provs = filter_compliant_providers(root_path, provider_chain, settings=settings)
@@ -957,6 +1050,12 @@ def generate_smart_reply(
                                 "likes": cust_profile.get("likes") or [],
                                 "dislikes": cust_profile.get("dislikes") or [],
                                 "vip_tier": cust_profile.get("vip_tier", "standard"),
+                                "whatsapp_nicknames": cust_profile.get("whatsapp_nicknames") or [],
+                                "game_accounts": cust_profile.get("game_accounts") or [],
+                                "linked_friends": cust_profile.get("linked_friends") or [],
+                                "linked_suppliers": cust_profile.get("linked_suppliers") or [],
+                                "preferred_tone": effective_tone,
+                                "known_summary_ar": cust_profile.get("known_summary_ar") or "",
                             }
                         ),
                         tag_name="untrusted_chat_data",
@@ -1109,6 +1208,18 @@ def generate_smart_reply(
         if "السلام عليكم" in (user_text or "") and "وعليكم" not in reply_text and "عليكم السلام" not in reply_text:
             reply_text = f"وعليكم السلام ورحمة الله وبركاته! {reply_text}"
 
+        toned_reply = build_offline_deterministic_reply(
+            user_text=user_text,
+            cust_profile=cust_profile,
+            slots=slots,
+            preferred_tone=effective_tone,
+            base_reply=reply_text,
+        )
+        toned_eval = evaluate_reply_persona(toned_reply, settings=settings, intent=resolved_intent)
+        if toned_eval["compliant"]:
+            reply_text = toned_reply
+        mode_used = "offline_deterministic_fallback" if use_llm else "offline_deterministic"
+
         persona_eval = evaluate_reply_persona(reply_text, settings=settings, intent=resolved_intent)
         if not persona_eval["compliant"]:
             reply_text = safe_default_reply
@@ -1134,6 +1245,12 @@ def generate_smart_reply(
         "likes": list(cust_profile.get("likes") or []),
         "dislikes": list(cust_profile.get("dislikes") or []),
         "risk_flags": live_risk_flags,
+        "preferred_tone": effective_tone,
+        "whatsapp_nicknames": list(cust_profile.get("whatsapp_nicknames") or []),
+        "game_accounts": list(cust_profile.get("game_accounts") or []),
+        "linked_friends": list(cust_profile.get("linked_friends") or []),
+        "linked_suppliers": list(cust_profile.get("linked_suppliers") or []),
+        "known_summary_ar": str(cust_profile.get("known_summary_ar") or ""),
     }
     if persist_profile and not stale_turn:
         likes_found, dislikes_found = _extract_likes_dislikes(user_text)
@@ -1159,6 +1276,12 @@ def generate_smart_reply(
             "likes": list(updated_prof.get("likes") or []),
             "dislikes": list(updated_prof.get("dislikes") or []),
             "risk_flags": merged_flags,
+            "preferred_tone": effective_tone,
+            "whatsapp_nicknames": list(updated_prof.get("whatsapp_nicknames") or cust_profile.get("whatsapp_nicknames") or []),
+            "game_accounts": list(updated_prof.get("game_accounts") or cust_profile.get("game_accounts") or []),
+            "linked_friends": list(updated_prof.get("linked_friends") or cust_profile.get("linked_friends") or []),
+            "linked_suppliers": list(updated_prof.get("linked_suppliers") or cust_profile.get("linked_suppliers") or []),
+            "known_summary_ar": str(updated_prof.get("known_summary_ar") or cust_profile.get("known_summary_ar") or ""),
         }
 
     return {
@@ -1167,6 +1290,8 @@ def generate_smart_reply(
         "slots": slots,
         "missing_slots": missing_slots,
         "fts_hits_count": len(fts_hits),
+        "fts_degraded": fts_degraded,
+        "out_of_scope": False,
         "mode": mode_used,
         "pricing_quote": pricing_quote,
         "profile_summary": profile_summary,

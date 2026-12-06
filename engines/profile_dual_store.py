@@ -37,12 +37,44 @@ _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _BOYCOTT_RE = re.compile(r"(?:مقاطع[ةه]|قاطع|بتوع\s*المقاطع|ضد\s*التجار|تشويه|افترا|حزب)", re.I)
 _MANIPULATION_RE = re.compile(r"(?:صاحبي|صحبي|اخويا|رقمي\s+التاني|رقم\s+تاني|محفظتي\s+التانية|معايا\s+حساب|مسح|اتصفر)", re.I)
 _PLATFORM_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("PS5", ("ps5", "بلايستيشن 5", "فايف")),
-    ("PS4", ("ps4", "بلايستيشن 4")),
-    ("PlayStation", ("ps", "بلايستيشن", "سوني")),
+    ("PS5", ("ps5", "بلايستيشن 5", "playstation 5", "فايف")),
+    ("PS4", ("ps4", "بلايستيشن 4", "playstation 4")),
+    ("PlayStation", ("ps", "playstation", "بلايستيشن", "سوني")),
     ("Xbox", ("xbox", "اكس بوكس", "اكسبوكس")),
     ("PC", ("pc", "بي سي", "origin", "steam", "ويب اب", "web app")),
 )
+_PLATFORM_ALIASES = {
+    "ps": "PlayStation", "playstation": "PlayStation", "بلايستيشن": "PlayStation",
+    "ps4": "PS4", "playstation 4": "PS4", "بلايستيشن 4": "PS4",
+    "ps5": "PS5", "playstation 5": "PS5", "بلايستيشن 5": "PS5",
+    "xbox": "Xbox", "اكس بوكس": "Xbox", "اكسبوكس": "Xbox",
+    "pc": "PC", "بي سي": "PC",
+}
+_ACCOUNT_RE = re.compile(r"(?i)\b(?:psn|ea\s*id|gamertag|steam(?:\s*id)?)\s*[:=\-]\s*([^\s,;|]{2,64})")
+_FRIEND_RE = re.compile(r"(?:حساب\s+)?(?:صاحبي|صحبي|أخويا|اخويا|قريبي)\s*(?:اسمه|حسابه|بتاعه|:|-)?\s*([^\n،,;]{0,60})", re.I)
+_SUPPLIER_RE = re.compile(r"(?:مورد|تاجر|جروب\s*المقاطعة|جروب|جملة)\s*(?:اسمه|بتاع|:|-)?\s*([^\n،,;]{0,60})", re.I)
+
+
+def _infer_preferred_tone(texts: list[str]) -> str:
+    clean = [str(t).strip() for t in texts if str(t).strip()]
+    if not clean:
+        return "unknown"
+    joined = " ".join(clean)
+    lower = joined.lower()
+    if any(cue in joined for cue in ("حضرتك", "لو سمحت", "من فضلك", "فندم")):
+        return "formal_polite"
+    if any(cue in joined for cue in ("يا باشا", "يا صاحبي", "بص", "إيه الدنيا")):
+        return "casual_egyptian"
+    if re.search(r"[😀-🙏🌀-🫶❤♥😂🤣😊😍😘😉😄😅]", joined) or any(cue in joined for cue in ("حبيبي", "يا غالي", "تسلم يا كبير")):
+        return "warm_playful"
+    letters = re.findall(r"[A-Za-z\u0600-\u06ff]", joined)
+    if letters and sum(ch.isascii() for ch in letters) > len(letters) / 2:
+        return "english"
+    if all(len(t) < 30 for t in clean) or all(re.fullmatch(r"[\d\W_]+", t) for t in clean):
+        return "concise_direct"
+    if re.search(r"[\u0600-\u06ff]", lower):
+        return "casual_egyptian"
+    return "unknown"
 _PAYMENT_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Vodafone Cash", ("فودافون", "vf", "vodafone")),
     ("InstaPay", ("انستا", "انستاباي", "instapay")),
@@ -357,17 +389,56 @@ def _extract_profile_features(
         risk_flags.append("multi_account_or_referral_claim")
 
     org_inner = (ai_organized or {}).get("organized") if isinstance(ai_organized, dict) and "organized" in ai_organized else (ai_organized or {})
-    if isinstance(org_inner, dict):
-        for p in org_inner.get("platforms") or []:
-            if str(p) and str(p) not in platforms:
-                platforms.append(str(p))
-        for pm in org_inner.get("payment_methods") or []:
-            if str(pm) and str(pm) not in payments:
-                payments.append(str(pm))
+    if not isinstance(org_inner, dict):
+        org_inner = {}
+    for p in org_inner.get("platforms") or []:
+        p_s = str(p or "").strip()
+        p_norm = _PLATFORM_ALIASES.get(p_s.lower(), p_s)
+        if p_norm and p_norm not in platforms:
+            platforms.append(p_norm)
+    for pm in org_inner.get("payment_methods") or []:
+        if str(pm) and str(pm) not in payments:
+            payments.append(str(pm))
 
-    role_guess = str((org_inner or {}).get("role_guess") or "general")
+    role_guess = str(org_inner.get("role_guess") or "general")
     if "boycott_signal" in risk_flags and role_guess == "general":
         role_guess = "boycott_suspect"
+
+    def _rich_list(found: list[str], extra: Any, *, limit: int = 12) -> list[str]:
+        out_r: list[str] = []
+        for x in [*found, *(extra if isinstance(extra, list) else [])]:
+            sx = _strip_private_pref_pii(str(x or "").strip()).strip(" :-،,")
+            sx = re.sub(r"\s+", " ", sx)
+            if sx and len(sx) >= 2 and sx not in out_r:
+                out_r.append(sx)
+        return out_r[:limit]
+
+    customer_texts = [str(t) for t in raw_texts if str(t).strip()]
+    game_accounts = _rich_list([m.strip() for m in _ACCOUNT_RE.findall(joined)], org_inner.get("game_accounts"))
+    if not game_accounts and re.search(r"(?:حساب\s+تاني|حسابين|معايا\s+حساب|اكونت\s+تاني)", joined):
+        game_accounts = ["multi_account_claim"]
+    friends_found = [f"صاحبي {m.strip()}".strip() if m.strip() else "صاحبي" for m in _FRIEND_RE.findall(joined)]
+    linked_friends = _rich_list(friends_found, org_inner.get("linked_friends"))
+    suppliers_found = [m.strip() for m in _SUPPLIER_RE.findall(joined) if m.strip()]
+    linked_suppliers = _rich_list(suppliers_found, [*(org_inner.get("supplier_cues") or []), *(org_inner.get("linked_suppliers") or [])])
+    preferred_tone = str(org_inner.get("preferred_tone") or "") or _infer_preferred_tone(customer_texts)
+    summary_ar = _strip_hard_secrets(str(org_inner.get("summary_ar") or ""))
+    known_parts: list[str] = []
+    if platforms:
+        known_parts.append(f"بيلعب على {' / '.join(platforms)}")
+    if payments:
+        known_parts.append(f"بيدفع عادة بـ {' / '.join(payments)}")
+    if gov:
+        known_parts.append(f"من {gov}")
+    if game_accounts:
+        known_parts.append(f"حسابات معروفة: {', '.join(game_accounts[:3])}")
+    if linked_friends:
+        known_parts.append(f"مرتبط بأصحاب: {', '.join(linked_friends[:3])}")
+    if linked_suppliers:
+        known_parts.append(f"مرتبط بموردين/جروبات: {', '.join(linked_suppliers[:3])}")
+    if preferred_tone not in ("", "unknown"):
+        known_parts.append(f"نبرته المفضلة: {preferred_tone}")
+    known_summary_ar = _strip_private_pref_pii(" | ".join(known_parts))[:600]
 
     return {
         "platforms": platforms,
@@ -378,7 +449,12 @@ def _extract_profile_features(
         "national_id_hashes": nid_hashes[:10],
         "risk_flags": risk_flags,
         "role_classification": role_guess,
-        "summary_ar": _strip_hard_secrets(str((org_inner or {}).get("summary_ar") or "")),
+        "summary_ar": summary_ar,
+        "game_accounts": game_accounts,
+        "linked_friends": linked_friends,
+        "linked_suppliers": linked_suppliers,
+        "preferred_tone": preferred_tone,
+        "known_summary_ar": known_summary_ar,
     }
 
 
@@ -412,7 +488,7 @@ def upsert_smart_profile(
         return sorted(out_l)
 
     merged: dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "file_role": "mutable_smart_profile_file_2",
         "immutable": False,
         "profile_key": profile_key,
@@ -428,6 +504,11 @@ def upsert_smart_profile(
             else existing.get("role_classification")
         ),
         "platforms": sorted({*(existing.get("platforms") or []), *(updates.get("platforms") or [])}),
+        "game_accounts": _clean_list([*(existing.get("game_accounts") or []), *(updates.get("game_accounts") or [])], strict_pii=True),
+        "linked_friends": _clean_list([*(existing.get("linked_friends") or []), *(updates.get("linked_friends") or [])], strict_pii=True),
+        "linked_suppliers": _clean_list([*(existing.get("linked_suppliers") or []), *(updates.get("linked_suppliers") or [])], strict_pii=True),
+        "preferred_tone": _strip_private_pref_pii(str(updates.get("preferred_tone") or existing.get("preferred_tone") or "unknown")),
+        "known_summary_ar": _strip_private_pref_pii(str(updates.get("known_summary_ar") or existing.get("known_summary_ar") or ""))[:600],
         "payment_methods": sorted({*(existing.get("payment_methods") or []), *(updates.get("payment_methods") or [])}),
         "governorate": _strip_hard_secrets(str(updates.get("governorate") or existing.get("governorate") or "")),
         "phones": sorted({*(existing.get("phones") or []), *(updates.get("phones") or [])}),
@@ -448,11 +529,16 @@ def upsert_smart_profile(
     md_lines = [
         f"# بروفايل ذكي (ملف 2 قابل للتعديل): `{profile_key}`",
         "",
+        f"- **schema_version:** `{merged['schema_version']}`",
         f"- **ملف الخام المحمي (ملف 1):** `{raw_rel_dir}/{profile_key}.json`",
         f"- **التصنيف:** `{merged['role_classification']}` | **VIP:** `{merged['vip_tier']}`",
         f"- **الألقاب على واتساب:** `{', '.join(merged['whatsapp_nicknames']) or '-'}`",
         f"- **المنصات:** `{', '.join(merged['platforms']) or '-'}` | **المحافظة:** `{merged['governorate'] or '-'}`",
         f"- **وسائل الدفع:** `{', '.join(merged['payment_methods']) or '-'}`",
+        f"- **حسابات اللعبة:** `{', '.join(merged['game_accounts']) or '-'}`",
+        f"- **أصحاب مرتبطون:** `{', '.join(merged['linked_friends']) or '-'}`",
+        f"- **موردون / جروبات:** `{', '.join(merged['linked_suppliers']) or '-'}`",
+        f"- **النبرة المفضلة:** `{merged['preferred_tone'] or '-'}`",
         f"- **التفضيلات:** `{', '.join(merged['preferences']) or '-'}`",
         f"- **يحب:** `{', '.join(merged['likes']) or '-'}` | **يكره / يتضايق من:** `{', '.join(merged['dislikes']) or '-'}`",
         f"- **الأرقام المرصودة:** `{', '.join(merged['phones']) or '-'}`",
@@ -460,6 +546,7 @@ def upsert_smart_profile(
         f"- **بصمات هوية مشفرة:** `{len(merged['national_id_hashes'])}`",
         f"- **مؤشرات التلاعب / المقاطعة:** `{', '.join(merged['risk_flags']) or 'سليم'}`",
         f"- **ملخص السياق:** {merged['summary_ar'] or '-'}",
+        f"- **بطاقة عارف عنك:** {merged['known_summary_ar'] or '-'}",
         "",
     ]
     atomic_write_text(m_path, "\n".join(md_lines))
@@ -577,11 +664,78 @@ def record_customer_chat_profile(
                 "risk_flags": feats.get("risk_flags") or [],
                 "role_classification": feats.get("role_classification") or "general",
                 "summary_ar": feats.get("summary_ar") or "",
+                "game_accounts": feats.get("game_accounts") or [],
+                "linked_friends": feats.get("linked_friends") or [],
+                "linked_suppliers": feats.get("linked_suppliers") or [],
+                "preferred_tone": feats.get("preferred_tone") if feats.get("preferred_tone") not in (None, "", "unknown") else "",
+                "known_summary_ar": feats.get("known_summary_ar") or "",
             },
         )
         # O(1) incremental SQLite identity index update instead of O(N) disk glob on every turn
         _upsert_profile_in_identity_db(root_path, merged)
+        quote = _strip_private_pref_pii(user_text or "").strip()[:400]
+        if quote:
+            fact_items: list[tuple[str, Any]] = []
+            if platforms:
+                fact_items.append(("platforms", sorted(set(platforms))))
+            if feats.get("game_accounts"):
+                fact_items.append(("game_accounts", list(feats["game_accounts"])))
+            if feats.get("preferred_tone") not in (None, "", "unknown"):
+                fact_items.append(("preferred_tone", feats["preferred_tone"]))
+            for f_key, f_val in fact_items:
+                try:
+                    from engines.bitemporal_memory import record_temporal_fact
+                    record_temporal_fact(root_path, entity_id=pk, fact_domain="profile", fact_key=f_key, fact_value=f_val, source_quote=quote)
+                except Exception as exc:
+                    _LOGGER.warning("temporal fact %s for %s skipped (%s)", f_key, pk, exc)
         return merged
+
+
+def sync_temporal_facts_from_memories(root: str | pathlib.Path, *, limit: int = 200) -> dict[str, Any]:
+    """Feed temporal_facts from chat_memories read-only without writing profile files."""
+    from engines.bitemporal_memory import record_temporal_fact
+
+    root_path = pathlib.Path(root).resolve()
+    pipe_db = root_path / "state" / "pipeline.db"
+    stats: dict[str, Any] = {"rows_scanned": 0, "facts_recorded": 0, "errors": 0}
+    if not pipe_db.is_file():
+        stats["status"] = "no_pipeline_db"
+        return stats
+    try:
+        con = sqlite3.connect(f"file:{pipe_db.as_posix()}?mode=ro", uri=True)
+        try:
+            rows = con.execute("SELECT seq_num, canonical_jid, summary_text, ai_organized_json FROM chat_memories ORDER BY seq_num LIMIT ?", (max(0, int(limit)),)).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error as exc:
+        _LOGGER.warning("chat_memories unreadable (%s)", exc)
+        stats["status"] = "chat_memories_unavailable"
+        return stats
+    for seq_num, jid, summary_text, ai_json in rows:
+        stats["rows_scanned"] += 1
+        quote = _strip_private_pref_pii(str(summary_text or "")).strip()[:400]
+        if not quote:
+            continue
+        try:
+            ai_org = json.loads(ai_json) if ai_json else {}
+        except (TypeError, ValueError):
+            ai_org = {}
+        feats = _extract_profile_features(canonical_jid=str(jid or ""), raw_texts=[str(summary_text or "")], nicknames=[], ai_organized=ai_org if isinstance(ai_org, dict) else {}, root=root_path)
+        entity_id = _strip_hard_secrets(str(jid or f"seq_{seq_num}"))
+        items: list[tuple[str, str, Any]] = [("platform", f"platform:{p}", p) for p in feats.get("platforms") or []]
+        if feats.get("preferred_tone") not in (None, "", "unknown"):
+            items.append(("preferred_tone", "preferred_tone", feats["preferred_tone"]))
+        if feats.get("role_classification"):
+            items.append(("role_guess", "role_guess", feats["role_classification"]))
+        for _, f_key, f_val in items:
+            try:
+                record_temporal_fact(root_path, entity_id=entity_id, fact_domain="profile", fact_key=f_key, fact_value=f_val, source_quote=quote, source_chat_seq=int(seq_num or 0))
+                stats["facts_recorded"] += 1
+            except Exception as exc:
+                stats["errors"] += 1
+                _LOGGER.warning("sync temporal fact %s for %s failed (%s)", f_key, entity_id, exc)
+    stats["status"] = "ok"
+    return stats
 
 
 def rebuild_identity_index(root: str | pathlib.Path) -> dict[str, Any]:

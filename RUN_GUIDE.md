@@ -32,7 +32,7 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py tools-audit
 python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 ```
 **إزاي تتأكد من الشاشة إن كله تمام:**
-- `Ran 108 tests ... OK` (وتطابق `pytest`) ← كل الاختبارات والأمان سليمة.
+- `Ran 146 tests ... OK` (وتطابق `pytest`) ← كل الاختبارات والأمان سليمة.
 - `verify --public-repo` ← `"ok": true, "error_count": 0`.
 - `evals` ← `"ok": true` (`15/15` glossary + `10/10` injections + `29/29` intents).
 - قسم `"voice"` ← `"status": "done"` ومعاه نص تفريغ عربي/مصطلحات إنجليزية مظبوطة.

@@ -12,7 +12,7 @@ from engines.context_intent_brain import ContextIntentPuzzlePlugin, build_contex
 from engines.puzzle_contracts import GuardVerdict, GuardViolation, PieceInput, PieceOutput, PuzzleContext, PuzzleResult
 from engines.puzzle_kernel import PuzzleKernel, execute_with_guard_loop
 from engines.store import load_settings
-from guards.persona_guard import evaluate_reply_persona
+from guards.persona_guard import build_polite_off_scope_reply, classify_out_of_scope_request, detect_customer_tone, evaluate_reply_persona
 from guards.pricing_jump_guard import build_pricing_guard
 
 CUSTOMER_REPLY_PIECE_ID = "customer_reply"
@@ -76,12 +76,19 @@ def run_customer_reply_puzzle(
     providers: dict[str, Callable[[PuzzleContext, str | None], PieceOutput | dict[str, Any]]],
     intent: str = "",
     record: bool = True,
+    allow_offline_fallback: bool | None = None,
+    cust_profile: dict[str, Any] | None = None,
 ) -> PuzzleResult:
     """Build an isolated customer context card, run providers through pricing + persona guards, record on success."""
     root_path = pathlib.Path(root).resolve()
     settings = load_settings(root_path)
     context_card = build_context_card(root_path, actor_id=actor_id, role="customer", message=message)
     eff_intent = str(intent or context_card["intent"])
+    if classify_out_of_scope_request(message, settings=settings)["out_of_scope"]:
+        off_reply = build_polite_off_scope_reply(tone=detect_customer_tone(message), settings=settings)
+        if not evaluate_reply_persona(off_reply, settings=settings, intent=eff_intent).get("compliant"):
+            return PuzzleResult(ok=False, status="fail_closed", client_message="تعذر تجهيز رد آمن.")
+        return PuzzleResult(ok=True, status="accepted", provider="off_scope_safety_guard", output=PieceOutput(text=off_reply), client_message=off_reply)
     context = PuzzleContext(
         request_id=f"{CUSTOMER_REPLY_PIECE_ID}:{actor_id}:{uuid.uuid4().hex[:12]}",
         piece_input=PieceInput(
@@ -102,6 +109,38 @@ def run_customer_reply_puzzle(
         providers=providers,
         guards=[build_pricing_guard(str(root_path)), _persona_puzzle_guard(settings, eff_intent)],
     )
+    use_offline_fallback = (
+        allow_offline_fallback is True
+        or (allow_offline_fallback is None and not providers)
+    )
+    if not result.ok and use_offline_fallback:
+        from telegram_bot.simulator import build_offline_deterministic_reply
+
+        base_reply = ""
+        if pricing_quote and pricing_cfg and pricing_cfg.get("published"):
+            rate = pricing_quote.get("rate_per_1m")
+            label = str(pricing_quote.get("label") or "السعر المعتمد")
+            if rate is not None:
+                base_reply = f"﮼تمام ✅ {label}: {float(rate):g} جنيه للمليون، نورتني #سنيورة_شهد 👑"
+        offline_txt = build_offline_deterministic_reply(
+            user_text=message,
+            cust_profile=cust_profile,
+            preferred_tone=detect_customer_tone(message),
+            base_reply=base_reply,
+        )
+        fallback_provider = lambda _c, _fb: PieceOutput(text=offline_txt)
+        fallback_bindings = {
+            name: fallback_provider
+            for name in (settings.get("puzzle_kernel", {}).get("provider_chain") or ["offline_deterministic_fallback"])
+        }
+        result = execute_with_guard_loop(
+            root_path,
+            context=context,
+            providers=fallback_bindings,
+            guards=[build_pricing_guard(str(root_path)), _persona_puzzle_guard(settings, eff_intent)],
+        )
+        if result.ok:
+            result.provider = "offline_deterministic_fallback"
     if result.ok and record:
         record_context_interaction(root_path, actor_id=actor_id, role="customer", intent=eff_intent, note=result.provider)
     return result
