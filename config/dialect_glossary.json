@@ -76,5 +76,47 @@
       "الحساب اتفتح"
     ],
     "withdrawal_reassurance_reply_ar": "عينيا يا فندم حاضر هراجعلك فوراً وأشوفلك الدنيا وصلت لفين في التنفيذ وأطمنك حالاً — نورتني مكانك #سنيورة_شهد 👑"
+  },
+  "arabizi_aliases": {
+    "char_digits_map": {
+      "2": "ا",
+      "3": "ع",
+      "5": "خ",
+      "7": "ح",
+      "8": "ق",
+      "9": "ص"
+    },
+    "token_aliases": {
+      "bkam": "بكام",
+      "bkm": "بكام",
+      "bekam": "بكام",
+      "s3r": "سعر",
+      "se3r": "سعر",
+      "el3ady": "العادي",
+      "fawry": "فوري",
+      "fawri": "فوري",
+      "kash": "كاش",
+      "vodafon": "Vodafone Cash",
+      "instapay": "InstaPay",
+      "inistapay": "InstaPay",
+      "faifa": "فيفا",
+      "fifa": "فيفا",
+      "fayf": "PS5",
+      "sony5": "PS5",
+      "sony4": "PS4",
+      "ps5": "PS5",
+      "ps4": "PS4",
+      "exbox": "Xbox",
+      "xbx": "Xbox",
+      "mlyon": "مليون",
+      "melyon": "مليون",
+      "nos": "نص",
+      "rob3": "ربع",
+      "3ayz": "عايز",
+      "3awz": "عاوز",
+      "abi3": "أبيع",
+      "ashtri": "أشتري",
+      "ta7wel": "تحويل"
+    }
   }
 }

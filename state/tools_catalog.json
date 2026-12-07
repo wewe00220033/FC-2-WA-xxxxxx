@@ -1051,10 +1051,11 @@
       "role_in_project": "مرجع تصميم حواجز الإخراج البرمجية (Input/Output Rails) — استلهمنا فكرتها محلياً في guards/persona_guard.py وguards/untrusted_fence.py بدون اعتماديات ثقيلة.",
       "adopt_or_replicate": "طُبّق المكافئ الخفيف ببايثون الصافي؛ ويُتابع لتطوير مسارات حوارية متقدمة مستقبلاً.",
       "risk_note": "التشغيل الكامل يسحب حزم NLP إضافية ثقيلة على بيئة 3.15.",
-      "updated_at": "2026-12-04T16:52:50+02:00",
+      "updated_at": "2026-12-07T00:10:00+02:00",
       "status": "partial",
       "taken": [
-        "بناء Output Rail حتمي في guards/persona_guard.py لفحص الهوية ومنع الاختراقات وتجميد المزود المخالف"
+        "بناء Output Rail حتمي في guards/persona_guard.py لفحص الهوية ومنع الاختراقات وتجميد المزود المخالف",
+        "إضافة guards/negotiation_guardrail.py (T27-12) لحجب تسريب Canary tokens ومنع تأكيد الدفع غير الموثق ومنع طلب بيانات EA ومنع الإلحاح"
       ],
       "not_taken_yet": [
         "توسيع فحوصات السياق الدلالي المتعددة الأدوار في المراحل اللاحقة"
@@ -1453,10 +1454,12 @@
       "role_in_project": "مرشح لاختبار تطابق الشخصية ومنع هلوسة الأسعار وحقن البرومبت قبل أي تحديث.",
       "adopt_or_replicate": "تعزيز evals/run_evals.py بمصفوفة مقارنة مستمرة بين Layer 1 وLayer 2.",
       "risk_note": "يتطلب Node CLI محلي عند التفعيل أو تشغيل أوفلاين عند القياس.",
-      "updated_at": "2026-12-05T09:19:09+02:00",
-      "last_reviewed_at": "2026-12-05T09:19:09+02:00",
-      "status": "target",
-      "taken": [],
+      "updated_at": "2026-12-07T00:10:00+02:00",
+      "last_reviewed_at": "2026-12-07T00:10:00+02:00",
+      "status": "partial",
+      "taken": [
+        "بناء evals/probes.jsonl (12 اختبار حقن واحتيال) + evals/golden_dialogues.json (12 سيناريو و6 شخصيات) + Gate 7 في evals/run_evals.py"
+      ],
       "not_taken_yet": [
         "إعداد ملف promptfooconfig.yaml لتقييم مصفوفة السنيورة مقابل عدة مزودين"
       ],
@@ -1891,12 +1894,14 @@
       "role_in_project": "مرجع معماري في خطة DEC-027 (T27-04..T27-06) لتقسيم المحادثة لمراحل الترحيب والتأهيل والتسعير والتفاوض وقفل الصفقة.",
       "adopt_or_replicate": "بناء آلة حالات بايثون خفيفة مستلهمة منه ومن LangGraph مربوطة بـ Stop-Guard وروح #سنيورة_شهد.",
       "risk_note": "مرفوض ربط LangChain الثقيل أو إعطاء صلاحية خصم غير محمي — مجمّد لحين مراجعة خطة DEC-027.",
-      "updated_at": "2026-12-05T11:36:00+02:00",
-      "last_reviewed_at": "2026-12-05T11:36:00+02:00",
-      "status": "benchmark",
-      "taken": [],
+      "updated_at": "2026-12-07T00:10:00+02:00",
+      "last_reviewed_at": "2026-12-07T00:10:00+02:00",
+      "status": "partial",
+      "taken": [
+        "بناء engines/sales_state_machine.py (T27-04/T27-05) بآلة حالات SQLite WAL ومفتاح تصاعدي fence_token وربط shadow بـ telegram_bot/simulator.py"
+      ],
       "not_taken_yet": [
-        "موعد التفعيل المقترح: المرحلة B من DEC-027 بعد اعتماد الوكلاء والمالك"
+        "تفعيل الحالات الحية (sales_fsm.enabled=true) بعد مراجعة المالك في المرحلة التالية"
       ],
       "similar_tools": [
         "langgraph-hitl"
@@ -2050,10 +2055,12 @@
       "role_in_project": "محرك BM25 خفيف على NumPy بدون Java بتحكم كامل في الـ Tokenizer لوضع Arabizi Normalizer قبله ومقارنته مع FTS5.",
       "adopt_or_replicate": "مستهدف مشروط بالقياس فقط مقابل SQLite FTS5 القائم؛ يظل FTS5 هو الافتراضي ما لم يتفوق bm25s رقمياً في T27-07.",
       "risk_note": "يتطلب فهرساً منفصلاً عن SQLite WAL؛ لذلك لا يستبدل FTS5 إلا بفارق قياس حقيقي.",
-      "updated_at": "2026-12-06T06:35:09+02:00",
-      "last_reviewed_at": "2026-12-06T06:35:09+02:00",
-      "status": "target",
-      "taken": [],
+      "updated_at": "2026-12-07T00:10:00+02:00",
+      "last_reviewed_at": "2026-12-07T00:10:00+02:00",
+      "status": "partial",
+      "taken": [
+        "بناء محرك hybrid_rag.py بمزيج SQLite FTS5 BM25 + تطبيع الفرانكو Arabizi (dialect_glossary.json) + الحقائق ثنائية الزمن + أوامر cli.py build-rag / search-rag"
+      ],
       "not_taken_yet": [
         "اختبار مقارنة أمام SQLite FTS5 + Arabizi normalizer على Golden Set في T27-07"
       ],
@@ -2241,10 +2248,12 @@
       "role_in_project": "نموذج حلقة تكرارية حقيقية بين المولّد (`Generator`) والفاحص (`Critic/Discriminator`) بتغذية راجعة رايح جاي حتى اجتياز بوابات التحقق والجودة 100/100.",
       "adopt_or_replicate": "استعارة نمط حلقة المراجعة المتبادلة المتقيدة بعدد دورات ثابت لتطوير engines/gan_trainer.py بالتكامل مع puzzle_kernel.",
       "risk_note": "يجب تحديد حد أقصى للدورات (`max_rounds`) وبوابة توقف عند غياب تحسن الدرجة لمنع الحلقات اللانهائية.",
-      "updated_at": "2026-12-06T09:00:27+02:00",
-      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
-      "status": "target",
-      "taken": [],
+      "updated_at": "2026-12-07T00:10:00+02:00",
+      "last_reviewed_at": "2026-12-07T00:10:00+02:00",
+      "status": "partial",
+      "taken": [
+        "بناء حلقة محاكاة ذاتية معزولة engines/self_play.py (T27-09) بتقييم معجمي صارم (الأمان أولاً) وسقف ميزانية وطابور HITL وأمر cli.py self-play"
+      ],
       "not_taken_yet": [
         "ترقية gan_trainer.py إلى حلقة Generator <-> Critic تكرارية رايح جاي بقياس score وcritic_feedback"
       ],
@@ -2276,10 +2285,12 @@
       "role_in_project": "تخزين ملفات شخصية متكاملة ومنظمة فوق SQLite + FTS5 تفصل بين الأحداث الخام (`Episodes`) والحقائق المصنفة (`Typed Profile`: المنصات، الحسابات، الأصحاب، الموردين، ونبرة العميل).",
       "adopt_or_replicate": "تطبيق نمط Typed CRM Profile + FTS5 Offline Sync داخل engines/profile_dual_store.py وengines/context_intent_brain.py باستخدام sqlite3 القياسي.",
       "risk_note": "إضافات C/Rust الأصلية لـ sqliteai قد تتطلب تجميلاً خاصاً على Windows؛ لذا نعتمد النمط المعماري فوق sqlite3+FTS5 المدمج في Python.",
-      "updated_at": "2026-12-06T09:00:27+02:00",
-      "last_reviewed_at": "2026-12-06T09:00:27+02:00",
-      "status": "target",
-      "taken": [],
+      "updated_at": "2026-12-07T00:10:00+02:00",
+      "last_reviewed_at": "2026-12-07T00:10:00+02:00",
+      "status": "partial",
+      "taken": [
+        "ربط الفهرس المشتق الهجين في engines/hybrid_rag.py وجداول tg_sales_states/tg_sales_events فوق SQLite WAL"
+      ],
       "not_taken_yet": [
         "إثراء البروفايل الغني للعميل (المنصات/الحسابات/الأصحاب/الموردين/النبرة المفضلة) وربطه بالردود"
       ],

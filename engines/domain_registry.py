@@ -249,3 +249,76 @@ def get_drive_media_spec(
         base.update(raw_adapters[norm_kind])
     base["kind"] = norm_kind
     return base
+
+
+FALLBACK_SALES_FSM_STATES: tuple[str, ...] = (
+    "greeting",
+    "discovery",
+    "grounded_quote",
+    "objection_handling",
+    "payment_selected",
+    "closing_pending_verify",
+    "followup_5m",
+    "polite_exit",
+    "human_handoff",
+)
+
+
+def get_sales_fsm_spec(root_or_settings: str | pathlib.Path | dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load Sales Closer FSM feature flags, states, keywords, and isolated template paths."""
+    settings = _resolve_settings(root_or_settings)
+    raw = settings.get("sales_fsm") if isinstance(settings.get("sales_fsm"), dict) else {}
+    states = [str(s).strip() for s in (raw.get("states") or FALLBACK_SALES_FSM_STATES) if str(s).strip()]
+    return {
+        "enabled": bool(raw.get("enabled", False)),
+        "shadow_mode": bool(raw.get("shadow_mode", True)),
+        "schema_version": str(raw.get("schema_version") or "1.0"),
+        "ttl_hours": max(1, int(raw.get("ttl_hours", 48))),
+        "max_soft_cta_per_reply": max(0, int(raw.get("max_soft_cta_per_reply", 1))),
+        "states": states,
+        "decline_keywords": [str(x).strip() for x in (raw.get("decline_keywords") or ["لا شكرا", "مش دلوقتي", "خلاص مش عايز"]) if str(x).strip()],
+        "objection_keywords": [str(x).strip() for x in (raw.get("objection_keywords") or ["غالي", "بان", "حظر", "مش مضمون"]) if str(x).strip()],
+        "payment_claim_keywords": [str(x).strip() for x in (raw.get("payment_claim_keywords") or ["حولت", "حوّلت", "تم التحويل"]) if str(x).strip()],
+        "commerce_master_file": str(raw.get("commerce_master_file") or "config/commerce_cashier_master.json"),
+        "domain_template_file": str(raw.get("domain_template_file") or "templates/domains/fc26_coins_saynora.json"),
+    }
+
+
+def get_negotiation_guardrail_spec(root_or_settings: str | pathlib.Path | dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load negotiation guardrail thresholds, canary prefix, and credential/payment policies."""
+    settings = _resolve_settings(root_or_settings)
+    raw = settings.get("negotiation_guardrail") if isinstance(settings.get("negotiation_guardrail"), dict) else {}
+    return {
+        "on_fail_default": str(raw.get("on_fail_default") or "reject"),
+        "canary_prefix": str(raw.get("canary_prefix") or "CNRY"),
+        "forbid_ea_credentials_in_live_chat": bool(raw.get("forbid_ea_credentials_in_live_chat", True)),
+        "require_verified_payment_before_confirm": bool(raw.get("require_verified_payment_before_confirm", True)),
+        "quote_ttl_minutes": max(1, int(raw.get("quote_ttl_minutes", 15))),
+        "max_soft_cta_per_reply": max(0, int(raw.get("max_soft_cta_per_reply", 1))),
+    }
+
+
+def get_hybrid_rag_spec(root_or_settings: str | pathlib.Path | dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load hybrid RAG path and scoring weights from config/settings.json."""
+    settings = _resolve_settings(root_or_settings)
+    raw = settings.get("hybrid_rag") if isinstance(settings.get("hybrid_rag"), dict) else {}
+    return {
+        "db_path": str(raw.get("db_path") or "state/rag_index.db"),
+        "default_top_k": max(1, int(raw.get("default_top_k", 5))),
+        "bm25_weight": float(raw.get("bm25_weight", 0.65)),
+        "bitemporal_weight": float(raw.get("bitemporal_weight", 0.35)),
+    }
+
+
+def get_self_play_spec(root_or_settings: str | pathlib.Path | dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load bounded offline self-play evaluation settings."""
+    settings = _resolve_settings(root_or_settings)
+    raw = settings.get("self_play") if isinstance(settings.get("self_play"), dict) else {}
+    return {
+        "golden_dialogues_file": str(raw.get("golden_dialogues_file") or "evals/golden_dialogues.json"),
+        "probes_file": str(raw.get("probes_file") or "evals/probes.jsonl"),
+        "max_turns_per_episode": max(1, int(raw.get("max_turns_per_episode", 6))),
+        "max_episodes_per_run": max(1, int(raw.get("max_episodes_per_run", 12))),
+        "max_mb_net_budget": float(raw.get("max_mb_net_budget", 1.0)),
+        "min_persona_score": float(raw.get("min_persona_score", 1.0)),
+    }

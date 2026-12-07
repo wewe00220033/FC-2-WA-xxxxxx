@@ -274,6 +274,32 @@ def main(argv: list[str] | None = None) -> int:
     p_ivd = sub.add_parser("import-voice-drive", help="Import Colab transcription outputs back into media_items (idempotent)")
     p_ivd.add_argument("--input-dir", required=True)
 
+    p_br = sub.add_parser("build-rag", help="Build derived Hybrid RAG SQLite FTS5 index with Arabizi normalization")
+    p_br.add_argument("--max-transcripts", type=int, default=500)
+    p_br.add_argument("--no-knowledge", action="store_true")
+    p_br.add_argument("--no-bitemporal", action="store_true")
+    p_br.add_argument("--db-path", default="")
+
+    p_sr = sub.add_parser("search-rag", help="Search derived Hybrid RAG index across Arabic and Arabizi queries")
+    p_sr.add_argument("--query", required=True)
+    p_sr.add_argument("--top-k", type=int, default=5)
+    p_sr.add_argument("--source-types", nargs="*", default=None)
+    p_sr.add_argument("--entity-id", default="")
+
+    p_sp_run = sub.add_parser("self-play", help="Run bounded Sprint 13 self-play & adversarial probes inside an isolated sandbox")
+    p_sp_run.add_argument("--live", action="store_true", help="Allow bounded LLM calls within max_mb_net_budget")
+    p_sp_run.add_argument("--max-episodes", type=int, default=None)
+    p_sp_run.add_argument("--no-probes", action="store_true")
+    p_sp_run.add_argument("--probe-rag", action="store_true")
+    p_sp_run.add_argument("--enqueue-hitl", action="store_true")
+
+    p_fsm = sub.add_parser("sales-fsm", help="Inspect or step the deterministic Sales Closer FSM")
+    p_fsm.add_argument("--customer", required=True)
+    p_fsm.add_argument("--text", default="")
+    p_fsm.add_argument("--intent", default="")
+    p_fsm.add_argument("--write", action="store_true")
+    p_fsm.add_argument("--status-only", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "verify":
@@ -732,6 +758,54 @@ def main(argv: list[str] | None = None) -> int:
         res = reset_provider_persona_status(ROOT, args.provider.strip() or None)
         print(json.dumps({"ok": True, "providers": res.get("providers", {})}, ensure_ascii=False, indent=2))
         return 0
+    if args.cmd == "build-rag":
+        from engines.hybrid_rag import build_hybrid_rag_index
+        res = build_hybrid_rag_index(
+            ROOT,
+            max_transcripts=args.max_transcripts,
+            include_knowledge=not args.no_knowledge,
+            include_bitemporal=not args.no_bitemporal,
+            db_path=args.db_path.strip() or None,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "search-rag":
+        from engines.hybrid_rag import search_hybrid_rag
+        res = search_hybrid_rag(
+            ROOT,
+            args.query,
+            top_k=args.top_k,
+            source_types=args.source_types,
+            entity_id=args.entity_id,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "self-play":
+        from engines.self_play import run_self_play_suite
+        res = run_self_play_suite(
+            ROOT,
+            allow_llm=args.live,
+            max_episodes=args.max_episodes,
+            include_probes=not args.no_probes,
+            enqueue_failures_hitl=args.enqueue_hitl,
+            probe_rag=args.probe_rag,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if args.cmd == "sales-fsm":
+        from engines.sales_state_machine import get_sales_state, step_sales_fsm
+        if args.status_only:
+            res = {"ok": True, **get_sales_state(ROOT, customer_id=args.customer)}
+        else:
+            res = step_sales_fsm(
+                ROOT,
+                customer_id=args.customer,
+                user_text=args.text,
+                intent=args.intent,
+                write=True if args.write else None,
+            )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
     return 1
 
 

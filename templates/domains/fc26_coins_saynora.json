@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "domain_id": "fc26_coins_saynora",
+  "store_identity": {
+    "store_name": "السنيورة",
+    "owner_name": "سنيورة شهد",
+    "handle": "#سنيورة_شهد",
+    "persona_tone": "عامية مصرية أنثوية واثقة وودودة ومختصرة"
+  },
+  "pricing_source": "config/settings.json + engines/pricing_calculator.py",
+  "static_prices_allowed": false,
+  "platforms": [
+    "PS4",
+    "PS5",
+    "Xbox",
+    "PC"
+  ],
+  "account_tiers": [
+    "Full Account",
+    "Primary Share",
+    "Secondary Share"
+  ],
+  "service_categories": [
+    "coins_fc",
+    "accounts_sharing",
+    "snipe_trade",
+    "fut_boosting",
+    "digital_cards_store"
+  ],
+  "onboarding_questions": [
+    "1. كونسول ولا كمبيوتر؟",
+    "2. هل الماركت مفتوح؟",
+    "3. كم الكمية لديك؟"
+  ],
+  "transfer_modes": {
+    "instant": "تحويل فوري خلال ~ساعة بعد تأكيد التنفيذ",
+    "normal": "تحويل عادي خلال ~24 ساعة حسب الدور"
+  },
+  "amount_bounds": {
+    "min_label": "50K",
+    "max_label": "50M",
+    "normalized_suffixes": ["K", "M"]
+  },
+  "payment_channels_ssot_key": "order_flow.payment_channels",
+  "objection_responses": {
+    "ban_or_safety_worry": "بنشتغل بأسلوب نقل آمن وتنسيق واضح، ومش بنستلم أو نطلب أي باسوردات في الشات غير الآمن؛ لو حابب نبدأ نطمنك خطوة بخطوة.",
+    "price_hesitation": "السعر بيتحسب بالمللي حسب الكمية ووسيلة التحويل وقت التنفيذ؛ أول ما تحدد الكمية والمنصة أبعتلك حسبتها فوراً.",
+    "trust_and_mediation": "أنا وسيطة وبضمن حق الطرفين، ومش بسلم ولا بحاسب غير بعد التأكد من خطوات الطرفين."
+  },
+  "external_portal_boundary": {
+    "allow_ea_login_in_live_bot": false,
+    "allow_backup_codes_in_live_bot": false,
+    "fallback_handoff_ar": "مراجعة بيانات وأكواد السحب بتتم عبر مسؤول التنفيذ المباشر لحظة تأكيد الطلب، ومش محتاجة تبعتها هنا في الشات دلوقتي."
+  }
+}

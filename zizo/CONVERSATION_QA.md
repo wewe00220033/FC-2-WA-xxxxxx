@@ -15,7 +15,7 @@
 
 ---
 
-## 📚 2. أجزاء سجل «رايح جاي» الحرفي الكامل (`88` جولة في `31` ملفاً صغيراً بدون حذف حرف واحد)
+## 📚 2. أجزاء سجل «رايح جاي» الحرفي الكامل (`89` جولة في `32` ملفاً صغيراً بدون حذف حرف واحد)
 
 - **[part_01_turns_01_09.md](qa_parts/part_01_turns_01_09.md)** — الجولات **`#1` ← `#9`** (`204.7 KB`)
 - **[part_02_turns_10_22.md](qa_parts/part_02_turns_10_22.md)** — الجولات **`#10` ← `#22`** (`163.5 KB`)
@@ -48,6 +48,7 @@
 - **[part_29_turns_83_86.md](qa_parts/part_29_turns_83_86.md)** — الجولات **`#83` ← `#86`** (ملخص ما تم من الفجر، كشف تعديلات الـ `5,286` شات، معاينة القالب والصفقة الكاملة وخطوات المالك، وتحديث إغلاق مشاكل جسر `OpenCode / Infinall` `#1,#3,#5,#7-#10,#12,#13` وطلب تكميل النواة والقوالب والصفقة وأتمتة تفريغ الفويس `--voices-only` / 11 صباحاً / Google Drive — **تم التقفيل بـ `Sprint 10A..10E` عبر `Opus 5.5 Max + Fable 5.2 Max`**)
 - **[part_30_turns_87_87.md](qa_parts/part_30_turns_87_87.md)** — الجولة **`#87`** (المراجعة الشاملة الثانية مع `Opus 5.5 Max` و`Claude Fable 5.2 Max`, تثبيت **`System Rules v1`** في أول الملفات وربطها فيزيائياً بالحراس, توحيد مصدر الحقيقة `domain_registry.py`, إغلاق تراجع Stage 3 وقيد `order_ops.db` وأتمتة Colab/Drive الذرية — **تم التقفيل في `Sprint 11`**)
 - **[part_31_turns_88_88.md](qa_parts/part_31_turns_88_88.md)** — الجولة **`#88`** (تثبيت **`Claude Fable 5.2 Max`** كموديل أساسي أول، الاختبار الحي لـ `#15..#18` في جولة Read-Only ثم Build في نفس جلسة `ses_db30dcd19ffeO0Jz7sG33X4Xw2` وتوثيق `#19`، وإصلاح `-Register` وتبسيط أوامر التشغيل وGoogle Drive + Colab خطوة بخطوة في `RUN_GUIDE.md` و`scripts/` — **تم التقفيل في `Sprint 12`**)
+- **[part_32_turns_89_89.md](qa_parts/part_32_turns_89_89.md)** — الجولة **`#89`** (العمل الليلي المشترك `Antigravity × Claude Fable 5.2 Max` في `ses_db260e895ffeDWhKLuOPBLkTg9`: ترقية استيراد Drive للـ 4 حسابات بدون `manifest.jsonl` + القوالب المعزولة + `arabizi_aliases` + `negotiation_guardrail` + `sales_state_machine` shadow + `hybrid_rag` + `self_play` + `Gate 7` و`Batch 4 Audit` — **تم التقفيل في `Sprint 13`**)
 
 ---
 

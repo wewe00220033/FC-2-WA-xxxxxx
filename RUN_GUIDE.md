@@ -234,6 +234,14 @@ cd D:\WhatsApp_Bridge_Concept
 
 الاستيراد idempotent، ويتحقق من `msg_id`, `status=done`, النص، و`sha256` قبل تحديث قاعدة البيانات.
 
+- **استيراد مخرجات مسارات Google Drive الأربعة مباشرة بدون `manifest.jsonl` (`msgstore_fallback`):** لو نزّلت مجلد `outputs/` (ملفات `<file_stem>.json` أو `.md` مثل تشغيل `pijsal1 | 0%_أمامي` وبقية المسارات الـ 4) مباشرة داخل مجلد على جهازك بدون `manifest.jsonl`، نفّذ نفس الأمر:
+
+```powershell
+python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py import-voice-drive --input-dir 'D:\Path\To\outputs'
+```
+
+المحرك يربط `file_stem` أو `rel_path` تلقائياً بـ `msgstore.db` في الذاكرة (`O(1)` lookup)، يقبل `"msg_id": null`، يتجاهل ملفات التحكم (`run_state.json`, `_voices_index.json`, `manifest.json`), ويسجّل `provider="drive_scheduled"` واسم الـ `account_lane` بدون حذف أو تكرار.
+
 ## 4. تشغيل منظم المحادثات
 
 ```powershell
@@ -305,3 +313,23 @@ lazygit
 ```
 
 الاختصارات الأساسية: الأسهم و`Tab` للتنقل، `Space` للـ Stage، `c` للـ Commit، `P` للـ Push، `p` للـ Pull، و`q` للخروج.
+
+---
+
+## 8. أوامر Sprint 13 الجديدة (`Hybrid RAG` + `Sales FSM Shadow` + `Self-Play`)
+
+```powershell
+cd D:\WhatsApp_Bridge_Concept
+
+# 1) بناء الفهرس الهجين المشتق (SQLite FTS5 BM25 + الحقائق ثنائية الزمن + تطبيع الفرانكو Arabizi)
+python -X utf8 cli.py build-rag --max-transcripts 500
+
+# 2) بحث عربي أو فرانكو فوري في المعرفة والتفريغات
+python -X utf8 cli.py search-rag --query "3ayz PS5 bkam" --top-k 5
+
+# 3) اختبار المبيعات والاعتراضات عبر آلة الحالات الحتمية (وضع الظل read-only افتراضياً)
+python -X utf8 cli.py sales-fsm --customer test_1 --text "السعر غالي اوي"
+
+# 4) تشغيل محاكاة Self-Play المعزولة (12 سيناريو ذهبي + 12 اختبار حقن واحتيال في Sandbox نظيف)
+python -X utf8 cli.py self-play --probe-rag
+```

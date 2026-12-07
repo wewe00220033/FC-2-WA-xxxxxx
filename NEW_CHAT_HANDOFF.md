@@ -19,21 +19,22 @@
 
 # 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
 
-> **تاريخ التحديث:** `2026-12-06` (`Sprint 11` — `System Rules v1` + فرض فيزيائي بالحراس + `domain_registry` + توحيد `Binance USDT` وحزمة Drive/Colab للصور) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **تاريخ التحديث:** `2026-12-07` (`Sprint 13` — عمل ليلي مشترك `Antigravity × Claude Fable 5.2 Max`: ترقية استيراد Drive 4 حسابات + حارس التفاوض + آلة حالات البيع بوضع الظل + Hybrid RAG بالفرانكو + Self-Play + Gate 7) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 > **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
 
 ---
 
 ## 1️⃣ وصلنا لإيه دلوقتي؟ (الوضع الحي لحظة التوقف)
 
-- **الوضع الحالي:** منظم المحادثات المتوازي `start_organizer.ps1` (`PID 13788`) **اكتمل بنسبة `100%` (`5,265 / 5,265`, `state: "all_organized_done"`, `db_remaining: 0`)**، وبوابة الأمان `T27-00..T27-00c` مفعّلة بالكامل، وتنفيذ ميزات `DEC-027` لا يزال **مجمّداً (`0` سطر كود)** لحين قرار المالك في `BIZ-BUY-CLIENT` + `GO`.
+- **الوضع الحالي:** منظم المحادثات المتوازي `start_organizer.ps1` (`PID 13788`) **اكتمل بنسبة `100%` (`5,265 / 5,265`, `state: "all_organized_done"`, `db_remaining: 0`)**، واكتمل بناء وتكامل وحدات **`Sprint 13`** بالتعاون مع **`Claude Fable 5.2 Max`** في الجلسة `ses_db260e895ffeDWhKLuOPBLkTg9` بوضع آمن معزول (`sales_fsm.enabled=false` / `shadow_mode=true` افتراضياً و`pricing_live.json` ما زال `published: false` لحين مراجعة المالك في الصباح وحسم `BIZ-BUY-CLIENT` + الأسعار الحية).
 - **حالة الطوابير والأرشيف على القرص:**
   - `text_queue`: **مكتمل `100%`** (`16,837` مضغوط + `640` فارغ = **`17,477 / 17,477`**) مع **`5,286`** سجل مفهرس في `SQLite FTS5` داخل `state/pipeline.db`.
   - `backfill_organizer`: **مكتمل `5,265 / 5,265`** باستهلاك `753.118 MB` + backfill كامل لـ **`23`** تفريغاً ناقصاً ليصبح الأرشيف **`5,285`** ملف تفريغ `.md` في `archive/transcripts/` (والمتبقي الوحيد `seq=1` ما زال `media/pending` بلا `ai_organized_json`) + شارد `archive/shards/chats_part_0001.jsonl.gz` (`5.49 MB` لـ `5,286` شات) + ترقية **`100`** بروفايل متتبع إلى `schema 1.1` وفهرسة **`10,575`** هوية مع **`27,397`** حقيقة زمنية محلياً في `state/*.db`.
   - `media_queue`: مكتمل **`36 / 3,682`** شات (متبقي **`3,646`** شات، بإجمالي **`887` فويس** مفرغ + **`1,646` صورة** محللة).
   - **عزل الأسرار والبيانات الحية:** بروفايلات عملاء تيليجرام الحية `tg_*` معزولة في `state/live_profiles/` والأسعار التشغيلية في `state/pricing_live.json` وكلاهما + `pending_owner_questions.json` + `hitl_review_queue.json` + `workspaces/` محجوبون في `.gitignore`.
   - **تقفيل Sprint 10..11 (`Opus 5.5 Max + Fable 5.2 Max`):** تثبيت `System Rules v1` في أول الملفات وربطها فيزيائياً داخل `guards/integrity_guard.py`, بناء مصدر الحقيقة الواحد `engines/domain_registry.py` ودمج ثوابت `config/settings.json` (`Binance USDT`, المراحل, حدود الكميات, حالات `order_ops`, `worker`, `drive_media`), منع تراجع `deal_flow` إلى Stage 3 بعد تأكيد سابق/طلب مفتوح، إزالة حقن `payment_method` من البروفايل في `simulator.py` (اقتراح فقط), قيد الطلب النشط الفردي + `close_order`/`cancel_order` في `order_ops.py`, تنظيف `chat_20` وإعادة بناء `known_summary_ar` وتحديث `updated_at`, وتطوير حزمة Drive/Colab للصور والصوت بكتابة ذرية وإعادة محاولة الأخطاء.
-  - **جرد الأدوات والاختبارات:** **`71` أداة** (`cli.py tools-audit` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` | كامل اختبارات `unittest` + `pytest` (`Sprint 9`, `10`, و`test_sprint11_architecture_and_rules.py` بدون تخطٍ) + `evals` (`29/29` + قفزات الأسعار وعزل الأدوار + بوابة الهجين و`GAN`) + `verify --public-repo` (`0` أخطاء).
+  - **جرد الأدوات والاختبارات (`Sprint 13` متحقق):** **`71` أداة** (`15 adopted` + `11 partial`, `cli.py tools-audit --sync` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` + `arabizi_aliases` | **`299 pytest passed`** (`298/1` مع `PUZZLE_FORCE_STDLIB=1`) + **`185 unittest OK`** + **`evals` (`7/7` بوابات)** + **`verify --public-repo` (`0` أخطاء)**.
+  - **جديد Sprint 13 جاهز للاستخدام والتجربة الفورية:** استيراد مخرجات Drive للـ 4 حسابات مباشرة بدون `manifest.jsonl` (`cli.py import-voice-drive --input-dir ...` لـ `.json` و`.md` و`account_lane`) + `cli.py build-rag` + `cli.py search-rag --query "3ayz PS5 bkam"` + `cli.py sales-fsm` + `cli.py self-play --probe-rag` (مع حراسة كاملة في `guards/negotiation_guardrail.py` و`guards/integrity_guard.py`).
 
 ---
 

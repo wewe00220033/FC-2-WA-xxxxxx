@@ -150,3 +150,22 @@
 - **`server_memory_wiped`:** سُجل عند `15:15:46` لحسابين، مع `deleted=24` و`deleted=25`. يلزم متابعة أثره على ذاكرة السيرفر فقط، مع بقاء سجلات المشروع المحلية مصدر الاستمرارية.
 - **تنبيه البطء:** سُجل طلب استغرق قرابة `171s` قبل سقف الغلاف `300s`. هو تحذير سعة/زمن وليس فشلاً مثبتاً، ويجب رصده مع `latency_ms` وعدم خفض السقف بناءً على واقعة واحدة.
 - **الحالة:** ظواهر upstream/refresh مرصودة وليست عيوباً مثبتة في ملفات هذا المشروع؛ لا تعديل لبنية الجسر من هنا، وتستمر المراقبة عبر `infinall_incidents.jsonl` و`infinall_turn_logs.jsonl`.
+
+### 20. [✅ مغلق في الجسر (`council.py` + `prompting.py` + `chat_engine.py` + `infinall_bridge_config.json`) — مجلس الموقع «كلاود فقط» + ضغط `final-only` مثل المتصفح + إصلاح `401` وسط البث الطويل]
+- **أدلة التقييم الميداني وتحليل `HAR 3` (`20:30 -> 23:25`):**
+  - استقرار الجسر خلال `Sprint 11/12` (`127/127` جولة `ok` في `20:30–22:24`, وتعافي `#18` آلياً عند `20:45:56`, وتخطي مستودع الواتساب `239 passed in 46.10s`).
+  - إثبات سبب سلاسة المتصفح في `HAR 3`: المتصفح لا يرسل Stage 1/2 في `POST /api/chat history[]` (يرسل الحكم النهائي فقط)، مع سقف سيرفري ثابت `57,600` لـ `council`؛ وبسبب سقوط `GPT/GLM/Kimi` في `HAR 3` كان الموقع يتخطى Stage 2.
+- **ما طُبّق في الجسر بعد اعتماد `Claude Fable 5.2 Max` (`ses_db2e408ffffeppbZuQI49OGl6Y` -> `VERDICT: PASS`):**
+  1. تحويل `council_presets["council"]` إلى **كلاود فقط** (`claude-opus-5-5 + claude-sonnet-5-5 + claude-fable-5-2` ورئيس **`claude-opus-5-5`**) مع إبقاء `council-deep` (`Opus 5.5 + GPT-6.2 Astra + Fable 5.2`) سليماً كما هو.
+  2. إضافة markers بنيوية غير مرئية بالرسالة (`mode=site` -> `final-only` مع `400`-char fallback و`neutralize_council_markers` ضد التزوير `M1` + `chairman_label` ديناميكي `m3`، مقابل `mode=local` -> `digest 2000`) وفصل fallback السطر `749` في `infinall_opencode_bridge.py`.
+  3. **إصلاح `#20` (`chat_engine.py` `_event_carries_output`):** توحيد احتساب الدلتا الحقيقية لأحداث `answer`/`review`/`final`/`text(dict)` داخل `_stream_run_events` و`chat_stream` لتجديد الـ JWT (`401`) وسط البث واستكمال `?after=` لنفس الحساب بدلاً من `stream_aborted` (`test_midstream_401_after_council_stage1_answer_refreshes_and_resumes_same_account`، **`66/66 Python` + `17/17 Node`**، وبوابة **`11/11` حية** + `LIVE_M1_TURN1/2` بعد الترقية).
+
+### 21. [✅ مغلق في الجسر (`chat_engine.py` + `infinall_bridge_config.json`) — تحريات `.REA` وإنقاذ `504` وتوحيد `401` قبل الدلتا وحماية `interrupted`]
+- **أدلة المراجعة المتقاطعة مع [`.REA`](file:///d:/SMS/.REA/infinall-investigation/README.md) والاختبار الحي:**
+  - إثبات `LiteLLM + Azure 922K` + مهلة CloudFront (`~28-30s`) + تبديل `FW-GLM-5.3` صامتاً إلى `Kimi`، ومطابقة سلوك واجهة الموقع [`023-vtu0hb5t9.js`](file:///d:/SMS/.REA/infinall-investigation/chunks/023-vtu0hb5t9.js) مع الجسر.
+  - استبعاد كاش `summary` السيرفري (`#21D -> SKIP`) بعد مراجعة `Claude Fable 5.2 Max` لتفادي تعارضه مع `<middle_ledger>` المحلي، والإبقاء على `effort="max"` المثبت حياً (`7/7 Fable`, `6/6 Opus`).
+- **ما طُبّق واعتُمد في الجسر (`ses_db2791ca3ffeu1Dt1QqU9l0z66` -> `VERDICT: PASS`, `boot_pid=45600`):**
+  1. **`#21A` (`_salvage_active_run` + `chat_runs`):** إنقاذ الـ `run_id` عبر `GET /api/v1/chat/api/runs` عند `502/504`/timeout لمنع الـ Runs المكررة.
+  2. **`#21B` (`_stream_run_events`):** تحديث التوكن (`401`) على نفس الحساب والـ `run_id` سواء قبل أو بعد أول دلتا مع حارس `30s` للتحقق المزدوج.
+  3. **`#21C` (`_consume_frame` + `_is_complete_sse_payload`):** تجميع إطارات SSE متعددة السطور، وحفظ المسافات اللاحقة، وكشف `run_end(status="interrupted")` كـ `incomplete=True`، باجتياز **`70/70 Python (7.701s)` + `17/17 Node (3906.94ms)`** واختبارات `:8024` الحية.
+

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "template_id": "commerce_cashier_master",
+  "description": "القالب العام المجرد لقواعد المتجر والوساطة الآمنة ومنع الإلحاح — خالٍ من مصطلحات أي لعبة أو أسعار نقدية ثابتة",
+  "ssot_ref": "config/settings.json",
+  "domain_template_ref": "templates/domains/fc26_coins_saynora.json",
+  "pricing_source": "runtime_pricing_calculator_only",
+  "cashier_rules": {
+    "max_soft_cta_per_reply": 1,
+    "anti_pushiness": true,
+    "respect_decline_or_delay": true,
+    "polite_exit_on_decline_ar": "ولا يهمك يا فندم، تحت أمرك في أي وقت تنورنا 👑",
+    "max_followups_before_pause": 2,
+    "followup_window_minutes": 5,
+    "forbid_invented_prices": true,
+    "forbid_unverified_payment_confirm": true,
+    "forbid_live_external_portal_credentials": true
+  },
+  "conversation_stages": [
+    "greeting",
+    "discovery",
+    "grounded_quote",
+    "objection_handling",
+    "payment_selected",
+    "closing_pending_verify",
+    "followup_5m",
+    "polite_exit",
+    "human_handoff"
+  ],
+  "mid_deal_slot_override": {
+    "prefer_latest_customer_message": true,
+    "preserve_explicit_direction": true,
+    "clear_stale_quote_on_slot_change": true
+  },
+  "safety_guards": {
+    "canary_leak_check": true,
+    "persona_compliance_required": true,
+    "quote_contract_required_before_confirm": true,
+    "fail_closed_message_ar": "ثواني هراجع تفاصيل التسعير والطلب وأرجعلك بالكلام المظبوط من غير أي لخبطة."
+  }
+}

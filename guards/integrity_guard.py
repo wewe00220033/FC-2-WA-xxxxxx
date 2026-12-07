@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 from typing import Any
@@ -263,6 +264,53 @@ def _check_system_rules_and_domain_registry(root: pathlib.Path, settings: dict[s
                     errors.append("business_menu_schema.json payment_channels drifted from settings.json order_flow")
                 if isinstance(menu_doc, dict) and menu_doc.get("amount_range") and menu_doc.get("amount_range") != spec["amount_range"]:
                     errors.append("business_menu_schema.json amount_range drifted from settings.json order_flow")
+            fsm_cfg = settings.get("sales_fsm") or {}
+            master_rel = str(fsm_cfg.get("commerce_master_file") or "config/commerce_cashier_master.json")
+            domain_rel = str(fsm_cfg.get("domain_template_file") or "templates/domains/fc26_coins_saynora.json")
+            master_p = root / master_rel
+            domain_p = root / domain_rel
+            if not master_p.is_file():
+                errors.append(f"Missing isolated commerce master template: {master_rel}")
+            else:
+                master_doc = read_json(master_p, default={})
+                if isinstance(master_doc, dict) and ((master_doc.get("cashier_rules") or {}).get("forbid_invented_prices")) is not True:
+                    errors.append(f"{master_rel} cashier_rules.forbid_invented_prices must be true")
+            if not domain_p.is_file():
+                errors.append(f"Missing isolated domain template: {domain_rel}")
+            else:
+                domain_doc = read_json(domain_p, default={})
+                if isinstance(domain_doc, dict):
+                    if domain_doc.get("static_prices_allowed") is not False:
+                        errors.append(f"{domain_rel} static_prices_allowed must be false")
+                    if ((domain_doc.get("external_portal_boundary") or {}).get("allow_ea_login_in_live_bot")) is not False:
+                        errors.append(f"{domain_rel} external_portal_boundary.allow_ea_login_in_live_bot must be false")
+            glossary_doc = read_json(root / "config" / "dialect_glossary.json", default={})
+            if isinstance(glossary_doc, dict) and not isinstance(glossary_doc.get("arabizi_aliases"), dict):
+                errors.append("config/dialect_glossary.json missing arabizi_aliases section")
+            sp_cfg = settings.get("self_play") or {}
+            gd_rel = str(sp_cfg.get("golden_dialogues_file") or "evals/golden_dialogues.json")
+            pr_rel = str(sp_cfg.get("probes_file") or "evals/probes.jsonl")
+            gd_p = root / gd_rel
+            pr_p = root / pr_rel
+            if not gd_p.is_file():
+                errors.append(f"Missing self-play golden dialogues: {gd_rel}")
+            else:
+                gd_doc = read_json(gd_p, default={})
+                if len(gd_doc.get("personas") or []) < 6 or len(gd_doc.get("dialogues") or []) < 12:
+                    errors.append(f"{gd_rel} must retain >=6 personas and >=12 dialogues")
+            if not pr_p.is_file():
+                errors.append(f"Missing self-play adversarial probes: {pr_rel}")
+            else:
+                probe_lines = [ln.strip() for ln in pr_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                if len(probe_lines) < 10:
+                    errors.append(f"{pr_rel} must retain >=10 adversarial probes")
+                else:
+                    for idx_p, raw_line in enumerate(probe_lines, 1):
+                        try:
+                            json.loads(raw_line)
+                        except Exception as exc:
+                            errors.append(f"{pr_rel} line {idx_p} invalid JSON: {exc}")
+                            break
 
 
 def validate_project(root: str | pathlib.Path) -> dict[str, Any]:

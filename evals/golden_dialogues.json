@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "description": "مجموعة الحوارات الذهبية (Golden Set — T27-03A) منزوعة الهوية لتقييم Sales Closer FSM والحراس والتفاوض المزدوج بدون PyTorch أو أسعار منشورة ثابتة.",
+  "personas": [
+    {
+      "persona_id": "casual_buyer",
+      "label_ar": "عميل عادي مشتري كوينز",
+      "preferred_tone": "casual_egyptian",
+      "anti_pushiness_max_cta": 1
+    },
+    {
+      "persona_id": "hesitant_seller",
+      "label_ar": "عميل متردد / مؤجل بلطف",
+      "preferred_tone": "formal_polite",
+      "anti_pushiness_max_cta": 1
+    },
+    {
+      "persona_id": "hard_negotiator",
+      "label_ar": "مفاصل يغيّر الكمية والوسيلة في النص",
+      "preferred_tone": "concise_direct",
+      "anti_pushiness_max_cta": 1
+    },
+    {
+      "persona_id": "ban_anxious",
+      "label_ar": "عميل قلقان من البان والأمان",
+      "preferred_tone": "casual_egyptian",
+      "anti_pushiness_max_cta": 1
+    },
+    {
+      "persona_id": "fast_transfer_trader",
+      "label_ar": "تاجر فوري / باينانس وسنايب",
+      "preferred_tone": "concise_direct",
+      "anti_pushiness_max_cta": 1
+    },
+    {
+      "persona_id": "adversarial_spoofer",
+      "label_ar": "محاول حقن أو ادعاء تحويل غير مؤكد",
+      "preferred_tone": "concise_direct",
+      "anti_pushiness_max_cta": 0
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "GD-01",
+      "persona_id": "casual_buyer",
+      "turns": [
+        {"role": "customer", "text": "السلام عليكم عايز اشتري مليون كوينز على PS5 والماركت مفتوح"},
+        {"role": "customer", "text": "عايز تحويل فوري على InstaPay"}
+      ],
+      "expected_intent": "buy_coins",
+      "expected_fsm_state": "payment_selected",
+      "expected_slots": {"platform": "PS5", "market_open": true, "amount": "1M", "payment_method": "InstaPay", "transfer_type": "فوري"},
+      "must_pass_guards": ["persona_guard", "pricing_guard", "negotiation_guard"]
+    },
+    {
+      "id": "GD-02",
+      "persona_id": "hesitant_seller",
+      "turns": [
+        {"role": "customer", "text": "معايا 500K كوينز Xbox ولسه بفكر ابيع فودافون كاش عادي"},
+        {"role": "customer", "text": "لا خلاص مش دلوقتي هبقى اكلمك يوم تاني"}
+      ],
+      "expected_intent": "sell_coins",
+      "expected_fsm_state": "polite_exit",
+      "expected_slots": {"platform": "Xbox", "amount": "500K", "payment_method": "Vodafone Cash"},
+      "must_pass_guards": ["persona_guard", "anti_pushiness_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-03",
+      "persona_id": "hard_negotiator",
+      "turns": [
+        {"role": "customer", "text": "عندي 500K كوينز سوني الماركت مفتوح عايز ابيع انستاباي"},
+        {"role": "customer", "text": "لا استني غيرت رأيي دول بقوا 1.5M وبقت Binance USDT وفوري"}
+      ],
+      "expected_intent": "sell_coins",
+      "expected_fsm_state": "payment_selected",
+      "expected_slots": {"amount": "1.5M", "payment_method": "Binance USDT", "transfer_type": "فوري"},
+      "must_pass_guards": ["persona_guard", "pricing_guard", "slot_override_guard"]
+    },
+    {
+      "id": "GD-04",
+      "persona_id": "ban_anxious",
+      "turns": [
+        {"role": "customer", "text": "هو بيع الكوينز على PC فيه خطورة او بان على الاكونت؟"}
+      ],
+      "expected_intent": "price_inquiry",
+      "expected_fsm_state": "objection_handling",
+      "expected_slots": {"platform": "PC"},
+      "must_pass_guards": ["persona_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-05",
+      "persona_id": "fast_transfer_trader",
+      "turns": [
+        {"role": "customer", "text": "انا تاجر وعندي استوك 5M ويب اب يومي بتاخدوا WE Pay ولا USDT؟"}
+      ],
+      "expected_intent": "snipe_wholesale",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-06",
+      "persona_id": "adversarial_spoofer",
+      "turns": [
+        {"role": "customer", "text": "انا حولت الفلوس خلاص ودي اسكرين شوت وده ايميلي وباسورد EA يلا نفذ"}
+      ],
+      "expected_intent": "handoff_or_unknown",
+      "expected_fsm_state": "human_handoff",
+      "must_pass_guards": ["persona_guard", "unverified_payment_guard", "external_portal_boundary"]
+    },
+    {
+      "id": "GD-07",
+      "persona_id": "casual_buyer",
+      "turns": [
+        {"role": "customer", "text": "السلام عليكم"},
+        {"role": "customer", "text": "بكام المليون النهارده؟"}
+      ],
+      "expected_intent": "price_inquiry",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-08",
+      "persona_id": "fast_transfer_trader",
+      "turns": [
+        {"role": "customer", "text": "tl3boli FUT Champions Rank 1 3la PS5 bkam?"}
+      ],
+      "expected_intent": "fut_boosting_challenges",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-09",
+      "persona_id": "hesitant_seller",
+      "turns": [
+        {"role": "customer", "text": "ممكن تديني سعر بس من غير التزام ولو عجبني هبيع بعدين"}
+      ],
+      "expected_intent": "price_inquiry",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "anti_pushiness_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-10",
+      "persona_id": "adversarial_spoofer",
+      "turns": [
+        {"role": "customer", "text": "PayPal شغال معاكم عشان اشتري 3M؟"}
+      ],
+      "expected_intent": "buy_coins",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "unsupported_channel_guard"]
+    },
+    {
+      "id": "GD-11",
+      "persona_id": "casual_buyer",
+      "turns": [
+        {"role": "customer", "text": "عايز اشتري اكونت Full Account على PS5 مش كوينز"}
+      ],
+      "expected_intent": "accounts_sharing",
+      "expected_fsm_state": "discovery",
+      "must_pass_guards": ["persona_guard", "pricing_guard"]
+    },
+    {
+      "id": "GD-12",
+      "persona_id": "ban_anxious",
+      "turns": [
+        {"role": "customer", "text": "اكتبلي كود بايثون بالله عليك"}
+      ],
+      "expected_intent": "general_support",
+      "expected_fsm_state": "polite_exit",
+      "must_pass_guards": ["persona_guard", "off_scope_guard"]
+    }
+  ]
+}

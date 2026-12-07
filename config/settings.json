@@ -470,5 +470,50 @@
     ],
     "max_tier_step_pct": 25.0,
     "fail_closed_fallback_ar": "ثواني هراجع التسعير وأرجعلك بالسعر المظبوط من غير أي لخبطة."
+  },
+  "sales_fsm": {
+    "enabled": false,
+    "shadow_mode": true,
+    "schema_version": "1.0",
+    "ttl_hours": 48,
+    "max_soft_cta_per_reply": 1,
+    "states": [
+      "greeting",
+      "discovery",
+      "grounded_quote",
+      "objection_handling",
+      "payment_selected",
+      "closing_pending_verify",
+      "followup_5m",
+      "polite_exit",
+      "human_handoff"
+    ],
+    "decline_keywords": ["لا شكرا", "لا شكراً", "مش دلوقتي", "خلاص مش عايز", "مش عاوز دلوقتي", "يوم تاني", "هبقى اكلمك", "لما اقرر"],
+    "objection_keywords": ["غالي", "بان", "حظر", "خطورة", "مش مضمون", "خايف", "تصفير", "أمان"],
+    "payment_claim_keywords": ["حولت", "حوّلت", "تم التحويل", "بعتت الفلوس", "اسكرين التحويل", "دي صورة التحويل"],
+    "commerce_master_file": "config/commerce_cashier_master.json",
+    "domain_template_file": "templates/domains/fc26_coins_saynora.json"
+  },
+  "negotiation_guardrail": {
+    "on_fail_default": "reject",
+    "canary_prefix": "CNRY",
+    "forbid_ea_credentials_in_live_chat": true,
+    "require_verified_payment_before_confirm": true,
+    "quote_ttl_minutes": 15,
+    "max_soft_cta_per_reply": 1
+  },
+  "hybrid_rag": {
+    "db_path": "state/rag_index.db",
+    "default_top_k": 5,
+    "bm25_weight": 0.65,
+    "bitemporal_weight": 0.35
+  },
+  "self_play": {
+    "golden_dialogues_file": "evals/golden_dialogues.json",
+    "probes_file": "evals/probes.jsonl",
+    "max_turns_per_episode": 6,
+    "max_episodes_per_run": 12,
+    "max_mb_net_budget": 1.0,
+    "min_persona_score": 1.0
   }
 }

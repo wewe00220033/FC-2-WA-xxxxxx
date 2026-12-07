@@ -263,3 +263,24 @@
   - توثيق **`#19 [Observed Upstream & Refresh Telemetry]`** وتصحيح `#5`, `#14`, `#15`, ووسوم `#2/#4/#6/#11` في `OpenCode/ISSUES_AND_IMPROVEMENTS.md`.
   - تحسين `scripts/start_worker.ps1` (منع جمع `-SleepUntil11Am` و`-ExitOnQuota` وإرجاع `$LASTEXITCODE`) + إضافة `scripts/start_voices_11am.ps1` و`scripts/drive_voice_sync.ps1` (مع المسار الافتراضي المحمول) + تحديث `README_COLAB_UPLOAD.md` بخلايا Colab كاملة.
   - إعادة كتابة وتنظيم `RUN_GUIDE.md` بقسم **«⚡ شغّل من هنا فوراً»** + `-Register/-Unregister` + دليل Google Drive & Colab خطوة بخطوة + اختبار `test_sprint12_worker_and_drive_helper_scripts_contracts`.
+
+---
+
+## 📅 سجل Sprint 13 (الجولة #89 — العمل الليلي المشترك `Antigravity × Claude Fable 5.2 Max` في `ses_db260e895ffeDWhKLuOPBLkTg9`)
+
+### 1) Batch 1: ترقية استيراد Google Drive لـ 4 حسابات متوازية بدون `manifest.jsonl` + قوالب `T27-02` + `Arabizi`
+- ترقية `import_media_drive_outputs` في [`engines/drive_media_bundle.py`](../engines/drive_media_bundle.py) بدعم وضع `msgstore_fallback` (فهرسة O(1) في الذاكرة `_build_msgstore_fallback_index` و`_resolve_from_index`) لاستيراد مخرجات `.json` و`.md` (`### METADATA / ### RAW_TRANSCRIPT / ### POLISHED_TRANSCRIPT`) المباشرة من الحسابات الأربعة (`account_lane`, `provider="drive_scheduled"`) مع تجاهل ملفات التحكم (`run_state.json`, `_voices_index.json`, `manifest.json`), قبول `msg_id` كـ `null`, وفحص `sha256` للقرص + `16` اختباراً في `tests/test_sprint13_drive_scheduled.py`.
+- إنشاء القوالب المعزولة بدون أي أسعار ثابتة في [`config/commerce_cashier_master.json`](../config/commerce_cashier_master.json) و[`templates/domains/fc26_coins_saynora.json`](../templates/domains/fc26_coins_saynora.json) (`static_prices_allowed=false`, `allow_ea_login_in_live_bot=false`) + قسم `arabizi_aliases` في [`config/dialect_glossary.json`](../config/dialect_glossary.json) وتحديث `config/settings.json` و`engines/domain_registry.py`.
+
+### 2) Batch 2: حارس التفاوض (`T27-12`) + البحث الهجين بالفرانكو (`T27-07`) + نصوص التقييم
+- بناء [`guards/negotiation_guardrail.py`](../guards/negotiation_guardrail.py) (`T27-12`: عقد التسعير، فحص تسريب `CNRY-*`, حظر تأكيد التحويل قبل التوثيق، حظر طلب بيانات EA في الشات الحي، وضبط سقف الـ CTA اللطيف عند التردد/الرفض) + `tests/test_sprint13_negotiation_guardrail.py`.
+- بناء [`engines/hybrid_rag.py`](../engines/hybrid_rag.py) (`normalize_arabizi_text`, `build_hybrid_rag_index`, `search_hybrid_rag` فوق `state/rag_index.db` المشتق بدمج `SQLite FTS5 BM25` + الحقائق ثنائية الزمن + إخفاء الرقم القومي/الأسرار) + `tests/test_sprint13_hybrid_rag.py` + `evals/probes.jsonl` (`12` اختبار حقن واحتيال) + `evals/golden_dialogues.json` (`6` شخصيات و`12` سيناريو متعدد الأدوار).
+
+### 3) Batch 3 & `T27-09`: آلة حالات البيع `SQLite WAL` + حلقة `Self-Play` + الربط الفيزيائي
+- بناء [`engines/sales_state_machine.py`](../engines/sales_state_machine.py) (`T27-04/T27-05` بوضع `shadow_mode=true` افتراضياً، `fence_token` تصاعدي، `idempotency_key`، تصفير `quote_contract` عند تغيير الكمية/الوسيلة، وانتهاء `ttl_hours=48`) + `tests/test_sprint13_sales_fsm.py`.
+- بناء [`engines/self_play.py`](../engines/self_play.py) (`T27-09` بـ `score_episode_lexicographic` الأمان أولاً، ميزانية شبكة `max_mb_net_budget`, عزل كامل في Sandbox بدون مسّ قواعد الإنتاج، وبوابة تصعيد اختيارية لـ HITL) + `tests/test_sprint13_self_play.py`.
+- ربط `sales_state_machine` بوضع الظل في `telegram_bot/simulator.py`، وإضافة `4` أوامر لـ `cli.py` (`build-rag`, `search-rag`, `self-play`, `sales-fsm`)، وفرض القوالب والملفات فيزيائياً في `guards/integrity_guard.py`، وإضافة **Gate 7** في `evals/run_evals.py`، وتحديث `state/tools_catalog.json` (`15 adopted` + `11 partial` من أصل `71` أداة).
+
+### 4) Batch 4 Joint Audit (`ses_db260e895ffeDWhKLuOPBLkTg9` — `Claude Fable 5.2 Max`) والنتيجة النهائية
+- أجرى `Claude Fable 5.2 Max` فحصاً حياً وشاملاً واكتشف وأغلق حالة تسريب اتصال محتملة لـ `s_con`/`con` و`_build_msgstore_fallback_index` داخل `try/finally` في `engines/drive_media_bundle.py`، وتحقق من عزل الـ Sandbox ومن بقاء `config/pricing_live.json` (`published: false`) و`sales_fsm.enabled=false`.
+- تم التحقق العملي الكامل: **`299 pytest passed`**, **`298 passed, 1 skipped` تحت `PUZZLE_FORCE_STDLIB=1`**, **`185 unittest OK`**, **`cli.py evals` (`7/7` بوابات)**, **`cli.py tools-audit --sync` (`71` أداة بصفر أخطاء/تحذيرات)**, و**`cli.py verify --public-repo` (`0 errors`)**.

@@ -908,6 +908,7 @@ def generate_smart_reply(
             "fts_degraded": False,
             "mode": "off_scope_safety_guard",
             "pricing_quote": None,
+            "sales_fsm": {"ok": True, "state": "polite_exit", "reason": "out_of_scope_refusal", "shadow_mode": True, "mutated": False},
             "profile_summary": {},
             "persona_score": persona_eval.get("score", 1.0),
             "persona_compliant": persona_eval.get("compliant", True),
@@ -1396,6 +1397,25 @@ def generate_smart_reply(
         finally:
             con.close()
 
+    if stale_turn:
+        sales_fsm_state: dict[str, Any] = {"ok": False, "state": "stale_turn", "shadow_mode": True, "mutated": False}
+    else:
+        try:
+            from engines.sales_state_machine import step_sales_fsm
+
+            sales_fsm_state = step_sales_fsm(
+                root_path,
+                customer_id=user_id,
+                user_text=safe_user_text,
+                intent=resolved_intent,
+                slots=slots,
+                quote_contract=pricing_quote,
+                confirmed=bool(order_flow_state.get("stage", 0) >= 4),
+                pricing_published=bool(p_live.get("published")),
+            )
+        except Exception as exc:
+            sales_fsm_state = {"ok": False, "error": str(exc), "state": "unavailable", "shadow_mode": True, "mutated": False}
+
     profile_summary: dict[str, Any] = {
         "profile_key": uid_norm,
         "interactions_count": int(cust_profile.get("interactions_count", 0)),
@@ -1459,6 +1479,7 @@ def generate_smart_reply(
         "stage_name": order_flow_state.get("stage_name", "unavailable"),
         "profile_suggestions": list(order_flow_state.get("profile_suggestions") or []),
         "order_flow_actions": list(order_flow_state.get("actions") or []),
+        "sales_fsm": sales_fsm_state,
         "profile_summary": profile_summary,
         "persona_score": persona_eval.get("score", 1.0),
         "persona_compliant": persona_eval.get("compliant", True),
