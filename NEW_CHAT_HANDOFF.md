@@ -13,13 +13,14 @@
 8. **اسأل بدل ما تخمّن (`Ask-Before-Guessing`):** أي غموض بيزنس/أمان -> اسأل المالك كتابياً؛ وفي `#سنيورة_شهد` ممنوع توريث منصة قديمة أو تخمين كمية ملتبسة (`2M` vs `20M`)، وتبقى `profile_suggestions` للاقتراح فقط (`Fail-Closed`).
 9. **Hostile Zero-Memory Audit:** ممنوع إغلاق سبرينت كبير من نفس جلسة البناء؛ تُفتح جلسة نظيفة منفصلة (`Claude Fable 5.2 Max --no-session`) + `EGM Goldfish` لمهاجمة الكود بالدليل `(file:line + code)`.
 10. **Quota & Cache:** التفريغ والميديا والبوت يعملون من PowerShell/Colab (`0%` كوتة IDE)؛ أعد `--session` للبناء وانفصل للتدقيق، وتخطَّ `status=done` فقط ببصمة `SHA-256`.
+11. **إغلاق نظيف بلا ذيول (`Zero Loose Ends / Clean Closeout`):** لا تترك وراءك أي مهام خلفية/أقفال/اتصالات مفتوحة، تعديلات معلقة، أو سجل «رايح جاي»/`NEW_CHAT_HANDOFF` غير متزامن؛ أتمّ التحقق بعد آخر تحرير وارفَع الحالة النظيفة لـ GitHub.
 
 **مرجع الحسم:** القواعد تغلب السرعة دائماً؛ أي استثناء يُوثق بانتهاء صلاحية في `DECISIONS_HISTORY.md`، ويُمنع استخدام جداول Markdown في الشات (`RTL: On`) أو لمس `.agents/memory/CHANGELOG_DECISIONS.md`.
 <!-- SYSTEM_RULES_V1_END -->
 
 # 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
 
-> **تاريخ التحديث:** `2026-12-07` (`Sprint 14 Readiness Pack` — ترقية `SYSTEM_RULES_V1` إلى `10` قواعد، بناء [`UNIVERSAL_AI_PROMPT.md`](UNIVERSAL_AI_PROMPT.md)، واعتماد خطة [`OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`](OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md) عبر 4 تدقيقات عدائية بذاكرة صفر `Claude Fable 5.2 Max + EGM` بدون مسّ كود التشغيل قبل الجلسة الجديدة) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **تاريخ التحديث:** `2026-12-07` (`Sprint 14 Readiness Pack — Final Clean Closeout`) — ترقية `SYSTEM_RULES_V1` إلى `11` قاعدة (`Clean Closeout` + `Ask-Before-Guessing` + `Zero-Memory Hostile Audit`)، تحديث قاموس التفريغ `voice_transcriber/glossary.json` (`141` قاعدة تشمل تصحيح `وانك / رنك -> Rank` في المنظم)، واعتماد [`UNIVERSAL_AI_PROMPT.md`](UNIVERSAL_AI_PROMPT.md) + [`OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`](OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 > **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
 
 > [!IMPORTANT]
@@ -36,7 +37,7 @@
   - `media_queue`: مكتمل **`36 / 3,682`** شات (متبقي **`3,646`** شات، بإجمالي **`887` فويس** مفرغ + **`1,646` صورة** محللة).
   - **عزل الأسرار والبيانات الحية:** بروفايلات عملاء تيليجرام الحية `tg_*` معزولة في `state/live_profiles/` والأسعار التشغيلية في `state/pricing_live.json` وكلاهما + `pending_owner_questions.json` + `hitl_review_queue.json` + `workspaces/` محجوبون في `.gitignore`.
   - **تقفيل Sprint 10..11 (`Opus 5.5 Max + Fable 5.2 Max`):** تثبيت `System Rules v1` في أول الملفات وربطها فيزيائياً داخل `guards/integrity_guard.py`, بناء مصدر الحقيقة الواحد `engines/domain_registry.py` ودمج ثوابت `config/settings.json` (`Binance USDT`, المراحل, حدود الكميات, حالات `order_ops`, `worker`, `drive_media`), منع تراجع `deal_flow` إلى Stage 3 بعد تأكيد سابق/طلب مفتوح، إزالة حقن `payment_method` من البروفايل في `simulator.py` (اقتراح فقط), قيد الطلب النشط الفردي + `close_order`/`cancel_order` في `order_ops.py`, تنظيف `chat_20` وإعادة بناء `known_summary_ar` وتحديث `updated_at`, وتطوير حزمة Drive/Colab للصور والصوت بكتابة ذرية وإعادة محاولة الأخطاء.
-  - **جرد الأدوات والاختبارات (`Sprint 13` متحقق):** **`71` أداة** (`15 adopted` + `11 partial`, `cli.py tools-audit --sync` = `0` أخطاء) | **`135` قاعدة** في `glossary.json` + `arabizi_aliases` | **`299 pytest passed`** (`298/1` مع `PUZZLE_FORCE_STDLIB=1`) + **`185 unittest OK`** + **`evals` (`7/7` بوابات)** + **`verify --public-repo` (`0` أخطاء)**.
+  - **جرد الأدوات والاختبارات (`Sprint 13` متحقق):** **`71` أداة** (`15 adopted` + `11 partial`, `cli.py tools-audit --sync` = `0` أخطاء) | **`141` قاعدة** في `glossary.json` + `arabizi_aliases` | **`299 pytest passed`** (`298/1` مع `PUZZLE_FORCE_STDLIB=1`) + **`185 unittest OK`** + **`evals` (`7/7` بوابات)** + **`verify --public-repo` (`0` أخطاء)**.
   - **جديد Sprint 13 جاهز للاستخدام والتجربة الفورية:** استيراد مخرجات Drive للـ 4 حسابات مباشرة بدون `manifest.jsonl` (`cli.py import-voice-drive --input-dir ...` لـ `.json` و`.md` و`account_lane`) + `cli.py build-rag` + `cli.py search-rag --query "3ayz PS5 bkam"` + `cli.py sales-fsm` + `cli.py self-play --probe-rag` (مع حراسة كاملة في `guards/negotiation_guardrail.py` و`guards/integrity_guard.py`).
 
 ---
@@ -128,10 +129,14 @@ python -X utf8 D:\WhatsApp_Bridge_Concept\cli.py smoke-live
 
 ---
 
-## 📋 برومبت جاهز للنسخ في أول رسالة للشات الجديد
+## 📋 برومبت جاهز للنسخ في أول رسالة للشات الجديد (`Sprint 14 Kickoff`)
 
 ```text
-اقرأ الملف D:\WhatsApp_Bridge_Concept\NEW_CHAT_HANDOFF.md وD:\WhatsApp_Bridge_Concept\RESUME.md فقط الأول عشان تفهم كل اللي خلص واللي فاضل في المشروع من غير ما تحرق كوتة في قراءة الملفات كلها، وبعدين رد عليا بالمصري المختصر وأكدلي إنك جاهز نكمل من نفس النقطة. (ممنوع تشغيل أي Cron في الخلفية هنا).
+ابدأ معي Sprint 14 في المشروع D:\WhatsApp_Bridge_Concept بالالتزام التام بـ SYSTEM_RULES_V1 (11 قاعدة — أول كل ملف مرجعي، ولا تترك أي ذيل مفتوح) + UNIVERSAL_AI_PROMPT.md + مخطط OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
+أول خطوة قبل لمس أي سطر كود:
+1. اقرأ NEW_CHAT_HANDOFF.md وOpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md وUNIVERSAL_AI_PROMPT.md وRESUME.md.
+2. اعرض لي قائمة بالقرارات المفتوحة أو الملتبسة إن وجدت (Ask-Before-Guessing) — وخصوصاً حدود خزنة EA المؤقتة المشفرة وقت التشغيل التجاري وتفكيك PS4/PS5 وترحيل قاعدة tg_sales_states.
+3. بعد موافقتي: نبدأ Phase 0 & Phase 1 ثم نسلم كل دفعة لوكيل Claude Fable 5.2 Max (وبعد نهاية السبرينت نفتح جلسة جديدة نظيفة --no-session + EGM Goldfish لمراجعة عدائية بذاكرة صفر، وننهي بإغلاق نظيف وبلا ذيول ورفع كل التعديلات على GitHub بعد البوابات الـ 6).
 ```
 
 ---

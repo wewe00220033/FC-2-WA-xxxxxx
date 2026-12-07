@@ -61,3 +61,6 @@ voice_transcriber/رابط*
 !voice_transcriber/glossary.json
 !voice_transcriber/roles.json
 !voice_transcriber/settings.json
+
+# Personal notebooks (keep local only — never push to public GitHub)
+*.ipynb

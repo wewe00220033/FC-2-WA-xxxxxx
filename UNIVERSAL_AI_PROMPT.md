@@ -95,8 +95,9 @@
 
 ---
 
-## 11. سلّم التحقق الإلزامي بعد آخر تعديل (`PowerShell 5.1 Verification Ladder`)
-ممنوع استخدام دليل اختبار قديم يسبق آخر تعديل. شغّل البوابات بالترتيب:
+## 11. سلّم التحقق والإغلاق النظيف بدون ذيول (`Clean Closeout & Verification Ladder`)
+ممنوع استخدام دليل اختبار قديم يسبق آخر تعديل، وممنوع إنهاء جلسة أو مهمة وبها ذيول مفتوحة (`Zero Loose Ends`):
+1. شغّل البوابات الـ 6 بعد آخر تحرير بالترتيب:
 ```powershell
 python -X utf8 -m pytest -q -rs tests
 $env:PUZZLE_FORCE_STDLIB='1'; python -X utf8 -m pytest -q -rs tests; Remove-Item Env:PUZZLE_FORCE_STDLIB
@@ -105,6 +106,11 @@ python -X utf8 cli.py evals
 python -X utf8 cli.py tools-audit --sync
 python -X utf8 cli.py verify --public-repo
 ```
+2. **قائمة الإغلاق النظيف الإجبارية (`Clean Closeout Gate` قبل تسليم الرد الأخير):**
+   * إغلاق كل اتصالات SQLite (`try/finally`), أقفال، ومهام خلفية أو جلسات OpenCode المعلقة.
+   * مزامنة سجل «رايح جاي» (`CONVERSATION_QA.md` + `zizo/`), [`NEW_CHAT_HANDOFF.md`](NEW_CHAT_HANDOFF.md), و[`OpenCode/COLLAB_JOURNAL.md`](OpenCode/COLLAB_JOURNAL.md) و`cli.py sync`.
+   * فحص `git status -s` للتأكد من عدم ترك أي تعديل مشروع غير مرفوع لـ GitHub (مع استبعاد الملفات المحظورة/الشخصية كـ `.ipynb` أو `state/*.db`).
+   * التنسيق الصريح بين Antigravity و`Claude Fable 5.2 Max` عند إقفال مرحلة أو الاستعداد لمحادثة جديدة بحيث لا يضيع أي سياق.
 
 ---
 

@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **106** | آخر تحديث: `2026-12-07T10:58:08+02:00`
+> إجمالي الجولات المسجلة: **107** | آخر تحديث: `2026-12-07T11:45:58+02:00`
 
 ---
 
@@ -31710,5 +31710,20 @@ GitHub
 2. ترقية SYSTEM_RULES_V1 إلى 10 قواعد متطابقة بايت لبايت (3,572 بايت، SHA-256 واحد) في AGENTS.md وOpenCode/INDEX.md وNEW_CHAT_HANDOFF.md وOpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
 3. كتابة UNIVERSAL_AI_PROMPT.md النظيف المخصص لمشروع WhatsApp_Bridge_Concept (#سنيورة_شهد)، مع حفظ الأصل الخام للمرجعية في zizo/UNIVERSAL_AI_PROMPT.md.
 4. توثيق كل ثغرات P0/P1/P2 المؤكدة بالدليل الحرفي (pricing_calculator.py:245، simulator.py:1099-1114، sales_state_machine.py:308,319، negotiation_guardrail.py:50-92، order_ops.py:21-23,367، hybrid_rag.py:89,282-318، self_play.py:440، drive_media_bundle.py:498-506، run_evals.py:331-332) وخطة Phases 0..10 + برومبت بداية الشات الجديد في OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
+
+---
+
+## جولة #107 — `2026-12-07T11:45:58+02:00` (antigravity-fable-clean-closeout) | طول السؤال: `444` حرف | طول الرد: `958` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+سؤال بس، دلوقتي هفتح محادثة جديدة عشان هقفل معك هنا خالص...
+
+ماشي... ظبط كل حاجه، وارفع كل حاجه طبعاً على GitHub، ده ضروري جداً جداً جداً. قفل كل حاجة حرفياً إنت وفابل عشان نبدأ محادثة جديدة خالص. وعدّل في مجلد التفريغ (المصطلحات والقاموس) كلمة «وانك» ورنك بالواو والراء عشان لو اسمها وانك بالواو فالموظف الذكي المنظم يظبطها بالراء. وكمان ما تسيبش أي حاجة وراك مفتوحة نهائي، وضيفها في البرومبت وقواعد system rules ألا نسيب أي حاجة ورانا مفتوحة.
+
+### 🤖 رد الوكيل (كامل حرفياً):
+تم الإقفال النهائي المشترك بين Antigravity وClaude Fable 5.2 Max (جلسة ses_db057e46fffeaITWBNyVgcAbHW) بدون ترك أي ذيل مفتوح:
+1. قاموس التفريغ (voice_transcriber/glossary.json + roles.json -> 141 قاعدة): تعديل g_095 وإضافة g_136..g_141 لتحويل وانك/رنك/رانك إلى Rank / Rank 1..3 في الموظف الذكي المنظم (polished_only)، مع إغلاق ملاحظات الفحص العدائي من فابل (3 False Positives محتملة على «وإنك 2/3» و«هو رنك عليا؟» + Order Dependency بعد «الفوت -> FUT») ونجاح 15/15 جملة اختبار.
+2. إضافة القاعدة 11 (Zero Loose Ends / Clean Closeout — إغلاق نظيف بلا ذيول) متطابقة SHA-256 (3,947 بايت) في SYSTEM_RULES_V1 عبر AGENTS.md وOpenCode/INDEX.md وNEW_CHAT_HANDOFF.md وOpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md + قسم Clean Closeout Gate في UNIVERSAL_AI_PROMPT.md + تحديث برومبت بداية Sprint 14 في NEW_CHAT_HANDOFF.md + حجب *.ipynb في .gitignore.
+3. مزامنة رايح جاي (#107) وذاكرة زيزو ودوسيهات المشروع وتشغيل جميع البوابات الـ 6 بعد آخر تحرير قبل الـ Push النظيف.
 
 ---

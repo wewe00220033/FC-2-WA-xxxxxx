@@ -46,8 +46,8 @@
 
 ## 2. نص الترقية الموحد لـ `SYSTEM_RULES_V1` (متوافق بايت لبايت مع `integrity_guard.py`)
 
-* يبدأ عند Byte 0 بعد البداية الفارغة بـ `<!-- SYSTEM_RULES_V1_START -->` وينتهي بـ `<!-- SYSTEM_RULES_V1_END -->`.
-* متطابق بايت لبايت (`Exact SHA-256`) في: `AGENTS.md`, `OpenCode/INDEX.md`, `NEW_CHAT_HANDOFF.md` وبحجم `<= 4,096` بايت UTF-8 (يُفرض فيزيائياً في Phase 0 من `Sprint 14`).
+* يبدأ عند Byte 0 بعد البداية الفارغة بوسم البداية (`SYSTEM_RULES_V1_START`) وينتهي بوسم النهاية (`SYSTEM_RULES_V1_END`).
+* متطابق بايت لبايت (`Exact SHA-256`: `76cd68b6a18950ff`, حجم `3,947` بايت <= سقف `4,096`) في: `AGENTS.md`, `OpenCode/INDEX.md`, `NEW_CHAT_HANDOFF.md` (ويُفرض فيزيائياً في Phase 0 من `Sprint 14`).
 
 ```text
 <!-- SYSTEM_RULES_V1_START -->
@@ -65,6 +65,7 @@
 8. **اسأل بدل ما تخمّن (`Ask-Before-Guessing`):** أي غموض بيزنس/أمان -> اسأل المالك كتابياً؛ وفي `#سنيورة_شهد` ممنوع توريث منصة قديمة أو تخمين كمية ملتبسة (`2M` vs `20M`)، وتبقى `profile_suggestions` للاقتراح فقط (`Fail-Closed`).
 9. **Hostile Zero-Memory Audit:** ممنوع إغلاق سبرينت كبير من نفس جلسة البناء؛ تُفتح جلسة نظيفة منفصلة (`Claude Fable 5.2 Max --no-session`) + `EGM Goldfish` لمهاجمة الكود بالدليل `(file:line + code)`.
 10. **Quota & Cache:** التفريغ والميديا والبوت يعملون من PowerShell/Colab (`0%` كوتة IDE)؛ أعد `--session` للبناء وانفصل للتدقيق، وتخطَّ `status=done` فقط ببصمة `SHA-256`.
+11. **إغلاق نظيف بلا ذيول (`Zero Loose Ends / Clean Closeout`):** لا تترك وراءك أي مهام خلفية/أقفال/اتصالات مفتوحة، تعديلات معلقة، أو سجل «رايح جاي»/`NEW_CHAT_HANDOFF` غير متزامن؛ أتمّ التحقق بعد آخر تحرير وارفَع الحالة النظيفة لـ GitHub.
 
 **مرجع الحسم:** القواعد تغلب السرعة دائماً؛ أي استثناء يُوثق بانتهاء صلاحية في `DECISIONS_HISTORY.md`، ويُمنع استخدام جداول Markdown في الشات (`RTL: On`) أو لمس `.agents/memory/CHANGELOG_DECISIONS.md`.
 <!-- SYSTEM_RULES_V1_END -->
@@ -106,7 +107,7 @@
 ## 4. خطة التنفيذ المرحلية لـ `Sprint 14` (`Phases 0..10` — مع التراجع الذري والتحقق)
 
 * **Phase 0 (الحوكمة والـ Baseline — مهيأة الآن بالوثائق، وتُقفل فيزيائياً في أول خطوة كود):**
-  * قفل تطابق `SYSTEM_RULES_V1` بالـ `SHA-256` وسقف `<= 4,096 bytes` عبر all 3 entry docs داخل `guards/integrity_guard.py`.
+  * قفل تطابق `SYSTEM_RULES_V1` بالـ `SHA-256` وسقف `<= 4,096 bytes` عبر all 3 entry docs + فحص تطابق أعداد القاموس/الأدوات في `guards/integrity_guard.py`.
   * اعتماد [`UNIVERSAL_AI_PROMPT.md`](../UNIVERSAL_AI_PROMPT.md) المخصص لـ `WhatsApp_Bridge_Concept` + أخذ snapshot نظيف لقواعد SQLite قبل أي migration.
 * **Phase 1 (`SSOT` وإلغاء التعارضات الساكنة):**
   * توحيد أوضاع EA في `config/settings.json` و`domain_registry.py` (`disabled | shadow_validate | canary_autonomous | secure_autonomous`) وربط `ea_backup_codes_url`, `saved_replies`, `max_followups` كلها بالـ `root` في وقت التشغيل (حذف ثوابت import-time في `order_ops.py:21-23` والـ URL الحرفي في `simulator.py:1110`).
@@ -121,8 +122,8 @@
 * **Phase 5 (`SecureCredentialAdapter` + تفكيك `generate_smart_reply` لـ 7 خطوات):**
   * بناء محول الخزنة المؤقتة المشفرة (encrypted at rest + TTL قصير + one-time consume + zero-plaintext guard في `tg_conversations`/profiles/RAG/logs/exceptions + تحقّق صارم من اكتمال `6` أكواد مختلفة جديدة في `order_ops.py:367`) لدعم التشغيل التجاري الأوتوماتيك 100% (`#105`).
   * تفكيك `generate_smart_reply` إلى 7 دوال متتابعة صريحة (`load_turn_context -> resolve_latest_slots -> resolve_intent -> resolve_pricing_contract -> generate_candidate_reply -> run_reply_guards -> commit_turn_outcome`) بترتيب آمن ذرياً (`Atomic Transaction + Rollback`) وتمرير Stage 4 من نفس بوابة الحراس.
-* **Phase 6 (`hybrid_rag` + `drive_media_bundle` + `self_play` Hardening):**
-  * فتح البحث الهجين بـ `?mode=ro`, whitelist لرموز مثل `fc26`/`24h`/`1.5m`, إرجاع خطأ تشخيصي بدل ابتلاع `sqlite3.Error`, إصلاح تطبيع BM25، منع نجاح `self_play` لو `episodes_total == 0`, ومنع commit جزئي عند فشل عناصر `drive_media_bundle`.
+* **Phase 6 (`hybrid_rag` + `drive_media_bundle` + `self_play` + `glossary.py` Hardening):**
+  * فتح البحث الهجين بـ `?mode=ro`, whitelist لرموز مثل `fc26`/`24h`/`1.5m`, إرجاع خطأ تشخيصي بدل ابتلاع `sqlite3.Error`, إصلاح تطبيع BM25، منع نجاح `self_play` لو `episodes_total == 0`, منع commit جزئي عند فشل عناصر `drive_media_bundle`, وجعل `_skip_by_context` في `voice_transcriber/glossary.py` تفحص snapshot النص الأصلي حتى لا تخفي الاستبدالات الأطول السياق عن القواعد الأقصر.
 * **Phase 7 (`Hypothesis` Gate 8 + Evals الشفافة + قنوات المستقبل):**
   * إضافة `Hypothesis` (`dev dependency` مع `pytest.importorskip` أو fallback حتمي حتى يظل `PUZZLE_FORCE_STDLIB=1` أخضر!) لاختبار خصائص `Quote`, `FSM`, `Amounts`, `Secrets`, و`Concurrency`.
   * ترقية `evals/run_evals.py` لإرجاع `{name, passed, expected, observed, error_code}` بدلاً من boolean صامت، مع الحفاظ على محول `channels/whatsapp_cloud_adapter.py` جاهزاً مستقبلاً.
@@ -135,9 +136,9 @@
 ## 5. برومبت الجاهز لبداية الشات الجديد في Antigravity (`Sprint 14 Kickoff`)
 
 ```text
-ابدأ معي Sprint 14 في المشروع `D:\WhatsApp_Bridge_Concept` بالالتزام التام بـ `SYSTEM_RULES_V1` (أول كل ملف مرجعي) + `UNIVERSAL_AI_PROMPT.md` + مخطط `OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`.
+ابدأ معي Sprint 14 في المشروع D:\WhatsApp_Bridge_Concept بالالتزام التام بـ SYSTEM_RULES_V1 (11 قاعدة — أول كل ملف مرجعي، ولا تترك أي ذيل مفتوح) + UNIVERSAL_AI_PROMPT.md + مخطط OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
 أول خطوة قبل لمس أي سطر كود:
-1. اقرأ `NEW_CHAT_HANDOFF.md` و`OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md` و`UNIVERSAL_AI_PROMPT.md`.
-2. اعرض لي قائمة بالقرارات المفتوحة أو الملتبسة إن وجدت (Ask-Before-Guessing) — وخصوصاً حدود خزنة EA المؤقتة المشفرة وقت التشغيل التجاري وتفكيك `PS4/PS5` وترحيل قاعدة `tg_sales_states`.
-3. بعد موافقتي: نبدأ `Phase 0 & Phase 1` ثم نسلم كل دفعة لوكيل `Claude Fable 5.2 Max` (وبعد نهاية السبرينت نفتح جلسة جديدة نظيفة `--no-session` + `EGM Goldfish` لمراجعة عدائية بذاكرة صفر قبل الـ Push).
+1. اقرأ NEW_CHAT_HANDOFF.md وOpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md وUNIVERSAL_AI_PROMPT.md وRESUME.md.
+2. اعرض لي قائمة بالقرارات المفتوحة أو الملتبسة إن وجدت (Ask-Before-Guessing) — وخصوصاً حدود خزنة EA المؤقتة المشفرة وقت التشغيل التجاري وتفكيك PS4/PS5 وترحيل قاعدة tg_sales_states.
+3. بعد موافقتي: نبدأ Phase 0 & Phase 1 ثم نسلم كل دفعة لوكيل Claude Fable 5.2 Max (وبعد نهاية السبرينت نفتح جلسة جديدة نظيفة --no-session + EGM Goldfish لمراجعة عدائية بذاكرة صفر، وننهي بإغلاق نظيف وبلا ذيول ورفع كل التعديلات على GitHub بعد البوابات الـ 6).
 ```
