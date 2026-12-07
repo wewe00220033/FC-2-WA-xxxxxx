@@ -57,8 +57,11 @@
       "open_tuning_note": "ARB-Q3: how self-review autonomously verifies right vs wrong remains open for continuous refinement without assuming memory recall is 100% accurate"
     },
     "customer_ops": {
-      "status": "deferred_library_only_not_wired_to_live_bot",
-      "owner_note_turn_57": "EA login + code verification runs on an external trader web system returning Response; kept decoupled from live Telegram bot until market return and checking new trader AI workflow.",
+      "status": "deferred_library_only_pending_market_launch",
+      "owner_note_turn_57": "EA login + code verification runs on an external trader web system returning Response; kept decoupled from live bot until market return and checking new trader AI workflow.",
+      "owner_clarification_turn_105": "When full autonomous launch is enabled, ALL deal execution including EA email/password/6 backup codes is 100% automated with the provider/bot and ZERO human intervention ('من طقطق لسلام عليكم — ما فيش بشري نهائي'). Credentials are temporary and rotated within hours after coin pull so handling them transiently through the automated system is authorized (never stored plaintext on public GitHub).",
+      "allow_ea_credentials_autonomous_flow_at_launch": true,
+      "zero_human_intervention_when_autonomous_market_enabled": true,
       "followup_timer_max_sec": 300,
       "max_followup_nudges": 3,
       "saved_transfer_replies": ["instant", "normal", "followup_5m"],
@@ -172,6 +175,33 @@
         "launcher_scripts": ["scripts/start_voices_11am.ps1", "scripts/drive_voice_sync.ps1", "scripts/start_worker.ps1"],
         "run_guide_sections": ["⚡ شغّل من هنا فوراً", "2. تشغيل العامل (-Register fix)", "3. حزمة Google Drive + Colab للفويسات خطوة بخطوة"],
         "status": "implemented_and_verified_sprint12"
+      },
+      "turn89_to_105_sprint13_drive36_and_audit": {
+        "sprint13_session": "ses_db260e895ffeDWhKLuOPBLkTg9",
+        "sprint13_modules": ["engines/drive_media_bundle.py (msgstore_fallback)", "guards/negotiation_guardrail.py", "engines/sales_state_machine.py", "engines/hybrid_rag.py", "engines/self_play.py", "config/commerce_cashier_master.json", "templates/domains/fc26_coins_saynora.json"],
+        "drive_36_shard_workflow": {
+          "total_nonempty_weekly_folders": 142,
+          "empty_folder": "202552",
+          "total_valid_audio_files": 12746,
+          "shards_count": 36,
+          "max_parallel_forward_backward_slots": 72,
+          "sheet_ssot_skill_tab": "المهارة والتعليمات",
+          "owner_naming_interactive_first_session_only": true,
+          "race_guard": "random_pick + Write-Then-Verify (3s) + meet-in-the-middle"
+        },
+        "sprint14_next_targets_from_external_audit": [
+          "Separate customer_id <-> conversation_id <-> deal_id cleanly in SQLite/sales_state_machine.py",
+          "Invalidate stale quote_contract on direction or platform changes in addition to amount/payment_method",
+          "Confirm platform explicitly as suggestion rather than silent auto-inheritance from profile in simulator.py",
+          "Surface open complaints/disputes before new deal initiation & double-confirm ambiguous voice quantities (e.g. 2M vs 20M)",
+          "Keep WhatsApp Business Cloud API adapter ready as future transport over simulator.py (never Baileys/whatsapp-web.js)"
+        ],
+        "anti_blindspot_review_protocol": {
+          "fresh_session_hostile_audit_fable": true,
+          "egm_zero_memory_critics_before_release": true,
+          "hypothesis_property_based_testing": true
+        },
+        "status": "logged_through_turn_105"
       }
     }
   }
