@@ -81,7 +81,7 @@
 - **الأصل:** `C:\Users\USER\Downloads\111\منظومة_التفريغ_الصوتي_الذكي_Gemini\` (سليم `100%` لم يُلمس) | **النسخة عندنا:** [voice_transcriber/](voice_transcriber/) | **الحالة:** `✅ مطبّقة ومطوّرة`
 - **✅ إيه اللي خدناه وعدلناه فيها:**
   - `213` ملفاً أساسياً متطابقاً (`config.py`, `prompts.py`, `key_manager.py`, `glossary.py`, `transcriber.py`, إلخ).
-  - أضفنا [bridge_worker.py](voice_transcriber/bridge_worker.py) + عزلنا `28` مفتاح في `keys.json` + أضفنا دور `fc_business` في [roles.json](voice_transcriber/roles.json) وفعّلناه في [settings.json](voice_transcriber/settings.json) + أضفنا سطر `.opus -> audio/ogg` في `transcriber.py` + طوّرنا `glossary.json` لـ `135` قاعدة.
+  - أضفنا [bridge_worker.py](voice_transcriber/bridge_worker.py) + عزلنا `28` مفتاح في `keys.json` + أضفنا دور `fc_business` في [roles.json](voice_transcriber/roles.json) وفعّلناه في [settings.json](voice_transcriber/settings.json) + أضفنا سطر `.opus -> audio/ogg` في `transcriber.py` + طوّرنا `glossary.json` لـ `141` قاعدة (بما فيها تصحيح `وانك / رنك -> Rank` في المنظم).
 - **🔎 إيه اللي لسه جوه `voice_transcriber/` ما استغليناهوش بالكامل في الجسر:**
   - ميزة **السبك الثلاثي (`Synthesizer` / `Shelby` polish layer)** في `voice_transcriber/prompts.py` (`compose_synthesis_prompt`): حالياً `bridge_worker.py` بياخد التفريغ الخام من Gemini ويعدّي عليه `glossary.apply(target="polished")` محلياً بدون جولة `polish` ثانية؛ ده ممتاز للسرعة (7 ثواني للفويس)، خصوصاً بعد ما خلّينا `Doko/Shelby` ينظموا الشات كله في `chat_organizer.py`.
 
