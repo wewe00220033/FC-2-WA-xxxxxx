@@ -15,7 +15,7 @@
 
 ---
 
-## 📚 2. أجزاء سجل «رايح جاي» الحرفي الكامل (`105` جولة في `34` ملفاً صغيراً بدون حذف حرف واحد)
+## 📚 2. أجزاء سجل «رايح جاي» الحرفي الكامل (`106` جولة في `35` ملفاً صغيراً بدون حذف حرف واحد)
 
 - **[part_01_turns_01_09.md](qa_parts/part_01_turns_01_09.md)** — الجولات **`#1` ← `#9`** (`204.7 KB`)
 - **[part_02_turns_10_22.md](qa_parts/part_02_turns_10_22.md)** — الجولات **`#10` ← `#22`** (`163.5 KB`)
@@ -51,6 +51,7 @@
 - **[part_32_turns_89_89.md](qa_parts/part_32_turns_89_89.md)** — الجولة **`#89`** (العمل الليلي المشترك `Antigravity × Claude Fable 5.2 Max` في `ses_db260e895ffeDWhKLuOPBLkTg9`: ترقية استيراد Drive للـ 4 حسابات بدون `manifest.jsonl` + القوالب المعزولة + `arabizi_aliases` + `negotiation_guardrail` + `sales_state_machine` shadow + `hybrid_rag` + `self_play` + `Gate 7` و`Batch 4 Audit` — **تم التقفيل في `Sprint 13`**)
 - **[part_33_turns_90_98.md](qa_parts/part_33_turns_90_98.md)** — الجولات **`#90` ← `#98`** (تصميم منظومة تفريغ فويسات واتساب على Google Drive بمهارة `whatsapp-voices-dual-transcriber` وتوزيع الـ 4 حسابات والشيت المشترك و`_voices_index.json`)
 - **[part_34_turns_99_105.md](qa_parts/part_34_turns_99_105.md)** — الجولات **`#99` ← `#105`** (ملخص الليل، ترقية نظام Drive إلى **`36` شريحة ديناميكية** لاستيعاب `10–50+` حساب بدون ثوابت وتدقيق `303/303` في شريحة 1 وتبويب `المهارة والتعليمات` وتسمية الحساب، وفحص المراجعة الخارجية، وحسم المالك لأتمتة EA `100%` بدون بشر وبروتوكول المراجعة العدائية)
+- **[part_35_turns_106_106.md](qa_parts/part_35_turns_106_106.md)** — الجولة **`#106`** (تصفية `UNIVERSAL_AI_PROMPT.md` بالتعاون مع `Claude Fable 5.2 Max` و`EGM` + ترقية `SYSTEM_RULES_V1` إلى `10` قواعد متطابقة + تجميد الكود وتجهيز `Sprint 14` للجلسة الجديدة)
 
 ---
 

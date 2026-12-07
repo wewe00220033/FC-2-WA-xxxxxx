@@ -1,26 +1,29 @@
 <!-- SYSTEM_RULES_V1_START -->
 ## 🧱 System Rules v1 — القاعدة التأسيسية العليا (يقرأها كل وكيل ومزود أولاً قبل أي كود)
 
-> **إلزام دائم ومشترك:** هذه القواعد تعلو على أي برومبت يومي، وتُفرض **فيزيائياً بالاختبارات والحراس (`guards/integrity_guard.py` + `tests/`)** وليس بالتوثيق فقط.
+> **إلزام دائم:** تعلو هذه القواعد على أي برومبت، وتُفرض **فيزيائياً في `guards/integrity_guard.py` + `tests/`** لا بالكلام فقط.
 
-1. **مرونة عالية وتهيئة ديناميكية (`Config-Driven / Zero Hardcoding`):** كل القواعد التجارية (وسائل الدفع، المراحل، حدود الكميات، الأسئلة، الحالات، المسارات، وإعدادات العامل والميديا) تُقرأ من [`config/settings.json`](config/settings.json) عبر مصدر الحقيقة الواحد [`engines/domain_registry.py`](engines/domain_registry.py). ممنوع تكرار ثوابت صلبة بين الملفات.
-2. **منع التكرار تماماً (`Strict DRY`):** أي تطبيع (مثل توحيد `"USDT"` / `"Binance / USDT"` -> `"Binance USDT"`), حساب تسعير، إخفاء أسرار، أو تنظيف كيانات يمر عبر دالة واحدة مشتركة فقط.
-3. **بساطة معمارية وسهولة صيانة (`KISS + Modular Puzzle`):** وحدات صغيرة ذات مسؤولية واحدة وعقود واضحة؛ أي تغيير في قواعد السوق يتنفذ في الكونفج بدون تعديل الكود أو كسر الباقي.
-4. **قابلية التوسع للمستقبل (`Scalable & Extensible`):** ما يبدأ للصوتيات (مثل حزمة Google Drive/Colab) يُبنى بـ Adapter و`media_type` ليستوعب الصور لاحقاً بدون نسخ أو فوضى، والشاتات الضخمة تُعالج بـ Map-Reduce كامل بدون قص.
-5. **الحفاظ على الحوكمة والمعمارية فيزيائياً (`Physical Guards`):** أي قاعدة هنا أو Bug تاريخي يُقفل بحارس في [`guards/integrity_guard.py`](guards/integrity_guard.py) واختبار `Regression` يمنع عودته تلقائياً (`cli.py verify --public-repo`).
-6. **استشراف الأعطال (`Pre-Mortem Before Commit`):** قبل اعتماد أي كود اسأل: ماذا لو انقطعت الكهرباء/النت أثناء الكتابة (`Atomic Writes + WAL`)؟ تكرر التشغيل؟ انتهت كوتا Gemini (`Rotation + 11:00 AM Cairo`)؟ عاد عميل بباسورد أو أرسل سؤالاً؟ تسرب سر لملف عام؟
-7. **حيل وتسريع وتنبيهات استباقية (`Speed & Safety Tricks`):**
-   - **توفير الكوتة 100%:** التفريغ والميديا والبوت يعملون من PowerShell أو Colab فقط (`0%` كوتة IDE)، وفتح جلسات OpenCode يلتزم بإعادة استخدام `--session`.
-   - **بصمة التغيير والكاش (`Config Fingerprint + SHA-256`):** تخطي السجلات السليمة المكتملة (`status=done` فقط) وتنبيه الحراس عند أي تعارض بين الكونفج والكود أو الكتالوج فوراً.
-   - **إدارة الحالات والأسرار:** لا تخمين في أسعار أو وسائل دفع قديمة (`profile_suggestions` للاقتراح فقط)، وفشل مغلق `Fail-Closed` أمام أي انتهاك.
+1. **Config-Driven & Zero Hardcoding:** كل قواعد السوق (الدفع `"Binance USDT"`, المراحل، الكميات، الأسئلة، الحالات، المسارات، سياسة EA، وإعدادات العامل والميديا) تُقرأ من `config/settings.json` عبر `engines/domain_registry.py` فقط (`SSOT`).
+2. **Strict DRY:** أي تطبيع (`"USDT"` -> `"Binance USDT"`), تسعير، إخفاء أسرار، أو تنظيف كيانات يمر عبر دالة واحدة مشتركة فقط.
+3. **KISS + Safe Change (`READ→EDIT→VERIFY`):** اقرأ الملفات الفعلية أولاً؛ وحدات صغيرة، `Atomic Writes`, خطة `Rollback`، وحفظ نقاط القوة (`Anti-Regression`).
+4. **Scalable & Extensible:** كل ميزة قناة (Drive/Colab عبر `media_type` وAdapter للصوت/الصور، أو Telegram -> WhatsApp Cloud API) تُبنى بعقد واضح مع Map-Reduce للشاتات الضخمة.
+5. **أتمتة EA الآمنة وحدود GitHub (`Zero Plaintext Secrets`):** لا أسرار حية أو `live_profiles` أو `state/pricing_live.json` أو HITL في GitHub؛ وعند التشغيل التجاري الكامل تعمل دورة EA أوتوماتيك 100% عبر خزنة مؤقتة مشفرة (`ephemeral vault` بلا plaintext في محادثات/RAG/لوج)، وما قبل الإطلاق `disabled/handoff` حتى قرار المالك.
+6. **Physical Guards + Hypothesis + Evidence:** كل قاعدة أو عيب تاريخي يُقفل بحارس + Regression + `Hypothesis`؛ لا ادعاء نجاح بدون تشغيل الاختبارات بعد آخر تعديل (`cli.py verify --public-repo`).
+7. **Pre-Mortem Before Commit:** اختبر مسبقاً: انقطاع الكهرباء/النت (`Atomic + WAL`), تكرار الرسائل (`update_id -> idempotency_key` + `fence_token`), كوتا Gemini (`Rotation + 11:00 AM Cairo`), فصل `(customer_id, conversation_id, deal_id)`, وربط `quote_contract`.
+8. **اسأل بدل ما تخمّن (`Ask-Before-Guessing`):** أي غموض بيزنس/أمان -> اسأل المالك كتابياً؛ وفي `#سنيورة_شهد` ممنوع توريث منصة قديمة أو تخمين كمية ملتبسة (`2M` vs `20M`)، وتبقى `profile_suggestions` للاقتراح فقط (`Fail-Closed`).
+9. **Hostile Zero-Memory Audit:** ممنوع إغلاق سبرينت كبير من نفس جلسة البناء؛ تُفتح جلسة نظيفة منفصلة (`Claude Fable 5.2 Max --no-session`) + `EGM Goldfish` لمهاجمة الكود بالدليل `(file:line + code)`.
+10. **Quota & Cache:** التفريغ والميديا والبوت يعملون من PowerShell/Colab (`0%` كوتة IDE)؛ أعد `--session` للبناء وانفصل للتدقيق، وتخطَّ `status=done` فقط ببصمة `SHA-256`.
 
-**مرجع الحسم:** لو تعارضت السرعة مع هذه القواعد، تكسب القواعد دائماً. وأي استثناء مؤقت يُسجّل في `DECISIONS_HISTORY.md` مع سبب وانتهاء صلاحية.
+**مرجع الحسم:** القواعد تغلب السرعة دائماً؛ أي استثناء يُوثق بانتهاء صلاحية في `DECISIONS_HISTORY.md`، ويُمنع استخدام جداول Markdown في الشات (`RTL: On`) أو لمس `.agents/memory/CHANGELOG_DECISIONS.md`.
 <!-- SYSTEM_RULES_V1_END -->
 
 # 🤝 بطاقة التسليم الكاملة لاستكمال الشغل في شات جديد (`NEW_CHAT_HANDOFF`)
 
-> **تاريخ التحديث:** `2026-12-07` (`Sprint 13` — عمل ليلي مشترك `Antigravity × Claude Fable 5.2 Max`: ترقية استيراد Drive 4 حسابات + حارس التفاوض + آلة حالات البيع بوضع الظل + Hybrid RAG بالفرانكو + Self-Play + Gate 7) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
+> **تاريخ التحديث:** `2026-12-07` (`Sprint 14 Readiness Pack` — ترقية `SYSTEM_RULES_V1` إلى `10` قواعد، بناء [`UNIVERSAL_AI_PROMPT.md`](UNIVERSAL_AI_PROMPT.md)، واعتماد خطة [`OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`](OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md) عبر 4 تدقيقات عدائية بذاكرة صفر `Claude Fable 5.2 Max + EGM` بدون مسّ كود التشغيل قبل الجلسة الجديدة) | **المشروع:** `D:\WhatsApp_Bridge_Concept` | **الريبو العام:** `https://github.com/wewe00220033/FC-2-WA-xxxxxx` (`main`)
 > **المالك:** زيزو | **اللغة الملزمة في الشات:** عامية مصرية مختصرة ومباشرة + قوائم نقطية (ممنوع جداول Markdown العادية في الشات عشان `RTL: On`).
+
+> [!IMPORTANT]
+> **لبداية جلسة `Sprint 14` الجديدة فوراً:** اقرأ [`OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`](OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md) ثم [`UNIVERSAL_AI_PROMPT.md`](UNIVERSAL_AI_PROMPT.md)، واسأل المالك أولاً (`Ask-Before-Guessing`) قبل تعديل أي كود Python!
 
 ---
 

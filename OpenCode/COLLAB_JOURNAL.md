@@ -284,3 +284,12 @@
 ### 4) Batch 4 Joint Audit (`ses_db260e895ffeDWhKLuOPBLkTg9` — `Claude Fable 5.2 Max`) والنتيجة النهائية
 - أجرى `Claude Fable 5.2 Max` فحصاً حياً وشاملاً واكتشف وأغلق حالة تسريب اتصال محتملة لـ `s_con`/`con` و`_build_msgstore_fallback_index` داخل `try/finally` في `engines/drive_media_bundle.py`، وتحقق من عزل الـ Sandbox ومن بقاء `config/pricing_live.json` (`published: false`) و`sales_fsm.enabled=false`.
 - تم التحقق العملي الكامل: **`299 pytest passed`**, **`298 passed, 1 skipped` تحت `PUZZLE_FORCE_STDLIB=1`**, **`185 unittest OK`**, **`cli.py evals` (`7/7` بوابات)**, **`cli.py tools-audit --sync` (`71` أداة بصفر أخطاء/تحذيرات)**, و**`cli.py verify --public-repo` (`0 errors`)**.
+
+---
+
+## 📌 جلسة الحوكمة وتحضير Sprint 14 العدائي (`Zero-Code-Edit Governance Milestone` — `2026-12-07`)
+- **التعاون المشترك بذاكرة صفر:** دمج 4 مراجعات عدائية مستقلة (`Claude Fable 5.2 Max` Fresh Session #1 `ses_db057f7fbffeY2o7SYlPF9KucI` + Fresh Session #2 `ses_db057e46fffeaITWBNyVgcAbHW` + `egm-design` + `egm-codebase-details`) على برومبت زيزو [`zizo/UNIVERSAL_AI_PROMPT.md`](../zizo/UNIVERSAL_AI_PROMPT.md).
+- **المخرجات المحكومة (بدون أي تعديل لكود التشغيل قبل فتح الشات الجديد):**
+  1. ترقية [`SYSTEM_RULES_V1`](INDEX.md) (`10` قواعد بحد `< 4KB` وبايتات متطابقة في `AGENTS.md`, `OpenCode/INDEX.md`, `NEW_CHAT_HANDOFF.md`) لتضمين `Ask-Before-Guessing`, `Zero-Memory Hostile Audit + EGM`, `Hypothesis`, و`Secure Autonomous EA Vault (#105)`.
+  2. استبدال [`../UNIVERSAL_AI_PROMPT.md`](../UNIVERSAL_AI_PROMPT.md) بنسخة نظيفة مخصصة 100% لمشروع `WhatsApp_Bridge_Concept` (بلا رواسب Node/Mongo أو جداول Markdown مخالفة لـ `RTL: On`).
+  3. توثيق كل الثغرات المؤكدة بالدليل الحرفي `(P0-1..P0-6, P1-1..P1-6)` وخطة `Phases 0..10` في [`SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md`](SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md).

@@ -1,7 +1,7 @@
 # سجل رايح جاي الحي — النسخة الحرفية الكاملة (`CONVERSATION_QA`)
 
 > **قاعدة إلزامية:** كل رسالة أو تفريغ فويس من **زيزو** وكل رد كامل من الوكيل يُحفظ هنا **حرفياً بالكامل بدون أي اختصار أو حذف**.
-> إجمالي الجولات المسجلة: **105** | آخر تحديث: `2026-12-07T07:37:42Z`
+> إجمالي الجولات المسجلة: **106** | آخر تحديث: `2026-12-07T10:58:08+02:00`
 
 ---
 
@@ -31693,5 +31693,22 @@ GitHub
 4. **إزاي تختبر أي وكيل خارجي أو فابل وتاخد منه أقصى فائدة من غير ما يألف أو يضيع وقتك؟**
    * **عشان تختبره صح:** دايماً الزمه يذكر **(اسم الملف + رقم السطر + سطر الكود الحرفي)** لأي عيب يقوله، وإبعتله رابط `OPEN_BACKLOG_360.md` + `zizo/ZIZO_VERBATIM_REQUIREMENTS_360.md` مع المستودع عشان مايعيدش اختراع اللي مبني بالفعل.
    * **عشان تقارن بينه وبين فابل:** اعمل الاختبار الصغير ده عملياً: في جلسة جديدة نظيفة، ادي فابل نفس سؤال الوكيل الخارجي + كود `sales_state_machine.py` و`simulator.py` واسأله *"هات كل الحالات اللي بتكسر تداخل الصفقات وتغيير النية في الملفات دي"* — وشوف جودة ودقة استخراج فابل لما ينتقل من وضع البنّاء لوضع الصياد العدواني!
+
+---
+
+## جولة #106 — `2026-12-07T10:58:08+02:00` (antigravity-fable-joint-audit) | طول السؤال: `505` حرف | طول الرد: `1201` حرف
+
+### 🎙️ كلام / سؤال زيزو (كامل حرفياً):
+@[Quote] @[d:\WhatsApp_Bridge_Concept\UNIVERSAL_AI_PROMPT.md] @[d:\WhatsApp_Bridge_Concept\zizo\UNIVERSAL_AI_PROMPT.md] أهم حاجة عايزك تبعت الملف ده لـ فابل.
+
+(طلب المالك داخل zizo/UNIVERSAL_AI_PROMPT.md L721..824: تصفية الملف المكون من 824 سطراً مع Claude Fable 5.2 Max، إزالة ما يخص مشروع Node.js/MongoDB الآخر، الحفاظ على نقاط القوة وإزالة نقاط الضعف، إضافة قاعدة اسأل بدل ما تخمن، وضبط System Rules + UNIVERSAL_AI_PROMPT.md المخصص + خطة Sprint 14 العدائية بدون تعديل كود التشغيل قبل فتح الشات الجديد).
+
+### 🤖 رد الوكيل (كامل حرفياً):
+تم إرسال الملف بالكامل إلى Claude Fable 5.2 Max في جلستين عدائيتين بذاكرة صفر (ses_db057f7fbffeY2o7SYlPF9KucI وses_db057e46fffeaITWBNyVgcAbHW) بالتوازي مع وكلاء EGM (egm-design وegm-codebase-details) بدون تعديل أي كود تشغيل.
+المخرجات الجاهزة قبل فتح الشات الجديد:
+1. تصفية zizo/UNIVERSAL_AI_PROMPT.md (Keep vs Drop): استبعاد Node.js/Express/MongoDB/Render وأوامر git الخطرة وجداول Markdown وخطأ التفريغ L746؛ وتحويل مبادئ الجودة + Ask-Before-Guessing إلى عقود قابلة للاختبار.
+2. ترقية SYSTEM_RULES_V1 إلى 10 قواعد متطابقة بايت لبايت (3,572 بايت، SHA-256 واحد) في AGENTS.md وOpenCode/INDEX.md وNEW_CHAT_HANDOFF.md وOpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
+3. كتابة UNIVERSAL_AI_PROMPT.md النظيف المخصص لمشروع WhatsApp_Bridge_Concept (#سنيورة_شهد)، مع حفظ الأصل الخام للمرجعية في zizo/UNIVERSAL_AI_PROMPT.md.
+4. توثيق كل ثغرات P0/P1/P2 المؤكدة بالدليل الحرفي (pricing_calculator.py:245، simulator.py:1099-1114، sales_state_machine.py:308,319، negotiation_guardrail.py:50-92، order_ops.py:21-23,367، hybrid_rag.py:89,282-318، self_play.py:440، drive_media_bundle.py:498-506، run_evals.py:331-332) وخطة Phases 0..10 + برومبت بداية الشات الجديد في OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md.
 
 ---

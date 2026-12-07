@@ -2,9 +2,17 @@
   "schema_version": "1.0",
   "purpose": "Structured machine-readable Memory capturing 100% of Zizo's requirements across Turns 1..80 (both implemented in code and open future/pending-data items, with zero omissions).",
   "owner_persona": {
-    "store_names": ["السنيورة شهد", "سنيورة شهد", "السنيورة"],
+    "store_names": [
+      "السنيورة شهد",
+      "سنيورة شهد",
+      "السنيورة"
+    ],
     "handle": "#سنيورة_شهد",
-    "forbidden_self_labels": ["ذكاء اصطناعي", "روبوت", "بوت"],
+    "forbidden_self_labels": [
+      "ذكاء اصطناعي",
+      "روبوت",
+      "بوت"
+    ],
     "allowed_assistant_label": "مساعد ذكي",
     "greeting_mirror_rule": "السلام عليكم -> وعليكم السلام",
     "status": "implemented_and_enforced"
@@ -28,27 +36,79 @@
         "min": "50K",
         "mid": "500K",
         "large_range": "1M..50M",
-        "reject_mid_small_labels": ["100K", "200K"]
+        "reject_mid_small_labels": [
+          "100K",
+          "200K"
+        ]
       },
       "manual_entry_channels": {
-        "implemented": ["config/pricing_live.json", "cli.py set-pricing", "cli.py vip-members", "telegram /set_pricing", "telegram /vip_add", "telegram /vip_remove"],
-        "open_future": ["google_sheet_sync", "price_image_ocr_intake"]
+        "implemented": [
+          "config/pricing_live.json",
+          "cli.py set-pricing",
+          "cli.py vip-members",
+          "telegram /set_pricing",
+          "telegram /vip_add",
+          "telegram /vip_remove"
+        ],
+        "open_future": [
+          "google_sheet_sync",
+          "price_image_ocr_intake"
+        ]
       },
-      "stop_guard_rules": ["reversed_tiers_blocked", "typo_spike_+1000_blocked", "min_margin_25_per_1m", "flat_mode_needs_rate", "vip_strictly_above_large", "fee_pct_under_50"],
+      "stop_guard_rules": [
+        "reversed_tiers_blocked",
+        "typo_spike_+1000_blocked",
+        "min_margin_25_per_1m",
+        "flat_mode_needs_rate",
+        "vip_strictly_above_large",
+        "fee_pct_under_50"
+      ],
       "transfer_fee_calculator": {
-        "methods": ["vodafone_cash", "other_wallets", "instapay", "binance_usdt", "traders_suppliers"],
+        "methods": [
+          "vodafone_cash",
+          "other_wallets",
+          "instapay",
+          "binance_usdt",
+          "traders_suppliers"
+        ],
         "status": "calculator_built_fees_pending_provider_extraction_without_ide_quota"
       }
     },
     "dual_profiles_and_anti_fraud": {
       "file_1_raw": "archive/profiles/raw/*.json (immutable baseline_sha256 + append_only_events, allow_delete=false)",
       "file_2_smart": "archive/profiles/smart/*.json + .md (mutable, comparable, cumulative across sessions)",
-      "cross_session_ai_memory_parity": ["ChatGPT", "Claude", "Gemini", "DeepSeek", "Qwen", "Kimi", "Z.AI GLM", "Microsoft Edge"],
-      "profile_fields": ["whatsapp_nicknames", "role_classification", "platforms", "payment_methods", "governorate", "phones", "emails", "interactions_count", "preferences", "likes", "dislikes", "vip_tier", "risk_flags"],
+      "cross_session_ai_memory_parity": [
+        "ChatGPT",
+        "Claude",
+        "Gemini",
+        "DeepSeek",
+        "Qwen",
+        "Kimi",
+        "Z.AI GLM",
+        "Microsoft Edge"
+      ],
+      "profile_fields": [
+        "whatsapp_nicknames",
+        "role_classification",
+        "platforms",
+        "payment_methods",
+        "governorate",
+        "phones",
+        "emails",
+        "interactions_count",
+        "preferences",
+        "likes",
+        "dislikes",
+        "vip_tier",
+        "risk_flags"
+      ],
       "anti_fraud_graph": "Never delete chat history or IDs; cross-link phone/friend/email/nickname/FTS5 history to detect traders or boycott affiliation",
       "boycott_group": {
         "status": "pending_owner_archive_from_second_phone_after_17k_complete",
-        "current_msgstore_mentions": ["cid=556", "cid=15890 SNIPE"]
+        "current_msgstore_mentions": [
+          "cid=556",
+          "cid=15890 SNIPE"
+        ]
       }
     },
     "gan_four_layer_and_hitl": {
@@ -64,8 +124,16 @@
       "zero_human_intervention_when_autonomous_market_enabled": true,
       "followup_timer_max_sec": 300,
       "max_followup_nudges": 3,
-      "saved_transfer_replies": ["instant", "normal", "followup_5m"],
-      "account_intake_sequence": ["email", "password_and_ea_security_link", "6_fresh_bold_dark_backup_codes_via_screenshot_or_text"],
+      "saved_transfer_replies": [
+        "instant",
+        "normal",
+        "followup_5m"
+      ],
+      "account_intake_sequence": [
+        "email",
+        "password_and_ea_security_link",
+        "6_fresh_bold_dark_backup_codes_via_screenshot_or_text"
+      ],
       "anti_laziness_policy": "If trader system fails, reply clearly requiring 6 fresh dark bold codes",
       "coin_drift_audit_causes": [
         "double_sell_to_another_trader_or_supplier",
@@ -81,7 +149,12 @@
       "voice_processing": "local_only (Gemini + Silero VAD)",
       "image_processing": "deferred_do_not_upload_now (22,388 images / 2,005.59 MB inventoried only; kept off public repo — Private/optional later if ever enabled)",
       "github_visibility": "Public now (allow_public_business_prices=true, allow_public_margins=true; live_bot_rules keep customer receipt numbers intact) until self-training reaches 100% zero errors -> Private later",
-      "nod_links": ["https://nod.n8n.io", "https://github.com/n8n-io/nod", "https://nod.n8n.io/docs/", "https://blog.n8n.io/meet-nod/"],
+      "nod_links": [
+        "https://nod.n8n.io",
+        "https://github.com/n8n-io/nod",
+        "https://nod.n8n.io/docs/",
+        "https://blog.n8n.io/meet-nod/"
+      ],
       "qa_logging_and_tools": "Verbatim logging in CONVERSATION_QA.md + CONVERSATION__________QA.md + readable shards in zizo/ + OpenCode/ collab transcripts; written chat questions only; continuous tools catalog tracking (67 tools incl pluggy/jsonschema/pydantic-settings)",
       "dec_026_updates": {
         "zero_skip_chats": true,
@@ -93,7 +166,7 @@
       "dec_027_planned_architecture": {
         "status": "ACTIVE_OVERNIGHT_PUZZLE_BUILD_WITH_FABLE_5_2_MAX",
         "execution_frozen_pending_external_audit": false,
-          "t27_00_prereqs_implemented": [
+        "t27_00_prereqs_implemented": [
           "dialect_glossary_json_runtime_mtime_loader",
           "prefer_latest_slot_override_and_unsupported_payment_rejection",
           "fail_closed_post_llm_pricing_guard_all_intents",
@@ -105,34 +178,81 @@
         "external_audit_policy": {
           "github_only_no_manual_file_uploads": true,
           "require_web_deep_research_toggle_on": true,
-          "oss_scout_candidates_gist_f54e588c": ["MinishLab/model2vec", "xhluca/bm25s", "MinishLab/semhash", "pytransitions/transitions", "canary_token_pattern", "garak_probes_pattern", "tau2_bench_6_personas_pattern"]
+          "oss_scout_candidates_gist_f54e588c": [
+            "MinishLab/model2vec",
+            "xhluca/bm25s",
+            "MinishLab/semhash",
+            "pytransitions/transitions",
+            "canary_token_pattern",
+            "garak_probes_pattern",
+            "tau2_bench_6_personas_pattern"
+          ]
         },
         "proposed_plan_file": "DEC-027_PROPOSED_PLAN.md",
         "audit_prompt_file": "zizo/DEC027_AUDIT_PROMPT.md",
         "name": "Gold Set + Lean Python Sales Closer FSM + Per-Model Workspace Factory + Derived Hybrid RAG & Bitemporal SQLite",
         "scope_trim": "Pure Python + SQLite + Pydantic/Hypothesis/Promptfoo + FastEmbed/sqlite-vec (py -3.12 daemon); heavy runtime deps NeMo-Guardrails/graphiti-core/lightrag-hku/LangChain rejected",
-        "shared_readonly_inputs": ["immutable_raw_chats", "full_transcribed_organized_chats"],
+        "shared_readonly_inputs": [
+          "immutable_raw_chats",
+          "full_transcribed_organized_chats"
+        ],
         "per_model_isolation": "workspaces/models/<model_id>/ (gitignored separate model_brain.db + isolated domain fc26_coins_saynora.json + write guard)",
-        "commerce_template_scope": ["customer_sell_buy", "merchant_supplier_local", "import_export_china_travel", "egp_usd_pricing", "flexible_morning_evening_greetings", "expected_unexpected_qa_and_self_learning", "external_comparator"],
+        "commerce_template_scope": [
+          "customer_sell_buy",
+          "merchant_supplier_local",
+          "import_export_china_travel",
+          "egp_usd_pricing",
+          "flexible_morning_evening_greetings",
+          "expected_unexpected_qa_and_self_learning",
+          "external_comparator"
+        ],
         "sales_closer_and_rag_upgrade": {
           "end_to_end_flow": "السلام عليكم حتى قفل الصفقة بنفس روح #سنيورة_شهد with Anti-Pushiness guard & Shadow Mode",
           "beyond_flat_rag": "Hybrid (FTS5 + sqlite-vec + FastEmbed via RRF inside state/rag_index.db) + Bitemporal SQLite edges",
           "self_play_learning": "Budget-capped Offline Self-Play over gan_trainer.py + HITL + ARB-Q3 (DSPy optional only after Gold Set)",
           "open_pricing_question": "BIZ-BUY-CLIENT_RESOLVED_RUNTIME_DYNAMIC: no hardcoded retail prices yet until real market launch; enforce smaller_lot_lower_rate_per_1m tiering + multi-gate 800-vs-8000 guard + regenerate_on_fail_loop",
-          "forbidden_even_in_027": ["Baileys", "whatsapp-web.js", "Whisper", "PyTorch", "live_order_ops_external_login_now"]
+          "forbidden_even_in_027": [
+            "Baileys",
+            "whatsapp-web.js",
+            "Whisper",
+            "PyTorch",
+            "live_order_ops_external_login_now"
+          ]
         }
       },
       "evidence_audit_and_aliases": {
         "focus_dump": "zizo/CONVERSATION__________QA.md (628 lines, ~114KB)",
-        "domain_aliases": ["جروب المقطعه / المقاطعة", "شهد السنيورا / السنيورا شهد", "خالد (Owner/HITL)", "شلبي (ChatGPT_Shelby)", "الدوق (ChatGPT_Doko)", "بطة"],
-        "testing_modes": ["telegram_live_bot", "terminal_cli_ask_brain"],
+        "domain_aliases": [
+          "جروب المقطعه / المقاطعة",
+          "شهد السنيورا / السنيورا شهد",
+          "خالد (Owner/HITL)",
+          "شلبي (ChatGPT_Shelby)",
+          "الدوق (ChatGPT_Doko)",
+          "بطة"
+        ],
+        "testing_modes": [
+          "telegram_live_bot",
+          "terminal_cli_ask_brain"
+        ],
         "verification_mandate": "Evidence-only verification and full-codebase anti-regression check on every claim"
       },
       "turn80_oss_profile_hybrid_safety_and_gan_loop": {
-        "oss_search_platforms": ["GitHub", "Reddit", "GitLab"],
+        "oss_search_platforms": [
+          "GitHub",
+          "Reddit",
+          "GitLab"
+        ],
         "prefer_ready_made_over_from_scratch": true,
         "fable_audit_5265_organized_chats": true,
-        "rich_customer_profile_fields": ["name_alias", "classification", "multi_platform", "multi_account", "linked_friends", "linked_suppliers", "preferred_tone"],
+        "rich_customer_profile_fields": [
+          "name_alias",
+          "classification",
+          "multi_platform",
+          "multi_account",
+          "linked_friends",
+          "linked_suppliers",
+          "preferred_tone"
+        ],
         "hybrid_auto_fallback_online_or_offline": true,
         "polite_off_scope_safety_filter": true,
         "tone_matching": true,
@@ -151,7 +271,11 @@
         "status": "implemented_and_verified_sprint9_fable_5_2_max_23_transcripts_27397_facts_10575_identities_168_pytest"
       },
       "turn86_core_deal_order_voices_11am_and_drive": {
-        "opencode_bridge_max_models": ["infinall/claude-fable-5-2#max", "infinall/claude-opus-5-5#max", "infinall/gpt-6.2-astra#max"],
+        "opencode_bridge_max_models": [
+          "infinall/claude-fable-5-2#max",
+          "infinall/claude-opus-5-5#max",
+          "infinall/gpt-6.2-astra#max"
+        ],
         "reuse_same_session_by_default": true,
         "fix_template_and_deal_order_conflicts": true,
         "voices_only_first_pause_on_quota_resume_11am": true,
@@ -160,25 +284,53 @@
         "status": "implemented_and_verified_sprint10a_to_10e_215_pytest"
       },
       "turn87_system_rules_physical_governance_and_zero_hardcoding": {
-        "system_rules_v1_pinned_at_top_of_entry_docs": ["AGENTS.md", "OpenCode/INDEX.md", "NEW_CHAT_HANDOFF.md"],
+        "system_rules_v1_pinned_at_top_of_entry_docs": [
+          "AGENTS.md",
+          "OpenCode/INDEX.md",
+          "NEW_CHAT_HANDOFF.md"
+        ],
         "physical_integrity_guard_enforced": true,
         "single_source_of_truth_module": "engines/domain_registry.py",
         "canonical_crypto_channel": "Binance USDT",
-        "opencode_joint_review_sessions": ["ses_db3358d1bffemsOkxzYIk5Mxen", "ses_db31b1b8dffetn41Pk24H7ldor"],
+        "opencode_joint_review_sessions": [
+          "ses_db3358d1bffemsOkxzYIk5Mxen",
+          "ses_db31b1b8dffetn41Pk24H7ldor"
+        ],
         "status": "implemented_and_verified_sprint11"
       },
       "turn88_fable_primary_live_bridge_audit_and_easy_run_guide": {
         "primary_opencode_model": "infinall/claude-fable-5-2#max",
-        "live_verified_bridge_fixes": ["#15", "#16", "#17", "#18"],
+        "live_verified_bridge_fixes": [
+          "#15",
+          "#16",
+          "#17",
+          "#18"
+        ],
         "upstream_telemetry_documented": "#19",
         "fable_two_turn_session_id": "ses_db30dcd19ffeO0Jz7sG33X4Xw2",
-        "launcher_scripts": ["scripts/start_voices_11am.ps1", "scripts/drive_voice_sync.ps1", "scripts/start_worker.ps1"],
-        "run_guide_sections": ["⚡ شغّل من هنا فوراً", "2. تشغيل العامل (-Register fix)", "3. حزمة Google Drive + Colab للفويسات خطوة بخطوة"],
+        "launcher_scripts": [
+          "scripts/start_voices_11am.ps1",
+          "scripts/drive_voice_sync.ps1",
+          "scripts/start_worker.ps1"
+        ],
+        "run_guide_sections": [
+          "⚡ شغّل من هنا فوراً",
+          "2. تشغيل العامل (-Register fix)",
+          "3. حزمة Google Drive + Colab للفويسات خطوة بخطوة"
+        ],
         "status": "implemented_and_verified_sprint12"
       },
       "turn89_to_105_sprint13_drive36_and_audit": {
         "sprint13_session": "ses_db260e895ffeDWhKLuOPBLkTg9",
-        "sprint13_modules": ["engines/drive_media_bundle.py (msgstore_fallback)", "guards/negotiation_guardrail.py", "engines/sales_state_machine.py", "engines/hybrid_rag.py", "engines/self_play.py", "config/commerce_cashier_master.json", "templates/domains/fc26_coins_saynora.json"],
+        "sprint13_modules": [
+          "engines/drive_media_bundle.py (msgstore_fallback)",
+          "guards/negotiation_guardrail.py",
+          "engines/sales_state_machine.py",
+          "engines/hybrid_rag.py",
+          "engines/self_play.py",
+          "config/commerce_cashier_master.json",
+          "templates/domains/fc26_coins_saynora.json"
+        ],
         "drive_36_shard_workflow": {
           "total_nonempty_weekly_folders": 142,
           "empty_folder": "202552",
@@ -202,6 +354,31 @@
           "hypothesis_property_based_testing": true
         },
         "status": "logged_through_turn_105"
+      }
+    }
+  },
+  "updated_at": null,
+  "chronological_milestones": {
+    "by_turns": {
+      "turn106_governance_and_sprint14_blueprint": {
+        "fable_fresh_sessions": [
+          "ses_db057f7fbffeY2o7SYlPF9KucI",
+          "ses_db057e46fffeaITWBNyVgcAbHW"
+        ],
+        "egm_critics": [
+          "egm-design",
+          "egm-codebase-details"
+        ],
+        "deliverables": [
+          "AGENTS.md (SYSTEM_RULES_V1 10 clauses)",
+          "OpenCode/INDEX.md",
+          "NEW_CHAT_HANDOFF.md",
+          "UNIVERSAL_AI_PROMPT.md",
+          "OpenCode/SPRINT14_HOSTILE_AUDIT_AND_BLUEPRINT.md",
+          "OpenCode/COLLAB_JOURNAL.md"
+        ],
+        "runtime_code_frozen": true,
+        "status": "ready_for_fresh_chat_sprint14"
       }
     }
   }
